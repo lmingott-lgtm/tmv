@@ -14,6 +14,14 @@ final class TMV_PEF_Public_Form {
 	}
 
 	public static function render_shortcode(): string {
+		if (!is_user_logged_in()) {
+			auth_redirect();
+		}
+
+		if (!current_user_can('edit_posts')) {
+			wp_die('You are not allowed to access this page.');
+		}
+		
 		$formats = get_terms([
 			'taxonomy'   => TMV_PEF_Post_Types::TAX_FORMAT,
 			'hide_empty' => false,
