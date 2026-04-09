@@ -12,12 +12,14 @@ final class TMV_PEF_Plugin {
 
 		TMV_PEF_Public_Form::init();
 		TMV_PEF_Admin::init();
+		TMV_PEF_Auth::init();
 	}
 
 	public static function activate(): void {
 		TMV_PEF_Post_Types::register();
 		TMV_PEF_Post_Types::register_meta();
 		TMV_PEF_Post_Types::ensure_default_terms();
+		TMV_PEF_Auth::register_reviewer_role();
 		flush_rewrite_rules();
 	}
 
