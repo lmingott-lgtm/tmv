@@ -17,6 +17,7 @@ define('TMV_PEF_URL', plugin_dir_url(__FILE__));
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-post-types.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-public-form.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-admin.php';
+require_once TMV_PEF_PATH . 'includes/class-tmv-pef-auth.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-plugin.php';
 
 TMV_PEF_Plugin::init();
