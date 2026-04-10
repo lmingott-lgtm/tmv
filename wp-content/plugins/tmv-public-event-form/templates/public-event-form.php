@@ -240,7 +240,7 @@
 
 					<div class="tmv-topic-row" style="display:grid;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
-							<label style="display:block; margin-right:20px;">
+							<label style="display:block; margin-bottom:10px;">
 								<input
 									type="checkbox"
 									class="tmv-parent-topic-checkbox"
@@ -255,7 +255,7 @@
 						<div
 							id="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>"
 							class="tmv-child-topics"
-							style="display:none; flex:1; gap:8px; flex-wrap:wrap;"
+							style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-bottom:20px;"
 						>
 				
 						<?php if (!is_wp_error($child_topics) && !empty($child_topics)) : ?>
