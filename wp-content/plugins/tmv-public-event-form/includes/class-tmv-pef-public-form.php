@@ -91,8 +91,8 @@ final class TMV_PEF_Public_Form {
 		$format_id = isset($_POST['tmv_format']) ? absint($_POST['tmv_format']) : 0;
 		$institution_id = isset($_POST['tmv_institution']) ? absint($_POST['tmv_institution']) : 0;
 		$modality_id = isset($_POST['tmv_modality']) ? absint($_POST['tmv_modality']) : 0;
-		$date_start_input = isset($_POST['tmv_date_start']) ? sanitize_text_field(wp_unslash($_POST['tmv_date_start'])) : '';
-		$date_end_input = isset($_POST['tmv_date_end']) ? sanitize_text_field(wp_unslash($_POST['tmv_date_end'])) : '';
+		$datetime_start_input = isset($_POST['tmv_datetime_start']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_start'])) : '';
+		$datetime_end_input = isset($_POST['tmv_datetime_end']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_end'])) : '';
 		$url = isset($_POST['tmv_url']) ? esc_url_raw(wp_unslash($_POST['tmv_url'])) : '';
 
 		$topic_ids = [];
@@ -101,13 +101,13 @@ final class TMV_PEF_Public_Form {
 			$topic_ids = array_filter($topic_ids);
 		}
 
-		if ($title === '' || $format_id <= 0 || $institution_id <= 0 || $modality_id <= 0 || $date_start_input === '' || $date_end_input === '' || empty($topic_ids) || $url === '') {
+		if ($title === '' || $format_id <= 0 || $institution_id <= 0 || $modality_id <= 0 || $datetime_start_input === '' || $datetime_end_input === '' || empty($topic_ids) || $url === '') {
 			self::redirect_with_status('error');
 		}
 
-		$date_start_utc = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($date_start_input);
-		$date_end_utc = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($date_end_input);
-		if ($date_start_utc === '' || $date_end_utc === '') {
+		$datetime_start = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
+		$datetime_end = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
+		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
 			self::redirect_with_status('error');
 		}
 
@@ -126,8 +126,8 @@ final class TMV_PEF_Public_Form {
 		wp_set_post_terms($post_id, [$modality_id], TMV_PEF_Post_Types::TAX_MODALITY, false);
 		wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
 
-		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATE_START, $date_start_utc);
-		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATE_END, $date_end_utc);
+		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, $datetime_start);
+		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_END, $datetime_end);
 		update_post_meta($post_id, TMV_PEF_Post_Types::META_URL, $url);
 
 		self::redirect_with_status('success');
