@@ -32,9 +32,9 @@
 		</p>
 
 		<!-- Institution and format -->
-		<div style="display:flex; gap:20px; align-items:flex-start;">
+		<div style="display:flex; gap:20px; margin-bottom:10px;">
 			
-			<fieldset style="flex:1; margin:0;">
+			<fieldset style="flex:1;">
 				<legend><strong>Institutions</strong></legend>
 				<?php foreach ($institutions as $index => $institution) : ?>
 					<label style="display:block;">
@@ -48,7 +48,8 @@
 					</label>
 				<?php endforeach; ?>
 			</fieldset>
-			<p style="flex:1; margin:0;">
+			
+			<p style="flex:1;">
 				<label for="tmv_format"><strong>Format</strong></label><br>
 				<select
 					id="tmv_format"
