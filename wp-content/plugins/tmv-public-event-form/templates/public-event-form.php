@@ -28,7 +28,7 @@
 				name="tmv_title"
 				required
 				maxlength="255"
-				style="width: 50%;"
+				style="width: 100%;"
 			>
 		</p>
 
