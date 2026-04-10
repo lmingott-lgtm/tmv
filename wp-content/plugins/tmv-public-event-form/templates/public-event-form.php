@@ -52,7 +52,7 @@
 			</div>
 
 			<div style="flex:1;">
-				<p style="margin:0;">
+				<div style="margin:0;">
 					<label for="tmv_format"><strong>Format</strong> <i>(mandatory)</i></label><br>
 					<select style="width:100%;"
 						id="tmv_format"
@@ -66,7 +66,7 @@
 							</option>
 						<?php endforeach; ?>
 					</select>
-				</p>
+				</div>
 			</div>
 		</div>
 		
@@ -84,7 +84,7 @@
 
 		<!-- Date and time -->
 		<div style="display:flex; gap:20px; margin-bottom:20px;">
-			<p style="flex:1;">
+			<div style="flex:1;">
 				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="datetime-local"
@@ -93,8 +93,8 @@
 					required
 					style="width: 100%;"
 				>
-			</p>
-			<p style="flex:1;">
+			</div>
+			<div style="flex:1;">
 				<label for="tmv_datetime_end"><strong>End date and time</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="datetime-local"
@@ -103,7 +103,7 @@
 					required
 					style="width: 100%;"
 				>
-			</p>
+			</div>
 		</div>
 
 		<!-- Modality -->
