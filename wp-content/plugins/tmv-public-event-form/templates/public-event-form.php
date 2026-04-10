@@ -1,12 +1,5 @@
 <?php
-/**
- * Public Event Form Template
- *
- * Variables available:
- * - $message
- * - $institutions
- * - $topics
- */
+/* Public Event Form Template */
 ?>
 
 <div class="tmv-public-event-form-wrapper">
@@ -15,6 +8,7 @@
 	<form method="post" class="tmv-public-event-form">
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
+		<!-- Anti-spam field -->
 		<input
 			type="text"
 			name="tmv_hp_field"
@@ -25,6 +19,7 @@
 
 		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
 
+		<!-- Title -->
 		<p>
 			<label for="tmv_title"><strong>Title</strong></label><br>
 			<input
@@ -33,114 +28,338 @@
 				name="tmv_title"
 				required
 				maxlength="255"
-				style="width:100%;"
 			>
 		</p>
 
+		<!-- Institution -->
+		<fieldset>
+			<legend><strong>Institutions</strong></legend>
+			<?php foreach ($institutions as $index => $institution) : ?>
+				<label style="display:block;">
+				<input
+					type="checkbox"
+					name="tmv_institutions[]"
+					value="<?php echo esc_attr($institution->term_id); ?>"
+					<?php echo $index === 0 ? 'required' : ''; ?>
+				>
+				<?php echo esc_html($institution->name); ?>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
+
+		<!-- Format -->
 		<p>
-			<label for="tmv_format"><strong>Formats</strong></label><br>
+			<label for="tmv_format"><strong>Format</strong></label><br>
 			<select
 				id="tmv_format"
 				name="tmv_format"
 				required
-				style="width:100%;"
 			>
-				<option value="">Select format</option>
-
-				<?php foreach ($formats as $format) : ?>
-					<option value="<?php echo esc_attr($format->term_id); ?>">
-						<?php echo esc_html($format->name); ?>
-					</option>
-				<?php endforeach; ?>
+			<option value="" selected disabled>Select format</option>
+			<?php foreach ($formats as $format) : ?>
+				<option value="<?php echo esc_attr($format->term_id); ?>">
+				<?php echo esc_html($format->name); ?>
+				</option>
+			<?php endforeach; ?>
 			</select>
 		</p>
-
+		
+		<!-- Description -->
 		<p>
-			<label for="tmv_institution"><strong>Institution</strong></label><br>
-			<select
-				id="tmv_institution"
-				name="tmv_institution"
-				required
-				style="width:100%;"
+			<label for="tmv_description"><strong>Description</strong></label><br>
+			<input
+				type="text"
+				id="tmv_description"
+				name="tmv_description"
+				maxlength="5000"
 			>
-				<option value="">Select institution</option>
-
-				<?php foreach ($institutions as $institution) : ?>
-					<option value="<?php echo esc_attr($institution->term_id); ?>">
-						<?php echo esc_html($institution->name); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
 		</p>
-		  
+
+		<!-- Date and time -->
+		<div style="display:flex; gap:20px; align-items:flex-start;">
+			<p style="flex:1; margin:0;">
+				<label for="tmv_datetime_start"><strong>Start date and time</strong></label><br>
+				<input
+					type="datetime-local"
+					id="tmv_datetime_start"
+					name="tmv_datetime_start"
+					required
+				>
+			</p>
+			<p style="flex:1; margin:0;">
+				<label for="tmv_datetime_end"><strong>End date and time</strong></label><br>
+				<input
+					type="datetime-local"
+					id="tmv_datetime_end"
+					name="tmv_datetime_end"
+					required
+				>
+			</p>
+		</div>
+
+		<!-- Modality -->
 		<p>
 			<label for="tmv_modality"><strong>Modality</strong></label><br>
 			<select
 				id="tmv_modality"
 				name="tmv_modality"
 				required
-				style="width:100%;"
 			>
 				<option value="">Select modality</option>
-
 				<?php foreach ($modalities as $modality) : ?>
 					<option value="<?php echo esc_attr($modality->term_id); ?>">
-						<?php echo esc_html($modality->name); ?>
+					<?php echo esc_html($modality->name); ?>
 					</option>
 				<?php endforeach; ?>
 			</select>
 		</p>
 
-		<fieldset style="margin-bottom:1.5em;">
+		<!-- Venue fields -->
+		<div id="tmv_venue_fields">
+			<!-- Venue name -->
+			<div style="margin-bottom:10px;">
+				<label for="tmv_venue_name"><strong>Venue name</strong></label><br>
+				<input
+					type="text"
+					id="tmv_venue_name"
+					name="tmv_venue_name"
+				>
+			</div>
+			<!-- Venue building and room -->
+			<div style="display:flex; gap:20px; margin-bottom:10px;">
+				<div style="flex:1;">
+					<label for="tmv_venue_building"><strong>Building</strong></label><br>
+					<input
+						type="text"
+						id="tmv_venue_building"
+						name="tmv_venue_building"
+					>
+				</div>
+				<div style="flex:1;">
+					<label for="tmv_venue_room"><strong>Room</strong></label><br>
+					<input
+						type="text"
+						id="tmv_venue_room"
+						name="tmv_venue_room"
+					>
+				</div>
+			</div>
+			<!-- Venue address and URL -->
+			<div style="display:flex; gap:20px;">
+				<div style="flex:1;">
+					<label for="tmv_venue_address"><strong>Address</strong></label><br>
+					<input
+						type="text"
+						id="tmv_venue_address"
+						name="tmv_venue_address"
+					>
+				</div>
+				<div style="flex:1;">
+					<label for="tmv_venue_url"><strong>Google Maps URL</strong></label><br>
+					<input
+						type="url"
+						id="tmv_venue_url"
+						name="tmv_venue_url"
+						placeholder="https://example.org"
+					>
+				</div>
+			</div>
+		</div>
+
+		<!-- Online fields -->
+		<div id="tmv_online_fields">
+			<!-- Venue building and room -->
+			<div style="display:flex; gap:20px; margin-bottom:10px;">
+				<div style="flex:1;">
+					<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
+					<input
+						type="text"
+						id="tmv_online_platform"
+						name="tmv_online_platform"
+					>
+				</div>
+				<div style="flex:1;">
+					<label for="tmv_online_url"><strong>Videoconference URL</strong></label><br>
+					<input
+						type="url"
+						id="tmv_online_url"
+						name="tmv_online_url"
+					>
+				</div>
+			</div>
+			<!-- Online notes -->
+			<div style="margin-bottom:10px;">
+				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
+				<input
+					type="textarea"
+					id="tmv_online_notes"
+					name="tmv_online_notes"
+				>
+			</div>
+		</div>
+			
+		<!-- Topics -->
+		<fieldset id="tmv_topics_fieldset">
 			<legend><strong>Topics</strong></legend>
 
-			<?php foreach ($topics as $topic) : ?>
-				<label style="display:block; margin-bottom:0.5em;">
-					<input
-						type="checkbox"
-						name="tmv_topics[]"
-						value="<?php echo esc_attr($topic->term_id); ?>"
-					>
-					<?php echo esc_html($topic->name); ?>
+			<?php
+			$parent_topics = get_terms([
+				'taxonomy'   => 'topic',
+				'hide_empty' => false,
+				'parent'     => 0,
+			]);
+			?>
+
+			<?php if (!is_wp_error($parent_topics) && !empty($parent_topics)) : ?>
+				<?php foreach ($parent_topics as $parent_topic) : ?>
+					<?php
+					$child_topics = get_terms([
+						'taxonomy'   => 'topic',
+						'hide_empty' => false,
+						'parent'     => $parent_topic->term_id,
+					]);
+					?>
+
+					<div class="tmv-topic-row" style="display:flex; align-items:flex-start; gap:16px; margin-bottom:14px; flex-wrap:wrap;">
+						<div class="tmv-topic-parent" style="min-width:220px;">
+							<label style="display:block;">
+								<input
+									type="checkbox"
+									class="tmv-parent-topic-checkbox"
+									name="tmv_parent_topics[]"
+									value="<?php echo esc_attr($parent_topic->term_id); ?>"
+									data-child-target="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>"
+								>
+								<?php echo esc_html($parent_topic->name); ?>
+							</label>
+						</div>
+
+						<div
+							id="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>"
+							class="tmv-child-topics"
+							style="display:none; flex:1; gap:8px; flex-wrap:wrap;"
+						>
+				
+						<?php if (!is_wp_error($child_topics) && !empty($child_topics)) : ?>
+							<?php foreach ($child_topics as $child_topic) : ?>
+								<input
+									type="checkbox"
+									id="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>"
+									name="tmv_topics[]"
+									value="<?php echo esc_attr($child_topic->term_id); ?>"
+									class="tmv-child-topic-input"
+									style="display:none;"
+								>
+								<label
+									for="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>"
+									class="tmv-child-topic-button"
+									style="
+										display:inline-block;
+										padding:6px 12px;
+										border:1px solid #ccc;
+										border-radius:999px;
+										cursor:pointer;
+										background:#f5f5f5;
+										transition:all 0.2s ease;
+										margin-right:8px;
+										margin-bottom:8px;
+									"
+								>
+								<?php echo esc_html($child_topic->name); ?>
+								</label>
+							<?php endforeach; ?>
+						<?php endif; ?>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</fieldset>
+		<style>
+			.tmv-child-topic-input:checked + .tmv-child-topic-button {
+				background: #1e73be;
+				color: #fff;
+				border-color: #1e73be;
+			}
+		</style>
+
+		<!-- Contact email -->
+		<p>
+			<label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
+			<input
+				type="email"
+				id="tmv_contact_email"
+				name="tmv_contact_email"
+				maxlength="320"
+				placeholder="name@example.com"
+			>
+		</p>
+
+		<!-- Language -->
+		<fieldset>
+			<legend><strong>Language</strong></legend>
+			<?php foreach ($languages as $language) : ?>
+				<label style="display:block;">
+				<input
+					type="radio"
+					name="tmv_language"
+					value="<?php echo esc_attr($language->term_id); ?>"
+				>
+				<?php echo esc_html($language->name); ?>
 				</label>
 			<?php endforeach; ?>
 		</fieldset>
 
-		<p>
-			<label for="tmv_date_start"><strong>Start date (UTC)</strong></label><br>
-			<input
-				type="datetime-local"
-				id="tmv_date_start"
-				name="tmv_date_start"
-				required
-				style="width:100%;"
-			>
-		</p>
-		  
-		<p>
-			<label for="tmv_date_end"><strong>End date (UTC)</strong></label><br>
-			<input
-				type="datetime-local"
-				id="tmv_date_end"
-				name="tmv_date_end"
-				required
-				style="width:100%;"
-			>
-		</p>
-
-		<p>
-			<label for="tmv_url"><strong>URL</strong></label><br>
-			<input
-				type="url"
-				id="tmv_url"
-				name="tmv_url"
-				placeholder="https://example.org/event-page"
-				style="width:100%;"
-			>
-		</p>
-
+		<!-- Submit button -->
 		<p>
 			<input type="submit" value="Submit Event">
 		</p>
 	</form>
 </div>
+
+
+<script>
+// Enforce start date < end date
+document.addEventListener('DOMContentLoaded', function () {
+	const startInput = document.getElementById('tmv_datetime_start');
+	const endInput = document.getElementById('tmv_datetime_end');
+
+	startInput.addEventListener('change', function () {
+		endInput.min = startInput.value;
+
+		if (endInput.value && endInput.value < startInput.value) {
+			endInput.value = startInput.value;
+		}
+	});
+});
+
+// Display venue / online blocks for correct modalities
+document.addEventListener('DOMContentLoaded', function () {
+	const modalityField = document.getElementById('tmv_modality');
+	const venueFields = document.getElementById('tmv_venue_fields');
+	const onlineFields = document.getElementById('tmv_online_fields');
+	const venueName = document.getElementById('tmv_venue_name');
+	
+
+	function toggleVenueFields() {
+		const selectedValue = modalityField.value;
+
+		if (selectedValue === 'in-person') {
+			venueFields.style.display = 'block';
+			onlineFields.style.display = 'none';
+			venueName.required = true;
+		} else if (selectedValue === 'online') {
+			venueFields.style.display = 'none';
+			onlineFields.style.display = 'block';
+			venueName.required = false;
+		} else {
+			venueFields.style.display = 'block';
+			onlineFields.style.display = 'block';
+			venueName.required = true;
+		}
+	}
+	
+	modalityField.addEventListener('change', toggleVenueFields);
+	
+	toggleVenueFields();
+});
+
