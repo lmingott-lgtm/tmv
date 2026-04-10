@@ -271,17 +271,6 @@
 								<label
 									for="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>"
 									class="tmv-child-topic-button"
-									style="
-										display:inline-block;
-										padding:6px 12px;
-										border:1px solid #ccc;
-										border-radius:999px;
-										cursor:pointer;
-										background:#f5f5f5;
-										transition:all 0.2s ease;
-										margin-bottom:4px;
-										margin-right:8px;
-									"
 								>
 								<?php echo esc_html($child_topic->name); ?>
 								</label>
