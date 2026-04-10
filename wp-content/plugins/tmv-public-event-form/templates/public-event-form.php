@@ -36,7 +36,7 @@
 		<div style="display:flex; gap:20px; margin-bottom:10px; align-items:flex-start;">
 			<div style="flex:1;">
 				<fieldset style="margin:0; width:100%;">
-					<legend><strong>Institutions</strong></legend>
+					<legend style="margin:0;><strong>Institutions</strong> <i>(mandatory)</i></legend>
 					<?php foreach ($institutions as $index => $institution) : ?>
 						<label style="display:block;">
 							<input
