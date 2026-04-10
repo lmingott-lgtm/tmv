@@ -72,6 +72,7 @@
 		
 		<!-- Description -->
 		<p>
+			<label for="tmv_description"><strong>Description</strong></label><br>
 			<textarea
 				id="tmv_description"
 				name="tmv_description"
@@ -83,22 +84,24 @@
 
 		<!-- Date and time -->
 		<div style="display:flex; gap:20px; align-items:flex-start;">
-			<p style="flex:1; margin:0;">
+			<p style="flex:1;">
 				<label for="tmv_datetime_start"><strong>Start date and time</strong></label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_start"
 					name="tmv_datetime_start"
 					required
+					style="width: 100%;"
 				>
 			</p>
-			<p style="flex:1; margin:0;">
+			<p style="flex:1;">
 				<label for="tmv_datetime_end"><strong>End date and time</strong></label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_end"
 					name="tmv_datetime_end"
 					required
+					style="width: 100%;"
 				>
 			</p>
 		</div>
