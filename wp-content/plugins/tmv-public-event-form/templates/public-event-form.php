@@ -57,7 +57,6 @@
 						id="tmv_format"
 						name="tmv_format"
 						required
-						style="width:100%; box-sizing:border-box;"
 					>
 						<option value="" selected disabled>Select format</option>
 						<?php foreach ($formats as $format) : ?>
