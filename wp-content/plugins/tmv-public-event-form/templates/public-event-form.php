@@ -238,7 +238,7 @@
 					]);
 					?>
 
-					<div class="tmv-topic-row" style="display:flex; align-items:flex-start; flex-wrap:wrap;">
+					<div class="tmv-topic-row" style="display:grid;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
 							<label style="display:block; margin-right:20px;">
 								<input
