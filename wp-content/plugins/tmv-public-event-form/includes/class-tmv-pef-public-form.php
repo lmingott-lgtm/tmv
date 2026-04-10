@@ -31,6 +31,11 @@ final class TMV_PEF_Public_Form {
 			'taxonomy'   => TMV_PEF_Post_Types::TAX_INSTITUTION,
 			'hide_empty' => false,
 		]);
+
+		$languages = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_LANGUAGE,
+			'hide_empty' => false,
+		]);
 		
 		$modalities = get_terms([
 			'taxonomy'   => TMV_PEF_Post_Types::TAX_MODALITY,
