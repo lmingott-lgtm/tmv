@@ -103,21 +103,19 @@
 		</div>
 
 		<!-- Modality -->
-		<p>
-			<label for="tmv_modality"><strong>Modality</strong></label><br>
-			<select
-				id="tmv_modality"
-				name="tmv_modality"
-				required
-			>
-				<option value="">Select modality</option>
-				<?php foreach ($modalities as $modality) : ?>
-					<option value="<?php echo esc_attr($modality->term_id); ?>">
-					<?php echo esc_html($modality->name); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-		</p>
+		<fieldset>
+			<legend><strong>Modality</strong></legend>
+			<?php foreach ($modalities as $modality) : ?>
+				<label style="display:block;">
+				<input
+					type="radio"
+					name="tmv_modality"
+					value="<?php echo esc_attr($modality->term_id); ?>"
+				>
+				<?php echo esc_html($modality->name); ?>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
 
 		<!-- Venue fields -->
 		<div id="tmv_venue_fields">
