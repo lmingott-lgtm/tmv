@@ -21,7 +21,7 @@
 
 		<!-- Title -->
 		<p>
-			<label for="tmv_title"><strong>Title</strong></label><br>
+			<label for="tmv_title"><strong>Title</strong> <i>(mandatory)</i></label><br>
 			<input
 				type="text"
 				id="tmv_title"
