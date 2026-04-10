@@ -20,7 +20,7 @@
 		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
 
 		<!-- Title -->
-		<p>
+		<p style="margin-bottom:20px;">
 			<label for="tmv_title"><strong>Title</strong> <i>(mandatory)</i></label><br>
 			<input
 				type="text"
@@ -33,7 +33,7 @@
 		</p>
 
 		<!-- Institution and format -->
-		<div style="display:flex; gap:20px; margin-bottom:10px; align-items:flex-start;">
+		<div style="display:flex; gap:20px; align-items:flex-start; margin-bottom:20px;">
 			<div style="flex:1;">
 				<fieldset style="width:100%;">
 					<legend style="margin:0;"><strong>Institutions</strong> <i>(mandatory)</i></legend>
@@ -71,7 +71,7 @@
 		</div>
 		
 		<!-- Description -->
-		<p>
+		<p style="margin-bottom:20px;">
 			<label for="tmv_description"><strong>Description</strong></label><br>
 			<textarea
 				id="tmv_description"
@@ -83,7 +83,7 @@
 		</p>
 
 		<!-- Date and time -->
-		<div style="display:flex; gap:20px; align-items:flex-start;">
+		<div style="display:flex; gap:20px; align-items:flex-start; margin-bottom:20px;">
 			<p style="flex:1;">
 				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
 				<input
@@ -125,7 +125,7 @@
 		<!-- Venue fields -->
 		<div id="tmv_venue_fields">
 			<!-- Venue name -->
-			<div style="margin-bottom:10px;">
+			<div style="margin-bottom:20px;">
 				<label for="tmv_venue_name"><strong>Venue name</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="text"
@@ -135,7 +135,7 @@
 				>
 			</div>
 			<!-- Venue building and room -->
-			<div style="display:flex; gap:20px; margin-bottom:10px;">
+			<div style="display:flex; gap:20px; margin-bottom:20px;">
 				<div style="flex:1;">
 					<label for="tmv_venue_building"><strong>Building</strong></label><br>
 					<input
@@ -182,7 +182,7 @@
 		<!-- Online fields -->
 		<div id="tmv_online_fields">
 			<!-- Venue building and room -->
-			<div style="display:flex; gap:20px; margin-bottom:10px;">
+			<div style="display:flex; gap:20px; margin-bottom:20px;">
 				<div style="flex:1;">
 					<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
 					<input
@@ -217,8 +217,8 @@
 		</div>
 			
 		<!-- Topics -->
-		<fieldset id="tmv_topics_fieldset">
-			<legend><strong>Topics</strong></legend>
+		<fieldset id="tmv_topics_fieldset" style="margin-bottom:40px;">
+			<legend style="margin:0;"><strong>Topics</strong></legend>
 
 			<?php
 			$parent_topics = get_terms([
@@ -238,7 +238,7 @@
 					]);
 					?>
 
-					<div class="tmv-topic-row" style="display:flex; align-items:flex-start; gap:16px; margin-bottom:14px; flex-wrap:wrap;">
+					<div class="tmv-topic-row" style="display:flex; align-items:flex-start; flex-wrap:wrap;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
 							<label style="display:block;">
 								<input
@@ -301,7 +301,7 @@
 		</style>
 
 		<!-- Contact email -->
-		<p>
+		<p style="margin-bottom:20px;">
 			<label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
 			<input
 				type="email"
