@@ -309,14 +309,15 @@
 				name="tmv_contact_email"
 				maxlength="320"
 				placeholder="name@example.com"
+				style="width: 100%";
 			>
 		</p>
 
 		<!-- Language -->
 		<fieldset>
-			<legend><strong>Language</strong></legend>
+			<legend style="margin:0;"><strong>Language</strong></legend>
 			<?php foreach ($languages as $language) : ?>
-				<label style="display:block;">
+				<label style="display:block; margin-bottom:40px;">
 				<input
 					type="radio"
 					name="tmv_language"
