@@ -155,7 +155,7 @@
 				</div>
 			</div>
 			<!-- Venue address and URL -->
-			<div style="display:flex; gap:20px; margin-bottom:20px;">
+			<div style="display:flex; gap:20px; margin-bottom:40px;">
 				<div style="flex:1;">
 					<label for="tmv_venue_address"><strong>Address</strong></label><br>
 					<input
@@ -188,6 +188,7 @@
 						type="text"
 						id="tmv_online_platform"
 						name="tmv_online_platform"
+						style="width: 100%;"
 					>
 				</div>
 				<div style="flex:1;">
@@ -196,17 +197,21 @@
 						type="url"
 						id="tmv_online_url"
 						name="tmv_online_url"
+						placeholder="https://example.org"
+						style="width: 100%;"
 					>
 				</div>
 			</div>
 			<!-- Online notes -->
-			<div style="margin-bottom:10px;">
+			<div style="margin-bottom:40px;">
 				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
-				<input
-					type="textarea"
+				<textarea
 					id="tmv_online_notes"
 					name="tmv_online_notes"
-				>
+					rows="6"
+					maxlength="3000"
+					style="width:100%; box-sizing:border-box;"
+				></textarea>
 			</div>
 		</div>
 			
