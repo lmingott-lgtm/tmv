@@ -78,6 +78,8 @@
 				id="tmv_description"
 				name="tmv_description"
 				maxlength="5000"
+				rows="8";
+				style="width: 100%; box-sizing:border-box;"
 			>
 		</p>
 
