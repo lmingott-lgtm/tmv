@@ -108,7 +108,7 @@
 
 		<!-- Modality -->
 		<fieldset>
-			<legend><strong>Modality</strong></legend>
+			<legend style="margin:0;"><strong>Modality</strong></legend>
 			<?php foreach ($modalities as $modality) : ?>
 				<label style="display:block;">
 				<input
