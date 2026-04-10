@@ -240,7 +240,7 @@
 
 					<div class="tmv-topic-row" style="display:flex; align-items:flex-start; flex-wrap:wrap;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
-							<label style="display:block;">
+							<label style="display:block; margin-right:20px;">
 								<input
 									type="checkbox"
 									class="tmv-parent-topic-checkbox"
@@ -280,7 +280,7 @@
 										background:#f5f5f5;
 										transition:all 0.2s ease;
 										margin-bottom:4px;
-										margin-left:20px;
+										margin-right:8px;
 									"
 								>
 								<?php echo esc_html($child_topic->name); ?>
