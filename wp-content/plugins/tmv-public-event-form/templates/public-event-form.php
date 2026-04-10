@@ -33,7 +33,7 @@
 		</p>
 
 		<!-- Institution and format -->
-		<div style="display:flex; gap:20px; align-items:flex-start; margin-bottom:20px;">
+		<div style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
 				<fieldset style="width:100%;">
 					<legend style="margin:0;"><strong>Institutions</strong> <i>(mandatory)</i></legend>
@@ -83,7 +83,7 @@
 		</p>
 
 		<!-- Date and time -->
-		<div style="display:flex; gap:20px; align-items:flex-start; margin-bottom:20px;">
+		<div style="display:flex; gap:20px; margin-bottom:20px;">
 			<p style="flex:1;">
 				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
 				<input
