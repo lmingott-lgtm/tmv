@@ -393,3 +393,35 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<script>
+// Display child topics when the corresponding parent topic is checked
+document.addEventListener('DOMContentLoaded', function () {
+	const parentCheckboxes = document.querySelectorAll('.tmv-parent-topic-checkbox');
+
+	parentCheckboxes.forEach(function (checkbox) {
+		function toggleChildTopics() {
+			const targetId = checkbox.getAttribute('data-child-target');
+			const childContainer = document.getElementById(targetId);
+
+			if (!childContainer) {
+				return;
+			}
+
+			if (checkbox.checked) {
+				childContainer.style.display = 'flex';
+			} else {
+				childContainer.style.display = 'none';
+
+				const childInputs = childContainer.querySelectorAll('.tmv-child-topic-input');
+				childInputs.forEach(function (input) {
+					input.checked = false;
+				});
+			}
+		}
+
+		checkbox.addEventListener('change', toggleChildTopics);
+		toggleChildTopics();
+	});
+});
+</script>
+
