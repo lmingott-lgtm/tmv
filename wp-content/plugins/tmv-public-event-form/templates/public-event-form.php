@@ -279,8 +279,8 @@
 										cursor:pointer;
 										background:#f5f5f5;
 										transition:all 0.2s ease;
-										margin-right:8px;
-										margin-bottom:8px;
+										margin-bottom:4px;
+										margin-left:20px;
 									"
 								>
 								<?php echo esc_html($child_topic->name); ?>
