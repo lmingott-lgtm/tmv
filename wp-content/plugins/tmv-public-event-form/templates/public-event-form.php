@@ -31,38 +31,38 @@
 			>
 		</p>
 
-		<!-- Institution -->
-		<fieldset>
-			<legend><strong>Institutions</strong></legend>
-			<?php foreach ($institutions as $index => $institution) : ?>
-				<label style="display:block;">
-				<input
-					type="checkbox"
-					name="tmv_institutions[]"
-					value="<?php echo esc_attr($institution->term_id); ?>"
-					<?php echo $index === 0 ? 'required' : ''; ?>
+		<!-- Institution and format -->
+		<div style="display:flex; gap:20px; align-items:flex-start;">
+			
+			<fieldset style="flex:1; margin:0;">
+				<legend><strong>Institutions</strong></legend>
+				<?php foreach ($institutions as $index => $institution) : ?>
+					<label style="display:block;">
+						<input
+							type="checkbox"
+							name="tmv_institutions[]"
+							value="<?php echo esc_attr($institution->term_id); ?>"
+							<?php echo $index === 0 ? 'required' : ''; ?>
+						>
+						<?php echo esc_html($institution->name); ?>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
+			<p style="flex:1; margin:0;">
+				<label for="tmv_format"><strong>Format</strong></label><br>
+				<select
+					id="tmv_format"
+					name="tmv_format"
+					required
 				>
-				<?php echo esc_html($institution->name); ?>
-				</label>
-			<?php endforeach; ?>
-		</fieldset>
-
-		<!-- Format -->
-		<p>
-			<label for="tmv_format"><strong>Format</strong></label><br>
-			<select
-				id="tmv_format"
-				name="tmv_format"
-				required
-			>
-			<option value="" selected disabled>Select format</option>
-			<?php foreach ($formats as $format) : ?>
-				<option value="<?php echo esc_attr($format->term_id); ?>">
-				<?php echo esc_html($format->name); ?>
-				</option>
-			<?php endforeach; ?>
-			</select>
-		</p>
+				<option value="" selected disabled>Select format</option>
+				<?php foreach ($formats as $format) : ?>
+					<option value="<?php echo esc_attr($format->term_id); ?>">
+						<?php echo esc_html($format->name); ?>
+					</option>
+				<?php endforeach; ?>
+				</select>
+			</p>
 		
 		<!-- Description -->
 		<p>
