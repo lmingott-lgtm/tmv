@@ -12,7 +12,7 @@ final class TMV_PEF_Post_Types {
 	const TAX_MODALITY = 'modality';
 	const TAX_TOPIC = 'topic';
 	const META_CONTACT_EMAIL = 'contact_email';
-	const META_DATETIME_START = 'datetime_start_utc';
+	const META_DATETIME_START = 'datetime_start';
 	const META_DATETIME_END = 'datetime_end';
 	const META_ONLINE_PLATFORM = 'online_platform';
 	const META_ONLINE_URL = 'online_url';
@@ -141,6 +141,7 @@ final class TMV_PEF_Post_Types {
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
 			'hierarchical'      => true,
+			'meta_box_cb' => false,
 		]);
 	}
 
@@ -169,7 +170,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::ONLINE_PLATFORM, [
+		register_post_meta(self::CPT, self::META_ONLINE_PLATFORM, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -177,7 +178,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::ONLINE_URL, [
+		register_post_meta(self::CPT, self::META_ONLINE_URL, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -185,7 +186,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::ONLINE_NOTES, [
+		register_post_meta(self::CPT, self::META_ONLINE_NOTES, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -193,7 +194,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::ORGANIZERS, [
+		register_post_meta(self::CPT, self::META_ORGANIZERS, [
 			'type'              => 'array',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -201,7 +202,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::SPEAKERS, [
+		register_post_meta(self::CPT, self::META_SPEAKERS, [
 			'type'              => 'array',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -209,7 +210,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::VENUE_NAME, [
+		register_post_meta(self::CPT, self::META_VENUE_NAME, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -217,7 +218,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::VENUE_BUILDING, [
+		register_post_meta(self::CPT, self::META_VENUE_BUILDING, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -225,7 +226,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::VENUE_ROOM, [
+		register_post_meta(self::CPT, self::META_VENUE_ROOM, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -233,7 +234,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::VENUE_ADDRESS, [
+		register_post_meta(self::CPT, self::META_VENUE_ADDRESS, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -241,7 +242,7 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 
-		register_post_meta(self::CPT, self::VENUE_URL, [
+		register_post_meta(self::CPT, self::META_VENUE_URL, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -260,7 +261,7 @@ final class TMV_PEF_Post_Types {
 
 	public static function ensure_default_terms(): void {
 		$formats = ['Colloquium', 'Conference', 'Course', 'Lecture', 'Masterclass', 'Outreach Event', 'Public Lecture', 'School', 'Seminar', 'Symposium', 'Tutorial', 'Workshop'];
-		$institutions = ['SISSA', 'ICTP', 'UNiversity of Trieste'];
+		$institutions = ['SISSA', 'ICTP', 'University of Trieste'];
 		$languages = ['English', 'Italian'];
 		$modalities = ['in-person', 'hybrid', 'online'];		
 		$topics = [
@@ -372,6 +373,29 @@ final class TMV_PEF_Post_Types {
 		}
 	}
 
+	private static function ensure_term(string $taxonomy, string $name, int $parent = 0): int {
+		$existing = get_terms([
+			'taxonomy'   => $taxonomy,
+			'hide_empty' => false,
+			'name'       => $name,
+			'parent'     => $parent,
+		]);
+
+		if (!is_wp_error($existing) && !empty($existing)) {
+			return (int) $existing[0]->term_id;
+		}
+
+		$inserted = wp_insert_term($name, $taxonomy, [
+			'parent' => $parent,
+		]);
+
+		if (is_wp_error($inserted)) {
+			return 0;
+		}
+
+		return (int) $inserted['term_id'];
+	}
+
 	public static function sanitize_datetime_utc($value): string {
 		$value = is_string($value) ? trim($value) : '';
 		if ($value === '') {
@@ -402,7 +426,7 @@ final class TMV_PEF_Post_Types {
 		}
 	}
 
-	function sanitize_people_group($people) {
+	public static function sanitize_people_group($people) {
     	if (!is_array($people)) {
         	return [];
     	}
