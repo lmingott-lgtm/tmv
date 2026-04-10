@@ -107,7 +107,7 @@
 		</div>
 
 		<!-- Modality -->
-		<fieldset>
+		<fieldset style="margin-bottom:20px;">
 			<legend style="margin:0;"><strong>Modality</strong></legend>
 			<?php foreach ($modalities as $modality) : ?>
 				<label style="display:block;">
@@ -130,6 +130,7 @@
 					type="text"
 					id="tmv_venue_name"
 					name="tmv_venue_name"
+					style="width: 100%;"
 				>
 			</div>
 			<!-- Venue building and room -->
@@ -140,6 +141,7 @@
 						type="text"
 						id="tmv_venue_building"
 						name="tmv_venue_building"
+						style="width: 100%;"
 					>
 				</div>
 				<div style="flex:1;">
@@ -148,17 +150,19 @@
 						type="text"
 						id="tmv_venue_room"
 						name="tmv_venue_room"
+						style="width: 100%;"
 					>
 				</div>
 			</div>
 			<!-- Venue address and URL -->
-			<div style="display:flex; gap:20px;">
+			<div style="display:flex; gap:20px; margin-bottom:20px;">
 				<div style="flex:1;">
 					<label for="tmv_venue_address"><strong>Address</strong></label><br>
 					<input
 						type="text"
 						id="tmv_venue_address"
 						name="tmv_venue_address"
+						style="width: 100%;"
 					>
 				</div>
 				<div style="flex:1;">
@@ -168,6 +172,7 @@
 						id="tmv_venue_url"
 						name="tmv_venue_url"
 						placeholder="https://example.org"
+						style="width: 100%;"
 					>
 				</div>
 			</div>
