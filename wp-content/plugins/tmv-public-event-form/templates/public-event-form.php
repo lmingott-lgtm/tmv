@@ -38,7 +38,7 @@
 				<fieldset style="width:100%;">
 					<legend style="margin:0;"><strong>Institutions</strong> <i>(mandatory)</i></legend>
 					<?php foreach ($institutions as $index => $institution) : ?>
-						<label class="radio-check-option" style="display:block;">
+						<label style="display:block;">
 							<input
 								type="checkbox"
 								name="tmv_institutions[]"
@@ -110,7 +110,7 @@
 		<fieldset style="margin-bottom:20px;">
 			<legend style="margin:0;"><strong>Modality</strong> <i>(mandatory)</i></legend>
 			<?php foreach ($modalities as $modality) : ?>
-				<label class="radio-check-option" style="display:block;">
+				<label style="display:block;">
 				<input
 					type="radio"
 					name="tmv_modality"
@@ -240,7 +240,7 @@
 
 					<div class="tmv-topic-row" style="display:grid;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
-							<label class="radio-check-option" style="display:block;">
+							<label style="display:block;">
 								<input
 									type="checkbox"
 									class="tmv-parent-topic-checkbox"
@@ -310,7 +310,7 @@
 		<fieldset style="margin-bottom:40px;">
 			<legend style="margin:0;"><strong>Language</strong></legend>
 			<?php foreach ($languages as $language) : ?>
-				<label class="radio-check-option" style="display:block;">
+				<label style="display:block;">
 				<input
 					type="radio"
 					name="tmv_language"
