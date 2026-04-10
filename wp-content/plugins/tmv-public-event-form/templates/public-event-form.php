@@ -74,7 +74,7 @@
 		<p>
 			<label for="tmv_description"><strong>Description</strong></label><br>
 			<input
-				type="text"
+				type="textarea"
 				id="tmv_description"
 				name="tmv_description"
 				maxlength="5000"
