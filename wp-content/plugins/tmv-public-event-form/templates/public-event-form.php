@@ -114,7 +114,7 @@
 				<input
 					type="radio"
 					name="tmv_modality"
-					value="<?php echo esc_attr($modality->term_id); ?>"
+					value="<?php echo esc_attr($modality->slug); ?>"
 				>
 				<?php echo esc_html($modality->name); ?>
 				</label>
@@ -355,9 +355,12 @@ document.addEventListener('DOMContentLoaded', function () {
 	const venueFields = document.getElementById('tmv_venue_fields');
 	const onlineFields = document.getElementById('tmv_online_fields');
 	const venueName = document.getElementById('tmv_venue_name');
-	
 
-	function toggleVenueFields() {
+	if (!modalityField || !venueFields || !onlineFields || !venueName) {
+		return;
+	}
+
+	function toggleModalityFields() {
 		const selectedValue = modalityField.value;
 
 		if (selectedValue === 'in-person') {
@@ -368,15 +371,18 @@ document.addEventListener('DOMContentLoaded', function () {
 			venueFields.style.display = 'none';
 			onlineFields.style.display = 'block';
 			venueName.required = false;
-		} else {
+		} else if (selectedValue === 'hybrid') {
 			venueFields.style.display = 'block';
 			onlineFields.style.display = 'block';
 			venueName.required = true;
+		} else {
+			venueFields.style.display = 'none';
+			onlineFields.style.display = 'none';
+			venueName.required = false;
 		}
 	}
-	
-	modalityField.addEventListener('change', toggleVenueFields);
-	
-	toggleVenueFields();
+
+	modalityField.addEventListener('change', toggleModalityFields);
+	toggleModalityFields();
 });
 
