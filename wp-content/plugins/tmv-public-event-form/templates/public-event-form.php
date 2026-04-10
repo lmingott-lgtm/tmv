@@ -52,8 +52,8 @@
 			</div>
 
 			<div style="flex:1;">
-				<p style="margin:0;">
-					<label for="tmv_format"><strong>Format</strong></label><br>
+				<p style="margin:0; width:100%;">
+					<label for="tmv_format"><strong>Format</strong> <i>(mandatory)</i></label><br>
 					<select
 						id="tmv_format"
 						name="tmv_format"
