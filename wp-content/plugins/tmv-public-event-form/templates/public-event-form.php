@@ -63,6 +63,7 @@
 				<?php endforeach; ?>
 				</select>
 			</p>
+		</div>
 		
 		<!-- Description -->
 		<p>
