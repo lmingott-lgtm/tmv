@@ -72,15 +72,13 @@
 		
 		<!-- Description -->
 		<p>
-			<label for="tmv_description"><strong>Description</strong></label><br>
-			<input
-				type="textarea"
+			<textarea
 				id="tmv_description"
 				name="tmv_description"
+				rows="8"
 				maxlength="5000"
-				rows="8";
-				style="width: 100%; box-sizing:border-box;"
-			>
+				style="width:100%; box-sizing:border-box;"
+			></textarea>
 		</p>
 
 		<!-- Date and time -->
