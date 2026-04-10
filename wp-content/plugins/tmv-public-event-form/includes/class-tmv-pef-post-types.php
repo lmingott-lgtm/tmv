@@ -8,10 +8,22 @@ final class TMV_PEF_Post_Types {
 	const CPT = 'event';
 	const TAX_FORMAT = 'format';
 	const TAX_INSTITUTION = 'institution';
+	const TAX_LANGUAGE = 'language';
 	const TAX_MODALITY = 'modality';
 	const TAX_TOPIC = 'topic';
-	const META_DATE_START = 'event_date_start_utc';
-	const META_DATE_END = 'event_date_end_utc';
+	const META_CONTACT_EMAIL = 'contact_email';
+	const META_DATETIME_START = 'datetime_start_utc';
+	const META_DATETIME_END = 'datetime_end';
+	const META_ONLINE_PLATFORM = 'online_platform';
+	const META_ONLINE_URL = 'online_url';
+	const META_ONLINE_NOTES = 'online_notes';
+	const META_ORGANIZERS = 'organizers';
+	const META_SPEAKERS = 'speakers';
+	const META_VENUE_NAME = 'venue_name';
+	const META_VENUE_BUILDING = 'venue_building';
+	const META_VENUE_ROOM = 'venue_room';
+	const META_VENUE_ADDRESS = 'venue_address';
+	const META_VENUE_URL = 'venue_url';
 	const META_URL  = 'event_url';
 
 	public static function register(): void {
@@ -44,7 +56,7 @@ final class TMV_PEF_Post_Types {
 			'public'            => true,
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
-			'hierarchical'      => true,
+			'hierarchical'      => false,
 			'meta_box_cb'       => false,
 		]);
 
@@ -65,10 +77,31 @@ final class TMV_PEF_Post_Types {
 			'public'            => true,
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
-			'hierarchical'      => true,
+			'hierarchical'      => false,
 			'meta_box_cb'       => false,
 		]);
 
+		register_taxonomy(self::TAX_LANGUAGE, [self::CPT], [
+			'labels' => [
+				'name'              => 'Languages',
+				'singular_name'     => 'Language',
+				'search_items'      => 'Search Languages',
+				'all_items'         => 'All Languages',
+				'parent_item'       => 'Parent Language',
+				'parent_item_colon' => 'Parent Language:',
+				'edit_item'         => 'Edit Language',
+				'update_item'       => 'Update Language',
+				'add_new_item'      => 'Add New Language',
+				'new_item_name'     => 'New Language Name',
+				'menu_name'         => 'Languages',
+			],
+			'public'            => true,
+			'show_in_rest'      => true,
+			'show_admin_column' => false,
+			'hierarchical'      => false,
+			'meta_box_cb'       => false,
+		]);
+		
 		register_taxonomy(self::TAX_MODALITY, [self::CPT], [
 			'labels' => [
 				'name'              => 'Modalities',
@@ -86,24 +119,41 @@ final class TMV_PEF_Post_Types {
 			'public'            => true,
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
-			'hierarchical'      => true,
+			'hierarchical'      => false,
 			'meta_box_cb'       => false,
 		]);
 
 		register_taxonomy(self::TAX_TOPIC, [self::CPT], [
 			'labels' => [
-				'name'          => 'Topics',
-				'singular_name' => 'Topic',
+				'name'          	=> 'Topics',
+				'singular_name' 	=> 'Topic',
+				'search_items'      => 'Search Topics',
+				'all_items'         => 'All Topics',
+				'parent_item'       => 'Parent Topic',
+				'parent_item_colon' => 'Parent Topic:',
+				'edit_item'         => 'Edit Topic',
+				'update_item'       => 'Update Topic',
+				'add_new_item'      => 'Add New Topic',
+				'new_item_name'     => 'New Topic Name',
+				'menu_name'         => 'Topics',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
-			'hierarchical'      => false,
+			'hierarchical'      => true,
 		]);
 	}
 
 	public static function register_meta(): void {
-		register_post_meta(self::CPT, self::META_DATE_START, [
+		register_post_meta(self::CPT, self::META_CONTACT_EMAIL, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_email',
+			'auth_callback'     => '__return_true',
+		]);
+		
+		register_post_meta(self::CPT, self::META_DATETIME_START, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
@@ -111,11 +161,91 @@ final class TMV_PEF_Post_Types {
 			'auth_callback'     => '__return_true',
 		]);
 		
-		register_post_meta(self::CPT, self::META_DATE_END, [
+		register_post_meta(self::CPT, self::META_DATETIME_END, [
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
 			'sanitize_callback' => [__CLASS__, 'sanitize_datetime_utc'],
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::ONLINE_PLATFORM, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::ONLINE_URL, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'esc_url_raw',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::ONLINE_NOTES, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_textarea_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::ORGANIZERS, [
+			'type'              => 'array',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => [__CLASS__, 'sanitize_people_group'],
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::SPEAKERS, [
+			'type'              => 'array',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => [__CLASS__, 'sanitize_people_group'],
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::VENUE_NAME, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::VENUE_BUILDING, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::VENUE_ROOM, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::VENUE_ADDRESS, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => '__return_true',
+		]);
+
+		register_post_meta(self::CPT, self::VENUE_URL, [
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'esc_url_raw',
 			'auth_callback'     => '__return_true',
 		]);
 
@@ -129,10 +259,81 @@ final class TMV_PEF_Post_Types {
 	}
 
 	public static function ensure_default_terms(): void {
-		$formats = ['conference', 'course', 'dissemination event', 'lecture', 'seminar', 'workshop'];
-		$institutions = ['SISSA', 'ICTP', 'UNITS'];
-		$modalities = ['in-person', 'hybrid', 'online'];
-		$topics = ['ALGEBRA', 'CALCULUS', 'GEOMETRY'];
+		$formats = ['Colloquium', 'Conference', 'Course', 'Lecture', 'Masterclass', 'Outreach Event', 'Public Lecture', 'School', 'Seminar', 'Symposium', 'Tutorial', 'Workshop'];
+		$institutions = ['SISSA', 'ICTP', 'UNiversity of Trieste'];
+		$languages = ['English', 'Italian'];
+		$modalities = ['in-person', 'hybrid', 'online'];		
+		$topics = [
+			'Algebra' => [
+				'Algebraic Geometry',
+				'Analytic Number Theory',
+				'Arithmetic Geometry',
+				'Category Theory',
+				'Commutative Algebra',
+				'Number Theory',
+				'Representation Theory',
+			],
+			'Geometry and Topology' => [
+				'Differential Geometry',
+				'Geometric Measure Theory',
+				'Geometric Topology',
+				'Holomorphic Dynamics',
+				'Low-Dimensional Topology',
+				'Noncommutative Geometry',
+				'Symplectic Geometry',
+				'Sub-Riemannian Geometry',
+			],
+			'Analysis' => [
+				'Calculus of Variations',
+				'Complex Analysis',
+				'Conservation Laws',
+				'Control Theory',
+				'Dynamical Systems',
+				'Ergodic Theory',
+				'Functional Analysis',
+				'Geometric Analysis',
+				'Harmonic Analysis',
+				'Partial Differential Equations',
+				'Nonlinear PDEs',
+			],
+			'Probability and Statistics' => [
+				'High-Dimensional Statistics',
+				'Probability Theory',
+				'Statistical Inference',
+				'Stochastic PDEs',
+			],
+			'Mathematical Physics' => [
+				'General Relativity',
+				'Hamiltonian Systems',
+				'Integrable Systems',
+				'Nonlinear Waves',
+				'Quantum Field Theory',
+				'Quantum Geometry',
+				'Random Matrices',
+				'Statistical Mechanics',
+				'String Theory',
+			],
+			'Numerical Analysis' => [
+				'Approximation Theory',
+				'Computational Mechanics',
+				'Multiscale Methods',
+				'Inverse Problems',
+				'Numerical Linear Algebra',
+				'Numerical Methods for PDEs',
+				'Uncertainty Quantification',
+			],
+			'Data Science and AI' => [
+				'Data Science',
+				'Scientific Machine Learning',
+				'Theory of Machine Learning',
+			],
+			'History, Education and Outreach' => [
+				'History of Mathematics',
+				'Mathematics Education',
+				'Philosophy of Mathematics',
+				'Public Engagement',
+			],
+		];
 
 		foreach ($formats as $term) {
 			if (!term_exists($term, self::TAX_FORMAT)) {
@@ -145,6 +346,12 @@ final class TMV_PEF_Post_Types {
 				wp_insert_term($term, self::TAX_INSTITUTION);
 			}
 		}
+
+		foreach ($languages as $term) {
+			if (!term_exists($term, self::TAX_LANGUAGE)) {
+				wp_insert_term($term, self::TAX_LANGUAGE);
+			}
+		}
 		
 		foreach ($modalities as $term) {
 			if (!term_exists($term, self::TAX_MODALITY)) {
@@ -152,9 +359,15 @@ final class TMV_PEF_Post_Types {
 			}
 		}
 
-		foreach ($topics as $term) {
-			if (!term_exists($term, self::TAX_TOPIC)) {
-				wp_insert_term($term, self::TAX_TOPIC);
+		foreach ($topics as $parent_name => $children) {
+			$parent_id = self::ensure_term(self::TAX_TOPIC, $parent_name);
+
+			if (!$parent_id) {
+				continue;
+			}
+
+			foreach ($children as $child_name) {
+				self::ensure_term(self::TAX_TOPIC, $child_name, $parent_id);
 			}
 		}
 	}
@@ -187,5 +400,42 @@ final class TMV_PEF_Post_Types {
 		} catch (Exception $e) {
 			return '';
 		}
+	}
+
+	function sanitize_people_group($people) {
+    	if (!is_array($people)) {
+        	return [];
+    	}
+
+    	$sanitized = [];
+
+    	foreach ($people as $person) {
+        	if (!is_array($person)) {
+            	continue;
+        	}
+
+        	$first_name = isset($person['first_name']) ? sanitize_text_field($person['first_name']) : '';
+			$last_name = isset($person['last_name']) ? sanitize_text_field($person['last_name']) : '';
+			$affiliation = isset($person['affiliation']) ? sanitize_text_field($person['affiliation']) : '';
+			$email = isset($person['email']) ? sanitize_email($person['email']) : '';
+
+        	if (
+            	$first_name === '' &&
+            	$last_name === '' &&
+            	$affiliation === '' &&
+            	$email === ''
+        	) {
+            	continue;
+        	}
+
+        	$sanitized[] = [
+            	'first_name' => $first_name,
+            	'last_name' => $last_name,
+            	'affiliation' => $affiliation,
+            	'email' => $email,
+        	];
+    	}
+
+    	return $sanitized;
 	}
 }
