@@ -85,7 +85,7 @@
 		<!-- Date and time -->
 		<div style="display:flex; gap:20px; align-items:flex-start;">
 			<p style="flex:1;">
-				<label for="tmv_datetime_start"><strong>Start date and time</strong></label><br>
+				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_start"
@@ -95,7 +95,7 @@
 				>
 			</p>
 			<p style="flex:1;">
-				<label for="tmv_datetime_end"><strong>End date and time</strong></label><br>
+				<label for="tmv_datetime_end"><strong>End date and time</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_end"
@@ -108,7 +108,7 @@
 
 		<!-- Modality -->
 		<fieldset style="margin-bottom:20px;">
-			<legend style="margin:0;"><strong>Modality</strong></legend>
+			<legend style="margin:0;"><strong>Modality</strong> <i>(mandatory)</i></legend>
 			<?php foreach ($modalities as $modality) : ?>
 				<label style="display:block;">
 				<input
@@ -126,7 +126,7 @@
 		<div id="tmv_venue_fields">
 			<!-- Venue name -->
 			<div style="margin-bottom:10px;">
-				<label for="tmv_venue_name"><strong>Venue name</strong></label><br>
+				<label for="tmv_venue_name"><strong>Venue name</strong> <i>(mandatory)</i></label><br>
 				<input
 					type="text"
 					id="tmv_venue_name"
@@ -314,10 +314,10 @@
 		</p>
 
 		<!-- Language -->
-		<fieldset>
+		<fieldset style="margin-bottom:40px;">
 			<legend style="margin:0;"><strong>Language</strong></legend>
 			<?php foreach ($languages as $language) : ?>
-				<label style="display:block; margin-bottom:40px;">
+				<label style="display:block;">
 				<input
 					type="radio"
 					name="tmv_language"
