@@ -292,13 +292,6 @@
 				<?php endforeach; ?>
 			<?php endif; ?>
 		</fieldset>
-		<style>
-			.tmv-child-topic-input:checked + .tmv-child-topic-button {
-				background: #1e73be;
-				color: #fff;
-				border-color: #1e73be;
-			}
-		</style>
 
 		<!-- Contact email -->
 		<p style="margin-bottom:20px;">
