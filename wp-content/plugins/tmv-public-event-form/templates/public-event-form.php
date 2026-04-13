@@ -255,7 +255,7 @@
 						<div
 							id="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>"
 							class="tmv-child-topics"
-							style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px;"
+							style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left: 20px;"
 						>
 				
 						<?php if (!is_wp_error($child_topics) && !empty($child_topics)) : ?>
