@@ -455,3 +455,47 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<script>
+// Display Organizer block when Add Organizer is clicked
+document.addEventListener('DOMContentLoaded', function () {
+	const container = document.getElementById('tmv-organizers-container');
+	const addButton = document.getElementById('tmv-add-organizer');
+	const template = document.getElementById('tmv-organizer-template');
+	const maxOrganizers = 5;
+
+	if (!container || !addButton || !template) {
+		return;
+	}
+
+	function updateAddButtonState() {
+		const count = container.querySelectorAll('.tmv-organizer-block').length;
+		addButton.disabled = count >= maxOrganizers;
+	}
+
+	function addOrganizerBlock() {
+		const count = container.querySelectorAll('.tmv-organizer-block').length;
+
+		if (count >= maxOrganizers) {
+			return;
+		}
+
+		const html = template.innerHTML.replace(/__INDEX__/g, count);
+		container.insertAdjacentHTML('beforeend', html);
+		updateAddButtonState();
+	}
+
+	addButton.addEventListener('click', addOrganizerBlock);
+
+	container.addEventListener('click', function (event) {
+		if (event.target.classList.contains('tmv-remove-organizer')) {
+			const block = event.target.closest('.tmv-organizer-block');
+			if (block) {
+				block.remove();
+				updateAddButtonState();
+			}
+		}
+	});
+
+	updateAddButtonState();
+});
+</script>
