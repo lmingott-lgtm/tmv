@@ -337,7 +337,7 @@
 				<div class="tmv-organizer-block">
 					<!-- Remove button -->
 					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
-						<button type="button" id="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+						<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
 					</div>
 					<!-- First and last name -->
 					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
