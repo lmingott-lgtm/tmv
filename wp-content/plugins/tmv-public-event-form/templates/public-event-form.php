@@ -21,7 +21,7 @@
 
 		<!-- Title -->
 		<p style="margin-bottom:20px;">
-			<label for="tmv_title"><strong>Title</strong> <i>(mandatory)</i></label><br>
+			<label for="tmv_title"><strong>Title*</strong></label><br>
 			<input
 				type="text"
 				id="tmv_title"
@@ -36,7 +36,7 @@
 		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
 				<fieldset style="width:100%;">
-					<legend style="margin:0;"><strong>Institutions</strong> <i>(mandatory)</i></legend>
+					<legend style="margin:0;"><strong>Institutions*</strong></legend>
 					<?php foreach ($institutions as $index => $institution) : ?>
 						<label style="display:block;">
 							<input
@@ -53,7 +53,7 @@
 
 			<div style="flex:1;">
 				<div style="margin:0;">
-					<label for="tmv_format"><strong>Format</strong> <i>(mandatory)</i></label><br>
+					<label for="tmv_format"><strong>Format</strong>*</label><br>
 					<select style="width:100%;"
 						id="tmv_format"
 						name="tmv_format"
@@ -85,7 +85,7 @@
 		<!-- Date and time -->
 		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
-				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
+				<label for="tmv_datetime_start"><strong>Start date and time</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_start"
@@ -95,7 +95,7 @@
 				>
 			</div>
 			<div style="flex:1;">
-				<label for="tmv_datetime_end"><strong>End date and time</strong> <i>(mandatory)</i></label><br>
+				<label for="tmv_datetime_end"><strong>End date and time</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_end"
@@ -108,7 +108,7 @@
 
 		<!-- Modality -->
 		<fieldset style="margin-bottom:20px;">
-			<legend style="margin:0;"><strong>Modality</strong> <i>(mandatory)</i></legend>
+			<legend style="margin:0;"><strong>Modality</strong>*</legend>
 			<?php foreach ($modalities as $modality) : ?>
 				<label style="display:block;">
 				<input
@@ -126,7 +126,7 @@
 		<div id="tmv_venue_fields">
 			<!-- Venue name -->
 			<div style="margin-bottom:20px;">
-				<label for="tmv_venue_name"><strong>Venue name</strong> <i>(mandatory)</i></label><br>
+				<label for="tmv_venue_name"><strong>Venue name</strong>*</label><br>
 				<input
 					type="text"
 					id="tmv_venue_name"
