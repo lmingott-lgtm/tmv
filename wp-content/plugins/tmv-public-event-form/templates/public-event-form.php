@@ -284,17 +284,18 @@
 
 		<!-- Speakers -->
 		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
-			<legend style="margin:0;">
-				<strong>Speakers</strong> <i>(max. 5)</i><br>
+			<legend style="display:flex; align-items:center; gap:10px; margin:0;">
+				<strong>Speakers</strong>
+				<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
 			</legend>
 			<div id="tmv-speakers-container"></div>
-			<!-- Add button -->
-			<p style="text-align:center;">
-				<button type="button" id="tmv-add-speaker">Add Speaker</button>
-			</p>
 			<!-- Appearing block -->
 			<template id="tmv-speaker-template">
 				<div class="tmv-speaker-block">
+					<!-- Remove button -->
+					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+						<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+					</div>
 					<!-- First and last name -->
 					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
@@ -317,10 +318,6 @@
 							<input type="email" name="tmv_speakers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
 						</div>
 					</div>
-					<!-- Remove button -->
-					<p style="margin:0;">
-						<button type="button" class="tmv-remove-speaker">Remove</button>
-					</p>
 				</div>
 			</template>
 		</fieldset>
