@@ -282,6 +282,54 @@
 			<?php endif; ?>
 		</fieldset>
 
+		<!-- Organizers -->
+		<div id="tmv_organizers">
+			<!-- First and last name -->
+			<div style="display:flex; gap:20px; margin-bottom:20px;">
+				<div style="flex:1;">
+					<label for="tmv_organizers_first-name"><strong>First Name</strong></label><br>
+					<input
+						type="text"
+						id="tmv_organizers_first-name"
+						name="tmv_organizers_first-name"
+						style="width: 100%;"
+					>
+				</div>
+				<div style="flex:1;">
+					<label for="tmv_organizers_last-name"><strong>Last Name</strong></label><br>
+					<input
+						type="text"
+						id="tmv_organizers_last-name"
+						name="tmv_organizers_last-name"
+						style="width: 100%;"
+					>
+				</div>
+			</div>
+			<!-- Affiliation and e-mail -->
+			<div style="display:flex; gap:20px; margin-bottom:40px;">
+				<div style="flex:1;">
+					<label for="tmv_organizers_affiliation"><strong>Affiliation</strong></label><br>
+					<input
+						type="text"
+						id="tmv_organizers_affiliation"
+						name="tmv_organizers_affiliation"
+						style="width: 100%;"
+					>
+				</div>
+				<div style="flex:1;">
+					<label for="tmv_organizers_email"><strong>E-mail Address</strong></label><br>
+					<input
+						type="email"
+						id="tmv_organizers_email"
+						name="tmv_organizers_email"
+						maxlength="320"
+						placeholder="name@example.com"
+						style="width: 100%;"
+					>
+				</div>
+			</div>
+		</div>
+
 		<!-- Contact email -->
 		<p style="margin-bottom:20px;">
 			<label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
