@@ -517,7 +517,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	function updateAddButtonState() {
 		const count = container.querySelectorAll('.tmv-speaker-block').length;
 
-		if (count >= maxOrganizers) {
+		if (count >= maxSpeakers) {
 			addButton.style.display = 'none';
 		} else {
 			addButton.style.display = '';
