@@ -282,6 +282,50 @@
 			<?php endif; ?>
 		</fieldset>
 
+		<!-- Speakers -->
+		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:40px;">
+			<legend style="margin:0;">
+				<strong>Speakers</strong><br>
+				<i>Please add up to 5 speakers</i>
+			</legend>
+			<div id="tmv-speakers-container"></div>
+			<!-- Add button -->
+			<p>
+				<button type="button" id="tmv-add-speaker">Add Speaker</button>
+			</p>
+			<!-- Appearing block -->
+			<template id="tmv-speaker-template">
+				<div class="tmv-speaker-block">
+					<!-- First and last name -->
+					<div style="display:flex; gap:20px; margin-bottom:10px;">
+						<div style="flex:1;">
+							<label><strong>First name</strong></label><br>
+							<input type="text" name="tmv_speakers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
+						</div>
+						<div style="flex:1;">
+							<label><strong>Last name</strong></label><br>
+							<input type="text" name="tmv_speakers[__INDEX__][last_name]" style="width:100%; box-sizing:border-box;">
+						</div>
+					</div>
+					<!-- Affiliation and e-mail -->
+					<div style="display:flex; gap:20px; margin-bottom:10px;">
+						<div style="flex:1;">
+							<label><strong>Affiliation</strong></label><br>
+							<input type="text" name="tmv_speakers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
+						</div>
+						<div style="flex:1;">
+							<label><strong>E-mail address</strong></label><br>
+							<input type="email" name="tmv_speakers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
+						</div>
+					</div>
+					<!-- Remove button -->
+					<p style="margin:0;">
+						<button type="button" class="tmv-remove-speaker">Remove</button>
+					</p>
+				</div>
+			</template>
+		</fieldset>
+
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:40px;">
 			<legend style="margin:0;">
