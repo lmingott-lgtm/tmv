@@ -503,6 +503,56 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <script>
+// Display Speaker block when Add Speaker is clicked
+document.addEventListener('DOMContentLoaded', function () {
+	const container = document.getElementById('tmv-speakers-container');
+	const addButton = document.getElementById('tmv-add-speaker');
+	const template = document.getElementById('tmv-speaker-template');
+	const maxSpeakers = 5;
+
+	if (!container || !addButton || !template) {
+		return;
+	}
+
+	function updateAddButtonState() {
+		const count = container.querySelectorAll('.tmv-speaker-block').length;
+
+		if (count >= maxOrganizers) {
+			addButton.style.display = 'none';
+		} else {
+			addButton.style.display = '';
+		}
+	}
+
+	function addSpeakerBlock() {
+		const count = container.querySelectorAll('.tmv-speaker-block').length;
+
+		if (count >= maxSpeakers) {
+			return;
+		}
+
+		const html = template.innerHTML.replace(/__INDEX__/g, count);
+		container.insertAdjacentHTML('beforeend', html);
+		updateAddButtonState();
+	}
+
+	addButton.addEventListener('click', addSpeakerBlock);
+
+	container.addEventListener('click', function (event) {
+		if (event.target.classList.contains('tmv-remove-speaker')) {
+			const block = event.target.closest('.tmv-speaker-block');
+			if (block) {
+				block.remove();
+				updateAddButtonState();
+			}
+		}
+	});
+
+	updateAddButtonState();
+});
+</script>
+
+<script>
 // Display Organizer block when Add Organizer is clicked
 document.addEventListener('DOMContentLoaded', function () {
 	const container = document.getElementById('tmv-organizers-container');
