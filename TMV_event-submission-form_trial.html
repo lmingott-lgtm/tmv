@@ -30,7 +30,7 @@
 				    name="tmv_title"
 				    required
 				    maxlength="255"
-				    style="width: 100%;"
+				    style="width: 100%; box-sizing:border-box;"
 			    >
 		    </p>
 
@@ -38,7 +38,7 @@
 		    <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
           <!-- Institution -->
 			    <div style="flex:1;">
-				    <fieldset style="width:100%;">
+				    <fieldset style="width:100%; box-sizing:border-box;">
 					    <legend style="margin:0;"><strong>Institutions*</strong></legend>
               <label><input type="checkbox" name="tmv_institutions[]" value="sissa"> SISSA</label><br>
               <label><input type="checkbox" name="tmv_institutions[]" value="ictp"> ICTP</label><br>
@@ -48,7 +48,7 @@
           <!-- Format -->
           <div style="flex:1;">
             <label for="tmv_format"><strong>Format</strong>*</label><br>
-            <select id="tmv_format" name="tmv_format" required style="width:100%;">
+            <select id="tmv_format" name="tmv_format" required style="width:100%; box-sizing:border-box;">
               <option value="" selected disabled>Select format</option>
               <option value="colloquium">Colloquium</option>
               <option value="conference">Conference</option>
@@ -87,7 +87,7 @@
 					  id="tmv_datetime_start"
 					  name="tmv_datetime_start"
 					  required
-					  style="width: 100%;"
+					  style="width: 100%; box-sizing:border-box;"
 				  >
 			  </div>
 			  <div style="flex:1;">
@@ -97,7 +97,7 @@
 					  id="tmv_datetime_end"
 					  name="tmv_datetime_end"
 					  required
-					  style="width: 100%;"
+					  style="width: 100%; box-sizing:border-box;"
 				  >
 			  </div>
 		  </div>
@@ -105,9 +105,9 @@
 		  <!-- Modality -->
 		  <fieldset style="margin-bottom:20px;">
 			  <legend style="margin:0;"><strong>Modality</strong>*</legend>
-				<label style="display:block;"><input type="radio" name="tmv_modality" value="in-person" required>In person</label><br>
-				<label style="display:block;"><input type="radio" name="tmv_modality" value="hybrid" required>Hybrid</label><br>
-        <label style="display:block;"><input type="radio" name="tmv_modality" value="online" required>Online</label><br>
+				<label style="display:block;"><input type="radio" name="tmv_modality" value="in-person" required>In person</label>
+				<label style="display:block;"><input type="radio" name="tmv_modality" value="hybrid" required>Hybrid</label>
+        <label style="display:block;"><input type="radio" name="tmv_modality" value="online" required>Online</label>
 		  </fieldset>
 
 		  <!-- Venue fields -->
@@ -119,7 +119,7 @@
 					  type="text"
 					  id="tmv_venue_name"
 					  name="tmv_venue_name"
-					  style="width: 100%;"
+					  style="width: 100%; box-sizing:border-box;"
 				  >
 			  </div>
 			  <!-- Venue building and room -->
@@ -130,7 +130,7 @@
 						  type="text"
 						  id="tmv_venue_building"
 					  	name="tmv_venue_building"
-					  	style="width: 100%;"
+					  	style="width: 100%; box-sizing:border-box;"
 				  	>
 			  	</div>
 			  	<div style="flex:1;">
@@ -139,7 +139,7 @@
 				  		type="text"
 				  		id="tmv_venue_room"
 				  		name="tmv_venue_room"
-				  		style="width: 100%;"
+				  		style="width: 100%; box-sizing:border-box;"
 				  	>
 			  	</div>
 		  	</div>
@@ -151,7 +151,7 @@
 				  		type="text"
 				  		id="tmv_venue_address"
 				  		name="tmv_venue_address"
-				  		style="width: 100%;"
+				  		style="width: 100%; box-sizing:border-box;"
 				  	>
 				  </div>
 				  <div style="flex:1;">
@@ -161,7 +161,7 @@
 				  		id="tmv_venue_url"
 				  		name="tmv_venue_url"
 				  		placeholder="https://example.org"
-				  		style="width: 100%;"
+				  		style="width: 100%; box-sizing:border-box;"
 				  	>
 				  </div>
 			  </div>
@@ -177,7 +177,7 @@
 				  		type="text"
 					  	id="tmv_online_platform"
 					  	name="tmv_online_platform"
-					  	style="width: 100%;"
+					  	style="width: 100%; box-sizing:border-box;"
 					  >
 				  </div>
 				  <div style="flex:1;">
@@ -187,7 +187,7 @@
 						  id="tmv_online_url"
 						  name="tmv_online_url"
 						  placeholder="https://example.org"
-						  style="width: 100%;"
+						  style="width: 100%; box-sizing:border-box;"
 					  >
 				  </div>
 			  </div>
@@ -295,7 +295,7 @@
 				  name="tmv_contact_email"
 				  maxlength="320"
 				  placeholder="name@example.com"
-				  style="width: 100%";
+				  style="width: 100%; box-sizing:border-box;"
 			  >
 		  </p>
 
@@ -304,14 +304,14 @@
 			  <legend style="margin:0;"><strong>Language</strong></legend>
 				<label style="display:block;"><input type="radio" name="tmv_language" value="english">English</label>
         <label style="display:block;"><input type="radio" name="tmv_language" value="english">Italian</label>
-		</fieldset>
+			</fieldset>
 
-		<!-- Submit button -->
-		<p>
-			<input type="submit" value="Submit Event">
-		</p>
-	</form>
-</div>
+			<!-- Submit button -->
+			<p>
+				<input type="submit" value="Submit Event">
+			</p>
+		</form>
+	</div>
 
 
 <script>
@@ -572,8 +572,21 @@ body {
 }
 
 .tmv-public-event-form
-input[type="email"], input[type="text"], input[type="url"], select {
+input[type="email"], input[type="text"], input[type="url"], select, textarea {
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+.tmv-public-event-form fieldset {
+	border: none;
+	padding: 0;
+	margin: 0 0 var(--tmv-space-m) 0;
+	min-width: 0;
+}
+
+.tmv-public-event-form
+fieldset input[type="checkbox"] {
+	top: 5px !important;
+	flex-shrink: 0 !important;
 }
 	
 /* ----------------------------------- */	
