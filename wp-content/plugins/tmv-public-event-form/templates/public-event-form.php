@@ -328,7 +328,7 @@
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
 			<legend style="margin:0;">
-				<strong>Organizers</strong> <i>(max. 5)<br>
+				<strong>Organizers</strong> (max. 5)<br>
 			</legend>
 			<div id="tmv-organizers-container"></div>
 			<!-- Add button -->
