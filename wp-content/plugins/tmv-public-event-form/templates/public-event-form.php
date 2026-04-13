@@ -289,7 +289,7 @@
 			</legend>
 			<div id="tmv-speakers-container"></div>
 			<!-- Add button -->
-			<p>
+			<p style="text-align:center;">
 				<button type="button" id="tmv-add-speaker">Add Speaker</button>
 			</p>
 			<!-- Appearing block -->
@@ -332,7 +332,7 @@
 			</legend>
 			<div id="tmv-organizers-container"></div>
 			<!-- Add button -->
-			<p>
+			<p style="text-align:center;">
 				<button type="button" id="tmv-add-organizer">Add Organizer</button>
 			</p>
 			<!-- Appearing block -->
