@@ -33,7 +33,7 @@
 		</p>
 
 		<!-- Institution and format -->
-		<div style="display:flex; gap:20px; margin-bottom:20px;">
+		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
 				<fieldset style="width:100%;">
 					<legend style="margin:0;"><strong>Institutions</strong> <i>(mandatory)</i></legend>
@@ -83,7 +83,7 @@
 		</p>
 
 		<!-- Date and time -->
-		<div style="display:flex; gap:20px; margin-bottom:20px;">
+		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
 				<label for="tmv_datetime_start"><strong>Start date and time</strong> <i>(mandatory)</i></label><br>
 				<input
@@ -135,7 +135,7 @@
 				>
 			</div>
 			<!-- Venue building and room -->
-			<div style="display:flex; gap:20px; margin-bottom:20px;">
+			<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 				<div style="flex:1;">
 					<label for="tmv_venue_building"><strong>Building</strong></label><br>
 					<input
@@ -156,7 +156,7 @@
 				</div>
 			</div>
 			<!-- Venue address and URL -->
-			<div style="display:flex; gap:20px; margin-bottom:40px;">
+			<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:40px;">
 				<div style="flex:1;">
 					<label for="tmv_venue_address"><strong>Address</strong></label><br>
 					<input
@@ -182,7 +182,7 @@
 		<!-- Online fields -->
 		<div id="tmv_online_fields">
 			<!-- Venue building and room -->
-			<div style="display:flex; gap:20px; margin-bottom:20px;">
+			<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 				<div style="flex:1;">
 					<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
 					<input
@@ -285,8 +285,7 @@
 		<!-- Speakers -->
 		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
 			<legend style="margin:0;">
-				<strong>Speakers</strong><br>
-				Please add up to 5 speakers
+				<strong>Speakers</strong> <i>(max. 5)</i><br>
 			</legend>
 			<div id="tmv-speakers-container"></div>
 			<!-- Add button -->
@@ -297,7 +296,7 @@
 			<template id="tmv-speaker-template">
 				<div class="tmv-speaker-block">
 					<!-- First and last name -->
-					<div style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
 							<label><strong>First name</strong></label><br>
 							<input type="text" name="tmv_speakers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
@@ -308,7 +307,7 @@
 						</div>
 					</div>
 					<!-- Affiliation and e-mail -->
-					<div style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
 							<label><strong>Affiliation</strong></label><br>
 							<input type="text" name="tmv_speakers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
@@ -329,8 +328,7 @@
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
 			<legend style="margin:0;">
-				<strong>Organizers</strong><br>
-				Please add up to 5 organizers
+				<strong>Organizers</strong> <i>(max. 5)<br>
 			</legend>
 			<div id="tmv-organizers-container"></div>
 			<!-- Add button -->
@@ -341,7 +339,7 @@
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
 					<!-- First and last name -->
-					<div style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
 							<label><strong>First name</strong></label><br>
 							<input type="text" name="tmv_organizers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
@@ -352,7 +350,7 @@
 						</div>
 					</div>
 					<!-- Affiliation and e-mail -->
-					<div style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
 							<label><strong>Affiliation</strong></label><br>
 							<input type="text" name="tmv_organizers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
