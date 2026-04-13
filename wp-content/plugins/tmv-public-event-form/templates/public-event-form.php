@@ -327,14 +327,16 @@
 
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
-			<legend style="margin:0;">
-				<strong>Organizers</strong> (max. 5)<br>
+			<legend style="display:flex; align-items:center; gap:10px; margin:0;">
+				<strong>Organizers</strong>
+				<button
+					type="button"
+					id="tmv-add-organizer"
+					aria-label="Add organizer"
+				>
+					+
+				</button>
 			</legend>
-			<div id="tmv-organizers-container"></div>
-			<!-- Add button -->
-			<p style="text-align:center;">
-				<button type="button" id="tmv-add-organizer">Add Organizer</button>
-			</p>
 			<!-- Appearing block -->
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
