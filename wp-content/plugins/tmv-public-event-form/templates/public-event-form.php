@@ -335,6 +335,12 @@
 			<!-- Appearing block -->
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
+					<!-- Remove button -->
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						<div style="flex:1;">
+							<button type="button" id="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+						</div>
+					</div>
 					<!-- First and last name -->
 					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
 						<div style="flex:1;">
