@@ -286,7 +286,7 @@
 		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
 			<legend style="margin:0;">
 				<strong>Speakers</strong><br>
-				<i>Please add up to 5 speakers</i>
+				<small>Please add up to 5 speakers</small>
 			</legend>
 			<div id="tmv-speakers-container"></div>
 			<!-- Add button -->
@@ -329,7 +329,7 @@
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
 			<legend style="margin:0;">
-				<strong>Organizers</strong><br>
+				<small>Organizers</small><br>
 				<i>Please add up to 5 organizers</i>
 			</legend>
 			<div id="tmv-organizers-container"></div>
