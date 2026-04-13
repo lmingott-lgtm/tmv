@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		const html = template.innerHTML.replace(/__INDEX__/g, count);
-		container.insertAdjacentHTML('beforeend', html);
+		container.insertAdjacentHTML('afterbegin', html);
 		updateAddButtonState();
 	}
 
@@ -578,7 +578,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		const html = template.innerHTML.replace(/__INDEX__/g, count);
-		container.insertAdjacentHTML('beforeend', html);
+		container.insertAdjacentHTML('afterbegin', html);
 		updateAddButtonState();
 	}
 
