@@ -336,7 +336,7 @@
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
 					<!-- Remove button -->
-					<div class="tmv-flex-row" style="display:flex; justify-items:right; margin-top:10px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; justify-items:right; margin-bottom:10px;">
 						<div style="flex:1;">
 							<button type="button" id="tmv-remove-organizer" aria-label="Remove organizer">−</button>
 						</div>
