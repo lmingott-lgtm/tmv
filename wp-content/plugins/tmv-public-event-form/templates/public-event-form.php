@@ -546,6 +546,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 
+	addSpeakerBlock();
 	updateAddButtonState();
 });
 </script>
@@ -584,6 +585,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateAddButtonState();
 	}
 
+	addOrganizerBlock();
 	addButton.addEventListener('click', addOrganizerBlock);
 
 	container.addEventListener('click', function (event) {
