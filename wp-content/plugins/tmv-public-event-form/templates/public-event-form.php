@@ -336,7 +336,7 @@
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
 					<!-- Remove button -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row" style="display:flex; justify-items:right; margin-top:10px; margin-bottom:10px;">
 						<div style="flex:1;">
 							<button type="button" id="tmv-remove-organizer" aria-label="Remove organizer">−</button>
 						</div>
@@ -363,10 +363,6 @@
 							<input type="email" name="tmv_organizers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
 						</div>
 					</div>
-					<!-- Remove button -->
-					<p style="margin:0;">
-						<button type="button" class="tmv-remove-organizer">Remove</button>
-					</p>
 				</div>
 			</template>
 		</fieldset>
