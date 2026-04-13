@@ -284,7 +284,8 @@
 
 		<!-- Organizers -->
 		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:40px;">
-			<legend style="margin:0;"><strong>Organizers</strong></legend>
+			<legend style="margin:0;"><strong>Organizers</strong><br><i>Please add up to 5 organizers</i>
+			</legend>
 			<div id="tmv-organizers-container"></div>
 			<!-- Add button -->
 			<p>
@@ -292,7 +293,7 @@
 			</p>
 			<!-- Appearing block -->
 			<template id="tmv-organizer-template">
-				<div class="tmv-organizer-block" style="margin-bottom:20px; padding:16px; border:1px solid #ccc; border-radius:8px;">
+				<div class="tmv-organizer-block">
 					<!-- First and last name -->
 					<div style="display:flex; gap:20px; margin-bottom:12px;">
 						<div style="flex:1;">
