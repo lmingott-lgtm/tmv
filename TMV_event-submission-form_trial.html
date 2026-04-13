@@ -204,7 +204,348 @@
 			  </div>
 		  </div>
 			
-		  
+		  <!-- Topics -->
+<fieldset id="tmv_topics_fieldset" style="margin-bottom:40px;">
+  <legend style="margin:0;"><strong>Topics</strong></legend>
+
+  <!-- Algebra -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="algebra"
+          data-child-target="tmv-child-topics-algebra"
+        >
+        Algebra
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-algebra"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_algebraic_geometry" name="tmv_topics[]" value="algebraic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_algebraic_geometry" class="tmv-child-topic-button">Algebraic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_arithmetic_geometry" name="tmv_topics[]" value="arithmetic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_arithmetic_geometry" class="tmv-child-topic-button">Arithmetic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_number_theory" name="tmv_topics[]" value="number-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_number_theory" class="tmv-child-topic-button">Number Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_analytic_number_theory" name="tmv_topics[]" value="analytic-number-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_analytic_number_theory" class="tmv-child-topic-button">Analytic Number Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_representation_theory" name="tmv_topics[]" value="representation-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_representation_theory" class="tmv-child-topic-button">Representation Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_category_theory" name="tmv_topics[]" value="category-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_category_theory" class="tmv-child-topic-button">Category Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_commutative_algebra" name="tmv_topics[]" value="commutative-algebra" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_commutative_algebra" class="tmv-child-topic-button">Commutative Algebra</label>
+    </div>
+  </div>
+
+  <!-- Geometry and Topology -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="geometry-and-topology"
+          data-child-target="tmv-child-topics-geometry-topology"
+        >
+        Geometry and Topology
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-geometry-topology"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_differential_geometry" name="tmv_topics[]" value="differential-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_differential_geometry" class="tmv-child-topic-button">Differential Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_noncommutative_geometry" name="tmv_topics[]" value="noncommutative-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_noncommutative_geometry" class="tmv-child-topic-button">Noncommutative Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_symplectic_geometry" name="tmv_topics[]" value="symplectic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_symplectic_geometry" class="tmv-child-topic-button">Symplectic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_topology" name="tmv_topics[]" value="geometric-topology" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_topology" class="tmv-child-topic-button">Geometric Topology</label>
+
+      <input type="checkbox" id="tmv_child_topic_low_dimensional_topology" name="tmv_topics[]" value="low-dimensional-topology" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_low_dimensional_topology" class="tmv-child-topic-button">Low-Dimensional Topology</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_measure_theory" name="tmv_topics[]" value="geometric-measure-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_measure_theory" class="tmv-child-topic-button">Geometric Measure Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_sub_riemannian_geometry" name="tmv_topics[]" value="sub-riemannian-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_sub_riemannian_geometry" class="tmv-child-topic-button">Sub-Riemannian Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_holomorphic_dynamics" name="tmv_topics[]" value="holomorphic-dynamics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_holomorphic_dynamics" class="tmv-child-topic-button">Holomorphic Dynamics</label>
+    </div>
+  </div>
+
+  <!-- Analysis -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="analysis"
+          data-child-target="tmv-child-topics-analysis"
+        >
+        Analysis
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-analysis"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_harmonic_analysis" name="tmv_topics[]" value="harmonic-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_harmonic_analysis" class="tmv-child-topic-button">Harmonic Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_functional_analysis" name="tmv_topics[]" value="functional-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_functional_analysis" class="tmv-child-topic-button">Functional Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_complex_analysis" name="tmv_topics[]" value="complex-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_complex_analysis" class="tmv-child-topic-button">Complex Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_analysis" name="tmv_topics[]" value="geometric-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_analysis" class="tmv-child-topic-button">Geometric Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_partial_differential_equations" name="tmv_topics[]" value="partial-differential-equations" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_partial_differential_equations" class="tmv-child-topic-button">Partial Differential Equations</label>
+
+      <input type="checkbox" id="tmv_child_topic_nonlinear_pdes" name="tmv_topics[]" value="nonlinear-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_nonlinear_pdes" class="tmv-child-topic-button">Nonlinear PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_calculus_of_variations" name="tmv_topics[]" value="calculus-of-variations" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_calculus_of_variations" class="tmv-child-topic-button">Calculus of Variations</label>
+
+      <input type="checkbox" id="tmv_child_topic_control_theory" name="tmv_topics[]" value="control-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_control_theory" class="tmv-child-topic-button">Control Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_conservation_laws" name="tmv_topics[]" value="conservation-laws" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_conservation_laws" class="tmv-child-topic-button">Conservation Laws</label>
+
+      <input type="checkbox" id="tmv_child_topic_ergodic_theory" name="tmv_topics[]" value="ergodic-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_ergodic_theory" class="tmv-child-topic-button">Ergodic Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_dynamical_systems" name="tmv_topics[]" value="dynamical-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_dynamical_systems" class="tmv-child-topic-button">Dynamical Systems</label>
+    </div>
+  </div>
+
+  <!-- Probability and Statistics -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="probability-and-statistics"
+          data-child-target="tmv-child-topics-probability-statistics"
+        >
+        Probability and Statistics
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-probability-statistics"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_probability_theory" name="tmv_topics[]" value="probability-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_probability_theory" class="tmv-child-topic-button">Probability Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_stochastic_pdes" name="tmv_topics[]" value="stochastic-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_stochastic_pdes" class="tmv-child-topic-button">Stochastic PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_statistical_inference" name="tmv_topics[]" value="statistical-inference" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_statistical_inference" class="tmv-child-topic-button">Statistical Inference</label>
+
+      <input type="checkbox" id="tmv_child_topic_high_dimensional_statistics" name="tmv_topics[]" value="high-dimensional-statistics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_high_dimensional_statistics" class="tmv-child-topic-button">High-Dimensional Statistics</label>
+    </div>
+  </div>
+
+  <!-- Mathematical Physics -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="mathematical-physics"
+          data-child-target="tmv-child-topics-mathematical-physics"
+        >
+        Mathematical Physics
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-mathematical-physics"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_integrable_systems" name="tmv_topics[]" value="integrable-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_integrable_systems" class="tmv-child-topic-button">Integrable Systems</label>
+
+      <input type="checkbox" id="tmv_child_topic_hamiltonian_systems" name="tmv_topics[]" value="hamiltonian-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_hamiltonian_systems" class="tmv-child-topic-button">Hamiltonian Systems</label>
+
+      <input type="checkbox" id="tmv_child_topic_statistical_mechanics" name="tmv_topics[]" value="statistical-mechanics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_statistical_mechanics" class="tmv-child-topic-button">Statistical Mechanics</label>
+
+      <input type="checkbox" id="tmv_child_topic_quantum_field_theory" name="tmv_topics[]" value="quantum-field-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_quantum_field_theory" class="tmv-child-topic-button">Quantum Field Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_string_theory" name="tmv_topics[]" value="string-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_string_theory" class="tmv-child-topic-button">String Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_general_relativity" name="tmv_topics[]" value="general-relativity" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_general_relativity" class="tmv-child-topic-button">General Relativity</label>
+
+      <input type="checkbox" id="tmv_child_topic_random_matrices" name="tmv_topics[]" value="random-matrices" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_random_matrices" class="tmv-child-topic-button">Random Matrices</label>
+
+      <input type="checkbox" id="tmv_child_topic_quantum_geometry" name="tmv_topics[]" value="quantum-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_quantum_geometry" class="tmv-child-topic-button">Quantum Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_nonlinear_waves" name="tmv_topics[]" value="nonlinear-waves" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_nonlinear_waves" class="tmv-child-topic-button">Nonlinear Waves</label>
+
+      <input type="checkbox" id="tmv_child_topic_special_functions" name="tmv_topics[]" value="special-functions" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_special_functions" class="tmv-child-topic-button">Special Functions</label>
+    </div>
+  </div>
+
+  <!-- Numerical Analysis -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="numerical-analysis"
+          data-child-target="tmv-child-topics-numerical-analysis"
+        >
+        Numerical Analysis
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-numerical-analysis"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_numerical_linear_algebra" name="tmv_topics[]" value="numerical-linear-algebra" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_numerical_linear_algebra" class="tmv-child-topic-button">Numerical Linear Algebra</label>
+
+      <input type="checkbox" id="tmv_child_topic_numerical_methods_for_pdes" name="tmv_topics[]" value="numerical-methods-for-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_numerical_methods_for_pdes" class="tmv-child-topic-button">Numerical Methods for PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_approximation_theory" name="tmv_topics[]" value="approximation-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_approximation_theory" class="tmv-child-topic-button">Approximation Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_computational_mechanics" name="tmv_topics[]" value="computational-mechanics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_computational_mechanics" class="tmv-child-topic-button">Computational Mechanics</label>
+
+      <input type="checkbox" id="tmv_child_topic_inverse_problems" name="tmv_topics[]" value="inverse-problems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_inverse_problems" class="tmv-child-topic-button">Inverse Problems</label>
+
+      <input type="checkbox" id="tmv_child_topic_uncertainty_quantification" name="tmv_topics[]" value="uncertainty-quantification" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_uncertainty_quantification" class="tmv-child-topic-button">Uncertainty Quantification</label>
+
+      <input type="checkbox" id="tmv_child_topic_multiscale_methods" name="tmv_topics[]" value="multiscale-methods" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_multiscale_methods" class="tmv-child-topic-button">Multiscale Methods</label>
+    </div>
+  </div>
+
+  <!-- Data Science and AI -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="data-science-and-ai"
+          data-child-target="tmv-child-topics-data-science-ai"
+        >
+        Data Science and AI
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-data-science-ai"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_data_science" name="tmv_topics[]" value="data-science" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_data_science" class="tmv-child-topic-button">Data Science</label>
+
+      <input type="checkbox" id="tmv_child_topic_theory_of_machine_learning" name="tmv_topics[]" value="theory-of-machine-learning" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_theory_of_machine_learning" class="tmv-child-topic-button">Theory of Machine Learning</label>
+
+      <input type="checkbox" id="tmv_child_topic_scientific_machine_learning" name="tmv_topics[]" value="scientific-machine-learning" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_scientific_machine_learning" class="tmv-child-topic-button">Scientific Machine Learning</label>
+    </div>
+  </div>
+
+  <!-- History, Education and Outreach -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="history-education-and-outreach"
+          data-child-target="tmv-child-topics-history-education-outreach"
+        >
+        History, Education and Outreach
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-history-education-outreach"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_history_of_mathematics" name="tmv_topics[]" value="history-of-mathematics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_history_of_mathematics" class="tmv-child-topic-button">History of Mathematics</label>
+
+      <input type="checkbox" id="tmv_child_topic_mathematics_education" name="tmv_topics[]" value="mathematics-education" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_mathematics_education" class="tmv-child-topic-button">Mathematics Education</label>
+
+      <input type="checkbox" id="tmv_child_topic_philosophy_of_mathematics" name="tmv_topics[]" value="philosophy-of-mathematics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_philosophy_of_mathematics" class="tmv-child-topic-button">Philosophy of Mathematics</label>
+
+      <input type="checkbox" id="tmv_child_topic_public_engagement" name="tmv_topics[]" value="public-engagement" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_public_engagement" class="tmv-child-topic-button">Public Engagement</label>
+    </div>
+  </div>
+</fieldset>
 
 		  <!-- Speakers -->
 		  <fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
@@ -381,32 +722,32 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 // Display child topics when the corresponding parent topic is checked
 document.addEventListener('DOMContentLoaded', function () {
-	const parentCheckboxes = document.querySelectorAll('.tmv-parent-topic-checkbox');
+  const parentCheckboxes = document.querySelectorAll('.tmv-parent-topic-checkbox');
 
-	parentCheckboxes.forEach(function (checkbox) {
-		function toggleChildTopics() {
-			const targetId = checkbox.getAttribute('data-child-target');
-			const childContainer = document.getElementById(targetId);
+  parentCheckboxes.forEach(function (checkbox) {
+    function toggleChildTopics() {
+      const targetId = checkbox.getAttribute('data-child-target');
+      const childContainer = document.getElementById(targetId);
 
-			if (!childContainer) {
-				return;
-			}
+      if (!childContainer) {
+        return;
+      }
 
-			if (checkbox.checked) {
-				childContainer.style.display = 'flex';
-			} else {
-				childContainer.style.display = 'none';
+      if (checkbox.checked) {
+        childContainer.style.display = 'flex';
+      } else {
+        childContainer.style.display = 'none';
 
-				const childInputs = childContainer.querySelectorAll('.tmv-child-topic-input');
-				childInputs.forEach(function (input) {
-					input.checked = false;
-				});
-			}
-		}
+        const childInputs = childContainer.querySelectorAll('.tmv-child-topic-input');
+        childInputs.forEach(function (input) {
+          input.checked = false;
+        });
+      }
+    }
 
-		checkbox.addEventListener('change', toggleChildTopics);
-		toggleChildTopics();
-	});
+    checkbox.addEventListener('change', toggleChildTopics);
+    toggleChildTopics();
+  });
 });
 </script>
 
