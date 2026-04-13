@@ -287,7 +287,7 @@
 			<legend style="margin:0;"><strong>Organizers</strong></legend>
 			<div id="tmv-organizers-container"></div>
 			<!-- Add button -->
-			<p style="margin-top:10px;">
+			<p>
 				<button type="button" id="tmv-add-organizer">Add Organizer</button>
 			</p>
 			<!-- Appearing block -->
