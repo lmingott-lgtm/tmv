@@ -295,7 +295,7 @@
 			<template id="tmv-organizer-template">
 				<div class="tmv-organizer-block">
 					<!-- First and last name -->
-					<div style="display:flex; gap:20px; margin-bottom:12px;">
+					<div style="display:flex; margin-bottom:20px;">
 						<div style="flex:1;">
 							<label><strong>First name</strong></label><br>
 							<input type="text" name="tmv_organizers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
@@ -312,8 +312,8 @@
 							<input type="text" name="tmv_organizers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
 						</div>
 						<div style="flex:1;">
-							<label><strong>Email</strong></label><br>
-							<input type="email" name="tmv_organizers[__INDEX__][email]" style="width:100%; box-sizing:border-box;">
+							<label><strong>E-mail address</strong></label><br>
+							<input type="email" name="tmv_organizers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
 						</div>
 					</div>
 					<!-- Remove button -->
