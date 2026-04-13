@@ -470,7 +470,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function updateAddButtonState() {
 		const count = container.querySelectorAll('.tmv-organizer-block').length;
-		addButton.disabled = count >= maxOrganizers;
+
+		if (count >= maxOrganizers) {
+			addButton.style.display = 'none';
+		} else {
+			addButton.style.display = '';
+		}
 	}
 
 	function addOrganizerBlock() {
