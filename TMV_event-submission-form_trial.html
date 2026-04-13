@@ -14,8 +14,8 @@
 <body>
   <div class="tmv-page-wrapper">
     <div class="tmv-demo-note">
-      <strong>TMV Submission Form – Demo</strong><br>
-      This is a standalone demo version of the submission form and is not connected to the final TMV platform.
+      <strong>Trieste Math Village: Event Submission Form – Demo</strong><br>
+      This is a standalone demo version of the submission form and is not connected to the actual TMV platform.
     </div>
 
     <div class="tmv-public-event-form-wrapper">
@@ -513,25 +513,6 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <style>
-	body {
-      margin: 0;
-      padding: 40px 20px;
-      background-color: white;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .tmv-page-wrapper {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .tmv-demo-note {
-      background: #f1f9fe;
-      border-left: 4px solid #3085c8;
-      padding: 16px 20px;
-      border-radius: 8px;
-      margin-bottom: 30px;
-    }
 /* =============================
  * IMPORT FONT
  * ============================ */
@@ -568,6 +549,26 @@ document.addEventListener('DOMContentLoaded', function () {
 /* =============================
  * GENERAL FORMATTING
  * ============================ */
+
+/* STANDALONE HTML */
+body {
+	margin: 0;
+  padding: var(--tmv-space-l) var(--tmv-space-m);
+  font-family: var(--tmv-font-family);
+}
+
+.tmv-page-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.tmv-demo-note {
+  background: var(--tmv-color-light-1);
+  border-left: 4px solid var(--tmv-color-primary-1);
+  padding: 16px var(--tmv-space-m);
+  border-radius: var(--tmv-radius-s);
+  margin-bottom: var(--tmv-space-l);
+}
 
 /* Background */
 body {
