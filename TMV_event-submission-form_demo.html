@@ -15,12 +15,19 @@
   <div class="tmv-page-wrapper">
     <div class="tmv-demo-note">
       <strong>Trieste Math Village: Event Submission Form – Demo</strong><br>
-      This is a standalone demo version of the submission form and is not connected to the actual TMV platform.
+      This is a standalone demo version of the submission form and is not connected to the actual TMV platform.<br>
+			The information submitted through this demo form will be used exclusively for testing purposes and will not be published.<br>
+			Please avoid entering sensitive personal data.<br>
+			Fields marked with * are mandatory.
     </div>
 
     <div class="tmv-public-event-form-wrapper">
-      <form method="post" class="tmv-public-event-form" action="https://script.google.com/macros/s/AKfycbzHA01M8177nXf3QNeJ7LtMFnijv-9EVBSA3M5BcjQ15auP8WEwaxVLUn-NfpXA9v49/exec">
+      <form method="post" class="tmv-public-event-form" action="https://script.google.com/macros/s/AKfycbxN93i4tmauYBuGjQXr6roDgBreWYPSHoiiwTEeu8UOb7WjX-8zzBd32phVwtYiCaK_/exec">
 
+			<h1>
+				Event Submission Form
+			</h1>
+				
         <!-- Title -->
 		    <p style="margin-bottom:20px;">
 			    <label for="tmv_title"><strong>Title*</strong></label><br>
@@ -647,12 +654,58 @@
         <label style="display:block;"><input type="radio" name="tmv_language" value="italian">Italian</label>
 			</fieldset>
 
-			<!-- Submit button -->
+			<!-- DEMO FORM -->
+			<hr style="border: 0; border-top: 2px solid #61a4d9; margin: 30px 0;">
+				
+			<h1>
+				Testing Feedback
+			</h1>
+
 			<p>
-				<input type="submit" value="Submit Event">
+				<label for="submitted_by"><strong>Submitted by*</strong></label><br>
+				<input
+					type="text"
+					id="submitted_by"
+					name="submitted_by"
+					required
+					maxlength="255"
+					style="width: 100%; box-sizing:border-box;"
+				>
 			</p>
+
+			<fieldset style="margin-bottom:20px;">
+  			<label>
+    			<input type="checkbox" name="demo-acknowledgement" required>
+    			<i>(Required)</i> I understand that this is a demo form and that submitted data will only be used for testing purposes.
+  			</label>
+			</fieldset>
+
+			<fieldset style="margin-bottom:20px;">
+				<legend style="margin:0;"><strong>How do you evaluate your experience with the form?</strong>*</legend>
+				<label style="display:block;"><input type="radio" name="eval" value="great" required>Great</label>
+  			<label style="display:block;"><input type="radio" name="eval" value="okay" required>Okay</label>
+				<label style="display:block;"><input type="radio" name="eval" value="mediocre" required>Mediocre</label>
+				<label style="display:block;"><input type="radio" name="eval" value="unsatisfactory" required>Unsatisfactory</label>
+			</fieldset>
+
+			<p>
+				<label for="comments"><strong>What could be adjusted and/or improved in the form?</strong></label><br>
+				<textarea
+					id="comments"
+					name="comments"
+					rows="8"
+					maxlength="5000"
+					style="width:100%; box-sizing:border-box;"
+				></textarea>
+			</p>
+
+			<p>
+				<input type="submit" value="Submit">
+			</p>
+
 		</form>
 	</div>
+
 
 
 <script>
@@ -1017,7 +1070,7 @@ a:hover {
 .tmv-public-event-form {
   background-color: var(--tmv-color-light-1);
 	border-radius: var(--tmv-radius-l);
-	padding: var(--tmv-space-l);
+	padding: var(--tmv-space-m) var(--tmv-space-l);
 }
 @media(max-width: 640px) {
 	.tmv-public-event-form {
@@ -1290,7 +1343,8 @@ input[type="submit"] {
 	padding: var(--tmv-space-m) var(--tmv-space-l);
 }
 
-.tmv-public-event-form p:last-child {
+.tmv-public-event-form
+p:last-child {
     text-align: center;
 }
 
