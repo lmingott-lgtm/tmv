@@ -67,24 +67,27 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 		if ($hook !== 'edit.php') {
 			return;
 		}
-
+	
 		$screen = get_current_screen();
 		if (!$screen || $screen->post_type !== TMV_PEF_Post_Types::CPT) {
 			return;
 		}
-
+	
+		$css_file = TMV_PEF_PLUGIN_DIR . 'assets/css/tmv-admin-event-quick-edit-fields.css';
+		$js_file  = TMV_PEF_PLUGIN_DIR . 'assets/js/tmv-admin-event-quick-edit.js';
+	
 		wp_enqueue_style(
 			'tmv-admin-event-quick-edit',
 			TMV_PEF_PLUGIN_URL . 'assets/css/tmv-admin-event-quick-edit-fields.css',
 			[],
-			filemtime(TMV_PEF_PLUGIN_DIR . 'assets/css/tmv-admin-event-quick-edit-fields.css')
+			file_exists($css_file) ? filemtime($css_file) : false
 		);
-
+	
 		wp_enqueue_script(
 			'tmv-admin-event-quick-edit',
 			TMV_PEF_PLUGIN_URL . 'assets/js/tmv-admin-event-quick-edit.js',
 			['jquery', 'inline-edit-post'],
-			filemtime(TMV_PEF_PLUGIN_DIR . 'assets/js/tmv-admin-event-quick-edit.js'),
+			file_exists($js_file) ? filemtime($js_file) : false,
 			true
 		);
 	}
