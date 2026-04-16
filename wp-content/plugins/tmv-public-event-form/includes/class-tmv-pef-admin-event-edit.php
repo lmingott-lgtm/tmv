@@ -196,13 +196,55 @@ final class TMV_PEF_Admin_Event_Edit {
 			<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" style="width:100%;"><?php echo esc_textarea($online_notes); ?></textarea></p>
 
 		<hr>
-
+		
 		<p><strong>Speakers</strong></p>
-		<pre><?php echo esc_html(wp_json_encode($speakers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
-
+		<?php self::render_people_group_fields('Speaker', 'tmv_speakers_admin', is_array($speakers) ? $speakers : []); ?>
+		
+		<hr>
+		
 		<p><strong>Organizers</strong></p>
-		<pre><?php echo esc_html(wp_json_encode($organizers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
+		<?php self::render_people_group_fields('Organizer', 'tmv_organizers_admin', is_array($organizers) ? $organizers : []); ?>
 		<?php
+	}
+
+	private static function normalize_people_group($people): array {
+		if (!is_array($people)) {
+			return [];
+		}
+	
+		return array_values(array_filter($people, function ($person) {
+			return is_array($person);
+		}));
+	}
+
+	private static function render_people_group_fields(string $label, string $field_name, array $people, int $max_items = 5): void {
+		$people = self::normalize_people_group($people);
+	
+		for ($i = 0; $i < $max_items; $i++) {
+			$person = $people[$i] ?? [
+				'first_name'  => '',
+				'last_name'   => '',
+				'affiliation' => '',
+				'email'       => '',
+			];
+	
+			echo '<div style="border:1px solid #ccd0d4; padding:12px; margin-bottom:12px; border-radius:6px;">';
+			echo '<p><strong>' . esc_html($label . ' ' . ($i + 1)) . '</strong></p>';
+	
+			echo '<p><label>First name<br>';
+			echo '<input type="text" name="' . esc_attr($field_name . '[' . $i . '][first_name]') . '" value="' . esc_attr($person['first_name'] ?? '') . '" style="width:100%;"></label></p>';
+	
+			echo '<p><label>Last name<br>';
+			echo '<input type="text" name="' . esc_attr($field_name . '[' . $i . '][last_name]') . '" value="' . esc_attr($person['last_name'] ?? '') . '" style="width:100%;"></label></p>';
+	
+			echo '<p><label>Affiliation<br>';
+			echo '<input type="text" name="' . esc_attr($field_name . '[' . $i . '][affiliation]') . '" value="' . esc_attr($person['affiliation'] ?? '') . '" style="width:100%;"></label></p>';
+	
+			echo '<p><label>E-mail address<br>';
+			echo '<input type="email" name="' . esc_attr($field_name . '[' . $i . '][email]') . '" value="' . esc_attr($person['email'] ?? '') . '" style="width:100%;"></label></p>';
+	
+			echo '</div>';
+		}
 	}
 
 	public static function save_admin_meta_boxes(int $post_id, \WP_Post $post): void {
@@ -298,6 +340,26 @@ final class TMV_PEF_Admin_Event_Edit {
 			} else {
 				update_post_meta($post_id, $meta_key, $value);
 			}
+		}
+
+		$speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
+			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers_admin']))
+			: [];
+
+		$organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
+			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers_admin']))
+			: [];
+
+		if (empty($speakers)) {
+			delete_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS);
+		} else {
+			update_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS, $speakers);
+		}
+
+		if (empty($organizers)) {
+			delete_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS);
+		} else {
+			update_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS, $organizers);
 		}
 	}
 }
