@@ -27,13 +27,13 @@ final class TMV_PEF_Admin_Columns {
 
 		add_action(
 			'quick_edit_custom_box',
-			[class::TMV_PEF_Admin_Event_Quick_Edit, 'render_quick_edit_fields'],
+			[TMV_PEF_Admin_Event_Quick_Edit, 'render_quick_edit_fields'],
 			10,
 			2
 		);
 		
-		add_action('admin_enqueue_scripts', [class::TMV_PEF_Admin_Event_Quick_Edit, 'enqueue_quick_edit_assets']);
-		add_action('save_post_' . TMV_PEF_Post_Types::CPT, [class::TMV_PEF_Admin_Event_Quick_Edit, 'save_quick_edit_terms']);
+		add_action('admin_enqueue_scripts', [TMV_PEF_Admin_Event_Quick_Edit, 'enqueue_quick_edit_assets']);
+		add_action('save_post_' . TMV_PEF_Post_Types::CPT, [TMV_PEF_Admin_Event_Quick_Edit, 'save_quick_edit_terms']);
 	}
 
 	public static function add_admin_columns(array $columns): array {
