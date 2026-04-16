@@ -145,9 +145,29 @@ final class TMV_PEF_Admin_Columns {
 			'hide_empty' => false,
 		]);
 	
+		$topic_terms = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_TOPIC,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		]);
+	
+		$parent_topics = [];
+		$child_topics_by_parent = [];
+	
+		if (!is_wp_error($topic_terms) && !empty($topic_terms)) {
+			foreach ($topic_terms as $term) {
+				if ((int) $term->parent === 0) {
+					$parent_topics[$term->term_id] = $term;
+				} else {
+					$child_topics_by_parent[$term->parent][] = $term;
+				}
+			}
+		}
+	
 		?>
 		<fieldset class="inline-edit-col-center tmv-quick-edit-taxonomies-wrap">
-			<div class="tmv-quick-edit-taxonomies" style="display:grid; grid-template-columns:repeat(4, minmax(160px, 1fr)); gap:24px; margin-top:12px;">
+			<div class="tmv-quick-edit-taxonomies" style="display:grid; grid-template-columns:repeat(5, minmax(160px, 1fr)); gap:24px; margin-top:12px;">
 				<div class="tmv-quick-edit-block" style="min-width:160px;">
 					<p style="margin:0 0 6px;"><strong>Format</strong></p>
 					<?php foreach ($format_terms as $term) : ?>
@@ -185,6 +205,28 @@ final class TMV_PEF_Admin_Columns {
 							<input type="radio" name="tmv_quick_edit_modality" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
+					<?php endforeach; ?>
+				</div>
+	
+				<div class="tmv-quick-edit-block" style="min-width:180px;">
+					<p style="margin:0 0 6px;"><strong>Topics</strong></p>
+	
+					<?php foreach ($parent_topics as $parent_term) : ?>
+						<label style="display:block; margin:0; font-weight:600;">
+							<input type="checkbox" name="tmv_quick_edit_topics[]" value="<?php echo esc_attr($parent_term->term_id); ?>">
+							<?php echo esc_html($parent_term->name); ?>
+						</label>
+	
+						<?php if (!empty($child_topics_by_parent[$parent_term->term_id])) : ?>
+							<div style="margin-left:16px;">
+								<?php foreach ($child_topics_by_parent[$parent_term->term_id] as $child_term) : ?>
+									<label style="display:block; margin:0;">
+										<input type="checkbox" name="tmv_quick_edit_topics[]" value="<?php echo esc_attr($child_term->term_id); ?>">
+										<?php echo esc_html($child_term->name); ?>
+									</label>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 			</div>
