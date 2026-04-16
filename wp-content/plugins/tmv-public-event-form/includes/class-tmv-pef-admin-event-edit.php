@@ -63,6 +63,9 @@ final class TMV_PEF_Admin_Event_Edit {
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_modality',
 			],
+			TMV_PEF_Post_Types::TAX_TOPIC => [
+				'name'     => 'tmv_tax_topic',
+			],
 		];
 
 		foreach ($taxonomy_configs as $taxonomy => $config) {
