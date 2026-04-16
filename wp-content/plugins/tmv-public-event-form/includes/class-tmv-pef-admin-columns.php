@@ -161,7 +161,7 @@ final class TMV_PEF_Admin_Columns {
 				<div class="tmv-quick-edit-block" style="margin-bottom:10px;">
 					<p><strong>Institutions</strong></p>
 					<?php foreach ($institution_terms as $term) : ?>
-						<label style="display:block;">
+						<label style="display:block; margin-bottom:0;">
 							<input type="checkbox" name="tmv_quick_edit_institutions[]" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
