@@ -4,6 +4,9 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+define('TMV_PEF_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('TMV_PEF_PLUGIN_URL', plugin_dir_url(__FILE__));
+
 final class TMV_PEF_Admin_Event_Quick_Edit {
 
 	public static function render_quick_edit_fields(string $column_name, string $post_type): void {
