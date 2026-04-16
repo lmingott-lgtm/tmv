@@ -221,16 +221,16 @@ final class TMV_PEF_Public_Form {
 	public static function enqueue_assets(): void {
 		wp_enqueue_style(
 			'tmv-public-event-form',
-			TMV_PEF_URL . 'assets/css/public-event-form.css',
+			TMV_PEF_URL . 'assets/css/tmv-public-event-form.css',
 			[],
-			filemtime(TMV_PEF_PATH . 'assets/css/public-event-form.css')
+			filemtime(TMV_PEF_PATH . 'assets/css/tmv-public-event-form.css')
 		);
 	
 		wp_enqueue_script(
 			'tmv-public-event-form',
-			TMV_PEF_URL . 'assets/js/public-event-form.js',
+			TMV_PEF_URL . 'assets/js/tmv-public-event-form.js',
 			[],
-			filemtime(TMV_PEF_PATH . 'assets/js/public-event-form.js'),
+			filemtime(TMV_PEF_PATH . 'assets/js/tmv-public-event-form.js'),
 			true
 		);
 	}
