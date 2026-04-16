@@ -150,6 +150,7 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 		}
 	
 		wp_add_inline_script('inline-edit-post', self::get_quick_edit_script());
+		wp_add_inline_style('list-tables', self::get_quick_edit_css());
 	}
 
 	private static function get_quick_edit_script(): string {
