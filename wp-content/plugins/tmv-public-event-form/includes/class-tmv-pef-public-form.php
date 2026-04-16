@@ -58,7 +58,7 @@ final class TMV_PEF_Public_Form {
 		$value_end = '';
 
 		ob_start();
-		include TMV_PEF_PATH . 'templates/public-event-form.php';
+		include TMV_PEF_PATH . 'templates/tmv-public-event-form.php';
 		return ob_get_clean();
 	}
 
