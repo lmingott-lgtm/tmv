@@ -16,9 +16,11 @@
 /wp-content/uploads/
 
 # Other plugins
+/wp-content/plugins/advanced-google-recaptcha/
 /wp-content/plugins/akismet/
 /wp-content/plugins/hello.php
 /wp-content/plugins/index.php
+/wp-content/plugins/relevanssi
 /wp-content/plugins/tmv-indico-sync/
 /wp-content/plugins/sandbox/
 
