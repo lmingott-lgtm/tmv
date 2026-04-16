@@ -117,8 +117,10 @@
 					<input
 						type="radio"
 						name="tmv_modality"
-						value="<?php echo esc_attr($modality->slug); ?>"
-						<?php echo $index === 0 ? 'required' : ''; ?>
+						id="tmv_modality_<?php echo esc_attr($modality->slug); ?>"
+						value="<?php echo esc_attr($modality->term_id); ?>"
+						data-slug="<?php echo esc_attr($modality->slug); ?>"
+						required
 					>
 					<?php echo esc_html($modality->name); ?>
 				</label>
