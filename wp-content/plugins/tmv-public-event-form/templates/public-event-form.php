@@ -3,7 +3,7 @@
 ?>
 
 <div class="tmv-public-event-form-wrapper">
-	<?php echo $message; ?>
+	<?php echo wp_kses_post($message); ?>
 
 	<form method="post" class="tmv-public-event-form">
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
@@ -101,7 +101,7 @@
 					type="datetime-local"
 					id="tmv_datetime_end"
 					name="tmv_datetime_end"
-					value="<?php echo esc_attr($value_start); ?>"
+					value="<?php echo esc_attr($value_end); ?>"
 					required
 					style="width: 100%;"
 				>
@@ -222,25 +222,33 @@
 		<!-- Topics -->
 		<fieldset id="tmv_topics_fieldset" style="margin-bottom:40px;">
 			<legend style="margin:0;"><strong>Topics</strong></legend>
-
+		
 			<?php
-			$parent_topics = get_terms([
-				'taxonomy'   => 'topic',
+			$all_topics = get_terms([
+				'taxonomy'   => TMV_PEF_Post_Types::TAX_TOPIC,
 				'hide_empty' => false,
-				'parent'     => 0,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
 			]);
+		
+			$parent_topics = [];
+			$child_topics_by_parent = [];
+		
+			if (!is_wp_error($all_topics) && !empty($all_topics)) {
+				foreach ($all_topics as $topic) {
+					if ((int) $topic->parent === 0) {
+						$parent_topics[$topic->term_id] = $topic;
+					} else {
+						$child_topics_by_parent[$topic->parent][] = $topic;
+					}
+				}
+			}
 			?>
-
-			<?php if (!is_wp_error($parent_topics) && !empty($parent_topics)) : ?>
+		
+			<?php if (!empty($parent_topics)) : ?>
 				<?php foreach ($parent_topics as $parent_topic) : ?>
-					<?php
-					$child_topics = get_terms([
-						'taxonomy'   => 'topic',
-						'hide_empty' => false,
-						'parent'     => $parent_topic->term_id,
-					]);
-					?>
-
+					<?php $child_topics = $child_topics_by_parent[$parent_topic->term_id] ?? []; ?>
+		
 					<div class="tmv-topic-row" style="display:grid;">
 						<div class="tmv-topic-parent" style="min-width:220px;">
 							<label style="display:block;">
@@ -254,14 +262,12 @@
 								<?php echo esc_html($parent_topic->name); ?>
 							</label>
 						</div>
-
+		
 						<div
 							id="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>"
 							class="tmv-child-topics"
 							style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
 						>
-				
-						<?php if (!is_wp_error($child_topics) && !empty($child_topics)) : ?>
 							<?php foreach ($child_topics as $child_topic) : ?>
 								<input
 									type="checkbox"
@@ -275,10 +281,9 @@
 									for="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>"
 									class="tmv-child-topic-button"
 								>
-								<?php echo esc_html($child_topic->name); ?>
+									<?php echo esc_html($child_topic->name); ?>
 								</label>
 							<?php endforeach; ?>
-						<?php endif; ?>
 						</div>
 					</div>
 				<?php endforeach; ?>
@@ -286,84 +291,114 @@
 		</fieldset>
 
 		<!-- Speakers -->
-		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
-			<legend style="display:flex; align-items:center; gap:10px; margin:0;">
-				<strong>Speakers</strong>
-				<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
-			</legend>
-			<div id="tmv-speakers-container"></div>
-			<!-- Appearing block -->
-			<template id="tmv-speaker-template">
-				<div class="tmv-speaker-block">
-					<!-- Remove button -->
-					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
-						<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+		<template id="tmv-speaker-template">
+			<div class="tmv-speaker-block">
+				<!-- Remove button -->
+				<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+					<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+				</div>
+		
+				<!-- First and last name -->
+				<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div style="flex:1;">
+						<label for="tmv_speakers___INDEX___first_name"><strong>First name</strong></label><br>
+						<input
+							type="text"
+							id="tmv_speakers___INDEX___first_name"
+							name="tmv_speakers[__INDEX__][first_name]"
+							style="width:100%; box-sizing:border-box;"
+						>
 					</div>
-					<!-- First and last name -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
-						<div style="flex:1;">
-							<label><strong>First name</strong></label><br>
-							<input type="text" name="tmv_speakers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
-						</div>
-						<div style="flex:1;">
-							<label><strong>Last name</strong></label><br>
-							<input type="text" name="tmv_speakers[__INDEX__][last_name]" style="width:100%; box-sizing:border-box;">
-						</div>
-					</div>
-					<!-- Affiliation and e-mail -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
-						<div style="flex:1;">
-							<label><strong>Affiliation</strong></label><br>
-							<input type="text" name="tmv_speakers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
-						</div>
-						<div style="flex:1;">
-							<label><strong>E-mail address</strong></label><br>
-							<input type="email" name="tmv_speakers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
-						</div>
+					<div style="flex:1;">
+						<label for="tmv_speakers___INDEX___last_name"><strong>Last name</strong></label><br>
+						<input
+							type="text"
+							id="tmv_speakers___INDEX___last_name"
+							name="tmv_speakers[__INDEX__][last_name]"
+							style="width:100%; box-sizing:border-box;"
+						>
 					</div>
 				</div>
-			</template>
-		</fieldset>
+		
+				<!-- Affiliation and e-mail -->
+				<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div style="flex:1;">
+						<label for="tmv_speakers___INDEX___affiliation"><strong>Affiliation</strong></label><br>
+						<input
+							type="text"
+							id="tmv_speakers___INDEX___affiliation"
+							name="tmv_speakers[__INDEX__][affiliation]"
+							style="width:100%; box-sizing:border-box;"
+						>
+					</div>
+					<div style="flex:1;">
+						<label for="tmv_speakers___INDEX___email"><strong>E-mail address</strong></label><br>
+						<input
+							type="email"
+							id="tmv_speakers___INDEX___email"
+							name="tmv_speakers[__INDEX__][email]"
+							style="width:100%; box-sizing:border-box;"
+							placeholder="name@example.com"
+						>
+					</div>
+				</div>
+			</div>
+		</template>
 
 		<!-- Organizers -->
-		<fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
-			<legend style="display:flex; align-items:center; gap:10px; margin:0;">
-				<strong>Organizers</strong>
-				<button type="button" id="tmv-add-organizer" aria-label="Add organizer">+</button>
-			</legend>
-			<div id="tmv-organizers-container"></div>
-			<!-- Appearing block -->
-			<template id="tmv-organizer-template">
-				<div class="tmv-organizer-block">
-					<!-- Remove button -->
-					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
-						<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+		<template id="tmv-organizer-template">
+			<div class="tmv-organizer-block">
+				<!-- Remove button -->
+				<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+					<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+				</div>
+		
+				<!-- First and last name -->
+				<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div style="flex:1;">
+						<label for="tmv_organizers___INDEX___first_name"><strong>First name</strong></label><br>
+						<input
+							type="text"
+							id="tmv_organizers___INDEX___first_name"
+							name="tmv_organizers[__INDEX__][first_name]"
+							style="width:100%; box-sizing:border-box;"
+						>
 					</div>
-					<!-- First and last name -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
-						<div style="flex:1;">
-							<label><strong>First name</strong></label><br>
-							<input type="text" name="tmv_organizers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
-						</div>
-						<div style="flex:1;">
-							<label><strong>Last name</strong></label><br>
-							<input type="text" name="tmv_organizers[__INDEX__][last_name]" style="width:100%; box-sizing:border-box;">
-						</div>
-					</div>
-					<!-- Affiliation and e-mail -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
-						<div style="flex:1;">
-							<label><strong>Affiliation</strong></label><br>
-							<input type="text" name="tmv_organizers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
-						</div>
-						<div style="flex:1;">
-							<label><strong>E-mail address</strong></label><br>
-							<input type="email" name="tmv_organizers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
-						</div>
+					<div style="flex:1;">
+						<label for="tmv_organizers___INDEX___last_name"><strong>Last name</strong></label><br>
+						<input
+							type="text"
+							id="tmv_organizers___INDEX___last_name"
+							name="tmv_organizers[__INDEX__][last_name]"
+							style="width:100%; box-sizing:border-box;"
+						>
 					</div>
 				</div>
-			</template>
-		</fieldset>
+		
+				<!-- Affiliation and e-mail -->
+				<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div style="flex:1;">
+						<label for="tmv_organizers___INDEX___affiliation"><strong>Affiliation</strong></label><br>
+						<input
+							type="text"
+							id="tmv_organizers___INDEX___affiliation"
+							name="tmv_organizers[__INDEX__][affiliation]"
+							style="width:100%; box-sizing:border-box;"
+						>
+					</div>
+					<div style="flex:1;">
+						<label for="tmv_organizers___INDEX___email"><strong>E-mail address</strong></label><br>
+						<input
+							type="email"
+							id="tmv_organizers___INDEX___email"
+							name="tmv_organizers[__INDEX__][email]"
+							style="width:100%; box-sizing:border-box;"
+							placeholder="name@example.com"
+						>
+					</div>
+				</div>
+			</div>
+		</template>
 
 		<!-- Contact email -->
 		<p style="margin-bottom:20px;">
@@ -374,7 +409,7 @@
 				name="tmv_contact_email"
 				maxlength="320"
 				placeholder="name@example.com"
-				style="width: 100%";
+				style="width:100%;"
 			>
 		</p>
 
@@ -407,6 +442,10 @@ document.addEventListener('DOMContentLoaded', function () {
 	const startInput = document.getElementById('tmv_datetime_start');
 	const endInput = document.getElementById('tmv_datetime_end');
 
+	if (!startInput || !endInput) {
+		return;
+	}
+
 	startInput.addEventListener('change', function () {
 		endInput.min = startInput.value;
 
@@ -435,16 +474,30 @@ document.addEventListener('DOMContentLoaded', function () {
 		return selected ? selected.value : '';
 	}
 
+	function clearFields(container) {
+		const inputs = container.querySelectorAll('input, textarea, select');
+
+		inputs.forEach(function (input) {
+			if (input.type === 'checkbox' || input.type === 'radio') {
+				input.checked = false;
+			} else {
+				input.value = '';
+			}
+		});
+	}
+
 	function toggleModalityFields() {
 		const selectedValue = getSelectedModality();
 
 		if (selectedValue === 'in-person') {
 			venueFields.style.display = 'block';
 			onlineFields.style.display = 'none';
+			clearFields(onlineFields);
 			venueName.required = true;
 		} else if (selectedValue === 'online') {
 			venueFields.style.display = 'none';
 			onlineFields.style.display = 'block';
+			clearFields(venueFields);
 			venueName.required = false;
 		} else if (selectedValue === 'hybrid') {
 			venueFields.style.display = 'block';
@@ -453,6 +506,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		} else {
 			venueFields.style.display = 'none';
 			onlineFields.style.display = 'none';
+			clearFields(venueFields);
+			clearFields(onlineFields);
 			venueName.required = false;
 		}
 	}
