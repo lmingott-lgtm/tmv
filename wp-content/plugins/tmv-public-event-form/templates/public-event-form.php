@@ -109,15 +109,15 @@
 		<!-- Modality -->
 		<fieldset style="margin-bottom:20px;">
 			<legend style="margin:0;"><strong>Modality</strong>*</legend>
-			<?php foreach ($modalities as $modality) : ?>
+			<?php foreach ($modalities as $index => $modality) : ?>
 				<label style="display:block;">
-				<input
-					type="radio"
-					name="tmv_modality"
-					value="<?php echo esc_attr($modality->slug); ?>"
-					<?php echo $index === 0 ? 'required' : ''; ?>
-				>
-				<?php echo esc_html($modality->name); ?>
+					<input
+						type="radio"
+						name="tmv_modality"
+						value="<?php echo esc_attr($modality->slug); ?>"
+						<?php echo $index === 0 ? 'required' : ''; ?>
+					>
+					<?php echo esc_html($modality->name); ?>
 				</label>
 			<?php endforeach; ?>
 		</fieldset>
