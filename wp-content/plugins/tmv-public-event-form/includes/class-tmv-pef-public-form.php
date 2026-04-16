@@ -11,6 +11,7 @@ final class TMV_PEF_Public_Form {
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 		add_action('init', [__CLASS__, 'handle_form_submission']);
+		add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
 	}
 
 	public static function render_shortcode(): string {
@@ -215,5 +216,22 @@ final class TMV_PEF_Public_Form {
 		$redirect_url = add_query_arg('tmv_form_status', $status, $redirect_url);
 		wp_safe_redirect($redirect_url);
 		exit;
+	}
+
+	public static function enqueue_assets(): void {
+		wp_enqueue_style(
+			'tmv-public-event-form',
+			TMV_PEF_URL . 'assets/css/public-event-form.css',
+			[],
+			filemtime(TMV_PEF_PATH . 'assets/css/public-event-form.css')
+		);
+	
+		wp_enqueue_script(
+			'tmv-public-event-form',
+			TMV_PEF_URL . 'assets/js/public-event-form.js',
+			[],
+			filemtime(TMV_PEF_PATH . 'assets/js/public-event-form.js'),
+			true
+		);
 	}
 }
