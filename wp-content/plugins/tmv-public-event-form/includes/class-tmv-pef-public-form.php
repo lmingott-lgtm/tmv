@@ -105,13 +105,31 @@ final class TMV_PEF_Public_Form {
 		$datetime_start_input = isset($_POST['tmv_datetime_start']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_start'])) : '';
 		$datetime_end_input = isset($_POST['tmv_datetime_end']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_end'])) : '';
 
-		$format_id = isset($_POST['tmv_format']) ? absint($_POST['tmv_format']) : 0;
-		$language_id = isset($_POST['tmv_language']) ? absint($_POST['tmv_language']) : 0;
+		$format_ids = [];
+		if (isset($_POST['tmv_format']) && is_array($_POST['tmv_format'])) {
+			$format_ids = array_map('absint', wp_unslash($_POST['tmv_format']));
+			$format_ids = self::validate_term_ids_for_taxonomy(
+				$format_ids,
+				TMV_PEF_Post_Types::TAX_FORMAT
+			);
+		}
 
 		$institution_ids = [];
 		if (isset($_POST['tmv_institutions']) && is_array($_POST['tmv_institutions'])) {
 			$institution_ids = array_map('absint', wp_unslash($_POST['tmv_institutions']));
-			$institution_ids = array_filter($institution_ids);
+			$institution_ids = self::validate_term_ids_for_taxonomy(
+				$institution_ids,
+				TMV_PEF_Post_Types::TAX_INSTITUTION
+			);
+		}
+
+		$language_ids = [];
+		if (isset($_POST['tmv_language']) && is_array($_POST['tmv_language'])) {
+			$language_ids = array_map('absint', wp_unslash($_POST['tmv_language']));
+			$language_ids = self::validate_term_ids_for_taxonomy(
+				$language_ids,
+				TMV_PEF_Post_Types::TAX_LANGUAGE
+			);
 		}
 
 		$modality_slug = isset($_POST['tmv_modality']) ? sanitize_title(wp_unslash($_POST['tmv_modality'])) : '';
@@ -121,13 +139,19 @@ final class TMV_PEF_Public_Form {
 		$parent_topic_ids = [];
 		if (isset($_POST['tmv_parent_topics']) && is_array($_POST['tmv_parent_topics'])) {
 			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_parent_topics']));
-			$parent_topic_ids = array_filter($parent_topic_ids);
+			$parent_topic_ids = self::validate_term_ids_for_taxonomy(
+				$parent_topic_ids,
+				TMV_PEF_Post_Types::TAX_TOPIC
+			);
 		}
 		
 		$topic_ids = [];
 		if (isset($_POST['tmv_topics']) && is_array($_POST['tmv_topics'])) {
 			$topic_ids = array_map('absint', wp_unslash($_POST['tmv_topics']));
-			$topic_ids = array_filter($topic_ids);
+			$topic_ids = self::validate_term_ids_for_taxonomy(
+				$topic_ids,
+				TMV_PEF_Post_Types::TAX_TOPIC
+			);
 		}
 
 		$contact_email = isset($_POST['tmv_contact_email']) ? sanitize_email(wp_unslash($_POST['tmv_contact_email'])) : '';
@@ -256,5 +280,25 @@ final class TMV_PEF_Public_Form {
 			filemtime(TMV_PEF_PATH . 'assets/js/tmv-public-event-form.js'),
 			true
 		);
+	}
+
+	private static function validate_term_ids_for_taxonomy(array $term_ids, string $taxonomy): array {
+		$valid_term_ids = [];
+
+		foreach ($term_ids as $term_id) {
+			$term_id = absint($term_id);
+
+			if (!$term_id) {
+				continue;
+			}
+
+			$term = get_term($term_id, $taxonomy);
+
+			if ($term instanceof WP_Term && !is_wp_error($term)) {
+				$valid_term_ids[] = $term_id;
+			}
+		}
+
+		return array_values(array_unique($valid_term_ids));
 	}
 }
