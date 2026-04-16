@@ -147,7 +147,7 @@ final class TMV_PEF_Admin_Columns {
 	
 		?>
 		<fieldset class="inline-edit-col-center tmv-quick-edit-taxonomies-wrap">
-			<div class="tmv-quick-edit-taxonomies" style="display:flex; gap:24px; flex-wrap:wrap; margin-top:12px;">
+			<div class="tmv-quick-edit-taxonomies" style="display:grid; grid-template-columns:repeat(4, minmax(160px, 1fr)); gap:24px; margin-top:12px;">
 				<div class="tmv-quick-edit-block" style="min-width:160px;">
 					<p style="margin:0 0 6px;"><strong>Format</strong></p>
 					<?php foreach ($format_terms as $term) : ?>
