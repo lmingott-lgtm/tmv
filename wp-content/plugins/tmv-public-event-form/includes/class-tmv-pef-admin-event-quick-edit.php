@@ -98,7 +98,7 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 				<div class="tmv-quick-edit-block tmv-quick-edit-topics-block">
 					<p><strong>Topics</strong></p>
 				
-					<div class="tmv-quick-edit-topics-scroll" style="min-width:280px; padding-left:4px;">
+					<div class="tmv-quick-edit-topics-scroll" style="min-width:280px;">
 						<?php foreach ($parent_topics as $parent_term) : ?>
 							<div class="tmv-quick-edit-topic-group">
 								<label class="tmv-quick-edit-topic-parent">
@@ -291,10 +291,6 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 			
 			.inline-edit-row .tmv-quick-edit-topic-group {
 				margin-bottom: 6px;
-			}
-			
-			.inline-edit-row .tmv-quick-edit-topic-parent {
-				font-weight: 600;
 			}
 			
 			.inline-edit-row .tmv-quick-edit-topic-children {
