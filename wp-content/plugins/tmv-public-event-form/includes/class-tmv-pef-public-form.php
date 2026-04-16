@@ -14,7 +14,6 @@ final class TMV_PEF_Public_Form {
 	}
 
 	public static function render_shortcode(): string {
-		self::$should_enqueue_assets = true;
 		self::enqueue_assets();
 
 		if (!is_user_logged_in()) {
