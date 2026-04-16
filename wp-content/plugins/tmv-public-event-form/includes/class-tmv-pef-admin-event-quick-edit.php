@@ -191,7 +191,8 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 					$('.taxonomy-tmv_institution').hide();
 					$('.taxonomy-tmv_language').hide();
 					$('.taxonomy-tmv_modality').hide();
-					$('.taxonomy-tmv_topic').hide();
+					$('.taxonomy-tmv_parent_topic').hide();
+					$('.taxonomy-tmv_child_topic').hide();
 			
 					let postId = 0;
 					if (typeof id === 'object') {
