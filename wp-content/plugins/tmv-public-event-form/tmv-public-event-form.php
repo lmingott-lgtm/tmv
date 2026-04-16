@@ -18,6 +18,7 @@ require_once TMV_PEF_PATH . 'includes/class-tmv-pef-post-types.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-public-form.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-admin-columns.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-admin-event-edit.php';
+require_once TMV_PEF_PATH . 'includes/class-tmv-pef-admin-event-quick-edit.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-auth.php';
 require_once TMV_PEF_PATH . 'includes/class-tmv-pef-plugin.php';
 
