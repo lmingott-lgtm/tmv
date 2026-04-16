@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trieste Math Village: Event Submission Form Demo</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">   
+</head>
+
+<body>
+  <div class="tmv-page-wrapper">
+    <div class="tmv-demo-note">
+      <strong>Trieste Math Village: Event Submission Form – Demo</strong><br>
+      This is a standalone demo version of the submission form and is not connected to the actual TMV platform.<br>
+			The information submitted through this demo form will be used exclusively for testing purposes and will not be published.<br>
+			Please avoid entering sensitive personal data.<br>
+			Fields marked with * are mandatory.
+    </div>
+
+    <div class="tmv-public-event-form-wrapper">
+      <form method="post" class="tmv-public-event-form" action="https://script.google.com/macros/s/AKfycbxN93i4tmauYBuGjQXr6roDgBreWYPSHoiiwTEeu8UOb7WjX-8zzBd32phVwtYiCaK_/exec">
+
+			<h1>
+				Event Submission Form
+			</h1>
+				
+        <!-- Title -->
+		    <p style="margin-bottom:20px;">
+			    <label for="tmv_title"><strong>Title*</strong></label><br>
+			    <input
+				    type="text"
+				    id="tmv_title"
+				    name="tmv_title"
+				    required
+				    maxlength="255"
+				    style="width: 100%; box-sizing:border-box;"
+			    >
+		    </p>
+
+        
+		    <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
+          <!-- Institution -->
+			    <div style="flex:1;">
+				    <fieldset style="width:100%; box-sizing:border-box;">
+					    <legend style="margin:0;"><strong>Institutions*</strong></legend>
+              <label><input type="checkbox" name="tmv_institutions[]" value="sissa">SISSA</label><br>
+              <label><input type="checkbox" name="tmv_institutions[]" value="ictp">ICTP</label><br>
+              <label><input type="checkbox" name="tmv_institutions[]" value="units">University of Trieste</label> 
+				    </fieldset>
+			    </div>
+          <!-- Format -->
+          <div style="flex:1;">
+            <label for="tmv_format"><strong>Format</strong>*</label><br>
+            <select id="tmv_format" name="tmv_format" required style="width:100%; box-sizing:border-box;">
+              <option value="" selected disabled>Select format</option>
+              <option value="colloquium">Colloquium</option>
+              <option value="conference">Conference</option>
+              <option value="course">Course</option>
+              <option value="lecture">Lecture</option>
+              <option value="masterclass">Masterclass</option>
+              <option value="outreach-event">Outreach Event</option>
+              <option value="public-lecture">Public Lecture</option>
+              <option value="school">School</option>
+              <option value="seminar">Seminar</option>
+              <option value="symposium">Symposium</option>
+              <option value="tutorial">Tutorial</option>
+              <option value="workshop">Workshop</option>
+            </select> 
+				  </div>
+			</div>
+		
+		  <!-- Description -->
+		  <p style="margin-bottom:20px;">
+			  <label for="tmv_description"><strong>Description</strong></label><br>
+			  <textarea
+				  id="tmv_description"
+				  name="tmv_description"
+				  rows="8"
+				  maxlength="5000"
+				  style="width:100%; box-sizing:border-box;"
+			  ></textarea>
+		  </p>
+
+		  <!-- Date and time -->
+		  <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
+			  <div style="flex:1;">
+				  <label for="tmv_datetime_start"><strong>Start date and time</strong>*</label><br>
+				  <input
+					  type="datetime-local"
+					  id="tmv_datetime_start"
+					  name="tmv_datetime_start"
+					  required
+					  style="width: 100%; box-sizing:border-box;"
+				  >
+			  </div>
+			  <div style="flex:1;">
+				  <label for="tmv_datetime_end"><strong>End date and time</strong>*</label><br>
+				  <input
+					  type="datetime-local"
+					  id="tmv_datetime_end"
+					  name="tmv_datetime_end"
+					  required
+					  style="width: 100%; box-sizing:border-box;"
+				  >
+			  </div>
+		  </div>
+
+		  <!-- Modality -->
+		  <fieldset style="margin-bottom:20px;">
+			  <legend style="margin:0;"><strong>Modality</strong>*</legend>
+				<label style="display:block;"><input type="radio" name="tmv_modality" value="in-person" required>In person</label>
+				<label style="display:block;"><input type="radio" name="tmv_modality" value="hybrid" required>Hybrid</label>
+        <label style="display:block;"><input type="radio" name="tmv_modality" value="online" required>Online</label>
+		  </fieldset>
+
+		  <!-- Venue fields -->
+		  <div id="tmv_venue_fields">
+			  <!-- Venue name -->
+			  <div style="margin-bottom:20px;">
+				  <label for="tmv_venue_name"><strong>Venue name</strong>*</label><br>
+				  <input
+					  type="text"
+					  id="tmv_venue_name"
+					  name="tmv_venue_name"
+					  style="width: 100%; box-sizing:border-box;"
+				  >
+			  </div>
+			  <!-- Venue building and room -->
+			  <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
+				  <div style="flex:1;">
+					  <label for="tmv_venue_building"><strong>Building</strong></label><br>
+					  <input
+						  type="text"
+						  id="tmv_venue_building"
+					  	name="tmv_venue_building"
+					  	style="width: 100%; box-sizing:border-box;"
+				  	>
+			  	</div>
+			  	<div style="flex:1;">
+				  	<label for="tmv_venue_room"><strong>Room</strong></label><br>
+				  	<input
+				  		type="text"
+				  		id="tmv_venue_room"
+				  		name="tmv_venue_room"
+				  		style="width: 100%; box-sizing:border-box;"
+				  	>
+			  	</div>
+		  	</div>
+			  <!-- Venue address and URL -->
+		  	<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:40px;">
+		  		<div style="flex:1;">
+		  			<label for="tmv_venue_address"><strong>Address</strong></label><br>
+			  		<input
+				  		type="text"
+				  		id="tmv_venue_address"
+				  		name="tmv_venue_address"
+				  		style="width: 100%; box-sizing:border-box;"
+				  	>
+				  </div>
+				  <div style="flex:1;">
+			  		<label for="tmv_venue_url"><strong>Google Maps URL</strong></label><br>
+				  	<input
+				  		type="url"
+				  		id="tmv_venue_url"
+				  		name="tmv_venue_url"
+				  		placeholder="https://example.org"
+				  		style="width: 100%; box-sizing:border-box;"
+				  	>
+				  </div>
+			  </div>
+		  </div>
+
+		  <!-- Online fields -->
+		  <div id="tmv_online_fields">
+		  	<!-- Venue building and room -->
+		  	<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
+			  	<div style="flex:1;">
+			  		<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
+			  		<input
+				  		type="text"
+					  	id="tmv_online_platform"
+					  	name="tmv_online_platform"
+					  	style="width: 100%; box-sizing:border-box;"
+					  >
+				  </div>
+				  <div style="flex:1;">
+					  <label for="tmv_online_url"><strong>Videoconference URL</strong></label><br>
+					  <input
+						  type="url"
+						  id="tmv_online_url"
+						  name="tmv_online_url"
+						  placeholder="https://example.org"
+						  style="width: 100%; box-sizing:border-box;"
+					  >
+				  </div>
+			  </div>
+			  <!-- Online notes -->
+			  <div style="margin-bottom:40px;">
+				  <label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
+				  <textarea
+					  id="tmv_online_notes"
+					  name="tmv_online_notes"
+					  rows="6"
+					  maxlength="3000"
+					  style="width:100%; box-sizing:border-box;"
+				  ></textarea>
+			  </div>
+		  </div>
+			
+		  <!-- Topics -->
+<fieldset id="tmv_topics_fieldset" style="margin-bottom:40px;">
+  <legend style="margin:0;"><strong>Topics</strong></legend>
+
+  <!-- Algebra -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="algebra"
+          data-child-target="tmv-child-topics-algebra"
+        >
+        Algebra
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-algebra"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_algebraic_geometry" name="tmv_topics[]" value="algebra > algebraic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_algebraic_geometry" class="tmv-child-topic-button">Algebraic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_arithmetic_geometry" name="tmv_topics[]" value="algebra > arithmetic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_arithmetic_geometry" class="tmv-child-topic-button">Arithmetic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_number_theory" name="tmv_topics[]" value="algebra > number-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_number_theory" class="tmv-child-topic-button">Number Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_analytic_number_theory" name="tmv_topics[]" value="algebra > analytic-number-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_analytic_number_theory" class="tmv-child-topic-button">Analytic Number Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_representation_theory" name="tmv_topics[]" value="algebra > representation-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_representation_theory" class="tmv-child-topic-button">Representation Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_category_theory" name="tmv_topics[]" value="algebra > category-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_category_theory" class="tmv-child-topic-button">Category Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_commutative_algebra" name="tmv_topics[]" value="algebra > commutative-algebra" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_commutative_algebra" class="tmv-child-topic-button">Commutative Algebra</label>
+    </div>
+  </div>
+
+  <!-- Geometry and Topology -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="geometry-and-topology"
+          data-child-target="tmv-child-topics-geometry-topology"
+        >
+        Geometry and Topology
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-geometry-topology"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_differential_geometry" name="tmv_topics[]" value="geometry-and-topology > differential-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_differential_geometry" class="tmv-child-topic-button">Differential Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_noncommutative_geometry" name="tmv_topics[]" value="geometry-and-topology > noncommutative-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_noncommutative_geometry" class="tmv-child-topic-button">Noncommutative Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_symplectic_geometry" name="tmv_topics[]" value="geometry-and-topology > symplectic-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_symplectic_geometry" class="tmv-child-topic-button">Symplectic Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_topology" name="tmv_topics[]" value="geometry-and-topology > geometric-topology" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_topology" class="tmv-child-topic-button">Geometric Topology</label>
+
+      <input type="checkbox" id="tmv_child_topic_low_dimensional_topology" name="tmv_topics[]" value="geometry-and-topology > low-dimensional-topology" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_low_dimensional_topology" class="tmv-child-topic-button">Low-Dimensional Topology</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_measure_theory" name="tmv_topics[]" value="geometry-and-topology > geometric-measure-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_measure_theory" class="tmv-child-topic-button">Geometric Measure Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_sub_riemannian_geometry" name="tmv_topics[]" value="geometry-and-topology > sub-riemannian-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_sub_riemannian_geometry" class="tmv-child-topic-button">Sub-Riemannian Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_holomorphic_dynamics" name="tmv_topics[]" value="geometry-and-topology > holomorphic-dynamics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_holomorphic_dynamics" class="tmv-child-topic-button">Holomorphic Dynamics</label>
+    </div>
+  </div>
+
+  <!-- Analysis -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="analysis"
+          data-child-target="tmv-child-topics-analysis"
+        >
+        Analysis
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-analysis"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_harmonic_analysis" name="tmv_topics[]" value="analysis > harmonic-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_harmonic_analysis" class="tmv-child-topic-button">Harmonic Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_functional_analysis" name="tmv_topics[]" value="analysis > functional-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_functional_analysis" class="tmv-child-topic-button">Functional Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_complex_analysis" name="tmv_topics[]" value="analysis > complex-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_complex_analysis" class="tmv-child-topic-button">Complex Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_geometric_analysis" name="tmv_topics[]" value="analysis > geometric-analysis" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_geometric_analysis" class="tmv-child-topic-button">Geometric Analysis</label>
+
+      <input type="checkbox" id="tmv_child_topic_partial_differential_equations" name="tmv_topics[]" value="analysis > partial-differential-equations" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_partial_differential_equations" class="tmv-child-topic-button">Partial Differential Equations</label>
+
+      <input type="checkbox" id="tmv_child_topic_nonlinear_pdes" name="tmv_topics[]" value="analysis > nonlinear-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_nonlinear_pdes" class="tmv-child-topic-button">Nonlinear PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_calculus_of_variations" name="tmv_topics[]" value="analysis > calculus-of-variations" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_calculus_of_variations" class="tmv-child-topic-button">Calculus of Variations</label>
+
+      <input type="checkbox" id="tmv_child_topic_control_theory" name="tmv_topics[]" value="analysis > control-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_control_theory" class="tmv-child-topic-button">Control Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_conservation_laws" name="tmv_topics[]" value="analysis > conservation-laws" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_conservation_laws" class="tmv-child-topic-button">Conservation Laws</label>
+
+      <input type="checkbox" id="tmv_child_topic_ergodic_theory" name="tmv_topics[]" value="analysis > ergodic-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_ergodic_theory" class="tmv-child-topic-button">Ergodic Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_dynamical_systems" name="tmv_topics[]" value="analysis > dynamical-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_dynamical_systems" class="tmv-child-topic-button">Dynamical Systems</label>
+    </div>
+  </div>
+
+  <!-- Probability and Statistics -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="probability-and-statistics"
+          data-child-target="tmv-child-topics-probability-statistics"
+        >
+        Probability and Statistics
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-probability-statistics"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_probability_theory" name="tmv_topics[]" value="probability-and-statistics > probability-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_probability_theory" class="tmv-child-topic-button">Probability Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_stochastic_pdes" name="tmv_topics[]" value="probability-and-statistics > stochastic-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_stochastic_pdes" class="tmv-child-topic-button">Stochastic PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_statistical_inference" name="tmv_topics[]" value="probability-and-statistics > statistical-inference" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_statistical_inference" class="tmv-child-topic-button">Statistical Inference</label>
+
+      <input type="checkbox" id="tmv_child_topic_high_dimensional_statistics" name="tmv_topics[]" value="probability-and-statistics > high-dimensional-statistics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_high_dimensional_statistics" class="tmv-child-topic-button">High-Dimensional Statistics</label>
+    </div>
+  </div>
+
+  <!-- Mathematical Physics -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="mathematical-physics"
+          data-child-target="tmv-child-topics-mathematical-physics"
+        >
+        Mathematical Physics
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-mathematical-physics"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_integrable_systems" name="tmv_topics[]" value="mathematical-physics > integrable-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_integrable_systems" class="tmv-child-topic-button">Integrable Systems</label>
+
+      <input type="checkbox" id="tmv_child_topic_hamiltonian_systems" name="tmv_topics[]" value="mathematical-physics > hamiltonian-systems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_hamiltonian_systems" class="tmv-child-topic-button">Hamiltonian Systems</label>
+
+      <input type="checkbox" id="tmv_child_topic_statistical_mechanics" name="tmv_topics[]" value="mathematical-physics > statistical-mechanics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_statistical_mechanics" class="tmv-child-topic-button">Statistical Mechanics</label>
+
+      <input type="checkbox" id="tmv_child_topic_quantum_field_theory" name="tmv_topics[]" value="mathematical-physics > quantum-field-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_quantum_field_theory" class="tmv-child-topic-button">Quantum Field Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_string_theory" name="tmv_topics[]" value="mathematical-physics > string-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_string_theory" class="tmv-child-topic-button">String Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_general_relativity" name="tmv_topics[]" value="mathematical-physics > general-relativity" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_general_relativity" class="tmv-child-topic-button">General Relativity</label>
+
+      <input type="checkbox" id="tmv_child_topic_random_matrices" name="tmv_topics[]" value="mathematical-physics > random-matrices" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_random_matrices" class="tmv-child-topic-button">Random Matrices</label>
+
+      <input type="checkbox" id="tmv_child_topic_quantum_geometry" name="tmv_topics[]" value="mathematical-physics > quantum-geometry" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_quantum_geometry" class="tmv-child-topic-button">Quantum Geometry</label>
+
+      <input type="checkbox" id="tmv_child_topic_nonlinear_waves" name="tmv_topics[]" value="mathematical-physics > nonlinear-waves" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_nonlinear_waves" class="tmv-child-topic-button">Nonlinear Waves</label>
+
+      <input type="checkbox" id="tmv_child_topic_special_functions" name="tmv_topics[]" value="mathematical-physics > special-functions" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_special_functions" class="tmv-child-topic-button">Special Functions</label>
+    </div>
+  </div>
+
+  <!-- Numerical Analysis -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="numerical-analysis"
+          data-child-target="tmv-child-topics-numerical-analysis"
+        >
+        Numerical Analysis
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-numerical-analysis"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_numerical_linear_algebra" name="tmv_topics[]" value="numerical-analysis > numerical-linear-algebra" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_numerical_linear_algebra" class="tmv-child-topic-button">Numerical Linear Algebra</label>
+
+      <input type="checkbox" id="tmv_child_topic_numerical_methods_for_pdes" name="tmv_topics[]" value="numerical-analysis > numerical-methods-for-pdes" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_numerical_methods_for_pdes" class="tmv-child-topic-button">Numerical Methods for PDEs</label>
+
+      <input type="checkbox" id="tmv_child_topic_approximation_theory" name="tmv_topics[]" value="numerical-analysis > approximation-theory" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_approximation_theory" class="tmv-child-topic-button">Approximation Theory</label>
+
+      <input type="checkbox" id="tmv_child_topic_computational_mechanics" name="tmv_topics[]" value="numerical-analysis > computational-mechanics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_computational_mechanics" class="tmv-child-topic-button">Computational Mechanics</label>
+
+      <input type="checkbox" id="tmv_child_topic_inverse_problems" name="tmv_topics[]" value="numerical-analysis > inverse-problems" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_inverse_problems" class="tmv-child-topic-button">Inverse Problems</label>
+
+      <input type="checkbox" id="tmv_child_topic_uncertainty_quantification" name="tmv_topics[]" value="numerical-analysis > uncertainty-quantification" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_uncertainty_quantification" class="tmv-child-topic-button">Uncertainty Quantification</label>
+
+      <input type="checkbox" id="tmv_child_topic_multiscale_methods" name="tmv_topics[]" value="numerical-analysis > multiscale-methods" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_multiscale_methods" class="tmv-child-topic-button">Multiscale Methods</label>
+    </div>
+  </div>
+
+  <!-- Data Science and AI -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="data-science-and-ai"
+          data-child-target="tmv-child-topics-data-science-ai"
+        >
+        Data Science and AI
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-data-science-ai"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_data_science" name="tmv_topics[]" value="data-science-and-ai > data-science" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_data_science" class="tmv-child-topic-button">Data Science</label>
+
+      <input type="checkbox" id="tmv_child_topic_theory_of_machine_learning" name="tmv_topics[]" value="data-science-and-ai > theory-of-machine-learning" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_theory_of_machine_learning" class="tmv-child-topic-button">Theory of Machine Learning</label>
+
+      <input type="checkbox" id="tmv_child_topic_scientific_machine_learning" name="tmv_topics[]" value="data-science-and-ai > scientific-machine-learning" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_scientific_machine_learning" class="tmv-child-topic-button">Scientific Machine Learning</label>
+    </div>
+  </div>
+
+  <!-- History, Education and Outreach -->
+  <div class="tmv-topic-row" style="display:grid;">
+    <div class="tmv-topic-parent" style="min-width:220px;">
+      <label style="display:block;">
+        <input
+          type="checkbox"
+          class="tmv-parent-topic-checkbox"
+          name="tmv_parent_topics[]"
+          value="history-education-and-outreach"
+          data-child-target="tmv-child-topics-history-education-outreach"
+        >
+        History, Education and Outreach
+      </label>
+    </div>
+
+    <div
+      id="tmv-child-topics-history-education-outreach"
+      class="tmv-child-topics"
+      style="display:none; flex:1; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; margin-left:26px;"
+    >
+      <input type="checkbox" id="tmv_child_topic_history_of_mathematics" name="tmv_topics[]" value="history-education-and-outreach > history-of-mathematics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_history_of_mathematics" class="tmv-child-topic-button">History of Mathematics</label>
+
+      <input type="checkbox" id="tmv_child_topic_mathematics_education" name="tmv_topics[]" value="history-education-and-outreach > mathematics-education" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_mathematics_education" class="tmv-child-topic-button">Mathematics Education</label>
+
+      <input type="checkbox" id="tmv_child_topic_philosophy_of_mathematics" name="tmv_topics[]" value="history-education-and-outreach > philosophy-of-mathematics" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_philosophy_of_mathematics" class="tmv-child-topic-button">Philosophy of Mathematics</label>
+
+      <input type="checkbox" id="tmv_child_topic_public_engagement" name="tmv_topics[]" value="history-education-and-outreach > public-engagement" class="tmv-child-topic-input" style="display:none;">
+      <label for="tmv_child_topic_public_engagement" class="tmv-child-topic-button">Public Engagement</label>
+    </div>
+  </div>
+</fieldset>
+
+		  <!-- Speakers -->
+		  <fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
+			  <legend style="display:flex; align-items:center; gap:10px; margin:0;">
+			  	<strong>Speakers</strong>
+			  	<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
+		  	</legend>
+		  	<div id="tmv-speakers-container"></div>
+		  	<!-- Appearing block -->
+		  	<template id="tmv-speaker-template">
+			  	<div class="tmv-speaker-block">
+				  	<!-- Remove button -->
+				  	<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+					  	<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+					  </div>
+				  	<!-- First and last name -->
+				  	<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						  <div style="flex:1;">
+						  	<label><strong>First name</strong></label><br>
+							  <input type="text" name="tmv_speakers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
+						  </div>
+						  <div style="flex:1;">
+						  	<label><strong>Last name</strong></label><br>
+						  	<input type="text" name="tmv_speakers[__INDEX__][last_name]" style="width:100%; box-sizing:border-box;">
+						  </div>
+				  	</div>
+					  <!-- Affiliation and e-mail -->
+					  <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						  <div style="flex:1;">
+						  	<label><strong>Affiliation</strong></label><br>
+							  <input type="text" name="tmv_speakers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
+						  </div>
+						  <div style="flex:1;">
+							  <label><strong>E-mail address</strong></label><br>
+							  <input type="email" name="tmv_speakers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
+						  </div>
+					  </div>
+				  </div>
+			  </template>
+		  </fieldset>
+
+		  <!-- Organizers -->
+		  <fieldset id="tmv-organizers-fieldset" style="margin-bottom:20px;">
+			  <legend style="display:flex; align-items:center; gap:10px; margin:0;">
+				  <strong>Organizers</strong>
+				  <button type="button" id="tmv-add-organizer" aria-label="Add organizer">+</button>
+			  </legend>
+			  <div id="tmv-organizers-container"></div>
+			  <!-- Appearing block -->
+			  <template id="tmv-organizer-template">
+				  <div class="tmv-organizer-block">
+					  <!-- Remove button -->
+					  <div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+						  <button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+					  </div>
+					  <!-- First and last name -->
+					  <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						  <div style="flex:1;">
+							  <label><strong>First name</strong></label><br>
+							  <input type="text" name="tmv_organizers[__INDEX__][first_name]" style="width:100%; box-sizing:border-box;">
+						  </div>
+						  <div style="flex:1;">
+							  <label><strong>Last name</strong></label><br>
+							  <input type="text" name="tmv_organizers[__INDEX__][last_name]" style="width:100%; box-sizing:border-box;">
+						  </div>
+					  </div>
+					  <!-- Affiliation and e-mail -->
+					  <div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						  <div style="flex:1;">
+							  <label><strong>Affiliation</strong></label><br>
+							  <input type="text" name="tmv_organizers[__INDEX__][affiliation]" style="width:100%; box-sizing:border-box;">
+						  </div>
+						  <div style="flex:1;">
+							  <label><strong>E-mail address</strong></label><br>
+							  <input type="email" name="tmv_organizers[__INDEX__][email]" style="width:100%; box-sizing:border-box;" placeholder="name@example.com">
+						  </div>
+					  </div>
+				  </div>
+			  </template>
+		  </fieldset>
+
+		  <!-- Contact email -->
+		  <p style="margin-bottom:20px;">
+			  <label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
+			  <input
+				  type="email"
+				  id="tmv_contact_email"
+				  name="tmv_contact_email"
+				  maxlength="320"
+				  placeholder="name@example.com"
+				  style="width: 100%; box-sizing:border-box;"
+			  >
+		  </p>
+
+		  <!-- Language -->
+		  <fieldset style="margin-bottom:40px;">
+			  <legend style="margin:0;"><strong>Language</strong></legend>
+				<label style="display:block;"><input type="radio" name="tmv_language" value="english">English</label>
+        <label style="display:block;"><input type="radio" name="tmv_language" value="italian">Italian</label>
+			</fieldset>
+
+			<!-- DEMO FORM -->
+			<hr style="border: 0; border-top: 2px solid #61a4d9; margin: 30px 0;">
+				
+			<h1>
+				Testing Feedback
+			</h1>
+
+			<p>
+				<label for="submitted_by"><strong>Submitted by*</strong></label><br>
+				<input
+					type="text"
+					id="submitted_by"
+					name="submitted_by"
+					required
+					maxlength="255"
+					style="width: 100%; box-sizing:border-box;"
+				>
+			</p>
+
+			<fieldset style="margin-bottom:20px;">
+  			<label>
+    			<input type="checkbox" name="demo-acknowledgement" required>
+    			<i>(Required)</i> I understand that this is a demo form and that submitted data will only be used for testing purposes.
+  			</label>
+			</fieldset>
+
+			<fieldset style="margin-bottom:20px;">
+				<legend style="margin:0;"><strong>How do you evaluate your experience with the form?</strong>*</legend>
+				<label style="display:block;"><input type="radio" name="eval" value="great" required>Great</label>
+  			<label style="display:block;"><input type="radio" name="eval" value="okay" required>Okay</label>
+				<label style="display:block;"><input type="radio" name="eval" value="mediocre" required>Mediocre</label>
+				<label style="display:block;"><input type="radio" name="eval" value="unsatisfactory" required>Unsatisfactory</label>
+			</fieldset>
+
+			<p>
+				<label for="comments"><strong>What could be adjusted and/or improved in the form?</strong></label><br>
+				<textarea
+					id="comments"
+					name="comments"
+					rows="8"
+					maxlength="5000"
+					style="width:100%; box-sizing:border-box;"
+				></textarea>
+			</p>
+
+			<p>
+				<input type="submit" value="Submit">
+			</p>
+
+		</form>
+	</div>
+
+
+
+<script>
+// Enforce start date < end date
+document.addEventListener('DOMContentLoaded', function () {
+	const startInput = document.getElementById('tmv_datetime_start');
+	const endInput = document.getElementById('tmv_datetime_end');
+
+	startInput.addEventListener('change', function () {
+		endInput.min = startInput.value;
+
+		if (endInput.value && endInput.value < startInput.value) {
+			endInput.value = startInput.value;
+		}
+	});
+});
+</script>
+
+
+<script>
+// Display venue / online blocks for correct modalities
+document.addEventListener('DOMContentLoaded', function () {
+	const modalityFields = document.querySelectorAll('input[name="tmv_modality"]');
+	const venueFields = document.getElementById('tmv_venue_fields');
+	const onlineFields = document.getElementById('tmv_online_fields');
+	const venueName = document.getElementById('tmv_venue_name');
+
+	if (!venueFields || !onlineFields || !venueName) {
+		return;
+	}
+
+	function getSelectedModality() {
+		const selected = document.querySelector('input[name="tmv_modality"]:checked');
+		return selected ? selected.value : '';
+	}
+
+	function toggleModalityFields() {
+		const selectedValue = getSelectedModality();
+
+		if (selectedValue === 'in-person') {
+			venueFields.style.display = 'block';
+			onlineFields.style.display = 'none';
+			venueName.required = true;
+		} else if (selectedValue === 'online') {
+			venueFields.style.display = 'none';
+			onlineFields.style.display = 'block';
+			venueName.required = false;
+		} else if (selectedValue === 'hybrid') {
+			venueFields.style.display = 'block';
+			onlineFields.style.display = 'block';
+			venueName.required = true;
+		} else {
+			venueFields.style.display = 'none';
+			onlineFields.style.display = 'none';
+			venueName.required = false;
+		}
+	}
+
+	modalityFields.forEach(function (field) {
+		field.addEventListener('change', toggleModalityFields);
+	});
+
+	toggleModalityFields();
+});
+</script>
+
+<script>
+// Display child topics when the corresponding parent topic is checked
+document.addEventListener('DOMContentLoaded', function () {
+  const parentCheckboxes = document.querySelectorAll('.tmv-parent-topic-checkbox');
+
+  parentCheckboxes.forEach(function (checkbox) {
+    function toggleChildTopics() {
+      const targetId = checkbox.getAttribute('data-child-target');
+      const childContainer = document.getElementById(targetId);
+
+      if (!childContainer) {
+        return;
+      }
+
+      if (checkbox.checked) {
+        childContainer.style.display = 'flex';
+      } else {
+        childContainer.style.display = 'none';
+
+        const childInputs = childContainer.querySelectorAll('.tmv-child-topic-input');
+        childInputs.forEach(function (input) {
+          input.checked = false;
+        });
+      }
+    }
+
+    checkbox.addEventListener('change', toggleChildTopics);
+    toggleChildTopics();
+  });
+});
+</script>
+
+<script>
+// Display Speaker block when Add Speaker is clicked
+document.addEventListener('DOMContentLoaded', function () {
+	const container = document.getElementById('tmv-speakers-container');
+	const addButton = document.getElementById('tmv-add-speaker');
+	const template = document.getElementById('tmv-speaker-template');
+	const maxSpeakers = 5;
+
+	if (!container || !addButton || !template) {
+		return;
+	}
+
+	function updateAddButtonState() {
+		const count = container.querySelectorAll('.tmv-speaker-block').length;
+
+		if (count >= maxSpeakers) {
+			addButton.style.display = 'none';
+		} else {
+			addButton.style.display = '';
+		}
+	}
+
+	function addSpeakerBlock() {
+		const count = container.querySelectorAll('.tmv-speaker-block').length;
+
+		if (count >= maxSpeakers) {
+			return;
+		}
+
+		const html = template.innerHTML.replace(/__INDEX__/g, count);
+		container.insertAdjacentHTML('afterbegin', html);
+		updateAddButtonState();
+	}
+
+	addButton.addEventListener('click', addSpeakerBlock);
+
+	container.addEventListener('click', function (event) {
+		if (event.target.classList.contains('tmv-remove-speaker')) {
+			const block = event.target.closest('.tmv-speaker-block');
+			if (block) {
+				block.remove();
+				updateAddButtonState();
+			}
+		}
+	});
+
+	addSpeakerBlock();
+	updateAddButtonState();
+});
+</script>
+
+<script>
+// Display Organizer block when Add Organizer is clicked
+document.addEventListener('DOMContentLoaded', function () {
+	const container = document.getElementById('tmv-organizers-container');
+	const addButton = document.getElementById('tmv-add-organizer');
+	const template = document.getElementById('tmv-organizer-template');
+	const maxOrganizers = 5;
+
+	if (!container || !addButton || !template) {
+		return;
+	}
+
+	function updateAddButtonState() {
+		const count = container.querySelectorAll('.tmv-organizer-block').length;
+
+		if (count >= maxOrganizers) {
+			addButton.style.display = 'none';
+		} else {
+			addButton.style.display = '';
+		}
+	}
+
+	function addOrganizerBlock() {
+		const count = container.querySelectorAll('.tmv-organizer-block').length;
+
+		if (count >= maxOrganizers) {
+			return;
+		}
+
+		const html = template.innerHTML.replace(/__INDEX__/g, count);
+		container.insertAdjacentHTML('afterbegin', html);
+		updateAddButtonState();
+	}
+
+	addOrganizerBlock();
+	addButton.addEventListener('click', addOrganizerBlock);
+
+	container.addEventListener('click', function (event) {
+		if (event.target.classList.contains('tmv-remove-organizer')) {
+			const block = event.target.closest('.tmv-organizer-block');
+			if (block) {
+				block.remove();
+				updateAddButtonState();
+			}
+		}
+	});
+
+	updateAddButtonState();
+});
+</script>
+
+<style>
+/* =============================
+ * IMPORT FONT
+ * ============================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+
+/* =============================
+ * COSTANTS
+ * ============================ */
+:root {
+	--tmv-border-size: 2px;
+	--tmv-color-primary-1: #3085c8;
+	--tmv-color-primary-2: #61a4d9;
+	--tmv-color-accent-1: #df3753;
+	--tmv-color-accent-2: #f26a8d;
+	--tmv-color-light-1: #f1f9fe;
+	--tmv-color-light-2: #ddecf8;
+	--tmv-color-dark-1: #032845;
+	--tmv-color-dark-2: #004375;
+	--tmv-color-neutral: #6e99ac;
+	--tmv-font-family: 'Inter', serif;
+	--tmv-icon-size: 12px;
+	--tmv-icon-size-l: 16px;
+	--tmv-radius-xs: 4px;
+	--tmv-radius-s: 8px;
+	--tmv-radius-l: 16px;
+	--tmv-radius-pill: 999px;
+	--tmv-space-xs: 6px;
+	--tmv-space-s: 10px;
+	--tmv-space-m: 20px;
+	--tmv-space-l: 40px;
+}
+
+/* =============================
+ * GENERAL FORMATTING
+ * ============================ */
+
+/* STANDALONE HTML */
+body {
+	margin: 0;
+  padding: var(--tmv-space-l) var(--tmv-space-m);
+  font-family: var(--tmv-font-family);
+}
+
+.tmv-page-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.tmv-demo-note {
+  background: var(--tmv-color-light-1);
+  border-left: 4px solid var(--tmv-color-primary-1);
+	color: var(--tmv-color-dark-1);
+  padding: 16px var(--tmv-space-m);
+  border-radius: var(--tmv-radius-s);
+  margin-bottom: var(--tmv-space-l);
+}
+
+.tmv-public-event-form
+input[type="email"], input[type="text"], input[type="url"], select, textarea {
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+.tmv-public-event-form fieldset {
+	border: none;
+	padding: 0;
+	margin: 0 0 var(--tmv-space-m) 0;
+	min-width: 0;
+}
+
+.tmv-public-event-form
+fieldset input[type="checkbox"] {
+	top: 5px !important;
+	flex-shrink: 0 !important;
+}
+	
+/* ----------------------------------- */	
+
+/* Background */
+body {
+	background-color: white;
+}
+
+/* Header */
+.site-header,
+.header, .menu {
+	background-color: var(--tmv-color-primary-1);
+}
+
+.main-title a, .main-navigation .main-nav ul li a {
+	color: white;
+	transform: 0.2s ease;
+}
+.main-title a:hover, .main-navigation .main-nav ul:hover li:hover a:hover {
+	color: var(--tmv-color-light-2);
+}
+
+.main-navigation .main-nav ul li.current-menu-item > a {
+	background-color: var(--tmv-color-primary-2);
+	border-radius: var(--tmv-radius-s);
+	color: white;
+	font-weight: 600;
+}
+.main-navigation .main-nav ul li.current-menu-item > a:hover {
+	color: white !important;
+}
+
+/* Buttons */
+.wp-block-button__link {
+	background-color: var(--tmv-color-accent-1) !important;
+	border-radius: var(--tmv-radius-s);
+	color: white !important;
+	cursor: pointer;
+	display: inline-block;
+	font-weight: 600;
+  transition: 0.2s ease;
+	transform: 0.2s ease;
+}
+
+.wp-block-button__link:hover {
+    background-color: var(--tmv-color-accent-2) !important;
+    transform: translateY(-2px);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+	color: var(--tmv-color-dark-2);
+	font-family: var(--tmv-font-family);
+}
+h1 {
+	font-weight: 700;
+}
+h2, h3 {
+	font-weight: 600;
+}
+h4, h5, h6 {
+	font-weight: 500;
+}
+
+/* Paragraph */
+p, footer {
+	color: var(--tmv-color-dark-1);
+	font-family: var(--tmv-font-family);
+}
+
+/* Hyperlinks */
+a {
+	color: var(--tmv-color-primary-1);
+	font-family: var(--tmv-font-family);
+}
+a:hover {
+	color: var(--tmv-color-primary-2);
+}
+
+
+/* =============================
+ * SUBMISSION FORM
+ * ============================ */
+
+/* General layout */
+.tmv-public-event-form {
+  background-color: var(--tmv-color-light-1);
+	border-radius: var(--tmv-radius-l);
+	padding: var(--tmv-space-m) var(--tmv-space-l);
+}
+@media(max-width: 640px) {
+	.tmv-public-event-form {
+	 	padding: var(--tmv-space-m);
+	}
+}
+
+/* Text settings */
+.tmv-public-event-form
+label,
+legend,
+.tmv-public-event-form
+.tmv-speaker-block 
+label,
+.tmv-public-event-form
+.tmv-organizer-block 
+label {
+	color: var(--tmv-color-dark-2) !important;
+	font-family: var(--tmv-font-family);
+}
+
+.tmv-public-event-form
+input[type="email"],
+input[type="text"],
+input[type="url"],
+textarea {
+	color: var(--tmv-color-dark-1);
+	font-family: var(--tmv-font-family);
+}
+
+.tmv-public-event-form
+fieldset label,
+input[type="email"]:focus,
+input[type="datetime-local"]:focus,
+input[type="text"]:focus,
+input[type="url"]:focus,
+textarea:focus {
+	color: var(--tmv-color-dark-1) !important;
+}
+
+.tmv-public-event-form
+input[type="datetime-local"],
+input[type="email"]::placeholder,
+input[type="url"]::placeholder,
+select, select:focus
+{
+	color: var(--tmv-color-neutral);
+	font-family: var(--tmv-font-family);
+  font-style: italic;
+}
+
+.tmv-public-event-form
+input[type="datetime-local"]:valid,
+option, select:valid {
+	color: var(--tmv-color-dark-1);
+	font-style: normal;
+}
+
+.tmv-public-event-form
+option[value=""] {
+	color: var(--tmv-color-neutral);
+  font-style: italic;
+}
+
+/* Text & select bars */
+.tmv-public-event-form
+input[type="datetime-local"],
+input[type="email"],
+input[type="text"],
+input[type="url"],
+select,
+textarea {
+	background-color: var(--tmv-color-light-2);
+	border: var(--tmv-border-size)  solid var(--tmv-color-light-2);
+	border-radius: var(--tmv-radius-s);
+	transition: 0.2s ease;
+}
+
+.tmv-public-event-form
+input[type="datetime-local"] {
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+.tmv-public-event-form
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+	cursor: pointer;
+}
+
+.tmv-public-event-form
+input[type="datetime-local"]:focus,
+input[type="email"]:focus,
+input[type="text"]:focus,
+input[type="url"]:focus,
+select:focus,
+textarea:focus {
+	background-color: var(--tmv-color-light-2);
+	border-color: var(--tmv-color-dark-2);
+}
+
+.tmv-public-event-form
+select {
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background-image: url('http://localhost/tmv/wp-content/themes/generatepress/assets/icons/arrow-down-svgrepo-com.svg');
+	background-repeat: no-repeat;
+	background-position: right 0.75rem top calc(50% + 1px);
+	background-size: var(--tmv-icon-size);
+	background-color: var(--tmv-color-light-2);
+	cursor: pointer;
+}
+
+/* Checkboxes and radio buttons */
+.tmv-public-event-form
+fieldset input[type="checkbox"],
+fieldset input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: var(--tmv-icon-size-l);
+  height: var(--tmv-icon-size-l);
+  background-color: var(--tmv-color-light-2); 
+	border: 1px solid var(--tmv-color-neutral);
+	margin-right: 0.35em;
+	top: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.tmv-public-event-form
+fieldset input[type="checkbox"] {
+	border-radius: var(--tmv-radius-xs);
+}
+
+.tmv-public-event-form
+fieldset input[type="radio"] {
+	border-radius: var(--tmv-radius-pill);
+}
+
+.tmv-public-event-form
+fieldset input[type="checkbox"]:checked,
+fieldset input[type="radio"]:checked{
+    background-color: var(--tmv-color-primary-2);
+    border-color: var(--tmv-color-primary-1);
+}
+
+.tmv-public-event-form
+fieldset input[type="checkbox"]:checked::before,
+fieldset input[type="radio"]:checked::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 8px;
+    border: solid var(--tmv-color-light-1);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+/* Child topic buttons */
+.tmv-public-event-form
+.tmv-child-topic-button {
+	background-color: var(--tmv-color-light-2);
+	border: 1px solid var(--tmv-color-primary-2);
+	border-radius: var(--tmv-radius-l);
+	cursor: pointer;
+	display: inline-block;
+	font-size: 13px;
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+	transition: all 0.2s ease;
+}						
+
+.tmv-public-event-form
+.tmv-child-topic-button:hover {
+	transform: translateY(-2px);
+}
+
+.tmv-public-event-form .tmv-child-topic-input:checked + .tmv-child-topic-button {
+	background-color: var(--tmv-color-primary-2);
+	border-color: var(--tmv-color-primary-1);
+	color: white !important;
+}
+
+/* Organizers and Speakers blocks */
+.tmv-public-event-form
+.tmv-speaker-block,
+.tmv-organizer-block {
+	border: 1px solid var(--tmv-color-primary-1);
+	border-radius: var(--tmv-radius-l);
+	margin-bottom: var(--tmv-space-m);
+	margin-top: var(--tmv-space-s);
+	padding: var(--tmv-space-m);
+	padding-top: var(--tmv-space-s);
+}
+
+.tmv-public-event-form
+.tmv-speaker-block:last-child,
+.tmv-organizer-block:last-child {
+	margin-bottom: var(--tmv-space-s) !important;
+}
+
+/* Buttons */
+.tmv-public-event-form
+button,
+input[type="submit"] {
+	border: 0;
+	color: white;
+	cursor: pointer;
+	font-family: var(--tmv-font-family);
+	font-weight: 600;
+  transition: 0.2s ease;
+	transform: 0.2s ease;
+}
+
+.tmv-public-event-form
+#tmv-add-speaker,
+#tmv-add-organizer,
+.tmv-public-event-form
+.tmv-remove-speaker,
+.tmv-public-event-form
+.tmv-remove-organizer {
+	border-radius: var(--tmv-radius-pill);
+	font-size: 24px;
+	line-height: 1;
+	padding: 2px 7px 4px;
+	margin: 0;
+}
+
+.tmv-public-event-form
+#tmv-add-speaker,
+#tmv-add-organizer,
+input[type="submit"] {
+	background-color: var(--tmv-color-primary-1);
+}
+
+.tmv-public-event-form
+#tmv-add-speaker:hover,
+#tmv-add-organizer:hover,
+input[type="submit"]:hover {
+	background-color: var(--tmv-color-primary-2);
+	transform: translateY(-2px);
+}
+
+.tmv-public-event-form
+.tmv-remove-speaker,
+.tmv-public-event-form
+.tmv-remove-organizer {
+	background-color: var(--tmv-color-accent-1);
+	margin-left: auto !important;
+	margin-top: var(--tmv-space-s);
+	width: 30px !important;
+	height: 30px !important;
+}
+
+.tmv-public-event-form
+.tmv-remove-speaker:hover,
+.tmv-public-event-form
+.tmv-remove-organizer:hover {
+	background-color: var(--tmv-color-accent-2);
+	transform: translateY(-2px);
+}
+
+.tmv-public-event-form
+input[type="submit"] {
+	border-radius: var(--tmv-radius-l);
+	font-size: 20px;
+	padding: var(--tmv-space-m) var(--tmv-space-l);
+}
+
+.tmv-public-event-form
+p:last-child {
+    text-align: center;
+}
+
+/* Mobile adaptation */
+@media (max-width: 768px) {
+	.tmv-public-event-form
+	.tmv-flex-row {
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.tmv-public-event-form
+	.tmv-flex-row > * {
+		width: 100%;
+		flex: none;
+	}
+	
+	.tmv-public-event-form
+	.tmv-child-topics {
+		margin-left: 0px !important;
+	}
+	
+}
+
+</style>
