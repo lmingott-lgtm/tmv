@@ -8,24 +8,24 @@ define('TMV_PEF_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('TMV_PEF_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 final class TMV_PEF_Admin_Event_Quick_Edit {
-		public static function init(): void {
-			add_action(
-				'quick_edit_custom_box',
-				[self::class, 'render_quick_edit_fields'],
-				10,
-				2
-			);
+	public static function init(): void {
+		add_action(
+			'quick_edit_custom_box',
+			[self::class, 'render_quick_edit_fields'],
+			10,
+			2
+		);
 	
-			add_action(
-				'admin_enqueue_scripts',
-				[self::class, 'enqueue_quick_edit_assets']
-			);
+		add_action(
+			'admin_enqueue_scripts',
+			[self::class, 'enqueue_quick_edit_assets']
+		);
 	
-			add_action(
-				'save_post',
-				[self::class, 'save_quick_edit_terms']
-			);
-		}
+		add_action(
+			'save_post',
+			[self::class, 'save_quick_edit_terms']
+		);
+	}
 
 	public static function render_quick_edit_fields(string $column_name, string $post_type): void {
 		if ($post_type !== TMV_PEF_Post_Types::CPT || $column_name !== 'tmv_quick_edit_data') {
@@ -176,3 +176,5 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 		wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
 	}
 }
+
+TMV_PEF_Admin_Event_Quick_Edit::init();
