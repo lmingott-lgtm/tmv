@@ -10,7 +10,8 @@ final class TMV_PEF_Plugin {
 		add_action('init', [TMV_PEF_Post_Types::class, 'register_meta']);
 
 		TMV_PEF_Public_Form::init();
-		TMV_PEF_Admin::init();
+		TMV_PEF_Admin_Columns::init();
+		TMV_PEF_Admin_Event_Edit::init();
 		TMV_PEF_Auth::init();
 	}
 
