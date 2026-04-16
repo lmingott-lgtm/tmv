@@ -249,9 +249,9 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 			$institution_ids = array_values(array_filter($institution_ids, function ($term_id) {
 				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_INSTITUTION);
 				return $term instanceof WP_Term && !is_wp_error($term);
-			}));
+		}));
 			$institution_ids = array_values(array_unique($institution_ids));
 		}
-  }
 		wp_set_post_terms($post_id, $institution_ids, TMV_PEF_Post_Types::TAX_INSTITUTION, false);
 	}
+ }
