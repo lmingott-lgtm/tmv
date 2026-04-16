@@ -108,7 +108,7 @@
 				>
 			</div>
 		</div>
-		<p class="tmv-field-spacing"><small>Please enter the event time in the Trieste local timezone.</small></p>
+		<p class="tmv-field-spacing"><small>Please use the Trieste local timezone.</small></p>
 
 		<!-- Modality -->
 		<fieldset class="tmv-field-spacing">
