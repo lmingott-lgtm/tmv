@@ -24,6 +24,16 @@ final class TMV_PEF_Admin_Columns {
 		);
 
 		add_action('pre_get_posts', [__CLASS__, 'handle_admin_sorting']);
+
+		add_action(
+			'quick_edit_custom_box',
+			[__CLASS__, 'render_quick_edit_fields'],
+			10,
+			2
+		);
+		
+		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_quick_edit_assets']);
+		add_action('save_post_' . TMV_PEF_Post_Types::CPT, [__CLASS__, 'save_quick_edit_terms']);
 	}
 
 	public static function add_admin_columns(array $columns): array {
@@ -31,9 +41,10 @@ final class TMV_PEF_Admin_Columns {
 			'cb'                       => $columns['cb'] ?? '',
 			'title'                    => $columns['title'] ?? 'Title',
 			'author'                   => $columns['author'] ?? 'Author',
-			'tmv_submission_timestamp' => 'Submitted',
-			'tmv_datetime_start'       => 'Start',
-			'tmv_datetime_end'         => 'End',
+			'tmv_quick_edit_data'		=> '',
+			'tmv_submission_timestamp' => 'Submit Date',
+			'tmv_datetime_start'       => 'Start Date',
+			'tmv_datetime_end'         => 'End Date',
 			'date'                     => $columns['date'] ?? 'Date',
 		];
 	}
@@ -42,6 +53,23 @@ final class TMV_PEF_Admin_Columns {
 		if ($column === 'tmv_submission_timestamp') {
 			$submitted = get_post($post_id);
 			echo $submitted ? esc_html(get_the_date('Y-m-d H:i', $submitted)) : '—';
+			return;
+		}
+
+		if ($column === 'tmv_quick_edit_data') {
+			$format_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_FORMAT, ['fields' => 'ids']);
+			$institution_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_INSTITUTION, ['fields' => 'ids']);
+			$language_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_LANGUAGE, ['fields' => 'ids']);
+			$modality_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_MODALITY, ['fields' => 'ids']);
+		
+			$data = [
+				'format'       => is_wp_error($format_ids) ? [] : array_map('intval', $format_ids),
+				'institutions' => is_wp_error($institution_ids) ? [] : array_map('intval', $institution_ids),
+				'language'     => is_wp_error($language_ids) ? [] : array_map('intval', $language_ids),
+				'modality'     => is_wp_error($modality_ids) ? [] : array_map('intval', $modality_ids),
+			];
+		
+			echo '<div class="tmv-quick-edit-data" data-tmv-quick-edit="' . esc_attr(wp_json_encode($data)) . '" style="display:none;"></div>';
 			return;
 		}
 
@@ -88,5 +116,214 @@ final class TMV_PEF_Admin_Columns {
 			$query->set('meta_key', TMV_PEF_Post_Types::META_DATETIME_END);
 			$query->set('orderby', 'meta_value');
 		}
+	}
+
+	public static function render_quick_edit_fields(string $column_name, string $post_type): void {
+		if ($post_type !== TMV_PEF_Post_Types::CPT || $column_name !== 'tmv_quick_edit_data') {
+			return;
+		}
+	
+		wp_nonce_field('tmv_quick_edit_terms', 'tmv_quick_edit_terms_nonce');
+	
+		$format_terms = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_FORMAT,
+			'hide_empty' => false,
+		]);
+	
+		$institution_terms = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_INSTITUTION,
+			'hide_empty' => false,
+		]);
+	
+		$language_terms = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_LANGUAGE,
+			'hide_empty' => false,
+		]);
+	
+		$modality_terms = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_MODALITY,
+			'hide_empty' => false,
+		]);
+	
+		?>
+		<fieldset class="inline-edit-col-left tmv-quick-edit-taxonomies">
+			<div class="inline-edit-col">
+				<div class="tmv-quick-edit-block">
+					<p><strong>Format</strong></p>
+					<?php foreach ($format_terms as $term) : ?>
+						<label style="display:block; margin-bottom:4px;">
+							<input type="radio" name="tmv_quick_edit_format" value="<?php echo esc_attr($term->term_id); ?>">
+							<?php echo esc_html($term->name); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+	
+				<div class="tmv-quick-edit-block">
+					<p><strong>Institutions</strong></p>
+					<?php foreach ($institution_terms as $term) : ?>
+						<label style="display:block; margin-bottom:4px;">
+							<input type="checkbox" name="tmv_quick_edit_institutions[]" value="<?php echo esc_attr($term->term_id); ?>">
+							<?php echo esc_html($term->name); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+	
+				<div class="tmv-quick-edit-block">
+					<p><strong>Language</strong></p>
+					<?php foreach ($language_terms as $term) : ?>
+						<label style="display:block; margin-bottom:4px;">
+							<input type="radio" name="tmv_quick_edit_language" value="<?php echo esc_attr($term->term_id); ?>">
+							<?php echo esc_html($term->name); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+	
+				<div class="tmv-quick-edit-block">
+					<p><strong>Modality</strong></p>
+					<?php foreach ($modality_terms as $term) : ?>
+						<label style="display:block; margin-bottom:4px;">
+							<input type="radio" name="tmv_quick_edit_modality" value="<?php echo esc_attr($term->term_id); ?>">
+							<?php echo esc_html($term->name); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</fieldset>
+		<?php
+	}
+
+	public static function enqueue_quick_edit_assets(string $hook): void {
+		if ($hook !== 'edit.php') {
+			return;
+		}
+	
+		$screen = get_current_screen();
+		if (!$screen || $screen->post_type !== TMV_PEF_Post_Types::CPT) {
+			return;
+		}
+	
+		wp_add_inline_script('inline-edit-post', self::get_quick_edit_script());
+	}
+
+	private static function get_quick_edit_script(): string {
+		return <<<JS
+	(function($){
+		const wpInlineEdit = inlineEditPost.edit;
+	
+		inlineEditPost.edit = function(id) {
+			wpInlineEdit.apply(this, arguments);
+	
+			let postId = 0;
+			if (typeof id === 'object') {
+				postId = parseInt(this.getId(id), 10);
+			}
+	
+			if (!postId) {
+				return;
+			}
+	
+			const row = $('#post-' + postId);
+			const editRow = $('#edit-' + postId);
+			const dataHolder = row.find('.tmv-quick-edit-data');
+			const raw = dataHolder.attr('data-tmv-quick-edit');
+	
+			if (!raw) {
+				return;
+			}
+	
+			let data = {};
+			try {
+				data = JSON.parse(raw);
+			} catch (e) {
+				return;
+			}
+	
+			editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
+	
+			if (Array.isArray(data.format) && data.format.length) {
+				editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.language) && data.language.length) {
+				editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.modality) && data.modality.length) {
+				editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.institutions)) {
+				data.institutions.forEach(function(termId) {
+					editRow.find('input[name="tmv_quick_edit_institutions[]"][value="' + termId + '"]').prop('checked', true);
+				});
+			}
+		};
+	})(jQuery);
+	JS;
+
+		$('.inline-edit-tags-wrap').hide();
+		$('.taxonomy-tmv_format').hide();
+		$('.taxonomy-tmv_institution').hide();
+		$('.taxonomy-tmv_language').hide();
+		$('.taxonomy-tmv_modality').hide();
+	}
+
+	public static function save_quick_edit_terms(int $post_id): void {
+		if (
+			!isset($_POST['tmv_quick_edit_terms_nonce']) ||
+			!wp_verify_nonce(
+				sanitize_text_field(wp_unslash($_POST['tmv_quick_edit_terms_nonce'])),
+				'tmv_quick_edit_terms'
+			)
+		) {
+			return;
+		}
+	
+		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+			return;
+		}
+	
+		if (!current_user_can('edit_post', $post_id)) {
+			return;
+		}
+	
+		$format_id = isset($_POST['tmv_quick_edit_format']) ? absint(wp_unslash($_POST['tmv_quick_edit_format'])) : 0;
+		if ($format_id > 0) {
+			$term = get_term($format_id, TMV_PEF_Post_Types::TAX_FORMAT);
+			if ($term instanceof WP_Term && !is_wp_error($term)) {
+				wp_set_post_terms($post_id, [$format_id], TMV_PEF_Post_Types::TAX_FORMAT, false);
+			}
+		}
+	
+		$language_id = isset($_POST['tmv_quick_edit_language']) ? absint(wp_unslash($_POST['tmv_quick_edit_language'])) : 0;
+		if ($language_id > 0) {
+			$term = get_term($language_id, TMV_PEF_Post_Types::TAX_LANGUAGE);
+			if ($term instanceof WP_Term && !is_wp_error($term)) {
+				wp_set_post_terms($post_id, [$language_id], TMV_PEF_Post_Types::TAX_LANGUAGE, false);
+			}
+		}
+	
+		$modality_id = isset($_POST['tmv_quick_edit_modality']) ? absint(wp_unslash($_POST['tmv_quick_edit_modality'])) : 0;
+		if ($modality_id > 0) {
+			$term = get_term($modality_id, TMV_PEF_Post_Types::TAX_MODALITY);
+			if ($term instanceof WP_Term && !is_wp_error($term)) {
+				wp_set_post_terms($post_id, [$modality_id], TMV_PEF_Post_Types::TAX_MODALITY, false);
+			}
+		}
+	
+		$institution_ids = [];
+		if (isset($_POST['tmv_quick_edit_institutions']) && is_array($_POST['tmv_quick_edit_institutions'])) {
+			$institution_ids = array_map('absint', wp_unslash($_POST['tmv_quick_edit_institutions']));
+			$institution_ids = array_values(array_filter($institution_ids, function ($term_id) {
+				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_INSTITUTION);
+				return $term instanceof WP_Term && !is_wp_error($term);
+			}));
+			$institution_ids = array_values(array_unique($institution_ids));
+		}
+	
+		wp_set_post_terms($post_id, $institution_ids, TMV_PEF_Post_Types::TAX_INSTITUTION, false);
 	}
 }
