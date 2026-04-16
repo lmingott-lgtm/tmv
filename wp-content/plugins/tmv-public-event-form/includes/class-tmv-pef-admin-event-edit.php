@@ -63,9 +63,6 @@ final class TMV_PEF_Admin_Event_Edit {
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_modality',
 			],
-			TMV_PEF_Post_Types::TAX_TOPIC => [
-				'name'     => 'tmv_tax_topic',
-			],
 		];
 
 		foreach ($taxonomy_configs as $taxonomy => $config) {
@@ -242,7 +239,7 @@ final class TMV_PEF_Admin_Event_Edit {
 			echo '<div class="tmv-admin-topic-row" style="margin-bottom:12px;">';
 	
 			echo '<label style="display:block; margin-bottom:6px;">';
-			echo '<input type="checkbox" class="tmv-admin-parent-topic" name="tmv_tax_topics[]" value="' . esc_attr($parent_topic->term_id) . '" data-child-target="tmv-admin-child-topics-' . esc_attr($parent_topic->term_id) . '" ' . checked($parent_checked, true, false) . '>';
+			echo '<input type="checkbox" class="tmv-admin-parent-topic" name="tmv_tax_parent_topics[]" value="' . esc_attr($parent_topic->term_id) . '" data-child-target="tmv-admin-child-topics-' . esc_attr($parent_topic->term_id) . '" ' . checked($parent_checked, true, false) . '>';
 			echo ' ' . esc_html($parent_topic->name);
 			echo '</label>';
 	
@@ -252,7 +249,7 @@ final class TMV_PEF_Admin_Event_Edit {
 				$child_checked = in_array((int) $child_topic->term_id, $current_terms, true);
 	
 				echo '<label style="display:block; margin-bottom:4px;">';
-				echo '<input type="checkbox" class="tmv-admin-child-topic" name="tmv_tax_topics[]" value="' . esc_attr($child_topic->term_id) . '" ' . checked($child_checked, true, false) . '>';
+				echo '<input type="checkbox" class="tmv-admin-child-topic" name="tmv_tax_child_topics[]" value="' . esc_attr($child_topic->term_id) . '" ' . checked($child_checked, true, false) . '>';
 				echo ' ' . esc_html($child_topic->name);
 				echo '</label>';
 			}
@@ -342,14 +339,11 @@ final class TMV_PEF_Admin_Event_Edit {
 	}
 
 	public static function save_admin_meta_boxes(int $post_id): void {
-		if (!isset($_POST['tmv_admin_event_nonce'])) {
-			return;
-		}
-	
 		if (
+			!isset($_POST['tmv_admin_event_meta_nonce']) ||
 			!wp_verify_nonce(
-				sanitize_text_field(wp_unslash($_POST['tmv_admin_event_nonce'])),
-				'tmv_admin_event_save'
+				sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])),
+				'tmv_save_admin_event_meta'
 			)
 		) {
 			return;
@@ -383,10 +377,6 @@ final class TMV_PEF_Admin_Event_Edit {
 			TMV_PEF_Post_Types::TAX_MODALITY => [
 				'multiple' => false,
 				'field'    => 'tmv_tax_modality',
-			],
-			TMV_PEF_Post_Types::TAX_TOPIC => [
-				'multiple' => true,
-				'field'    => 'tmv_tax_topics',
 			],
 		];
 	
@@ -424,28 +414,50 @@ final class TMV_PEF_Admin_Event_Edit {
 				}
 			}
 		}
+
+		$parent_topic_ids = [];
+		if (isset($_POST['tmv_tax_parent_topics']) && is_array($_POST['tmv_tax_parent_topics'])) {
+			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_parent_topics']));
+			$parent_topic_ids = array_values(array_filter($parent_topic_ids, function ($term_id) {
+				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_TOPIC);
+				return $term instanceof WP_Term && !is_wp_error($term);
+			}));
+			$parent_topic_ids = array_values(array_unique($parent_topic_ids));
+		}
+		
+		$child_topic_ids = [];
+		if (isset($_POST['tmv_tax_child_topics']) && is_array($_POST['tmv_tax_child_topics'])) {
+			$child_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_child_topics']));
+			$child_topic_ids = array_values(array_filter($child_topic_ids, function ($term_id) {
+				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_TOPIC);
+				return $term instanceof WP_Term && !is_wp_error($term);
+			}));
+			$child_topic_ids = array_values(array_unique($child_topic_ids));
+		}
+		
+		$topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $child_topic_ids)));
+		
+		wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
 	
 		$meta_map = [
-			TMV_PEF_Post_Types::META_DATETIME_START   => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_DATETIME_END     => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_DESCRIPTION      => 'sanitize_textarea_field',
-			TMV_PEF_Post_Types::META_CONTACT_EMAIL    => 'sanitize_email',
-			TMV_PEF_Post_Types::META_VENUE_NAME       => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_VENUE_BUILDING   => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_VENUE_ROOM       => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_VENUE_ADDRESS    => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_VENUE_URL        => 'esc_url_raw',
-			TMV_PEF_Post_Types::META_ONLINE_PLATFORM  => 'sanitize_text_field',
-			TMV_PEF_Post_Types::META_ONLINE_URL       => 'esc_url_raw',
-			TMV_PEF_Post_Types::META_ONLINE_NOTES     => 'sanitize_textarea_field',
+			'tmv_description_admin'      => [TMV_PEF_Post_Types::META_DESCRIPTION, 'sanitize_textarea_field'],
+			'tmv_contact_email_admin'    => [TMV_PEF_Post_Types::META_CONTACT_EMAIL, 'sanitize_email'],
+			'tmv_venue_name_admin'       => [TMV_PEF_Post_Types::META_VENUE_NAME, 'sanitize_text_field'],
+			'tmv_venue_building_admin'   => [TMV_PEF_Post_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
+			'tmv_venue_room_admin'       => [TMV_PEF_Post_Types::META_VENUE_ROOM, 'sanitize_text_field'],
+			'tmv_venue_address_admin'    => [TMV_PEF_Post_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
+			'tmv_venue_url_admin'        => [TMV_PEF_Post_Types::META_VENUE_URL, 'esc_url_raw'],
+			'tmv_online_platform_admin'  => [TMV_PEF_Post_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
+			'tmv_online_url_admin'       => [TMV_PEF_Post_Types::META_ONLINE_URL, 'esc_url_raw'],
+			'tmv_online_notes_admin'     => [TMV_PEF_Post_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
 		];
 	
-		foreach ($meta_map as $meta_key => $sanitize_callback) {
-			if (!isset($_POST[$meta_key])) {
+		foreach ($meta_map as $field_name => [$meta_key, $sanitize_callback]) {
+			if (!isset($_POST[$field_name])) {
 				continue;
 			}
-	
-			$raw_value = wp_unslash($_POST[$meta_key]);
+		
+			$raw_value = wp_unslash($_POST[$field_name]);
 			$value = call_user_func($sanitize_callback, $raw_value);
 			update_post_meta($post_id, $meta_key, $value);
 		}
