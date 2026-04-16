@@ -83,28 +83,31 @@
 		</p>
 
 		<!-- Date and time -->
-		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
+		<div class="tmv-flex-row" style="display:flex; gap:20px;">
 			<div style="flex:1;">
-				<label for="tmv_datetime_start"><strong>Start date and time (UTC)</strong>*</label><br>
+				<label for="tmv_datetime_start"><strong>Start date and time</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_start"
 					name="tmv_datetime_start"
+					value="<?php echo esc_attr($value_start); ?>"
 					required
 					style="width: 100%;"
 				>
 			</div>
 			<div style="flex:1;">
-				<label for="tmv_datetime_end"><strong>End date and time (UTC)</strong>*</label><br>
+				<label for="tmv_datetime_end"><strong>End date and time</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_end"
 					name="tmv_datetime_end"
+					value="<?php echo esc_attr($value_start); ?>"
 					required
 					style="width: 100%;"
 				>
 			</div>
 		</div>
+		<p style="margin-bottom:20px;"><small>Please enter the event time in the Trieste local timezone.</small></p>
 
 		<!-- Modality -->
 		<fieldset style="margin-bottom:20px;">
