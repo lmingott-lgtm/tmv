@@ -85,7 +85,7 @@
 		<!-- Date and time -->
 		<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:20px;">
 			<div style="flex:1;">
-				<label for="tmv_datetime_start"><strong>Start date and time</strong>*</label><br>
+				<label for="tmv_datetime_start"><strong>Start date and time (UTC)</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_start"
@@ -95,7 +95,7 @@
 				>
 			</div>
 			<div style="flex:1;">
-				<label for="tmv_datetime_end"><strong>End date and time</strong>*</label><br>
+				<label for="tmv_datetime_end"><strong>End date and time (UTC)</strong>*</label><br>
 				<input
 					type="datetime-local"
 					id="tmv_datetime_end"
