@@ -259,6 +259,71 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 		JS;
 	}
 
+	private static function get_quick_edit_css(): string {
+		return <<<'CSS'
+			.column-tmv_quick_edit_data { width: 0; padding: 0 !important; }
+			.column-tmv_quick_edit_data .tmv-quick-edit-data { display: none !important; }
+			
+			.inline-edit-row .tmv-quick-edit-taxonomies-wrap {
+				clear: both;
+				width: 100%;
+				margin-top: 12px;
+				padding-top: 8px;
+				border-top: 1px solid #dcdcde;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-taxonomies {
+				display: grid;
+				grid-template-columns: repeat(5, minmax(160px, 1fr));
+				gap: 24px;
+				width: 100%;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-block p {
+				margin: 0 0 6px;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-block label {
+				display: block;
+				margin: 0;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topic-group {
+				margin-bottom: 6px;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topic-parent {
+				font-weight: 600;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topic-children {
+				margin-left: 16px;
+				margin-top: 2px;
+				display: none;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topic-children.is-open {
+				display: block;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topic-children.is-disabled {
+				opacity: 0.6;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-topics-scroll {
+				max-height: 220px;
+				overflow-y: auto;
+				overflow-x: hidden;
+				padding-right: 6px;
+				scrollbar-gutter: stable;
+			}
+			
+			.inline-edit-row .tmv-quick-edit-hide-default {
+				display: none !important;
+			}
+	CSS;
+}
+
 	public static function save_quick_edit_terms(int $post_id): void {
 		if (
 			!isset($_POST['tmv_quick_edit_terms_nonce']) ||
