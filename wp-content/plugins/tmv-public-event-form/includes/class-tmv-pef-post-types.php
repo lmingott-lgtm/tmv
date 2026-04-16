@@ -14,6 +14,7 @@ final class TMV_PEF_Post_Types {
 	const META_CONTACT_EMAIL = 'contact_email';
 	const META_DATETIME_START = 'datetime_start';
 	const META_DATETIME_END = 'datetime_end';
+	const META_DESCRIPTION = 'description';
 	const META_ONLINE_PLATFORM = 'online_platform';
 	const META_ONLINE_URL = 'online_url';
 	const META_ONLINE_NOTES = 'online_notes';
@@ -146,117 +147,110 @@ final class TMV_PEF_Post_Types {
 	}
 
 	public static function register_meta(): void {
-		register_post_meta(self::CPT, self::META_CONTACT_EMAIL, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_email',
-			'auth_callback'     => '__return_true',
-		]);
+		self::register_protected_meta(
+			self::META_CONTACT_EMAIL,
+			'string',
+			'sanitize_email'
+		);
 		
-		register_post_meta(self::CPT, self::META_DATETIME_START, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => [__CLASS__, 'sanitize_datetime_utc'],
-			'auth_callback'     => '__return_true',
-		]);
+		self::register_protected_meta(
+			self::META_DATETIME_START,
+			'string',
+			[__CLASS__, 'sanitize_datetime_utc']
+		);
+
+		self::register_protected_meta(
+			self::META_DATETIME_END,
+			'string',
+			[__CLASS__, 'sanitize_datetime_utc']
+		);
+
+		self::register_protected_meta(
+			self::META_DESCRIPTION,
+			'string',
+			'sanitize_textarea_field'
+		);
+
+		self::register_protected_meta(
+			self::META_ORGANIZERS,
+			'array',
+			[__CLASS__, 'sanitize_people_group']
+		);
+
+		self::register_protected_meta(
+			self::META_SPEAKERS,
+			'array',
+			[__CLASS__, 'sanitize_people_group']
+		);
 		
-		register_post_meta(self::CPT, self::META_DATETIME_END, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => [__CLASS__, 'sanitize_datetime_utc'],
-			'auth_callback'     => '__return_true',
-		]);
+		self::register_protected_meta(
+			self::META_ONLINE_PLATFORM,
+			'string',
+			'sanitize_text_field'
+		);
+	
+		self::register_protected_meta(
+			self::META_ONLINE_URL,
+			'string',
+			'esc_url_raw'
+		);
+	
+		self::register_protected_meta(
+			self::META_ONLINE_NOTES,
+			'string',
+			'sanitize_textarea_field'
+		);
 
-		register_post_meta(self::CPT, self::META_ONLINE_PLATFORM, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_text_field',
-			'auth_callback'     => '__return_true',
-		]);
+		self::register_protected_meta(
+			self::META_VENUE_NAME,
+			'string',
+			'sanitize_text_field'
+		);
 
-		register_post_meta(self::CPT, self::META_ONLINE_URL, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'esc_url_raw',
-			'auth_callback'     => '__return_true',
-		]);
+		self::register_protected_meta(
+			self::META_VENUE_BUILDING,
+			'string',
+			'sanitize_text_field'
+		);
+	
+		self::register_protected_meta(
+			self::META_VENUE_ROOM,
+			'string',
+			'sanitize_text_field'
+		);
+	
+		self::register_protected_meta(
+			self::META_VENUE_ADDRESS,
+			'string',
+			'sanitize_text_field'
+		);
+	
+		self::register_protected_meta(
+			self::META_VENUE_URL,
+			'string',
+			'esc_url_raw'
+		);
+	}
 
-		register_post_meta(self::CPT, self::META_ONLINE_NOTES, [
-			'type'              => 'string',
+	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback): void {
+		register_post_meta(self::CPT, $meta_key, [
+			'type'              => $type,
 			'single'            => true,
 			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_textarea_field',
-			'auth_callback'     => '__return_true',
+			'sanitize_callback' => $sanitize_callback,
+			'auth_callback'     => [__CLASS__, 'auth_edit_event_meta'],
 		]);
+	}
 
-		register_post_meta(self::CPT, self::META_ORGANIZERS, [
-			'type'              => 'array',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => [__CLASS__, 'sanitize_people_group'],
-			'auth_callback'     => '__return_true',
-		]);
+	public static function auth_edit_event_meta($allowed, $meta_key, $post_id, $user_id, $cap, $caps): bool {
+		$post_id = (int) $post_id;
+		$user_id = (int) $user_id;
 
-		register_post_meta(self::CPT, self::META_SPEAKERS, [
-			'type'              => 'array',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => [__CLASS__, 'sanitize_people_group'],
-			'auth_callback'     => '__return_true',
-		]);
+		if ($post_id <= 0 || $user_id <= 0) {
+			return false;
+		}
 
-		register_post_meta(self::CPT, self::META_VENUE_NAME, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_text_field',
-			'auth_callback'     => '__return_true',
-		]);
-
-		register_post_meta(self::CPT, self::META_VENUE_BUILDING, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_text_field',
-			'auth_callback'     => '__return_true',
-		]);
-
-		register_post_meta(self::CPT, self::META_VENUE_ROOM, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_text_field',
-			'auth_callback'     => '__return_true',
-		]);
-
-		register_post_meta(self::CPT, self::META_VENUE_ADDRESS, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'sanitize_text_field',
-			'auth_callback'     => '__return_true',
-		]);
-
-		register_post_meta(self::CPT, self::META_VENUE_URL, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'esc_url_raw',
-			'auth_callback'     => '__return_true',
-		]);
-
-		register_post_meta(self::CPT, self::META_URL, [
-			'type'              => 'string',
-			'single'            => true,
-			'show_in_rest'      => true,
-			'sanitize_callback' => 'esc_url_raw',
-			'auth_callback'     => '__return_true',
-		]);
+		return user_can($user_id, 'edit_post', $post_id);
 	}
 
 	public static function ensure_default_terms(): void {
