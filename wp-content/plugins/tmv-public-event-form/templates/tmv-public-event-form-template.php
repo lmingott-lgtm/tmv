@@ -298,7 +298,7 @@
 
 		<template id="tmv-speaker-template">
 			<div class="tmv-speaker-block">
-				<div class="tmv-flex-row tmv-justify-end">
+				<div class="tmv-justify-end">
 					<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
 				</div>
 		
@@ -358,7 +358,7 @@
 
 		<template id="tmv-organizer-template">
 			<div class="tmv-organizer-block">
-				<div class="tmv-flex-row tmv-justify-end">
+				<div class="tmv-justify-end">
 					<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
 				</div>
 		
