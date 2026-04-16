@@ -146,42 +146,42 @@ final class TMV_PEF_Admin_Columns {
 		]);
 	
 		?>
-		<fieldset class="inline-edit-col-left tmv-quick-edit-taxonomies">
-			<div class="inline-edit-col">
-				<div class="tmv-quick-edit-block">
-					<p><strong>Format</strong></p>
+		<fieldset class="inline-edit-col-center tmv-quick-edit-taxonomies-wrap">
+			<div class="tmv-quick-edit-taxonomies" style="display:flex; gap:24px; flex-wrap:wrap; margin-top:12px;">
+				<div class="tmv-quick-edit-block" style="min-width:160px;">
+					<p style="margin:0 0 6px;"><strong>Format</strong></p>
 					<?php foreach ($format_terms as $term) : ?>
-						<label style="display:block;">
+						<label style="display:block; margin:0;">
 							<input type="radio" name="tmv_quick_edit_format" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
-					<p><strong>Institutions</strong></p>
+				<div class="tmv-quick-edit-block" style="min-width:160px;">
+					<p style="margin:0 0 6px;"><strong>Institutions</strong></p>
 					<?php foreach ($institution_terms as $term) : ?>
-						<label style="display:block;">
+						<label style="display:block; margin:0;">
 							<input type="checkbox" name="tmv_quick_edit_institutions[]" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
-					<p><strong>Language</strong></p>
+				<div class="tmv-quick-edit-block" style="min-width:160px;">
+					<p style="margin:0 0 6px;"><strong>Language</strong></p>
 					<?php foreach ($language_terms as $term) : ?>
-						<label style="display:block;">
+						<label style="display:block; margin:0;">
 							<input type="radio" name="tmv_quick_edit_language" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
-					<p><strong>Modality</strong></p>
+				<div class="tmv-quick-edit-block" style="min-width:160px;">
+					<p style="margin:0 0 6px;"><strong>Modality</strong></p>
 					<?php foreach ($modality_terms as $term) : ?>
-						<label style="display:block;">
+						<label style="display:block; margin:0;">
 							<input type="radio" name="tmv_quick_edit_modality" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
