@@ -115,6 +115,12 @@ final class TMV_PEF_Public_Form {
 		$modality_term = $modality_slug !== '' ? get_term_by('slug', $modality_slug, TMV_PEF_Post_Types::TAX_MODALITY) : false;
 		$modality_id = ($modality_term && !is_wp_error($modality_term)) ? (int) $modality_term->term_id : 0;
 
+		$parent_topic_ids = [];
+		if (isset($_POST['tmv_parent_topics']) && is_array($_POST['tmv_parent_topics'])) {
+			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_parent_topics']));
+			$parent_topic_ids = array_filter($parent_topic_ids);
+		}
+		
 		$topic_ids = [];
 		if (isset($_POST['tmv_topics']) && is_array($_POST['tmv_topics'])) {
 			$topic_ids = array_map('absint', wp_unslash($_POST['tmv_topics']));
@@ -189,8 +195,10 @@ final class TMV_PEF_Public_Form {
 			wp_set_post_terms($post_id, [$language_id], TMV_PEF_Post_Types::TAX_LANGUAGE, false);
 		}
 
-		if (!empty($topic_ids)) {
-			wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
+		$all_topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $topic_ids)));
+
+		if (!empty($all_topic_ids)) {
+			wp_set_post_terms($post_id, $all_topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
 		}
 
 		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, $datetime_start_utc);
