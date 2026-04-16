@@ -148,40 +148,40 @@ final class TMV_PEF_Admin_Columns {
 		?>
 		<fieldset class="inline-edit-col-left tmv-quick-edit-taxonomies">
 			<div class="inline-edit-col">
-				<div class="tmv-quick-edit-block">
+				<div class="tmv-quick-edit-block" style="margin-bottom:10px;">
 					<p><strong>Format</strong></p>
 					<?php foreach ($format_terms as $term) : ?>
-						<label style="display:block; margin-bottom:4px;">
+						<label style="display:block;">
 							<input type="radio" name="tmv_quick_edit_format" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
+				<div class="tmv-quick-edit-block" style="margin-bottom:10px;">
 					<p><strong>Institutions</strong></p>
 					<?php foreach ($institution_terms as $term) : ?>
-						<label style="display:block; margin-bottom:4px;">
+						<label style="display:block;">
 							<input type="checkbox" name="tmv_quick_edit_institutions[]" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
+				<div class="tmv-quick-edit-block" style="margin-bottom:10px;">
 					<p><strong>Language</strong></p>
 					<?php foreach ($language_terms as $term) : ?>
-						<label style="display:block; margin-bottom:4px;">
+						<label style="display:block;">
 							<input type="radio" name="tmv_quick_edit_language" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block">
+				<div class="tmv-quick-edit-block" style="margin-bottom:10px;">
 					<p><strong>Modality</strong></p>
 					<?php foreach ($modality_terms as $term) : ?>
-						<label style="display:block; margin-bottom:4px;">
+						<label style="display:block;">
 							<input type="radio" name="tmv_quick_edit_modality" value="<?php echo esc_attr($term->term_id); ?>">
 							<?php echo esc_html($term->name); ?>
 						</label>
