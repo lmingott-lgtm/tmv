@@ -4,9 +4,6 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('TMV_PEF_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('TMV_PEF_PLUGIN_URL', plugin_dir_url(__FILE__));
-
 final class TMV_PEF_Admin_Event_Quick_Edit {
 	public static function init(): void {
 		add_action(
@@ -74,7 +71,7 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 			}
 		}
 
-		$template_path = TMV_PEF_PLUGIN_DIR . 'templates/tmv-admin-event-quick-edit-fields.php';
+		$template_path = TMV_PEF_PATH . 'templates/tmv-admin-event-quick-edit-fields.php';
 
 		if (file_exists($template_path)) {
 			require $template_path;
@@ -91,19 +88,19 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 			return;
 		}
 	
-		$css_file = TMV_PEF_PLUGIN_DIR . 'assets/css/tmv-admin-event-quick-edit-fields.css';
-		$js_file  = TMV_PEF_PLUGIN_DIR . 'assets/js/tmv-admin-event-quick-edit.js';
+		$css_file = TMV_PEF_PATH . 'assets/css/tmv-admin-event-quick-edit-fields.css';
+		$js_file  = TMV_PEF_PATH . 'assets/js/tmv-admin-event-quick-edit.js';
 	
 		wp_enqueue_style(
 			'tmv-admin-event-quick-edit',
-			TMV_PEF_PLUGIN_URL . 'assets/css/tmv-admin-event-quick-edit-fields.css',
+			TMV_PEF_URL . 'assets/css/tmv-admin-event-quick-edit-fields.css',
 			[],
 			file_exists($css_file) ? filemtime($css_file) : false
 		);
 	
 		wp_enqueue_script(
 			'tmv-admin-event-quick-edit',
-			TMV_PEF_PLUGIN_URL . 'assets/js/tmv-admin-event-quick-edit.js',
+			TMV_PEF_URL . 'assets/js/tmv-admin-event-quick-edit.js',
 			['jquery', 'inline-edit-post'],
 			file_exists($js_file) ? filemtime($js_file) : false,
 			true
