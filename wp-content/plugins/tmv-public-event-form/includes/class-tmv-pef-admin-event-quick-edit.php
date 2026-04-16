@@ -206,6 +206,10 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 					const editRow = $('#edit-' + postId);
 					const dataHolder = row.find('.tmv-quick-edit-data');
 					const raw = dataHolder.attr('data-tmv-quick-edit');
+
+					editRow.find('ul.tmv_topic-checklist')
+						.closest('fieldset.inline-edit-categories')
+						.hide();
 			
 					if (!raw) {
 						return;
