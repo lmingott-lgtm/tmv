@@ -95,26 +95,44 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 					<?php endforeach; ?>
 				</div>
 	
-				<div class="tmv-quick-edit-block" style="min-width:180px;">
-					<p style="margin:0 0 6px;"><strong>Topics</strong></p>
-	
-					<?php foreach ($parent_topics as $parent_term) : ?>
-						<label style="display:block; margin:0; font-weight:600;">
-							<input type="checkbox" name="tmv_quick_edit_topics[]" value="<?php echo esc_attr($parent_term->term_id); ?>">
-							<?php echo esc_html($parent_term->name); ?>
-						</label>
-	
-						<?php if (!empty($child_topics_by_parent[$parent_term->term_id])) : ?>
-							<div style="margin-left:16px;">
-								<?php foreach ($child_topics_by_parent[$parent_term->term_id] as $child_term) : ?>
-									<label style="display:block; margin:0;">
-										<input type="checkbox" name="tmv_quick_edit_topics[]" value="<?php echo esc_attr($child_term->term_id); ?>">
-										<?php echo esc_html($child_term->name); ?>
-									</label>
-								<?php endforeach; ?>
+				<div class="tmv-quick-edit-block tmv-quick-edit-topics-block">
+					<p><strong>Topics</strong></p>
+				
+					<div class="tmv-quick-edit-topics-scroll">
+						<?php foreach ($parent_topics as $parent_term) : ?>
+							<div class="tmv-quick-edit-topic-group">
+								<label class="tmv-quick-edit-topic-parent">
+									<input
+										type="checkbox"
+										class="tmv-quick-edit-topic-parent-input"
+										name="tmv_quick_edit_topics[]"
+										value="<?php echo esc_attr($parent_term->term_id); ?>"
+										data-child-target="tmv-quick-edit-topic-children-<?php echo esc_attr($parent_term->term_id); ?>"
+									>
+									<?php echo esc_html($parent_term->name); ?>
+								</label>
+				
+								<?php if (!empty($child_topics_by_parent[$parent_term->term_id])) : ?>
+									<div
+										id="tmv-quick-edit-topic-children-<?php echo esc_attr($parent_term->term_id); ?>"
+										class="tmv-quick-edit-topic-children"
+									>
+										<?php foreach ($child_topics_by_parent[$parent_term->term_id] as $child_term) : ?>
+											<label>
+												<input
+													type="checkbox"
+													class="tmv-quick-edit-topic-child-input"
+													name="tmv_quick_edit_topics[]"
+													value="<?php echo esc_attr($child_term->term_id); ?>"
+												>
+												<?php echo esc_html($child_term->name); ?>
+											</label>
+										<?php endforeach; ?>
+									</div>
+								<?php endif; ?>
 							</div>
-						<?php endif; ?>
-					<?php endforeach; ?>
+						<?php endforeach; ?>
+					</div>
 				</div>
 			</div>
 		</fieldset>
@@ -136,67 +154,108 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 
 	private static function get_quick_edit_script(): string {
 		return <<<'JS'
-			(function($){
-				const wpInlineEdit = inlineEditPost.edit;
-			
-				inlineEditPost.edit = function(id) {
-					wpInlineEdit.apply(this, arguments);
-
-					$('.inline-edit-tags-wrap').hide();
-					$('.taxonomy-tmv_format').hide();
-					$('.taxonomy-tmv_institution').hide();
-					$('.taxonomy-tmv_language').hide();
-					$('.taxonomy-tmv_modality').hide();
-			
-					let postId = 0;
-					if (typeof id === 'object') {
-						postId = parseInt(this.getId(id), 10);
-					}
-			
-					if (!postId) {
-						return;
-					}
-			
-					const row = $('#post-' + postId);
-					const editRow = $('#edit-' + postId);
-					const dataHolder = row.find('.tmv-quick-edit-data');
-					const raw = dataHolder.attr('data-tmv-quick-edit');
-			
-					if (!raw) {
-						return;
-					}
-			
-					let data = {};
-					try {
-						data = JSON.parse(raw);
-					} catch (e) {
-						return;
-					}
-			
-					editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
-					editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
-					editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
-					editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
-			
-					if (Array.isArray(data.format) && data.format.length) {
-						editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
-					}
-			
-					if (Array.isArray(data.language) && data.language.length) {
-						editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
-					}
-			
-					if (Array.isArray(data.modality) && data.modality.length) {
-						editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
-					}
-			
-					if (Array.isArray(data.institutions)) {
-						data.institutions.forEach(function(termId) {
-							editRow.find('input[name="tmv_quick_edit_institutions[]"][value="' + termId + '"]').prop('checked', true);
-						});
-					}
-				};
-			})(jQuery);
+	(function($){
+		const wpInlineEdit = inlineEditPost.edit;
+	
+		function toggleTopicChildren(editRow) {
+			editRow.find('.tmv-quick-edit-topic-parent-input').each(function() {
+				const parentInput = $(this);
+				const targetId = parentInput.attr('data-child-target');
+				const childContainer = editRow.find('#' + targetId);
+	
+				if (!childContainer.length) {
+					return;
+				}
+	
+				const childInputs = childContainer.find('.tmv-quick-edit-topic-child-input');
+	
+				if (parentInput.is(':checked')) {
+					childContainer.show();
+					childContainer.removeClass('is-disabled');
+					childInputs.prop('disabled', false);
+				} else {
+					childContainer.hide();
+					childContainer.addClass('is-disabled');
+					childInputs.prop('checked', false);
+					childInputs.prop('disabled', true);
+				}
+			});
+		}
+	
+		inlineEditPost.edit = function(id) {
+			wpInlineEdit.apply(this, arguments);
+	
+			$('.inline-edit-tags-wrap').hide();
+			$('.taxonomy-tmv_format').hide();
+			$('.taxonomy-tmv_institution').hide();
+			$('.taxonomy-tmv_language').hide();
+			$('.taxonomy-tmv_modality').hide();
+			$('.taxonomy-tmv_topic').hide();
+	
+			let postId = 0;
+			if (typeof id === 'object') {
+				postId = parseInt(this.getId(id), 10);
+			}
+	
+			if (!postId) {
+				return;
+			}
+	
+			const row = $('#post-' + postId);
+			const editRow = $('#edit-' + postId);
+			const dataHolder = row.find('.tmv-quick-edit-data');
+			const raw = dataHolder.attr('data-tmv-quick-edit');
+	
+			if (!raw) {
+				return;
+			}
+	
+			let data = {};
+			try {
+				data = JSON.parse(raw);
+			} catch (e) {
+				return;
+			}
+	
+			editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
+			editRow.find('input[name="tmv_quick_edit_topics[]"]').prop('checked', false);
+	
+			if (Array.isArray(data.format) && data.format.length) {
+				editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.language) && data.language.length) {
+				editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.modality) && data.modality.length) {
+				editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
+			}
+	
+			if (Array.isArray(data.institutions)) {
+				data.institutions.forEach(function(termId) {
+					editRow.find('input[name="tmv_quick_edit_institutions[]"][value="' + termId + '"]').prop('checked', true);
+				});
+			}
+	
+			if (Array.isArray(data.topics)) {
+				data.topics.forEach(function(termId) {
+					editRow.find('input[name="tmv_quick_edit_topics[]"][value="' + termId + '"]').prop('checked', true);
+				});
+			}
+	
+			toggleTopicChildren(editRow);
+	
+			editRow.find('.tmv-quick-edit-topic-parent-input')
+				.off('change.tmvQuickEditTopics')
+				.on('change.tmvQuickEditTopics', function() {
+					toggleTopicChildren(editRow);
+				});
+			};
+		})(jQuery);
 		JS;
 	}
 
