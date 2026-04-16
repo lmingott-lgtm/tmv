@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function getSelectedModality() {
 		const selected = document.querySelector('input[name="tmv_modality"]:checked');
-		return selected ? selected.value : '';
+		return selected ? (selected.getAttribute('data-slug') || '') : '';
 	}
 
 	function clearFields(container) {
