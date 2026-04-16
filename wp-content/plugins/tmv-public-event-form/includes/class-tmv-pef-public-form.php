@@ -58,7 +58,15 @@ final class TMV_PEF_Public_Form {
 		$value_end = '';
 
 		ob_start();
-		include TMV_PEF_PATH . 'templates/tmv-public-event-form.php';
+		
+		$template_path = TMV_PEF_PATH . 'templates/public-event-form.php';
+		
+		if (!file_exists($template_path)) {
+			return '<div class="tmv-form-notice tmv-form-error">Form template not found.</div>';
+		}
+
+		include $template_path;
+		
 		return ob_get_clean();
 	}
 
