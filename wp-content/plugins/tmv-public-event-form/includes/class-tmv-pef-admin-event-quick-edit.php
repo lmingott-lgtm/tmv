@@ -1,3 +1,8 @@
+<?php
+
+if (!defined('ABSPATH')) {
+	exit;
+}
 
 final class TMV_PEF_Admin_Event_Quick_Edit {
   	public static function render_quick_edit_fields(string $column_name, string $post_type): void {
