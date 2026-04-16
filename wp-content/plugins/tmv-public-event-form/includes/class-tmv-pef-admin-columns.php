@@ -206,63 +206,63 @@ final class TMV_PEF_Admin_Columns {
 	}
 
 	private static function get_quick_edit_script(): string {
-		return <<<JS
-	(function($){
-		const wpInlineEdit = inlineEditPost.edit;
-	
-		inlineEditPost.edit = function(id) {
-			wpInlineEdit.apply(this, arguments);
-	
-			let postId = 0;
-			if (typeof id === 'object') {
-				postId = parseInt(this.getId(id), 10);
-			}
-	
-			if (!postId) {
-				return;
-			}
-	
-			const row = $('#post-' + postId);
-			const editRow = $('#edit-' + postId);
-			const dataHolder = row.find('.tmv-quick-edit-data');
-			const raw = dataHolder.attr('data-tmv-quick-edit');
-	
-			if (!raw) {
-				return;
-			}
-	
-			let data = {};
-			try {
-				data = JSON.parse(raw);
-			} catch (e) {
-				return;
-			}
-	
-			editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
-			editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
-			editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
-			editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
-	
-			if (Array.isArray(data.format) && data.format.length) {
-				editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
-			}
-	
-			if (Array.isArray(data.language) && data.language.length) {
-				editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
-			}
-	
-			if (Array.isArray(data.modality) && data.modality.length) {
-				editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
-			}
-	
-			if (Array.isArray(data.institutions)) {
-				data.institutions.forEach(function(termId) {
-					editRow.find('input[name="tmv_quick_edit_institutions[]"][value="' + termId + '"]').prop('checked', true);
-				});
-			}
-		};
-	})(jQuery);
-	JS;
+		return <<<'JS'
+			(function($){
+				const wpInlineEdit = inlineEditPost.edit;
+			
+				inlineEditPost.edit = function(id) {
+					wpInlineEdit.apply(this, arguments);
+			
+					let postId = 0;
+					if (typeof id === 'object') {
+						postId = parseInt(this.getId(id), 10);
+					}
+			
+					if (!postId) {
+						return;
+					}
+			
+					const row = $('#post-' + postId);
+					const editRow = $('#edit-' + postId);
+					const dataHolder = row.find('.tmv-quick-edit-data');
+					const raw = dataHolder.attr('data-tmv-quick-edit');
+			
+					if (!raw) {
+						return;
+					}
+			
+					let data = {};
+					try {
+						data = JSON.parse(raw);
+					} catch (e) {
+						return;
+					}
+			
+					editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
+					editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
+					editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
+					editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
+			
+					if (Array.isArray(data.format) && data.format.length) {
+						editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
+					}
+			
+					if (Array.isArray(data.language) && data.language.length) {
+						editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
+					}
+			
+					if (Array.isArray(data.modality) && data.modality.length) {
+						editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
+					}
+			
+					if (Array.isArray(data.institutions)) {
+						data.institutions.forEach(function(termId) {
+							editRow.find('input[name="tmv_quick_edit_institutions[]"][value="' + termId + '"]').prop('checked', true);
+						});
+					}
+				};
+			})(jQuery);
+		JS;
 
 		$('.inline-edit-tags-wrap').hide();
 		$('.taxonomy-tmv_format').hide();
