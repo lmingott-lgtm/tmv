@@ -8,16 +8,14 @@ final class TMV_PEF_Public_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
 
-	private static bool $should_enqueue_assets = false;
-
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 		add_action('init', [__CLASS__, 'handle_form_submission']);
-		add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
 	}
 
 	public static function render_shortcode(): string {
 		self::$should_enqueue_assets = true;
+		self::enqueue_assets();
 
 		if (!is_user_logged_in()) {
 			auth_redirect();
@@ -270,10 +268,6 @@ final class TMV_PEF_Public_Form {
 	}
 
 	public static function enqueue_assets(): void {
-		if (!self::$should_enqueue_assets) {
-			return;
-		}
-
 		wp_enqueue_style(
 			'tmv-public-event-form',
 			TMV_PEF_URL . 'assets/css/tmv-public-event-form.css',
