@@ -63,12 +63,6 @@ final class TMV_PEF_Admin_Event_Edit {
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_modality',
 			],
-			TMV_PEF_Post_Types::TAX_TOPIC => [
-				'label'    => 'Topics',
-				'multiple' => true,
-				'input'    => 'checkbox',
-				'name'     => 'tmv_tax_topics[]',
-			],
 		];
 
 		foreach ($taxonomy_configs as $taxonomy => $config) {
@@ -98,6 +92,9 @@ final class TMV_PEF_Admin_Event_Edit {
 				echo '</label>';
 			}
 		}
+
+		self::render_topic_hierarchy_meta_box($post->ID);
+		self::render_topic_hierarchy_script();
 	}
 
 	public static function render_event_details_meta_box(\WP_Post $post): void {
@@ -207,6 +204,100 @@ final class TMV_PEF_Admin_Event_Edit {
 		<?php
 	}
 
+	private static function render_topic_hierarchy_meta_box(int $post_id): void {
+		$all_topics = get_terms([
+			'taxonomy'   => TMV_PEF_Post_Types::TAX_TOPIC,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		]);
+	
+		if (is_wp_error($all_topics) || empty($all_topics)) {
+			return;
+		}
+	
+		$current_terms = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_TOPIC, ['fields' => 'ids']);
+		$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
+	
+		$parent_topics = [];
+		$child_topics_by_parent = [];
+	
+		foreach ($all_topics as $topic) {
+			if ((int) $topic->parent === 0) {
+				$parent_topics[$topic->term_id] = $topic;
+			} else {
+				$child_topics_by_parent[$topic->parent][] = $topic;
+			}
+		}
+	
+		echo '<p><strong>Topics</strong></p>';
+	
+		foreach ($parent_topics as $parent_topic) {
+			$parent_checked = in_array((int) $parent_topic->term_id, $current_terms, true);
+			$child_topics = $child_topics_by_parent[$parent_topic->term_id] ?? [];
+	
+			echo '<div class="tmv-admin-topic-row" style="margin-bottom:12px;">';
+	
+			echo '<label style="display:block; margin-bottom:6px;">';
+			echo '<input type="checkbox" class="tmv-admin-parent-topic" name="tmv_tax_topics[]" value="' . esc_attr($parent_topic->term_id) . '" data-child-target="tmv-admin-child-topics-' . esc_attr($parent_topic->term_id) . '" ' . checked($parent_checked, true, false) . '>';
+			echo ' ' . esc_html($parent_topic->name);
+			echo '</label>';
+	
+			echo '<div id="tmv-admin-child-topics-' . esc_attr($parent_topic->term_id) . '" class="tmv-admin-child-topics" style="margin-left:20px;">';
+	
+			foreach ($child_topics as $child_topic) {
+				$child_checked = in_array((int) $child_topic->term_id, $current_terms, true);
+	
+				echo '<label style="display:block; margin-bottom:4px;">';
+				echo '<input type="checkbox" class="tmv-admin-child-topic" name="tmv_tax_topics[]" value="' . esc_attr($child_topic->term_id) . '" ' . checked($child_checked, true, false) . '>';
+				echo ' ' . esc_html($child_topic->name);
+				echo '</label>';
+			}
+	
+			echo '</div>';
+			echo '</div>';
+		}
+	}
+
+	private static function render_topic_hierarchy_script(): void {
+		?>
+		<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const parentCheckboxes = document.querySelectorAll('.tmv-admin-parent-topic');
+	
+			parentCheckboxes.forEach(function (checkbox) {
+				function toggleChildren() {
+					const targetId = checkbox.getAttribute('data-child-target');
+					const childContainer = document.getElementById(targetId);
+	
+					if (!childContainer) {
+						return;
+					}
+	
+					const childInputs = childContainer.querySelectorAll('.tmv-admin-child-topic');
+	
+					if (checkbox.checked) {
+						childContainer.style.opacity = '1';
+						childInputs.forEach(function (input) {
+							input.disabled = false;
+						});
+					} else {
+						childContainer.style.opacity = '0.6';
+						childInputs.forEach(function (input) {
+							input.checked = false;
+							input.disabled = true;
+						});
+					}
+				}
+	
+				checkbox.addEventListener('change', toggleChildren);
+				toggleChildren();
+			});
+		});
+		</script>
+		<?php
+	}
+
 	private static function normalize_people_group($people): array {
 		if (!is_array($people)) {
 			return [];
@@ -247,119 +338,149 @@ final class TMV_PEF_Admin_Event_Edit {
 		}
 	}
 
-	public static function save_admin_meta_boxes(int $post_id, \WP_Post $post): void {
-		if (wp_is_post_revision($post_id)) {
+	public static function save_admin_meta_boxes(int $post_id): void {
+		if (!isset($_POST['tmv_admin_event_nonce'])) {
 			return;
 		}
-
+	
 		if (
-			!isset($_POST['tmv_admin_event_meta_nonce']) ||
 			!wp_verify_nonce(
-				sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])),
-				'tmv_save_admin_event_meta'
+				sanitize_text_field(wp_unslash($_POST['tmv_admin_event_nonce'])),
+				'tmv_admin_event_save'
 			)
 		) {
 			return;
 		}
-
+	
+		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+			return;
+		}
+	
 		if (!current_user_can('edit_post', $post_id)) {
 			return;
 		}
-
-		$single_taxonomies = [
-			'tmv_tax_format'   => TMV_PEF_Post_Types::TAX_FORMAT,
-			'tmv_tax_language' => TMV_PEF_Post_Types::TAX_LANGUAGE,
-			'tmv_tax_modality' => TMV_PEF_Post_Types::TAX_MODALITY,
+	
+		if (get_post_type($post_id) !== TMV_PEF_Post_Types::CPT) {
+			return;
+		}
+	
+		$taxonomy_configs = [
+			TMV_PEF_Post_Types::TAX_FORMAT => [
+				'multiple' => false,
+				'field'    => 'tmv_tax_format',
+			],
+			TMV_PEF_Post_Types::TAX_INSTITUTION => [
+				'multiple' => true,
+				'field'    => 'tmv_tax_institutions',
+			],
+			TMV_PEF_Post_Types::TAX_LANGUAGE => [
+				'multiple' => false,
+				'field'    => 'tmv_tax_language',
+			],
+			TMV_PEF_Post_Types::TAX_MODALITY => [
+				'multiple' => false,
+				'field'    => 'tmv_tax_modality',
+			],
+			TMV_PEF_Post_Types::TAX_TOPIC => [
+				'multiple' => true,
+				'field'    => 'tmv_tax_topics',
+			],
 		];
-
-		foreach ($single_taxonomies as $field_name => $taxonomy) {
-			if (isset($_POST[$field_name])) {
-				$term_id = absint($_POST[$field_name]);
+	
+		foreach ($taxonomy_configs as $taxonomy => $config) {
+			$field_name = $config['field'];
+	
+			if ($config['multiple']) {
+				$term_ids = [];
+	
+				if (isset($_POST[$field_name]) && is_array($_POST[$field_name])) {
+					$term_ids = array_map('absint', wp_unslash($_POST[$field_name]));
+					$term_ids = array_values(array_filter($term_ids, function ($term_id) use ($taxonomy) {
+						$term = get_term($term_id, $taxonomy);
+						return $term instanceof WP_Term && !is_wp_error($term);
+					}));
+					$term_ids = array_values(array_unique($term_ids));
+				}
+	
+				wp_set_post_terms($post_id, $term_ids, $taxonomy, false);
+			} else {
+				if (!isset($_POST[$field_name])) {
+					continue;
+				}
+	
+				$term_id = absint(wp_unslash($_POST[$field_name]));
+	
 				if ($term_id > 0) {
-					wp_set_post_terms($post_id, [$term_id], $taxonomy, false);
+					$term = get_term($term_id, $taxonomy);
+	
+					if ($term instanceof WP_Term && !is_wp_error($term)) {
+						wp_set_post_terms($post_id, [$term_id], $taxonomy, false);
+					}
+				} else {
+					wp_set_post_terms($post_id, [], $taxonomy, false);
 				}
 			}
 		}
-
-		$multi_taxonomies = [
-			'tmv_tax_institutions' => TMV_PEF_Post_Types::TAX_INSTITUTION,
-			'tmv_tax_topics'       => TMV_PEF_Post_Types::TAX_TOPIC,
-		];
-
-		foreach ($multi_taxonomies as $field_name => $taxonomy) {
-			$term_ids = [];
-
-			if (isset($_POST[$field_name]) && is_array($_POST[$field_name])) {
-				$term_ids = array_map('absint', wp_unslash($_POST[$field_name]));
-				$term_ids = array_filter($term_ids);
-			}
-
-			wp_set_post_terms($post_id, $term_ids, $taxonomy, false);
-		}
-
-		$datetime_start_input = isset($_POST['tmv_datetime_start_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_datetime_start_admin']))
-			: '';
-
-		$datetime_end_input = isset($_POST['tmv_datetime_end_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_datetime_end_admin']))
-			: '';
-
-		if ($datetime_start_input !== '' && $datetime_end_input !== '') {
-			$datetime_start_utc = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
-			$datetime_end_utc = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
-
-			if ($datetime_start_utc !== '' && $datetime_end_utc !== '') {
-				update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, $datetime_start_utc);
-				update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_END, $datetime_end_utc);
-			}
-		}
-
+	
 		$meta_map = [
-			'tmv_description_admin'      => [TMV_PEF_Post_Types::META_DESCRIPTION, 'sanitize_textarea_field'],
-			'tmv_contact_email_admin'    => [TMV_PEF_Post_Types::META_CONTACT_EMAIL, 'sanitize_email'],
-			'tmv_venue_name_admin'       => [TMV_PEF_Post_Types::META_VENUE_NAME, 'sanitize_text_field'],
-			'tmv_venue_building_admin'   => [TMV_PEF_Post_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
-			'tmv_venue_room_admin'       => [TMV_PEF_Post_Types::META_VENUE_ROOM, 'sanitize_text_field'],
-			'tmv_venue_address_admin'    => [TMV_PEF_Post_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
-			'tmv_venue_url_admin'        => [TMV_PEF_Post_Types::META_VENUE_URL, 'esc_url_raw'],
-			'tmv_online_platform_admin'  => [TMV_PEF_Post_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
-			'tmv_online_url_admin'       => [TMV_PEF_Post_Types::META_ONLINE_URL, 'esc_url_raw'],
-			'tmv_online_notes_admin'     => [TMV_PEF_Post_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
+			TMV_PEF_Post_Types::META_DATETIME_START   => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_DATETIME_END     => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_DESCRIPTION      => 'sanitize_textarea_field',
+			TMV_PEF_Post_Types::META_CONTACT_EMAIL    => 'sanitize_email',
+			TMV_PEF_Post_Types::META_VENUE_NAME       => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_VENUE_BUILDING   => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_VENUE_ROOM       => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_VENUE_ADDRESS    => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_VENUE_URL        => 'esc_url_raw',
+			TMV_PEF_Post_Types::META_ONLINE_PLATFORM  => 'sanitize_text_field',
+			TMV_PEF_Post_Types::META_ONLINE_URL       => 'esc_url_raw',
+			TMV_PEF_Post_Types::META_ONLINE_NOTES     => 'sanitize_textarea_field',
 		];
-
-		foreach ($meta_map as $field_name => [$meta_key, $sanitize_callback]) {
-			if (!isset($_POST[$field_name])) {
+	
+		foreach ($meta_map as $meta_key => $sanitize_callback) {
+			if (!isset($_POST[$meta_key])) {
 				continue;
 			}
-
-			$value = call_user_func($sanitize_callback, wp_unslash($_POST[$field_name]));
-
-			if ($value === '') {
-				delete_post_meta($post_id, $meta_key);
-			} else {
-				update_post_meta($post_id, $meta_key, $value);
-			}
+	
+			$raw_value = wp_unslash($_POST[$meta_key]);
+			$value = call_user_func($sanitize_callback, $raw_value);
+			update_post_meta($post_id, $meta_key, $value);
 		}
-
+	
 		$speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
 			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers_admin']))
 			: [];
-
+	
 		$organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
 			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers_admin']))
 			: [];
-
+	
 		if (empty($speakers)) {
 			delete_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS);
 		} else {
 			update_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS, $speakers);
 		}
-
+	
 		if (empty($organizers)) {
 			delete_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS);
 		} else {
 			update_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS, $organizers);
+		}
+	
+		$post = get_post($post_id);
+		if (!$post) {
+			return;
+		}
+	
+		if (
+			$post->post_status === 'publish' &&
+			current_user_can('edit_post', $post_id) &&
+			!current_user_can('publish_posts')
+		) {
+			wp_update_post([
+				'ID'          => $post_id,
+				'post_status' => 'pending',
+			]);
 		}
 	}
 }
