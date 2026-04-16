@@ -105,8 +105,9 @@ final class TMV_PEF_Public_Form {
 			self::redirect_with_status('error');
 		}
 
-		$datetime_start = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
-		$datetime_end = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
+		$datetime_start_utc = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
+		$datetime_end_utc   = TMV_PEF_Post_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
+
 		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
 			self::redirect_with_status('error');
 		}
@@ -126,8 +127,8 @@ final class TMV_PEF_Public_Form {
 		wp_set_post_terms($post_id, [$modality_id], TMV_PEF_Post_Types::TAX_MODALITY, false);
 		wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
 
-		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, $datetime_start);
-		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_END, $datetime_end);
+		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, $datetime_start_utc);
+		update_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_END, $datetime_end_utc);
 		update_post_meta($post_id, TMV_PEF_Post_Types::META_URL, $url);
 
 		self::redirect_with_status('success');
