@@ -1,3 +1,6 @@
+<?php
+?>
+
 <fieldset class="inline-edit-col-center tmv-quick-edit-taxonomies-wrap">
 	<div class="tmv-quick-edit-taxonomies">
 		<div class="tmv-quick-edit-block">
