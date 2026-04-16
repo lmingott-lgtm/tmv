@@ -5,27 +5,31 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_PEF_Post_Types {
-	const CPT = 'event';
-	const TAX_FORMAT = 'format';
-	const TAX_INSTITUTION = 'institution';
-	const TAX_LANGUAGE = 'language';
-	const TAX_MODALITY = 'modality';
-	const TAX_TOPIC = 'topic';
-	const META_CONTACT_EMAIL = 'contact_email';
-	const META_DATETIME_START = 'datetime_start';
-	const META_DATETIME_END = 'datetime_end';
-	const META_DESCRIPTION = 'description';
-	const META_ONLINE_PLATFORM = 'online_platform';
-	const META_ONLINE_URL = 'online_url';
-	const META_ONLINE_NOTES = 'online_notes';
-	const META_ORGANIZERS = 'organizers';
-	const META_SPEAKERS = 'speakers';
-	const META_VENUE_NAME = 'venue_name';
-	const META_VENUE_BUILDING = 'venue_building';
-	const META_VENUE_ROOM = 'venue_room';
-	const META_VENUE_ADDRESS = 'venue_address';
-	const META_VENUE_URL = 'venue_url';
-	const META_URL  = 'event_url';
+	const CPT = 'tmv_event';
+
+	const TAX_FORMAT = 'tmv_format';
+	const TAX_INSTITUTION = 'tmv_institution';
+	const TAX_LANGUAGE = 'tmv_language';
+	const TAX_MODALITY = 'tmv_modality';
+	const TAX_TOPIC = 'tmv_topic';
+
+	const META_CONTACT_EMAIL = 'tmv_contact_email';
+	const META_DATETIME_START = 'tmv_datetime_start';
+	const META_DATETIME_END = 'tmv_datetime_end';
+	const META_DESCRIPTION = 'tmv_description';
+
+	const META_ONLINE_PLATFORM = 'tmv_online_platform';
+	const META_ONLINE_URL = 'tmv_online_url';
+	const META_ONLINE_NOTES = 'tmv_online_notes';
+
+	const META_ORGANIZERS = 'tmv_organizers';
+	const META_SPEAKERS = 'tmv_speakers';
+
+	const META_VENUE_NAME = 'tmv_venue_name';
+	const META_VENUE_BUILDING = 'tmv_venue_building';
+	const META_VENUE_ROOM = 'tmv_venue_room';
+	const META_VENUE_ADDRESS = 'tmv_venue_address';
+	const META_VENUE_URL = 'tmv_venue_url';
 
 	public static function register(): void {
 		register_post_type(self::CPT, [
@@ -33,8 +37,13 @@ final class TMV_PEF_Post_Types {
 				'name'          => 'Events',
 				'singular_name' => 'Event',
 			],
+			'rewrite' => [
+				'slug' => 'events',
+			],
 			'public'       => true,
-			'show_in_rest' => true,
+			'publicly_queryable' => true,
+			'show_ui' => true,
+			'show_in_menu' => true,
 			'has_archive'  => true,
 			'supports'     => ['title'],
 			'menu_icon'    => 'dashicons-calendar-alt',
@@ -46,13 +55,14 @@ final class TMV_PEF_Post_Types {
 				'singular_name'     => 'Format',
 				'search_items'      => 'Search Formats',
 				'all_items'         => 'All Formats',
-				'parent_item'       => 'Parent Format',
-				'parent_item_colon' => 'Parent Format:',
 				'edit_item'         => 'Edit Format',
 				'update_item'       => 'Update Format',
 				'add_new_item'      => 'Add New Format',
 				'new_item_name'     => 'New Format Name',
 				'menu_name'         => 'Formats',
+			],
+			'rewrite' => [
+				'slug' => 'format',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
@@ -67,13 +77,14 @@ final class TMV_PEF_Post_Types {
 				'singular_name'     => 'Institution',
 				'search_items'      => 'Search Institutions',
 				'all_items'         => 'All Institutions',
-				'parent_item'       => 'Parent Institution',
-				'parent_item_colon' => 'Parent Institution:',
 				'edit_item'         => 'Edit Institution',
 				'update_item'       => 'Update Institution',
 				'add_new_item'      => 'Add New Institution',
 				'new_item_name'     => 'New Institution Name',
 				'menu_name'         => 'Institutions',
+			],
+			'rewrite' => [
+				'slug' => 'institution',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
@@ -88,13 +99,14 @@ final class TMV_PEF_Post_Types {
 				'singular_name'     => 'Language',
 				'search_items'      => 'Search Languages',
 				'all_items'         => 'All Languages',
-				'parent_item'       => 'Parent Language',
-				'parent_item_colon' => 'Parent Language:',
 				'edit_item'         => 'Edit Language',
 				'update_item'       => 'Update Language',
 				'add_new_item'      => 'Add New Language',
 				'new_item_name'     => 'New Language Name',
 				'menu_name'         => 'Languages',
+			],
+			'rewrite' => [
+				'slug' => 'language',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
@@ -109,13 +121,14 @@ final class TMV_PEF_Post_Types {
 				'singular_name'     => 'Modality',
 				'search_items'      => 'Search Modalities',
 				'all_items'         => 'All Modalities',
-				'parent_item'       => 'Parent Modality',
-				'parent_item_colon' => 'Parent Modality:',
 				'edit_item'         => 'Edit Modality',
 				'update_item'       => 'Update Modality',
 				'add_new_item'      => 'Add New Modality',
 				'new_item_name'     => 'New Modality Name',
 				'menu_name'         => 'Modalities',
+			],
+			'rewrite' => [
+				'slug' => 'modality',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
@@ -137,6 +150,9 @@ final class TMV_PEF_Post_Types {
 				'add_new_item'      => 'Add New Topic',
 				'new_item_name'     => 'New Topic Name',
 				'menu_name'         => 'Topics',
+			],
+			'rewrite' => [
+				'slug' => 'topic',
 			],
 			'public'            => true,
 			'show_in_rest'      => true,
@@ -224,7 +240,7 @@ final class TMV_PEF_Post_Types {
 			'string',
 			'sanitize_text_field'
 		);
-	
+
 		self::register_protected_meta(
 			self::META_VENUE_URL,
 			'string',
@@ -257,7 +273,7 @@ final class TMV_PEF_Post_Types {
 		$formats = ['Colloquium', 'Conference', 'Course', 'Lecture', 'Masterclass', 'Outreach Event', 'Public Lecture', 'School', 'Seminar', 'Symposium', 'Tutorial', 'Workshop'];
 		$institutions = ['SISSA', 'ICTP', 'University of Trieste'];
 		$languages = ['English', 'Italian'];
-		$modalities = ['in-person', 'hybrid', 'online'];		
+		$modalities = ['In person', 'Hybrid', 'Online'];		
 		$topics = [
 			'Algebra' => [
 				'Algebraic Geometry',
@@ -468,7 +484,7 @@ final class TMV_PEF_Post_Types {
 		}
 	}
 
-	public static function sanitize_people_group($people) {
+	public static function sanitize_people_group(mixed $people) : array {
     	if (!is_array($people)) {
         	return [];
     	}
