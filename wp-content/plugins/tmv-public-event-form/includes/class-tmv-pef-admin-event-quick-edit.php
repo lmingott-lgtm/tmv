@@ -19,15 +19,21 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 		);
 	
 		add_action(
-			'save_post',
+			'save_post_' . TMV_PEF_Post_Types::CPT,
 			[self::class, 'save_quick_edit_terms']
 		);
 	}
 
 	public static function render_quick_edit_fields(string $column_name, string $post_type): void {
-		if ($post_type !== TMV_PEF_Post_Types::CPT || $column_name !== 'tmv_quick_edit_data') {
+		if ($post_type !== TMV_PEF_Post_Types::CPT) {
 			return;
 		}
+		
+		static $printed = false;
+		if ($printed) {
+			return;
+		}
+		$printed = true;
 
 		wp_nonce_field('tmv_quick_edit_terms', 'tmv_quick_edit_terms_nonce');
 
@@ -108,6 +114,10 @@ final class TMV_PEF_Admin_Event_Quick_Edit {
 	}
 
 	public static function save_quick_edit_terms(int $post_id): void {
+		if (get_post_type($post_id) !== TMV_PEF_Post_Types::CPT) {
+			return;
+		}
+		
 		if (
 			!isset($_POST['tmv_quick_edit_terms_nonce']) ||
 			!wp_verify_nonce(
