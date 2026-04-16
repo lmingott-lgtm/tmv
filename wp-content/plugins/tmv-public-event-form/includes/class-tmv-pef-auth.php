@@ -7,11 +7,11 @@ class TMV_PEF_Auth {
 
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
-		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_contributors'));
-		add_action('admin_init', array(__CLASS__, 'block_contributors_from_admin'));
+		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_frontend_editors'));
+		add_action('admin_init', array(__CLASS__, 'block_frontend_editors_from_admin'));
 	}
 
-  /* Create custom role "Reviewer" */
+	/* Create custom role "Reviewer" */
 	public static function register_reviewer_role() {
 		$caps = array(
 			'delete_others_posts'    => true,
@@ -35,45 +35,55 @@ class TMV_PEF_Auth {
 			return;
 		}
 
-    /* Remove all capabilities */
+		/* Remove all capabilities */
 		foreach ($role->capabilities as $cap => $granted) {
 			$role->remove_cap($cap);
 		}
 
-    /* Add only selected capabilities */
+		/* Add only selected capabilities */
 		foreach ($caps as $cap => $granted) {
 			$role->add_cap($cap, $granted);
 		}
 	}
 
-  /* Redirect Contributors to submisson form page */
+	/**
+	 * Users who can edit posts but cannot publish them
+	 * are treated as front-end submitters.
+	 */
+	private static function is_frontend_submitter(\WP_User $user): bool {
+		return $user->exists()
+			&& user_can($user, 'edit_posts')
+			&& !user_can($user, 'publish_posts');
+	}
+
+	/* Redirect front-end submitters to submission form page */
 	public static function login_redirect($redirect_to, $requested_redirect_to, $user) {
 		if (!($user instanceof WP_User)) {
 			return $redirect_to;
 		}
 
-		if (in_array('contributor', (array) $user->roles, true)) {
+		if (self::is_frontend_submitter($user)) {
 			return home_url('/event-submission-form/');
 		}
 
 		return $redirect_to;
 	}
 
-  /* Hide admin bar for Contributors*/
-	public static function hide_admin_bar_for_contributors() {
+	/* Hide admin bar for front-end submitters */
+	public static function hide_admin_bar_for_frontend_editors() {
 		if (!is_user_logged_in()) {
 			return;
 		}
 
 		$user = wp_get_current_user();
 
-		if (in_array('contributor', (array) $user->roles, true)) {
+		if (self::is_frontend_submitter($user)) {
 			show_admin_bar(false);
 		}
 	}
 
-  /* Prevent Contributors from accessing wp-admin */
-	public static function block_contributors_from_admin() {
+	/* Prevent front-end submitters from accessing wp-admin */
+	public static function block_frontend_editors_from_admin() {
 		if (!is_user_logged_in()) {
 			return;
 		}
@@ -84,7 +94,7 @@ class TMV_PEF_Auth {
 
 		$user = wp_get_current_user();
 
-		if (in_array('contributor', (array) $user->roles, true)) {
+		if (self::is_frontend_submitter($user)) {
 			wp_safe_redirect(home_url('/event-submission-form/'));
 			exit;
 		}
