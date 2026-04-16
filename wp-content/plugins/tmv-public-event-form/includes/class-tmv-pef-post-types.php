@@ -396,31 +396,79 @@ final class TMV_PEF_Post_Types {
 		return (int) $inserted['term_id'];
 	}
 
-	public static function sanitize_datetime_utc($value): string {
-		$value = is_string($value) ? trim($value) : '';
-		if ($value === '') {
+	public static function convert_datetime_local_to_utc_mysql(string $input): string {
+		$input = trim($input);
+
+		if ($input === '') {
 			return '';
 		}
 
 		try {
-			$dt = new DateTime($value, new DateTimeZone('UTC'));
-			$dt->setTimezone(new DateTimeZone('UTC'));
+			$trieste_tz = new DateTimeZone('Europe/Rome');
+			$utc_tz = new DateTimeZone('UTC');
+
+			$dt = new DateTime($input, $trieste_tz);
+			$dt->setTimezone($utc_tz);
+
 			return $dt->format('Y-m-d H:i:s');
 		} catch (Exception $e) {
 			return '';
 		}
 	}
 
-	public static function convert_datetime_local_to_utc_mysql(string $input): string {
+	public static function sanitize_datetime_utc($value): string {
+		$value = is_string($value) ? trim($value) : '';
+
+		if ($value === '') {
+			return '';
+		}
+
+		try {
+			$utc_tz = new DateTimeZone('UTC');
+			$dt     = new DateTime($value, $utc_tz);
+			$dt->setTimezone($utc_tz);
+
+			return $dt->format('Y-m-d H:i:s');
+		} catch (Exception $e) {
+			return '';
+		}
+	}
+
+	public static function convert_utc_mysql_to_trieste_display(string $input, string $format = 'Y-m-d H:i'): string {
 		$input = trim($input);
+
 		if ($input === '') {
 			return '';
 		}
 
 		try {
-			$dt = new DateTime($input, new DateTimeZone('UTC'));
-			$dt->setTimezone(new DateTimeZone('UTC'));
-			return $dt->format('Y-m-d H:i:s');
+			$utc_tz     = new DateTimeZone('UTC');
+			$trieste_tz = new DateTimeZone('Europe/Rome');
+
+			$dt = new DateTime($input, $utc_tz);
+			$dt->setTimezone($trieste_tz);
+
+			return $dt->format($format);
+		} catch (Exception $e) {
+			return '';
+		}
+	}
+
+	public static function convert_utc_mysql_to_trieste_datetime_local(string $input): string {
+		$input = trim($input);
+
+		if ($input === '') {
+			return '';
+		}
+
+		try {
+			$utc_tz     = new DateTimeZone('UTC');
+			$trieste_tz = new DateTimeZone('Europe/Rome');
+
+			$dt = new DateTime($input, $utc_tz);
+			$dt->setTimezone($trieste_tz);
+
+			return $dt->format('Y-m-d\TH:i');
 		} catch (Exception $e) {
 			return '';
 		}
