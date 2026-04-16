@@ -43,7 +43,6 @@
 								type="checkbox"
 								name="tmv_institutions[]"
 								value="<?php echo esc_attr($institution->term_id); ?>"
-								<?php echo $index === 0 ? 'required' : ''; ?>
 							>
 							<?php echo esc_html($institution->name); ?>
 						</label>
