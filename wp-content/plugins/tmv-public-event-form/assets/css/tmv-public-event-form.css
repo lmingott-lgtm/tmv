@@ -1,0 +1,89 @@
+.tmv-hp-field {
+	position: absolute;
+	left: -9999px;
+}
+
+.tmv-input-full {
+	width: 100%;
+}
+
+.tmv-box-sizing {
+	box-sizing: border-box;
+}
+
+.tmv-field-spacing {
+	margin-bottom: 20px;
+}
+
+.tmv-section-spacing {
+	margin-bottom: 40px;
+}
+
+.tmv-flex-row {
+	display: flex;
+	gap: 20px;
+}
+
+.tmv-flex-col {
+	flex: 1;
+}
+
+.tmv-fieldset-full {
+	width: 100%;
+}
+
+.tmv-legend-reset {
+	margin: 0;
+}
+
+.tmv-margin-reset {
+	margin: 0;
+}
+
+.tmv-label-block {
+	display: block;
+}
+
+.tmv-topic-row {
+	display: grid;
+}
+
+.tmv-topic-parent {
+	min-width: 220px;
+}
+
+.tmv-child-topics {
+	display: none;
+	flex: 1;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 10px;
+	margin-bottom: 20px;
+	margin-left: 26px;
+}
+
+.tmv-child-topic-input {
+	display: none;
+}
+
+.tmv-legend-inline {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+}
+
+.tmv-justify-end {
+	justify-content: flex-end;
+}
+
+.tmv-person-row {
+	margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+	.tmv-flex-row {
+		flex-direction: column;
+		gap: 12px;
+	}
+}
