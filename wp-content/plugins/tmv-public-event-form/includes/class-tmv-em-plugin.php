@@ -1,0 +1,29 @@
+<?php
+
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+final class TMV_EM_Plugin {
+	public static function init(): void {
+		add_action('init', [TMV_EM_Event_Types::class, 'register']);
+		add_action('init', [TMV_EM_Event_Types::class, 'register_meta']);
+
+		TMV_EM_Public_Form::init();
+		TMV_EM_Admin_Columns::init();
+		TMV_EM_Admin_Event_Editor::init();
+		TMV_EM_Auth::init();
+	}
+
+	public static function activate(): void {
+		TMV_EM_Event_Types::register();
+		TMV_EM_Event_Types::register_meta();
+		TMV_EM_Event_Types::ensure_default_terms();
+		TMV_EM_Auth::register_reviewer_role();
+		flush_rewrite_rules();
+	}
+
+	public static function deactivate(): void {
+		flush_rewrite_rules();
+	}
+}
