@@ -22,7 +22,7 @@ require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-columns.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-quick-edit.php';
 
-TMV_PEF_Plugin::init();
+TMV_EM_Plugin::init();
 
 register_activation_hook(TMV_EM_FILE, [TMV_EM_Plugin::class, 'activate']);
 register_deactivation_hook(TMV_EM_FILE, [TMV_EM_Plugin::class, 'deactivate']);
