@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: TMV Public Event Form
+ * Plugin Name: TMV Event Manager
  * Description: Plugin for the creation and management of events within the Trieste Math Village.
  * Version: 1.0.0
  * Author: Luca Mingotti Landriani
