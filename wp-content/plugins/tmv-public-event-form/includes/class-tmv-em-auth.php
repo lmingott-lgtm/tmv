@@ -3,7 +3,9 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-class TMV_PEF_Auth {
+class TMV_EM_Auth {
+
+	const REDIRECT_URL = '/event-submission-form/';
 
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
@@ -63,7 +65,7 @@ class TMV_PEF_Auth {
 		}
 
 		if (self::is_frontend_submitter($user)) {
-			return home_url('/event-submission-form/');
+			return home_url(self::REDIRECT_URL);
 		}
 
 		return $redirect_to;
@@ -95,7 +97,7 @@ class TMV_PEF_Auth {
 		$user = wp_get_current_user();
 
 		if (self::is_frontend_submitter($user)) {
-			wp_safe_redirect(home_url('/event-submission-form/'));
+			wp_safe_redirect(home_url(self::REDIRECT_URL));
 			exit;
 		}
 	}
