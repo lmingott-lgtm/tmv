@@ -4,22 +4,22 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-final class TMV_PEF_Admin_Columns {
+final class TMV_EM_Admin_Columns {
 	public static function init(): void {
 		add_filter(
-			'manage_' . TMV_PEF_Post_Types::CPT . '_posts_columns',
+			'manage_' . TMV_EM_Event_Types::CPT . '_posts_columns',
 			[__CLASS__, 'add_admin_columns']
 		);
 
 		add_action(
-			'manage_' . TMV_PEF_Post_Types::CPT . '_posts_custom_column',
+			'manage_' . TMV_EM_Event_Types::CPT . '_posts_custom_column',
 			[__CLASS__, 'render_admin_columns'],
 			10,
 			2
 		);
 
 		add_filter(
-			'manage_edit-' . TMV_PEF_Post_Types::CPT . '_sortable_columns',
+			'manage_edit-' . TMV_EM_Event_Types::CPT . '_sortable_columns',
 			[__CLASS__, 'register_sortable_columns']
 		);
 
@@ -27,13 +27,13 @@ final class TMV_PEF_Admin_Columns {
 
 		add_action(
 			'quick_edit_custom_box',
-			[TMV_PEF_Admin_Event_Quick_Edit::class, 'render_quick_edit_fields'],
+			[TMV_EM_Admin_Event_Quick_Edit::class, 'render_quick_edit_fields'],
 			10,
 			2
 		);
 		
-		add_action('admin_enqueue_scripts', [TMV_PEF_Admin_Event_Quick_Edit::class, 'enqueue_quick_edit_assets']);
-		add_action('save_post_' . TMV_PEF_Post_Types::CPT, [TMV_PEF_Admin_Event_Quick_Edit::class, 'save_quick_edit_terms']);
+		add_action('admin_enqueue_scripts', [TMV_EM_Admin_Event_Quick_Edit::class, 'enqueue_quick_edit_assets']);
+		add_action('save_post_' . TMV_EM_Event_Types::CPT, [TMV_EM_Admin_Event_Quick_Edit::class, 'save_quick_edit_terms']);
 	}
 
 	public static function add_admin_columns(array $columns): array {
@@ -57,10 +57,10 @@ final class TMV_PEF_Admin_Columns {
 		}
 
 		if ($column === 'tmv_quick_edit_data') {
-			$format_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_FORMAT, ['fields' => 'ids']);
-			$institution_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_INSTITUTION, ['fields' => 'ids']);
-			$language_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_LANGUAGE, ['fields' => 'ids']);
-			$modality_ids = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_MODALITY, ['fields' => 'ids']);
+			$format_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT, ['fields' => 'ids']);
+			$institution_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION, ['fields' => 'ids']);
+			$language_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_LANGUAGE, ['fields' => 'ids']);
+			$modality_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_MODALITY, ['fields' => 'ids']);
 		
 			$data = [
 				'format'       => is_wp_error($format_ids) ? [] : array_map('intval', $format_ids),
@@ -74,17 +74,17 @@ final class TMV_PEF_Admin_Columns {
 		}
 
 		if ($column === 'tmv_datetime_start') {
-			$value = (string) get_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_START, true);
+			$value = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
 			echo $value !== ''
-				? esc_html(TMV_PEF_Post_Types::convert_utc_mysql_to_trieste_display($value))
+				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value))
 				: '—';
 			return;
 		}
 
 		if ($column === 'tmv_datetime_end') {
-			$value = (string) get_post_meta($post_id, TMV_PEF_Post_Types::META_DATETIME_END, true);
+			$value = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 			echo $value !== ''
-				? esc_html(TMV_PEF_Post_Types::convert_utc_mysql_to_trieste_display($value))
+				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value))
 				: '—';
 			return;
 		}
@@ -103,17 +103,17 @@ final class TMV_PEF_Admin_Columns {
 			return;
 		}
 
-		if (($query->get('post_type') ?? '') !== TMV_PEF_Post_Types::CPT) {
+		if (($query->get('post_type') ?? '') !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
 
 		if ($query->get('orderby') === 'tmv_datetime_start') {
-			$query->set('meta_key', TMV_PEF_Post_Types::META_DATETIME_START);
+			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_START);
 			$query->set('orderby', 'meta_value');
 		}
 
 		if ($query->get('orderby') === 'tmv_datetime_end') {
-			$query->set('meta_key', TMV_PEF_Post_Types::META_DATETIME_END);
+			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_END);
 			$query->set('orderby', 'meta_value');
 		}
 	}
