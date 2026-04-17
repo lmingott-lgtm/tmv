@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-final class TMV_PEF_Admin_Event_Edit {
+final class TMV_EM_Admin_Event_Editor {
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
 		add_action(
-			'save_post_' . TMV_PEF_Post_Types::CPT,
+			'save_post_' . TMV_EM_Event_Types::CPT,
 			[__CLASS__, 'save_admin_meta_boxes'],
 			10,
 			2
@@ -20,7 +20,7 @@ final class TMV_PEF_Admin_Event_Edit {
 			'tmv_taxonomies_box',
 			'Taxonomies',
 			[__CLASS__, 'render_taxonomies_meta_box'],
-			TMV_PEF_Post_Types::CPT,
+			TMV_EM_Event_Types::CPT,
 			'side',
 			'default'
 		);
@@ -29,7 +29,7 @@ final class TMV_PEF_Admin_Event_Edit {
 			'tmv_event_details_box',
 			'Event Details',
 			[__CLASS__, 'render_event_details_meta_box'],
-			TMV_PEF_Post_Types::CPT,
+			TMV_EM_Event_Types::CPT,
 			'normal',
 			'default'
 		);
@@ -39,25 +39,25 @@ final class TMV_PEF_Admin_Event_Edit {
 		wp_nonce_field('tmv_save_admin_event_meta', 'tmv_admin_event_meta_nonce');
 
 		$taxonomy_configs = [
-			TMV_PEF_Post_Types::TAX_FORMAT => [
+			TMV_EM_Event_Types::TAX_FORMAT => [
 				'label'    => 'Format',
 				'multiple' => false,
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_format',
 			],
-			TMV_PEF_Post_Types::TAX_INSTITUTION => [
+			TMV_EM_Event_Types::TAX_INSTITUTION => [
 				'label'    => 'Institutions',
 				'multiple' => true,
 				'input'    => 'checkbox',
 				'name'     => 'tmv_tax_institutions[]',
 			],
-			TMV_PEF_Post_Types::TAX_LANGUAGE => [
+			TMV_EM_Event_Types::TAX_LANGUAGE => [
 				'label'    => 'Language',
 				'multiple' => false,
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_language',
 			],
-			TMV_PEF_Post_Types::TAX_MODALITY => [
+			TMV_EM_Event_Types::TAX_MODALITY => [
 				'label'    => 'Modality',
 				'multiple' => false,
 				'input'    => 'radio',
@@ -100,31 +100,31 @@ final class TMV_PEF_Admin_Event_Edit {
 	public static function render_event_details_meta_box(\WP_Post $post): void {
 		wp_nonce_field('tmv_save_admin_event_meta', 'tmv_admin_event_meta_nonce');
 
-		$datetime_start = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_DATETIME_START, true);
-		$datetime_end = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_DATETIME_END, true);
+		$datetime_start = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_DATETIME_START, true);
+		$datetime_end = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_DATETIME_END, true);
 
-		$description = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_DESCRIPTION, true);
-		$contact_email = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_CONTACT_EMAIL, true);
+		$description = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_DESCRIPTION, true);
+		$contact_email = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_CONTACT_EMAIL, true);
 
-		$venue_name = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_VENUE_NAME, true);
-		$venue_building = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_VENUE_BUILDING, true);
-		$venue_room = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_VENUE_ROOM, true);
-		$venue_address = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_VENUE_ADDRESS, true);
-		$venue_url = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_VENUE_URL, true);
+		$venue_name = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_VENUE_NAME, true);
+		$venue_building = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_VENUE_BUILDING, true);
+		$venue_room = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_VENUE_ROOM, true);
+		$venue_address = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_VENUE_ADDRESS, true);
+		$venue_url = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_VENUE_URL, true);
 
-		$online_platform = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_ONLINE_PLATFORM, true);
-		$online_url = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_ONLINE_URL, true);
-		$online_notes = (string) get_post_meta($post->ID, TMV_PEF_Post_Types::META_ONLINE_NOTES, true);
+		$online_platform = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true);
+		$online_url = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_ONLINE_URL, true);
+		$online_notes = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_ONLINE_NOTES, true);
 
-		$speakers = get_post_meta($post->ID, TMV_PEF_Post_Types::META_SPEAKERS, true);
-		$organizers = get_post_meta($post->ID, TMV_PEF_Post_Types::META_ORGANIZERS, true);
+		$speakers = get_post_meta($post->ID, TMV_EM_Event_Types::META_SPEAKERS, true);
+		$organizers = get_post_meta($post->ID, TMV_EM_Event_Types::META_ORGANIZERS, true);
 
 		$datetime_start_for_input = $datetime_start !== ''
-			? TMV_PEF_Post_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start)
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start)
 			: '';
 
 		$datetime_end_for_input = $datetime_end !== ''
-			? TMV_PEF_Post_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end)
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end)
 			: '';
 
 		?>
@@ -206,7 +206,7 @@ final class TMV_PEF_Admin_Event_Edit {
 
 	private static function render_topic_hierarchy_meta_box(int $post_id): void {
 		$all_topics = get_terms([
-			'taxonomy'   => TMV_PEF_Post_Types::TAX_TOPIC,
+			'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
 			'hide_empty' => false,
 			'orderby'    => 'name',
 			'order'      => 'ASC',
@@ -216,7 +216,7 @@ final class TMV_PEF_Admin_Event_Edit {
 			return;
 		}
 	
-		$current_terms = wp_get_post_terms($post_id, TMV_PEF_Post_Types::TAX_TOPIC, ['fields' => 'ids']);
+		$current_terms = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_TOPIC, ['fields' => 'ids']);
 		$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
 	
 		$parent_topics = [];
@@ -357,24 +357,24 @@ final class TMV_PEF_Admin_Event_Edit {
 			return;
 		}
 	
-		if (get_post_type($post_id) !== TMV_PEF_Post_Types::CPT) {
+		if (get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
 	
 		$taxonomy_configs = [
-			TMV_PEF_Post_Types::TAX_FORMAT => [
+			TMV_EM_Event_Types::TAX_FORMAT => [
 				'multiple' => false,
 				'field'    => 'tmv_tax_format',
 			],
-			TMV_PEF_Post_Types::TAX_INSTITUTION => [
+			TMV_EM_Event_Types::TAX_INSTITUTION => [
 				'multiple' => true,
 				'field'    => 'tmv_tax_institutions',
 			],
-			TMV_PEF_Post_Types::TAX_LANGUAGE => [
+			TMV_EM_Event_Types::TAX_LANGUAGE => [
 				'multiple' => false,
 				'field'    => 'tmv_tax_language',
 			],
-			TMV_PEF_Post_Types::TAX_MODALITY => [
+			TMV_EM_Event_Types::TAX_MODALITY => [
 				'multiple' => false,
 				'field'    => 'tmv_tax_modality',
 			],
@@ -419,7 +419,7 @@ final class TMV_PEF_Admin_Event_Edit {
 		if (isset($_POST['tmv_tax_parent_topics']) && is_array($_POST['tmv_tax_parent_topics'])) {
 			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_parent_topics']));
 			$parent_topic_ids = array_values(array_filter($parent_topic_ids, function ($term_id) {
-				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_TOPIC);
+				$term = get_term($term_id, TMV_EM_Event_Types::TAX_TOPIC);
 				return $term instanceof WP_Term && !is_wp_error($term);
 			}));
 			$parent_topic_ids = array_values(array_unique($parent_topic_ids));
@@ -429,7 +429,7 @@ final class TMV_PEF_Admin_Event_Edit {
 		if (isset($_POST['tmv_tax_child_topics']) && is_array($_POST['tmv_tax_child_topics'])) {
 			$child_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_child_topics']));
 			$child_topic_ids = array_values(array_filter($child_topic_ids, function ($term_id) {
-				$term = get_term($term_id, TMV_PEF_Post_Types::TAX_TOPIC);
+				$term = get_term($term_id, TMV_EM_Event_Types::TAX_TOPIC);
 				return $term instanceof WP_Term && !is_wp_error($term);
 			}));
 			$child_topic_ids = array_values(array_unique($child_topic_ids));
@@ -437,19 +437,19 @@ final class TMV_PEF_Admin_Event_Edit {
 		
 		$topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $child_topic_ids)));
 		
-		wp_set_post_terms($post_id, $topic_ids, TMV_PEF_Post_Types::TAX_TOPIC, false);
+		wp_set_post_terms($post_id, $topic_ids, TMV_EM_Event_Types::TAX_TOPIC, false);
 	
 		$meta_map = [
-			'tmv_description_admin'      => [TMV_PEF_Post_Types::META_DESCRIPTION, 'sanitize_textarea_field'],
-			'tmv_contact_email_admin'    => [TMV_PEF_Post_Types::META_CONTACT_EMAIL, 'sanitize_email'],
-			'tmv_venue_name_admin'       => [TMV_PEF_Post_Types::META_VENUE_NAME, 'sanitize_text_field'],
-			'tmv_venue_building_admin'   => [TMV_PEF_Post_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
-			'tmv_venue_room_admin'       => [TMV_PEF_Post_Types::META_VENUE_ROOM, 'sanitize_text_field'],
-			'tmv_venue_address_admin'    => [TMV_PEF_Post_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
-			'tmv_venue_url_admin'        => [TMV_PEF_Post_Types::META_VENUE_URL, 'esc_url_raw'],
-			'tmv_online_platform_admin'  => [TMV_PEF_Post_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
-			'tmv_online_url_admin'       => [TMV_PEF_Post_Types::META_ONLINE_URL, 'esc_url_raw'],
-			'tmv_online_notes_admin'     => [TMV_PEF_Post_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
+			'tmv_description_admin'      => [TMV_EM_Event_Types::META_DESCRIPTION, 'sanitize_textarea_field'],
+			'tmv_contact_email_admin'    => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
+			'tmv_venue_name_admin'       => [TMV_EM_Event_Types::META_VENUE_NAME, 'sanitize_text_field'],
+			'tmv_venue_building_admin'   => [TMV_EM_Event_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
+			'tmv_venue_room_admin'       => [TMV_EM_Event_Types::META_VENUE_ROOM, 'sanitize_text_field'],
+			'tmv_venue_address_admin'    => [TMV_EM_Event_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
+			'tmv_venue_url_admin'        => [TMV_EM_Event_Types::META_VENUE_URL, 'esc_url_raw'],
+			'tmv_online_platform_admin'  => [TMV_EM_Event_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
+			'tmv_online_url_admin'       => [TMV_EM_Event_Types::META_ONLINE_URL, 'esc_url_raw'],
+			'tmv_online_notes_admin'     => [TMV_EM_Event_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
 		];
 	
 		foreach ($meta_map as $field_name => [$meta_key, $sanitize_callback]) {
@@ -463,23 +463,23 @@ final class TMV_PEF_Admin_Event_Edit {
 		}
 	
 		$speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
-			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers_admin']))
+			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers_admin']))
 			: [];
 	
 		$organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
-			? TMV_PEF_Post_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers_admin']))
+			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers_admin']))
 			: [];
 	
 		if (empty($speakers)) {
-			delete_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS);
+			delete_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS);
 		} else {
-			update_post_meta($post_id, TMV_PEF_Post_Types::META_SPEAKERS, $speakers);
+			update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, $speakers);
 		}
 	
 		if (empty($organizers)) {
-			delete_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS);
+			delete_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS);
 		} else {
-			update_post_meta($post_id, TMV_PEF_Post_Types::META_ORGANIZERS, $organizers);
+			update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 		}
 	
 		$post = get_post($post_id);
