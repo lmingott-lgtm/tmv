@@ -224,7 +224,7 @@
 		
 			<?php
 			$all_topics = get_terms([
-				'taxonomy'   => TMV_PEF_Post_Types::TAX_TOPIC,
+				'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
 				'hide_empty' => false,
 				'orderby'    => 'name',
 				'order'      => 'ASC',
