@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-final class TMV_EM_Post_Types {
+final class TMV_EM_Event_Types {
 	const CPT = 'tmv_event';
 
 	const TAX_FORMAT = 'tmv_format';
