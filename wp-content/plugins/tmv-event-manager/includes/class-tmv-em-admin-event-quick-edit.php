@@ -47,36 +47,6 @@ final class TMV_EM_Admin_Event_Quick_Edit {
 			'hide_empty' => false,
 		]);
 
-		$language_terms = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_LANGUAGE,
-			'hide_empty' => false,
-		]);
-
-		$modality_terms = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_MODALITY,
-			'hide_empty' => false,
-		]);
-
-		$topic_terms = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
-			'hide_empty' => false,
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-		]);
-
-		$parent_topics = [];
-		$child_topics_by_parent = [];
-
-		if (!is_wp_error($topic_terms) && !empty($topic_terms)) {
-			foreach ($topic_terms as $term) {
-				if ((int) $term->parent === 0) {
-					$parent_topics[$term->term_id] = $term;
-				} else {
-					$child_topics_by_parent[$term->parent][] = $term;
-				}
-			}
-		}
-
 		$template_path = TMV_EM_PATH . 'templates/admin-event-quick-edit-fields.php';
 
 		if (file_exists($template_path)) {
@@ -144,22 +114,6 @@ final class TMV_EM_Admin_Event_Quick_Edit {
 			}
 		}
 
-		$language_id = isset($_POST['tmv_quick_edit_language']) ? absint(wp_unslash($_POST['tmv_quick_edit_language'])) : 0;
-		if ($language_id > 0) {
-			$term = get_term($language_id, TMV_EM_Event_Types::TAX_LANGUAGE);
-			if ($term instanceof WP_Term && !is_wp_error($term)) {
-				wp_set_post_terms($post_id, [$language_id], TMV_EM_Event_Types::TAX_LANGUAGE, false);
-			}
-		}
-
-		$modality_id = isset($_POST['tmv_quick_edit_modality']) ? absint(wp_unslash($_POST['tmv_quick_edit_modality'])) : 0;
-		if ($modality_id > 0) {
-			$term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
-			if ($term instanceof WP_Term && !is_wp_error($term)) {
-				wp_set_post_terms($post_id, [$modality_id], TMV_EM_Event_Types::TAX_MODALITY, false);
-			}
-		}
-
 		$institution_ids = [];
 		if (isset($_POST['tmv_quick_edit_institutions']) && is_array($_POST['tmv_quick_edit_institutions'])) {
 			$institution_ids = array_map('absint', wp_unslash($_POST['tmv_quick_edit_institutions']));
@@ -171,16 +125,6 @@ final class TMV_EM_Admin_Event_Quick_Edit {
 		}
 		wp_set_post_terms($post_id, $institution_ids, TMV_EM_Event_Types::TAX_INSTITUTION, false);
 
-		$topic_ids = [];
-		if (isset($_POST['tmv_quick_edit_topics']) && is_array($_POST['tmv_quick_edit_topics'])) {
-			$topic_ids = array_map('absint', wp_unslash($_POST['tmv_quick_edit_topics']));
-			$topic_ids = array_values(array_filter($topic_ids, function ($term_id) {
-				$term = get_term($term_id, TMV_EM_Event_Types::TAX_TOPIC);
-				return $term instanceof WP_Term && !is_wp_error($term);
-			}));
-			$topic_ids = array_values(array_unique($topic_ids));
-		}
-		wp_set_post_terms($post_id, $topic_ids, TMV_EM_Event_Types::TAX_TOPIC, false);
 	}
 }
 
