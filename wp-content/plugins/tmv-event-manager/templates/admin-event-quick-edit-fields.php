@@ -1,7 +1,7 @@
 <?php
 ?>
 
-<fieldset class="inline-edit-col-center tmv-quick-edit-taxonomies-wrap">
+<fieldset class="inline-edit-col-right tmv-quick-edit-taxonomies-wrap">
 	<div class="tmv-quick-edit-taxonomies">
 
 		<!-- Institutions -->
@@ -18,12 +18,14 @@
 		<!-- Format -->
 		<div class="tmv-quick-edit-block">
 			<p><strong>Format</strong></p>
-			<?php foreach ($format_terms as $term) : ?>
-				<label>
-					<input type="radio" name="tmv_quick_edit_format" value="<?php echo esc_attr($term->term_id); ?>">
-					<?php echo esc_html($term->name); ?>
-				</label>
-			<?php endforeach; ?>
+			<select name="tmv_quick_edit_format">
+				<option value="">Select format</option>
+				<?php foreach ($format_terms as $term) : ?>
+					<option value="<?php echo esc_attr($term->term_id); ?>">
+						<?php echo esc_html($term->name); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
 		</div>
 
 	</div>
