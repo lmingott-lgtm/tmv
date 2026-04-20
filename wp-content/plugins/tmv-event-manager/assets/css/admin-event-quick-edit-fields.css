@@ -7,7 +7,7 @@
 	display: none !important;
 }
 
-.inline-edit-row .tmv-quick-edit-taxonomies-wrap.inline-edit-col-right {
+.inline-edit-col-right .tmv-quick-edit-taxonomies-wrap {
 	clear: none;
 	width: 32%;
 	margin-top: 0;
@@ -16,7 +16,7 @@
 	float: right;
 }
 
-.inline-edit-row .tmv-quick-edit-taxonomies {
+.tmv-quick-edit-taxonomies {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -24,11 +24,11 @@
 	margin-top: 0;
 }
 
-.inline-edit-row .tmv-quick-edit-block p {
+.tmv-quick-edit-block p {
 	margin: 0 0 6px;
 }
 
-.inline-edit-row .tmv-quick-edit-block label {
+.tmv-quick-edit-block label {
 	display: block;
 	margin: 0 0 8px;
 }
