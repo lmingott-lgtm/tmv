@@ -541,7 +541,7 @@ final class TMV_EM_Event_Types {
     	return $sanitized;
 	}
 
-	public static function get_topics_template_data(): array {
+	public static function get_topics_template_data(int $post_id = 0): array {
 		$all_topics = get_terms([
 			'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
 			'hide_empty' => false,
