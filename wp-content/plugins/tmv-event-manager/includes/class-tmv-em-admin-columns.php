@@ -159,6 +159,7 @@ final class TMV_EM_Admin_Columns {
 	
 		$selected_author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
 		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
+		$selected_format = isset($_GET['tmv_format']) ? sanitize_text_field(wp_unslash($_GET['tmv_format'])) : '';
 	
 		wp_dropdown_users([
 			'name'              => 'tmv_author',
@@ -179,6 +180,17 @@ final class TMV_EM_Admin_Columns {
 			'value_field'     => 'slug',
 			'hide_empty'      => false,
 		]);
+
+		wp_dropdown_categories([
+			'show_option_all' => 'All formats',
+			'taxonomy'        => TMV_EM_Event_Types::TAX_FORMAT,
+			'name'            => 'tmv_format',
+			'orderby'         => 'name',
+			'selected'        => $selected_format,
+			'hierarchical'    => false,
+			'value_field'     => 'slug',
+			'hide_empty'      => false,
+		]);
 	}
 
 	public static function apply_admin_filters(\WP_Query $query): void {
@@ -194,17 +206,36 @@ final class TMV_EM_Admin_Columns {
 		if ($author > 0) {
 			$query->set('author', $author);
 		}
-	
-		$institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
-		if ($institution !== '') {
+
+		$institution = isset($_GET['tmv_institution'])
+			? sanitize_text_field(wp_unslash($_GET['tmv_institution']))
+			: '';
+
+		if (!in_array($institution, ['', '0'], true)) {
 			$tax_query = (array) $query->get('tax_query');
-	
+
 			$tax_query[] = [
 				'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
 				'field'    => 'slug',
 				'terms'    => $institution,
 			];
-	
+
+			$query->set('tax_query', $tax_query);
+		}
+
+		$format = isset($_GET['tmv_format'])
+			? sanitize_text_field(wp_unslash($_GET['tmv_format']))
+			: '';
+
+		if (!in_array($format, ['', '0'], true)) {
+			$tax_query = (array) $query->get('tax_query');
+
+			$tax_query[] = [
+				'taxonomy' => TMV_EM_Event_Types::TAX_FORMAT,
+				'field'    => 'slug',
+				'terms'    => $format,
+			];
+
 			$query->set('tax_query', $tax_query);
 		}
 	}
