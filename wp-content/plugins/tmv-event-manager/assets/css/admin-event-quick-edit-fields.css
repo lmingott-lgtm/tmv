@@ -32,12 +32,12 @@
 }
 
 .tmv-quick-edit-block p {
-	margin: 0 0 6px;
+	margin: 0 !important;
 }
 
 .tmv-quick-edit-block label {
 	display: block;
-	margin: 0 0 8px;
+	margin: 0 !important;
 }
 
 .inline-edit-row .tmv-quick-edit-block select {
