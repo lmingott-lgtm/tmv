@@ -13,12 +13,15 @@
 
 .inline-edit-col-right.tmv-quick-edit-taxonomies-wrap {
 	clear: none;
-	width: 34%;
+	width: 36%;
 	margin-top: 0;
 	padding-top: 0;
 	border-top: 0;
 	float: right;
-	margin-right: 2%;
+}
+
+.inline-edit-col-right.tmv-quick-edit-taxonomies-wrap .inline-edit-col {
+	padding-left: 40px;
 }
 
 .tmv-quick-edit-taxonomies-wrap .tmv-quick-edit-block:first-child {
