@@ -442,5 +442,3 @@ final class TMV_EM_Admin_Event_Editor {
 		return self::get_people_group_rows($people, $max_items);
 	}
 }
-
-TMV_EM_Admin_Event_Editor::init();
