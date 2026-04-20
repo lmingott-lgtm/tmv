@@ -15,16 +15,6 @@
 	border-top: 1px solid #dcdcde;
 }
 
-.inline-edit-row .tmv-quick-edit-block label {
-	display: block;
-	margin: 0 0 8px;
-}
-
-.inline-edit-row .tmv-quick-edit-block select {
-	width: 100%;
-	max-width: 100%;
-}
-
 .inline-edit-row .tmv-quick-edit-taxonomies {
 	display: grid;
 	grid-template-columns: repeat(5, minmax(160px, 1fr));
@@ -37,38 +27,16 @@
 	min-width: 160px;
 }
 
-.inline-edit-row .tmv-quick-edit-topics-scroll {
-	min-width: 280px;
-	max-height: 220px;
-	overflow-y: auto;
-	overflow-x: hidden;
-	padding-right: 6px;
-	scrollbar-gutter: stable;
+.inline-edit-row .tmv-quick-edit-block label {
+	display: block;
+	margin: 0 0 8px;
+}
+
+.inline-edit-row .tmv-quick-edit-block select {
+	width: 100%;
+	max-width: 100%;
 }
 
 .inline-edit-row .tmv-quick-edit-block p {
 	margin: 0 0 6px;
-}
-
-.inline-edit-row .tmv-quick-edit-block label {
-	display: block;
-	margin: 0;
-}
-
-.inline-edit-row .tmv-quick-edit-topic-group {
-	margin-bottom: 6px;
-}
-
-.inline-edit-row .tmv-quick-edit-topic-children {
-	display: none;
-	margin-top: 2px;
-	margin-left: 16px;
-}
-
-.inline-edit-row .tmv-quick-edit-topic-children.is-disabled {
-	opacity: 0.6;
-}
-
-.inline-edit-row .tmv-quick-edit-hide-default {
-	display: none !important;
 }
