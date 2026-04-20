@@ -93,9 +93,15 @@ final class TMV_EM_Admin_Columns {
 				: '—';
 
 			if ($display_start !== '' && $display_end !== '') {
-				echo esc_html($display_start) . '<br>' . esc_html($display_end);
-				return;
+				echo 'Start: ' . esc_html($display_start) . '<br>End: ' . esc_html($display_end);
+			} elseif ($display_start !== '') {
+				echo 'Start: ' . esc_html($display_start);
+			} elseif ($display_end !== '') {
+				echo 'End: ' . esc_html($display_end);
+			} else {
+				echo '—';
 			}
+			return;
 		}
 
 		if ($column === 'tmv_institutions') {
