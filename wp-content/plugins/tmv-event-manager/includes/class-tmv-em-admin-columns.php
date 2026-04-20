@@ -118,14 +118,14 @@ final class TMV_EM_Admin_Columns {
 		}
 
 		if ($column === 'tmv_format') {
-			$term = get_the_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
+			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
 
-			if (empty($term) || is_wp_error($term)) {
+			if (empty($terms) || is_wp_error($terms)) {
 				echo '—';
 				return;
 			}
 
-			echo esc_html(implode(', ', wp_list_pluck($term, 'name')));
+			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
 			return;
 		}
 	}
