@@ -31,13 +31,9 @@
 	margin-top: 0;
 }
 
-.tmv-quick-edit-block p {
-	margin: 0;
-}
-
 .tmv-quick-edit-block label {
 	display: block;
-	margin-bottom: 6px !important;
+	margin-bottom: 2px !important;
 }
 
 .inline-edit-row .tmv-quick-edit-block select {
