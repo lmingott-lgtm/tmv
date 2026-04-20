@@ -37,8 +37,7 @@
 
 .tmv-quick-edit-block label {
 	display: block;
-	margin: 0 !important;
-	line-height: 1.1 !important;
+	margin-bottom: 2px !important;
 }
 
 .tmv-quick-edit-block input[type="checkbox"] {
