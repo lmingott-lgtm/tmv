@@ -1,31 +1,6 @@
 (function ($) {
 	const wpInlineEdit = inlineEditPost.edit;
 
-	function toggleTopicChildren(editRow) {
-		editRow.find('.tmv-quick-edit-topic-parent-input').each(function () {
-			const parentInput = $(this);
-			const targetId = parentInput.attr('data-child-target');
-			const childContainer = editRow.find('#' + targetId);
-
-			if (!childContainer.length) {
-				return;
-			}
-
-			const childInputs = childContainer.find('.tmv-quick-edit-topic-child-input');
-
-			if (parentInput.is(':checked')) {
-				childContainer.show();
-				childContainer.removeClass('is-disabled');
-				childInputs.prop('disabled', false);
-			} else {
-				childContainer.hide();
-				childContainer.addClass('is-disabled');
-				childInputs.prop('checked', false);
-				childInputs.prop('disabled', true);
-			}
-		});
-	}
-
 	inlineEditPost.edit = function (id) {
 		wpInlineEdit.apply(this, arguments);
 
@@ -50,10 +25,6 @@
 		const dataHolder = row.find('.tmv-quick-edit-data');
 		const raw = dataHolder.attr('data-tmv-quick-edit');
 
-		editRow.find('ul.tmv_topic-checklist')
-			.closest('fieldset.inline-edit-categories')
-			.hide();
-
 		if (!raw) {
 			return;
 		}
@@ -77,13 +48,5 @@
 		if (Array.isArray(data.format) && data.format.length) {
 			editRow.find('select[name="tmv_quick_edit_format"]').val(String(data.format[0]));
 		}
-
-		toggleTopicChildren(editRow);
-
-		editRow.find('.tmv-quick-edit-topic-parent-input')
-			.off('change.tmvQuickEditTopics')
-			.on('change.tmvQuickEditTopics', function () {
-				toggleTopicChildren(editRow);
-			});
 	};
 })(jQuery);
