@@ -41,14 +41,13 @@ final class TMV_EM_Admin_Columns {
 
 	public static function add_admin_columns(array $columns): array {
 		return [
-			'cb'                       => $columns['cb'] ?? '',
-			'title'                    => $columns['title'] ?? 'Title',
-			'author'                   => $columns['author'] ?? 'Author',
+			'cb'                       	=> $columns['cb'] ?? '',
+			'title'                    	=> $columns['title'] ?? 'Title',
+			'author'                   	=> $columns['author'] ?? 'Author',
 			'tmv_quick_edit_data'		=> '',
-			'tmv_submission_timestamp' => 'Submit Date',
-			'tmv_datetime_start'       => 'Start Date',
-			'tmv_datetime_end'         => 'End Date',
-			'tmv_institutions'         => 'Institutions',
+			'tmv_submission_timestamp' 	=> 'Submitted on',
+			'tmv_datetime'       		=> 'Date and Time',
+			'tmv_institutions'         	=> 'Institutions',
 		];
 	}
 
@@ -76,19 +75,23 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		if ($column === 'tmv_datetime_start') {
-			$value = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-			echo $value !== ''
-				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value))
-				: '—';
-			return;
-		}
+		if ($column === 'tmv_datetime') {
+			$value_start = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
+			$value_end 	 = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 
-		if ($column === 'tmv_datetime_end') {
-			$value = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
-			echo $value !== ''
-				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value))
+			if ($value_start === '' && $value_end === '') {
+				echo '—';
+				return;
+			}
+			
+			$display_start = $value_start !== ''
+				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value_start))
 				: '—';
+			$display_end = $value_end !== ''
+				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value_end))
+				: '—';
+
+			echo esc_html($display_start !== '' ? $display_start : $display_end);
 			return;
 		}
 
@@ -107,8 +110,7 @@ final class TMV_EM_Admin_Columns {
 
 	public static function register_sortable_columns(array $columns): array {
 		$columns['tmv_submission_timestamp'] = 'date';
-		$columns['tmv_datetime_start'] = 'tmv_datetime_start';
-		$columns['tmv_datetime_end'] = 'tmv_datetime_end';
+		$columns['tmv_datetime'] = 'tmv_datetime';
 
 		return $columns;
 	}
@@ -122,13 +124,8 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		if ($query->get('orderby') === 'tmv_datetime_start') {
+		if ($query->get('orderby') === 'tmv_datetime') {
 			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_START);
-			$query->set('orderby', 'meta_value');
-		}
-
-		if ($query->get('orderby') === 'tmv_datetime_end') {
-			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_END);
 			$query->set('orderby', 'meta_value');
 		}
 	}
