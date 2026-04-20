@@ -19,7 +19,6 @@
 		<div class="tmv-quick-edit-block">
 			<p><strong>Format</strong></p>
 			<select name="tmv_quick_edit_format">
-				<option value="">Select format</option>
 				<?php foreach ($format_terms as $term) : ?>
 					<option value="<?php echo esc_attr($term->term_id); ?>">
 						<?php echo esc_html($term->name); ?>
