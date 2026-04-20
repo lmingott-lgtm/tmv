@@ -29,16 +29,6 @@ final class TMV_EM_Admin_Columns {
 
 		add_action('restrict_manage_posts', [__CLASS__, 'render_admin_filters']);
 		add_action('pre_get_posts', [__CLASS__, 'apply_admin_filters']);
-
-		add_action(
-			'quick_edit_custom_box',
-			[TMV_EM_Admin_Event_Quick_Edit::class, 'render_quick_edit_fields'],
-			10,
-			2
-		);
-		
-		add_action('admin_enqueue_scripts', [TMV_EM_Admin_Event_Quick_Edit::class, 'enqueue_quick_edit_assets']);
-		add_action('save_post_' . TMV_EM_Event_Types::CPT, [TMV_EM_Admin_Event_Quick_Edit::class, 'save_quick_edit_terms']);
 	}
 
 	// Register all custom admin columns for the event list table
