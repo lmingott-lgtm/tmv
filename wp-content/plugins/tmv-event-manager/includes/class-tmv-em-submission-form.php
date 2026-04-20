@@ -261,18 +261,21 @@ final class TMV_EM_Submission_Form {
 	}
 
 	public static function enqueue_assets(): void {
+		$css_file = TMV_EM_PATH . 'assets/css/submission-form.css';
+		$js_file  = TMV_EM_PATH . 'assets/js/submission-form.js';
+	
 		wp_enqueue_style(
 			'submission-form',
 			TMV_EM_URL . 'assets/css/submission-form.css',
 			[],
-			filemtime(TMV_EM_PATH . 'assets/css/submission-form.css')
+			file_exists($css_file) ? filemtime($css_file) : false
 		);
-
+	
 		wp_enqueue_script(
 			'submission-form',
 			TMV_EM_URL . 'assets/js/submission-form.js',
 			[],
-			filemtime(TMV_EM_PATH . 'assets/js/submission-form.js'),
+			file_exists($js_file) ? filemtime($js_file) : false,
 			true
 		);
 	}
