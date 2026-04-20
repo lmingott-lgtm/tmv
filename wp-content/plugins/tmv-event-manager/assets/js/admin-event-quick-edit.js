@@ -1,12 +1,31 @@
 (function ($) {
-	// Keep a reference to WordPress' original Quick Edit function
+	// Keep a reference to WordPress' original Quick Edit function.
+	// We run it first, then apply our custom adjustments.
 	const originalInlineEdit = inlineEditPost.edit;
 
 	inlineEditPost.edit = function (id) {
-		// Run the default WordPress Quick Edit behavior first
+		// Open the native WordPress Quick Edit row first.
 		originalInlineEdit.apply(this, arguments);
 
-		// Move the default Status block from the right column to the left column
+		// Resolve the post ID from the clicked Quick Edit trigger.
+		let postId = 0;
+		if (typeof id === 'object') {
+			postId = parseInt(this.getId(id), 10);
+		}
+
+		// Stop if the post ID cannot be determined.
+		if (!postId) {
+			return;
+		}
+
+		// Get:
+		// - the original table row of the post
+		// - the Quick Edit row just opened by WordPress
+		const row = $('#post-' + postId);
+		const editRow = $('#edit-' + postId);
+
+		// Move the native Status block from the right column
+		// to the left column, placing it just below Password/Private.
 		const passwordGroup = editRow
 			.find('.inline-edit-col-left .inline-edit-password-input')
 			.closest('.inline-edit-group');
@@ -19,33 +38,17 @@
 			statusGroup.insertAfter(passwordGroup);
 		}
 
-		// Resolve the post ID of the row being edited
-		let postId = 0;
-		if (typeof id === 'object') {
-			postId = parseInt(this.getId(id), 10);
-		}
-
-		// If the post ID could not be determined, stop here
-		if (!postId) {
-			return;
-		}
-
-		// Get:
-		// - the table row of the current post
-		// - the Quick Edit row that WordPress has just opened
-		const row = $('#post-' + postId);
-		const editRow = $('#edit-' + postId);
-
-		// Find the hidden container that stores the JSON data needed to prefill the custom Quick Edit fields
+		// Read the hidden JSON payload stored in the list-table row.
+		// This data is used to prefill the custom Quick Edit fields.
 		const dataHolder = row.find('.tmv-quick-edit-data');
 		const rawData = dataHolder.attr('data-tmv-quick-edit');
 
-		// If no hidden JSON is available, there is nothing to prefill
+		// If the payload is missing, there is nothing to prefill.
 		if (!rawData) {
 			return;
 		}
 
-		// Parse the JSON safely; if parsing fails, stop without breaking the page
+		// Parse the JSON safely.
 		let data = {};
 		try {
 			data = JSON.parse(rawData);
@@ -53,11 +56,12 @@
 			return;
 		}
 
-		// Reset all custom Quick Edit fields before applying current values
+		// Reset custom fields before setting current values.
+		// This prevents values from a previously opened row from leaking in.
 		editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
 		editRow.find('select[name="tmv_quick_edit_format"]').val('');
 
-		// Re-check the Institutions checkboxes based on the stored term IDs
+		// Re-check the Institutions checkboxes using stored term IDs.
 		if (Array.isArray(data.institutions)) {
 			data.institutions.forEach(function (termId) {
 				editRow
@@ -66,7 +70,7 @@
 			});
 		}
 
-		// Re-select the Format dropdown using the first stored term ID
+		// Re-select the Format dropdown.
 		if (Array.isArray(data.format) && data.format.length) {
 			editRow.find('select[name="tmv_quick_edit_format"]').val(String(data.format[0]));
 		}
