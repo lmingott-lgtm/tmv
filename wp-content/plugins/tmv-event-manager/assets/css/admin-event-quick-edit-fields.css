@@ -7,7 +7,7 @@
 	display: none !important;
 }
 
-.inline-edit-col-right.tmv-quick-edit-taxonomies-wrap {
+.inline-edit-col-right .tmv-quick-edit-taxonomies-wrap {
 	clear: none;
 	width: 36%;
 	margin-top: 0;
