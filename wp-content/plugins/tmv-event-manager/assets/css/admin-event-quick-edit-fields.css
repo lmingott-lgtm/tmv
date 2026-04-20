@@ -9,7 +9,6 @@
 
 .inline-edit-col-right.tmv-quick-edit-taxonomies-wrap {
 	clear: none;
-	width: 36%;
 	margin-top: 0;
 	padding-top: 0;
 	border-top: 0;
@@ -17,7 +16,7 @@
 }
 
 .tmv-quick-edit-taxonomies-wrap .tmv-quick-edit-block {
-	padding-left: 40px;
+	padding-left: 20px;
 }
 
 .tmv-quick-edit-taxonomies-wrap .tmv-quick-edit-block:first-child {
