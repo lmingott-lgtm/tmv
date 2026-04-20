@@ -13,8 +13,9 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 );
 ?>
 
-<!-- Start date and time -->
 <div class="tmv-admin-details-box">
+
+	<!-- Start date and time -->
 	<p class="tmv-admin-field">
 		<label for="tmv_datetime_start_admin" class="tmv-admin-field-label">
 			<strong>Start date and time (Trieste time)</strong>
@@ -28,7 +29,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		>
 	</p>
 
-  <!-- End date and time -->
+  	<!-- End date and time -->
 	<p class="tmv-admin-field">
 		<label for="tmv_datetime_end_admin" class="tmv-admin-field-label">
 			<strong>End date and time (Trieste time)</strong>
@@ -42,7 +43,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		>
 	</p>
 
-  <!-- Description -->
+  	<!-- Description -->
 	<p class="tmv-admin-field">
 		<label for="tmv_description_admin" class="tmv-admin-field-label">
 			<strong>Description</strong>
@@ -55,7 +56,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		><?php echo esc_textarea($details['description']); ?></textarea>
 	</p>
 
-  <!-- Contact e-mail -->
+  	<!-- Contact e-mail -->
 	<p class="tmv-admin-field">
 		<label for="tmv_contact_email_admin" class="tmv-admin-field-label">
 			<strong>Contact e-mail</strong>
@@ -71,57 +72,61 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 
 	<hr>
 
-  <!-- Venue section -->
-	<p class="tmv-admin-section-heading"><strong>Venue</strong></p>
+  	<!-- Venue section -->
+	<div id="tmv-admin-venue-fields">
+		<hr>
+	
+		<p class="tmv-admin-section-heading"><strong>Venue</strong></p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_venue_name_admin">Venue name</label>
+			<input type="text" id="tmv_venue_name_admin" name="tmv_venue_name_admin" value="<?php echo esc_attr($details['venue_name']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_venue_building_admin">Building</label>
+			<input type="text" id="tmv_venue_building_admin" name="tmv_venue_building_admin" value="<?php echo esc_attr($details['venue_building']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_venue_room_admin">Room</label>
+			<input type="text" id="tmv_venue_room_admin" name="tmv_venue_room_admin" value="<?php echo esc_attr($details['venue_room']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_venue_address_admin">Address</label>
+			<input type="text" id="tmv_venue_address_admin" name="tmv_venue_address_admin" value="<?php echo esc_attr($details['venue_address']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_venue_url_admin">Google Maps URL</label>
+			<input type="url" id="tmv_venue_url_admin" name="tmv_venue_url_admin" value="<?php echo esc_attr($details['venue_url']); ?>" class="tmv-admin-input">
+		</p>
+	</div>
 
-	<p class="tmv-admin-field">
-		<label for="tmv_venue_name_admin">Venue name</label>
-		<input type="text" id="tmv_venue_name_admin" name="tmv_venue_name_admin" value="<?php echo esc_attr($details['venue_name']); ?>" class="tmv-admin-input">
-	</p>
+  	<!-- Online section -->
+	<div id="tmv-admin-online-fields">
+		<hr>
+	
+		<p class="tmv-admin-section-heading"><strong>Online</strong></p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_online_platform_admin">Videoconference platform</label>
+			<input type="text" id="tmv_online_platform_admin" name="tmv_online_platform_admin" value="<?php echo esc_attr($details['online_platform']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_online_url_admin">Videoconference URL</label>
+			<input type="url" id="tmv_online_url_admin" name="tmv_online_url_admin" value="<?php echo esc_attr($details['online_url']); ?>" class="tmv-admin-input">
+		</p>
+	
+		<p class="tmv-admin-field">
+			<label for="tmv_online_notes_admin">Online notes</label>
+			<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" class="tmv-admin-input"><?php echo esc_textarea($details['online_notes']); ?></textarea>
+		</p>
+	</div>
 
-	<p class="tmv-admin-field">
-		<label for="tmv_venue_building_admin">Building</label>
-		<input type="text" id="tmv_venue_building_admin" name="tmv_venue_building_admin" value="<?php echo esc_attr($details['venue_building']); ?>" class="tmv-admin-input">
-	</p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_venue_room_admin">Room</label>
-		<input type="text" id="tmv_venue_room_admin" name="tmv_venue_room_admin" value="<?php echo esc_attr($details['venue_room']); ?>" class="tmv-admin-input">
-	</p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_venue_address_admin">Address</label>
-		<input type="text" id="tmv_venue_address_admin" name="tmv_venue_address_admin" value="<?php echo esc_attr($details['venue_address']); ?>" class="tmv-admin-input">
-	</p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_venue_url_admin">Google Maps URL</label>
-		<input type="url" id="tmv_venue_url_admin" name="tmv_venue_url_admin" value="<?php echo esc_attr($details['venue_url']); ?>" class="tmv-admin-input">
-	</p>
-
-	<hr>
-
-  <!-- Online section -->
-	<p class="tmv-admin-section-heading"><strong>Online</strong></p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_online_platform_admin">Videoconference platform</label>
-		<input type="text" id="tmv_online_platform_admin" name="tmv_online_platform_admin" value="<?php echo esc_attr($details['online_platform']); ?>" class="tmv-admin-input">
-	</p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_online_url_admin">Videoconference URL</label>
-		<input type="url" id="tmv_online_url_admin" name="tmv_online_url_admin" value="<?php echo esc_attr($details['online_url']); ?>" class="tmv-admin-input">
-	</p>
-
-	<p class="tmv-admin-field">
-		<label for="tmv_online_notes_admin">Online notes</label>
-		<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" class="tmv-admin-input"><?php echo esc_textarea($details['online_notes']); ?></textarea>
-	</p>
-
-	<hr>
-
-  <!-- Speakers -->
+  	<!-- Speakers -->
 	<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
 	<?php
 	require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
@@ -130,7 +135,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 
 	<hr>
 
-  <!-- Organizers -->
+ 	 <!-- Organizers -->
 	<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
 	<?php tmv_em_render_person_fields('Organizer', 'tmv_organizers_admin', $organizer_rows); ?>
 </div>
