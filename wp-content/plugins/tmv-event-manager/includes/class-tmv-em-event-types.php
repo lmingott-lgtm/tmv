@@ -82,7 +82,7 @@ final class TMV_EM_Event_Types {
 			'public'           		=> true,
 			'show_in_rest'      	=> true,
 			'show_admin_column' 	=> true,
-			'show_in_quick_edit'	=> true,
+			'show_in_quick_edit'	=> false,
 			'hierarchical'      	=> false,
 			'meta_box_cb'       	=> false,
 		]);
@@ -105,7 +105,7 @@ final class TMV_EM_Event_Types {
 			'public'            	=> true,
 			'show_in_rest'      	=> true,
 			'show_admin_column' 	=> true,
-			'show_in_quick_edit'	=> true,
+			'show_in_quick_edit'	=> false,
 			'hierarchical'      	=> false,
 			'meta_box_cb'       	=> false,
 		]);
