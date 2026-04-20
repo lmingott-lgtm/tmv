@@ -26,19 +26,23 @@
 .tmv-quick-edit-taxonomies {
 	display: flex;
 	flex-direction: column;
-	gap: 4px !important;
+	gap: 12px;
 	width: 100%;
 	margin-top: 0;
 }
 
-.tmv-quick-edit-block label {
-	display: block;
-	margin-bottom: 0 !important;
+.tmv-quick-edit-block p {
+	margin: 0 0 6px;
 }
 
 .tmv-quick-edit-block label {
 	display: block;
-	margin-bottom: 2px !important;
+	margin: 0 0 2px;
+	line-height: 1.3;
+}
+
+.tmv-quick-edit-block input[type="checkbox"] {
+	margin-right: 6px;
 }
 
 .inline-edit-row .tmv-quick-edit-block select {
