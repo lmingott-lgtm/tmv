@@ -162,5 +162,3 @@ final class TMV_EM_Admin_Event_Quick_Edit {
 		);
 	}
 }
-
-TMV_EM_Admin_Event_Quick_Edit::init();
