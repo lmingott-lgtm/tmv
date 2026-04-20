@@ -7,12 +7,16 @@
 		originalInlineEdit.apply(this, arguments);
 
 		// Move the default Status block from the right column to the left column
-		const leftColumn = editRow.find('.inline-edit-col-left');
-		const passwordBlock = leftColumn.find('label.inline-edit-password');
-		const statusBlock = editRow.find('label.inline-edit-status').closest('div.inline-edit-group');
-		
-		if (leftColumn.length && passwordBlock.length && statusBlock.length) {
-			statusBlock.insertAfter(passwordBlock.closest('div.inline-edit-group'));
+		const passwordGroup = editRow
+			.find('.inline-edit-col-left .inline-edit-password-input')
+			.closest('.inline-edit-group');
+
+		const statusGroup = editRow
+			.find('.inline-edit-col-right .inline-edit-status')
+			.closest('.inline-edit-group');
+
+		if (passwordGroup.length && statusGroup.length) {
+			statusGroup.insertAfter(passwordGroup);
 		}
 
 		// Resolve the post ID of the row being edited
