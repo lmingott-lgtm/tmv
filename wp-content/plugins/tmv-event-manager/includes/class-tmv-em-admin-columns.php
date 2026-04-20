@@ -5,6 +5,8 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Columns {
+
+	// Register all hooks needed for the admin columns interface
 	public static function init(): void {
 		add_filter(
 			'manage_' . TMV_EM_Event_Types::CPT . '_posts_columns',
@@ -39,6 +41,7 @@ final class TMV_EM_Admin_Columns {
 		add_action('save_post_' . TMV_EM_Event_Types::CPT, [TMV_EM_Admin_Event_Quick_Edit::class, 'save_quick_edit_terms']);
 	}
 
+	// Register all custom admin columns for the event list table
 	public static function add_admin_columns(array $columns): array {
 		return [
 			'cb'                       	=> $columns['cb'] ?? '',
@@ -52,6 +55,7 @@ final class TMV_EM_Admin_Columns {
 		];
 	}
 
+	// Render the content of each custom admin column
 	public static function render_admin_columns(string $column, int $post_id): void {
 		if ($column === 'tmv_submission_timestamp') {
 			$submitted = get_post($post_id);
@@ -130,6 +134,7 @@ final class TMV_EM_Admin_Columns {
 		}
 	}
 
+	// Register which custom admin columns can be sorted by clicking on the column header
 	public static function register_sortable_columns(array $columns): array {
 		$columns['tmv_submission_timestamp'] = 'date';
 		$columns['tmv_datetime'] = 'tmv_datetime';
@@ -137,6 +142,7 @@ final class TMV_EM_Admin_Columns {
 		return $columns;
 	}
 
+	// Modify the admin query when a sortable custom column is selected
 	public static function handle_admin_sorting(\WP_Query $query): void {
 		if (!is_admin() || !$query->is_main_query()) {
 			return;
@@ -152,6 +158,7 @@ final class TMV_EM_Admin_Columns {
 		}
 	}
 
+	// Render custom filter dropdowns above the admin list table
 	public static function render_admin_filters(string $post_type): void {
 		if ($post_type !== TMV_EM_Event_Types::CPT) {
 			return;
@@ -193,6 +200,7 @@ final class TMV_EM_Admin_Columns {
 		]);
 	}
 
+	// Apply the selected admin filters to the event query
 	public static function apply_admin_filters(\WP_Query $query): void {
 		if (!is_admin() || !$query->is_main_query()) {
 			return;
