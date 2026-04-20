@@ -70,8 +70,6 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		>
 	</p>
 
-	<hr>
-
   	<!-- Venue section -->
 	<div id="tmv-admin-venue-fields">
 		<hr>
@@ -127,15 +125,19 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 	</div>
 
   	<!-- Speakers -->
-	<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
+	<div class="tmv-admin-section-divider">
+		<hr>
+		<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
+	</div>
 	<?php
 	require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
 	tmv_em_render_person_fields('Speaker', 'tmv_speakers_admin', $speaker_rows);
 	?>
 
-	<hr>
-
  	 <!-- Organizers -->
-	<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
+	<div class="tmv-admin-section-divider">
+		<hr>
+		<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
+	</div>
 	<?php tmv_em_render_person_fields('Organizer', 'tmv_organizers_admin', $organizer_rows); ?>
 </div>
