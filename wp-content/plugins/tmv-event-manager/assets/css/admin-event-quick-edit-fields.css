@@ -33,6 +33,11 @@
 
 .tmv-quick-edit-block label {
 	display: block;
+	margin-bottom: 0 !important;
+}
+
+.tmv-quick-edit-block label {
+	display: block;
 	margin-bottom: 2px !important;
 }
 
