@@ -15,6 +15,16 @@
 	border-top: 1px solid #dcdcde;
 }
 
+.inline-edit-row .tmv-quick-edit-block label {
+	display: block;
+	margin: 0 0 8px;
+}
+
+.inline-edit-row .tmv-quick-edit-block select {
+	width: 100%;
+	max-width: 100%;
+}
+
 .inline-edit-row .tmv-quick-edit-taxonomies {
 	display: grid;
 	grid-template-columns: repeat(5, minmax(160px, 1fr));
