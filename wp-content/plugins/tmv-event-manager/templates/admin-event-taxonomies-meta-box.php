@@ -1,0 +1,34 @@
+<?php
+if (!defined('ABSPATH')) {
+	exit;
+}
+?>
+
+<div class="tmv-admin-meta-box">
+	<?php foreach ($taxonomies as $taxonomy_data) : ?>
+		<div class="tmv-admin-meta-section">
+			<p class="tmv-admin-meta-section-title">
+				<strong><?php echo esc_html($taxonomy_data['label']); ?></strong>
+			</p>
+
+			<?php if (empty($taxonomy_data['terms'])) : ?>
+				<p>—</p>
+			<?php else : ?>
+				<?php foreach ($taxonomy_data['terms'] as $term) : ?>
+					<?php $checked = in_array((int) $term->term_id, $taxonomy_data['current_terms'], true); ?>
+					<label class="tmv-admin-option-label">
+						<input
+							type="<?php echo esc_attr($taxonomy_data['input']); ?>"
+							name="<?php echo esc_attr($taxonomy_data['name']); ?>"
+							value="<?php echo esc_attr($term->term_id); ?>"
+							<?php checked($checked, true); ?>
+						>
+						<?php echo esc_html($term->name); ?>
+					</label>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</div>
+	<?php endforeach; ?>
+
+	<?php require TMV_EM_PATH . 'templates/admin-event-topics-meta-box.php'; ?>
+</div>
