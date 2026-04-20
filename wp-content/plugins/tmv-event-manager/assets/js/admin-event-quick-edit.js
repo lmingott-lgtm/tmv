@@ -65,23 +65,8 @@
 			return;
 		}
 
-		editRow.find('input[name="tmv_quick_edit_format"]').prop('checked', false);
-		editRow.find('input[name="tmv_quick_edit_language"]').prop('checked', false);
-		editRow.find('input[name="tmv_quick_edit_modality"]').prop('checked', false);
 		editRow.find('input[name="tmv_quick_edit_institutions[]"]').prop('checked', false);
-		editRow.find('input[name="tmv_quick_edit_topics[]"]').prop('checked', false);
-
-		if (Array.isArray(data.format) && data.format.length) {
-			editRow.find('input[name="tmv_quick_edit_format"][value="' + data.format[0] + '"]').prop('checked', true);
-		}
-
-		if (Array.isArray(data.language) && data.language.length) {
-			editRow.find('input[name="tmv_quick_edit_language"][value="' + data.language[0] + '"]').prop('checked', true);
-		}
-
-		if (Array.isArray(data.modality) && data.modality.length) {
-			editRow.find('input[name="tmv_quick_edit_modality"][value="' + data.modality[0] + '"]').prop('checked', true);
-		}
+		editRow.find('select[name="tmv_quick_edit_format"]').val('');
 
 		if (Array.isArray(data.institutions)) {
 			data.institutions.forEach(function (termId) {
@@ -89,10 +74,8 @@
 			});
 		}
 
-		if (Array.isArray(data.topics)) {
-			data.topics.forEach(function (termId) {
-				editRow.find('input[name="tmv_quick_edit_topics[]"][value="' + termId + '"]').prop('checked', true);
-			});
+		if (Array.isArray(data.format) && data.format.length) {
+			editRow.find('select[name="tmv_quick_edit_format"]').val(String(data.format[0]));
 		}
 
 		toggleTopicChildren(editRow);
