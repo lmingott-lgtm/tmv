@@ -25,6 +25,9 @@ final class TMV_EM_Admin_Columns {
 
 		add_action('pre_get_posts', [__CLASS__, 'handle_admin_sorting']);
 
+		add_action('restrict_manage_posts', [__CLASS__, 'render_admin_filters']);
+		add_action('pre_get_posts', [__CLASS__, 'apply_admin_filters']);
+
 		add_action(
 			'quick_edit_custom_box',
 			[TMV_EM_Admin_Event_Quick_Edit::class, 'render_quick_edit_fields'],
@@ -127,6 +130,63 @@ final class TMV_EM_Admin_Columns {
 		if ($query->get('orderby') === 'tmv_datetime_end') {
 			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_END);
 			$query->set('orderby', 'meta_value');
+		}
+	}
+
+	public static function render_admin_filters(string $post_type): void {
+		if ($post_type !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+	
+		$selected_author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
+		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
+	
+		wp_dropdown_users([
+			'name'              => 'tmv_author',
+			'show_option_all'   => 'All authors',
+			'selected'          => $selected_author,
+			'capability'        => 'edit_posts',
+			'orderby'           => 'display_name',
+			'order'             => 'ASC',
+		]);
+	
+		wp_dropdown_categories([
+			'show_option_all' => 'All institutions',
+			'taxonomy'        => TMV_EM_Event_Types::TAX_INSTITUTION,
+			'name'            => 'tmv_institution',
+			'orderby'         => 'name',
+			'selected'        => $selected_institution,
+			'hierarchical'    => false,
+			'value_field'     => 'slug',
+			'hide_empty'      => false,
+		]);
+	}
+
+	public static function apply_admin_filters(\WP_Query $query): void {
+		if (!is_admin() || !$query->is_main_query()) {
+			return;
+		}
+	
+		if (($query->get('post_type') ?? '') !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+	
+		$author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
+		if ($author > 0) {
+			$query->set('author', $author);
+		}
+	
+		$institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
+		if ($institution !== '') {
+			$tax_query = (array) $query->get('tax_query');
+	
+			$tax_query[] = [
+				'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
+				'field'    => 'slug',
+				'terms'    => $institution,
+			];
+	
+			$query->set('tax_query', $tax_query);
 		}
 	}
 }
