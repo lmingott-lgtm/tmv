@@ -101,7 +101,7 @@ final class TMV_EM_Admin_Event_Editor {
 			];
 		}
 
-		$topics_data = self::get_topics_template_data($post->ID);
+		$topics_data = TMV_EM_Event_Types::get_topics_template_data($post->ID);
 
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
 	}
@@ -146,46 +146,6 @@ final class TMV_EM_Admin_Event_Editor {
 				'name'     => 'tmv_tax_modality',
 				'field'    => 'tmv_tax_modality',
 			],
-		];
-	}
-
-	// Prepare hierarchical Topics data for the Topics template
-	private static function get_topics_template_data(int $post_id): array {
-		$all_topics = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
-			'hide_empty' => false,
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-		]);
-
-		if (is_wp_error($all_topics) || empty($all_topics)) {
-			return [
-				'has_topics' => false,
-				'parent_topics' => [],
-				'child_topics_by_parent' => [],
-				'current_terms' => [],
-			];
-		}
-
-		$current_terms = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_TOPIC, ['fields' => 'ids']);
-		$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
-
-		$parent_topics = [];
-		$child_topics_by_parent = [];
-
-		foreach ($all_topics as $topic) {
-			if ((int) $topic->parent === 0) {
-				$parent_topics[$topic->term_id] = $topic;
-			} else {
-				$child_topics_by_parent[$topic->parent][] = $topic;
-			}
-		}
-
-		return [
-			'has_topics' => true,
-			'parent_topics' => $parent_topics,
-			'child_topics_by_parent' => $child_topics_by_parent,
-			'current_terms' => $current_terms,
 		];
 	}
 
