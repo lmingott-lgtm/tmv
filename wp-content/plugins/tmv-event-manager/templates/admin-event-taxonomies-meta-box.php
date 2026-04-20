@@ -22,6 +22,9 @@ if (!defined('ABSPATH')) {
 							name="<?php echo esc_attr($taxonomy_data['name']); ?>"
 							value="<?php echo esc_attr($term->term_id); ?>"
 							<?php checked($checked, true); ?>
+							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_MODALITY) : ?>
+								data-slug="<?php echo esc_attr($term->slug); ?>"
+							<?php endif; ?>
 						>
 						<?php echo esc_html($term->name); ?>
 					</label>
