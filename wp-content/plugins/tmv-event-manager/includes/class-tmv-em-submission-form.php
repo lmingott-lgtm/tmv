@@ -24,25 +24,10 @@ final class TMV_EM_Submission_Form {
 			wp_die('You are not allowed to access this page.');
 		}
 
-		$formats = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
-			'hide_empty' => false,
-		]);
-
-		$institutions = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
-			'hide_empty' => false,
-		]);
-
-		$languages = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_LANGUAGE,
-			'hide_empty' => false,
-		]);
-
-		$modalities = get_terms([
-			'taxonomy'   => TMV_EM_Event_Types::TAX_MODALITY,
-			'hide_empty' => false,
-		]);
+		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
+		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
+		$languages = self::get_terms_safe(TMV_EM_Event_Types::TAX_LANGUAGE);
+		$modalities = self::get_terms_safe(TMV_EM_Event_Types::TAX_MODALITY);
 
 		$message = '';
 		if (isset($_GET['tmv_form_status'])) {
@@ -252,6 +237,15 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 
 		self::redirect_with_status('success');
+	}
+
+	private static function get_terms_safe(string $taxonomy): array {
+		$terms = get_terms([
+			'taxonomy'   => $taxonomy,
+			'hide_empty' => false,
+		]);
+	
+		return is_wp_error($terms) ? [] : $terms;
 	}
 
 	private static function redirect_with_status(string $status): void {
