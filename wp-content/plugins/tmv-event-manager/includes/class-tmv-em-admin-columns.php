@@ -45,7 +45,7 @@ final class TMV_EM_Admin_Columns {
 			'tmv_submission_timestamp' => 'Submit Date',
 			'tmv_datetime_start'       => 'Start Date',
 			'tmv_datetime_end'         => 'End Date',
-			'date'                     => $columns['date'] ?? 'Date',
+			'tmv_institutions'         => 'Institutions',
 		];
 	}
 
@@ -86,6 +86,18 @@ final class TMV_EM_Admin_Columns {
 			echo $value !== ''
 				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value))
 				: '—';
+			return;
+		}
+
+		if ($column === 'tmv_institutions') {
+			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION);
+
+			if (empty($terms) || is_wp_error($terms)) {
+				echo '—';
+				return;
+			}
+
+			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
 			return;
 		}
 	}
