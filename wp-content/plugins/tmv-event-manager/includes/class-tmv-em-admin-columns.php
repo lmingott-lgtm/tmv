@@ -48,6 +48,7 @@ final class TMV_EM_Admin_Columns {
 			'tmv_submission_timestamp' 	=> 'Submitted on',
 			'tmv_datetime'       		=> 'Date and Time',
 			'tmv_institutions'         	=> 'Institutions',
+			'tmv_format'         		=> 'Format',
 		];
 	}
 
@@ -113,6 +114,18 @@ final class TMV_EM_Admin_Columns {
 			}
 
 			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
+			return;
+		}
+
+		if ($column === 'tmv_format') {
+			$term = get_the_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
+
+			if (empty($term) || is_wp_error($term)) {
+				echo '—';
+				return;
+			}
+
+			echo esc_html(implode(', ', wp_list_pluck($term, 'name')));
 			return;
 		}
 	}
