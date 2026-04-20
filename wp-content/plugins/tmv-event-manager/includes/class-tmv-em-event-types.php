@@ -34,8 +34,23 @@ final class TMV_EM_Event_Types {
 	public static function register(): void {
 		register_post_type(self::CPT, [
 			'labels' => [
-				'name'          => 'Events',
-				'singular_name' => 'Event',
+				'name'          		=> 'Events',
+				'singular_name' 		=> 'Event',
+				'menu_name'             => 'Events',
+				'name_admin_bar'        => 'Event',
+				'add_new'               => 'Add Event',
+				'add_new_item'          => 'Add New Event',
+				'new_item'              => 'New Event',
+				'edit_item'             => 'Edit Event',
+				'view_item'             => 'View Event',
+				'all_items'             => 'All Events',
+				'search_items'          => 'Search Events',
+				'not_found'             => 'No events found.',
+				'not_found_in_trash'    => 'No events found in Trash.',
+				'archives'              => 'Event Archives',
+				'attributes'            => 'Event Attributes',
+				'insert_into_item'      => 'Insert into event',
+				'uploaded_to_this_item' => 'Uploaded to this event',
 			],
 			'rewrite' => [
 				'slug' => 'events',
