@@ -540,4 +540,38 @@ final class TMV_EM_Event_Types {
 
     	return $sanitized;
 	}
+
+	public static function get_template_data(): array {
+		$all_topics = get_terms([
+			'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		]);
+
+		if (is_wp_error($all_topics) || empty($all_topics)) {
+			return [
+				'has_topics' => false,
+				'parent_topics' => [],
+				'child_topics_by_parent' => [],
+			];
+		}
+
+		$parent_topics = [];
+		$child_topics_by_parent = [];
+
+		foreach ($all_topics as $topic) {
+			if ((int) $topic->parent === 0) {
+				$parent_topics[$topic->term_id] = $topic;
+			} else {
+				$child_topics_by_parent[$topic->parent][] = $topic;
+			}
+		}
+
+		return [
+			'has_topics' => true,
+			'parent_topics' => $parent_topics,
+			'child_topics_by_parent' => $child_topics_by_parent,
+		];
+	}
 }
