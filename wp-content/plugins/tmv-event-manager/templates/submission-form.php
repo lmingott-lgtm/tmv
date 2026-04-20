@@ -222,31 +222,9 @@
 		<fieldset id="tmv_topics_fieldset" class="tmv-section-spacing">
 			<legend class="tmv-legend-reset"><strong>Topics</strong></legend>
 		
-			<?php
-			$all_topics = get_terms([
-				'taxonomy'   => TMV_EM_Event_Types::TAX_TOPIC,
-				'hide_empty' => false,
-				'orderby'    => 'name',
-				'order'      => 'ASC',
-			]);
-		
-			$parent_topics = [];
-			$child_topics_by_parent = [];
-		
-			if (!is_wp_error($all_topics) && !empty($all_topics)) {
-				foreach ($all_topics as $topic) {
-					if ((int) $topic->parent === 0) {
-						$parent_topics[$topic->term_id] = $topic;
-					} else {
-						$child_topics_by_parent[$topic->parent][] = $topic;
-					}
-				}
-			}
-			?>
-		
-			<?php if (!empty($parent_topics)) : ?>
-				<?php foreach ($parent_topics as $parent_topic) : ?>
-					<?php $child_topics = $child_topics_by_parent[$parent_topic->term_id] ?? []; ?>
+			<?php if (!empty($topics_data['has_topics'])) : ?>
+				<?php foreach ($topics_data['parent_topics'] as $parent_topic) : ?>
+					<?php $child_topics = $topics_data['child_topics_by_parent'][$parent_topic->term_id] ?? []; ?>
 		
 					<div class="tmv-topic-row">
 						<div class="tmv-topic-parent">
