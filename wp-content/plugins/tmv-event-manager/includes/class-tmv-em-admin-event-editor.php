@@ -371,7 +371,7 @@ final class TMV_EM_Admin_Event_Editor {
 		if (isset($_POST['tmv_datetime_start_admin'])) {
 			$start_local = sanitize_text_field(wp_unslash($_POST['tmv_datetime_start_admin']));
 			$start_utc = $start_local !== ''
-				? TMV_EM_Event_Types::convert_trieste_datetime_local_to_utc_mysql($start_local)
+				? TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($start_local)
 				: '';
 
 			if ($start_utc === '') {
@@ -384,7 +384,7 @@ final class TMV_EM_Admin_Event_Editor {
 		if (isset($_POST['tmv_datetime_end_admin'])) {
 			$end_local = sanitize_text_field(wp_unslash($_POST['tmv_datetime_end_admin']));
 			$end_utc = $end_local !== ''
-				? TMV_EM_Event_Types::convert_trieste_datetime_local_to_utc_mysql($end_local)
+				? TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($end_local)
 				: '';
 
 			if ($end_utc === '') {
