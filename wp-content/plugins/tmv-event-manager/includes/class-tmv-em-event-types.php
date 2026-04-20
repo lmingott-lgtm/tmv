@@ -79,11 +79,12 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'format',
 			],
-			'public'            => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'hierarchical'      => false,
-			'meta_box_cb'       => false,
+			'public'           		=> true,
+			'show_in_rest'      	=> true,
+			'show_admin_column' 	=> true,
+			'show_in_quick_edit'	=> true,
+			'hierarchical'      	=> false,
+			'meta_box_cb'       	=> false,
 		]);
 
 		register_taxonomy(self::TAX_INSTITUTION, [self::CPT], [
@@ -101,11 +102,12 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'institution',
 			],
-			'public'            => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'hierarchical'      => false,
-			'meta_box_cb'       => false,
+			'public'            	=> true,
+			'show_in_rest'      	=> true,
+			'show_admin_column' 	=> true,
+			'show_in_quick_edit'	=> true,
+			'hierarchical'      	=> false,
+			'meta_box_cb'       	=> false,
 		]);
 
 		register_taxonomy(self::TAX_LANGUAGE, [self::CPT], [
@@ -123,11 +125,12 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'language',
 			],
-			'public'            => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => false,
-			'hierarchical'      => false,
-			'meta_box_cb'       => false,
+			'public'            	=> true,
+			'show_in_rest'      	=> true,
+			'show_admin_column' 	=> false,
+			'show_in_quick_edit'	=> false,
+			'hierarchical'      	=> false,
+			'meta_box_cb'       	=> false,
 		]);
 		
 		register_taxonomy(self::TAX_MODALITY, [self::CPT], [
@@ -145,11 +148,12 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'modality',
 			],
-			'public'            => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'hierarchical'      => false,
-			'meta_box_cb'       => false,
+			'public'            	=> true,
+			'show_in_rest'      	=> true,
+			'show_admin_column' 	=> true,
+			'show_in_quick_edit'	=> false,
+			'hierarchical'      	=> false,
+			'meta_box_cb'       	=> false,
 		]);
 
 		register_taxonomy(self::TAX_TOPIC, [self::CPT], [
@@ -169,11 +173,12 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'topic',
 			],
-			'public'            => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'hierarchical'      => true,
-			'meta_box_cb' => false,
+			'public'            	=> true,
+			'show_in_rest'      	=> true,
+			'show_admin_column' 	=> true,
+			'show_in_quick_edit'	=> false,
+			'hierarchical'      	=> true,
+			'meta_box_cb' 			=> false,
 		]);
 	}
 
