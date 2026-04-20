@@ -24,10 +24,6 @@
 	margin-top: 0;
 }
 
-.inline-edit-row .tmv-quick-edit-block {
-	min-width: 0;
-}
-
 .inline-edit-row .tmv-quick-edit-block p {
 	margin: 0 0 6px;
 }
@@ -38,6 +34,5 @@
 }
 
 .inline-edit-row .tmv-quick-edit-block select {
-	width: 100%;
-	max-width: 100%;
+	width: 50%;
 }
