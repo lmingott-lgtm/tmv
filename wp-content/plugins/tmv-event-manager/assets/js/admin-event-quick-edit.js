@@ -4,13 +4,6 @@
 	inlineEditPost.edit = function (id) {
 		wpInlineEdit.apply(this, arguments);
 
-		$('.inline-edit-tags-wrap').hide();
-		$('.taxonomy-tmv_format').hide();
-		$('.taxonomy-tmv_institution').hide();
-		$('.taxonomy-tmv_language').hide();
-		$('.taxonomy-tmv_modality').hide();
-		$('.taxonomy-tmv_topic').hide();
-
 		let postId = 0;
 		if (typeof id === 'object') {
 			postId = parseInt(this.getId(id), 10);
