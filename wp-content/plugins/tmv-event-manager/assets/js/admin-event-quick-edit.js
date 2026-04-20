@@ -6,6 +6,15 @@
 		// Run the default WordPress Quick Edit behavior first
 		originalInlineEdit.apply(this, arguments);
 
+		// Move the default Status block from the right column to the left column
+		const leftColumn = editRow.find('.inline-edit-col-left');
+		const passwordBlock = leftColumn.find('label.inline-edit-password');
+		const statusBlock = editRow.find('label.inline-edit-status').closest('div.inline-edit-group');
+		
+		if (leftColumn.length && passwordBlock.length && statusBlock.length) {
+			statusBlock.insertAfter(passwordBlock.closest('div.inline-edit-group'));
+		}
+
 		// Resolve the post ID of the row being edited
 		let postId = 0;
 		if (typeof id === 'object') {
