@@ -51,6 +51,7 @@ final class TMV_EM_Submission_Form {
 			return '<div class="tmv-form-notice tmv-form-error">Form template not found.</div>';
 		}
 
+		$topics_data = TMV_EM_Event_Types::get_topics_template_data();
 		include $template_path;
 
 		return ob_get_clean();
