@@ -7,18 +7,18 @@
 	display: none !important;
 }
 
-.inline-edit-col-right {
-	padding-top: 0 !important;
-}
-
-.inline-edit-col-right .tmv-quick-edit-taxonomies-wrap {
+.inline-edit-col-right.tmv-quick-edit-taxonomies-wrap {
 	clear: none;
-	width: 32%;
+	width: 36%;
 	margin-top: 0;
+	margin-left: 48px;
 	padding-top: 0;
-	padding-left: 20px;
 	border-top: 0;
 	float: right;
+}
+
+.tmv-quick-edit-taxonomies-wrap .tmv-quick-edit-block:first-child {
+	margin-top: -58px;
 }
 
 .tmv-quick-edit-taxonomies {
