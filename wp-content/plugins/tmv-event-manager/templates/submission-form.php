@@ -154,7 +154,14 @@
 			<legend class="tmv-legend-reset"><strong>Modality</strong>*</legend>
 			<?php foreach ($modalities as $modality) : ?>
 				<label class="tmv-label-block">
-					<input type="radio" name="tmv_modality" id="tmv_modality_<?php echo esc_attr($modality->slug); ?>" value="<?php echo esc_attr($modality->term_id); ?>" data-slug="<?php echo esc_attr($modality->slug); ?>" required>
+					<input
+						type="radio"
+						name="tmv_modality"
+						id="tmv_modality_<?php echo esc_attr($modality->slug); ?>"
+						value="<?php echo esc_attr($modality->term_id); ?>"
+						data-slug="<?php echo esc_attr($modality->slug); ?>"
+						required
+					>
 					<?php echo esc_html($modality->name); ?>
 				</label>
 			<?php endforeach; ?>
