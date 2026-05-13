@@ -590,56 +590,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	let venueManuallyChanged = false;
 
-	const venueData = {
-		sissa: {
-			buildings: {
-				'SISSA Main Building – A': [
-					'003',
-					'004',
-					'005',
-					'128-129',
-					'133',
-					'134',
-					'135',
-					'136',
-					'Aula Magna P. Budinich',
-					'Big Meeting Room',
-				],
-			}
-		},
-		ictp: {
-			buildings: {
-				'Leonardo Building': [
-					'Budinich Lecture Hall',
-					'Euler Lecture Hall',
-					'Lecture Room B',
-					'Lecture Room D',
-					'Lecture Room H',
-					'Luigi Stasi Seminar Room',
-					'Oppenheimer Meeting Room'
-				],
-				'Adriatico Guesthouse': [
-					'Giambiagi Lecture Hall',
-					'Kastler Lecture Hall',
-					'Lundqvist Lecture Hall'
-				]
-			}
-		},
-		units: {
-			buildings: {
-				'H2': [
-					'2A'
-				],
-				'H3': [
-					'0B',
-					'1C',
-					'2B',
-					'3A',
-					'Aula Magna'
-				],
-			}
+	const venueDataElement = document.getElementById('tmv_venue_data');
+
+	let venueData = {};
+	
+	if (venueDataElement) {
+		try {
+			venueData = JSON.parse(venueDataElement.textContent);
+		} catch (error) {
+			venueData = {};
 		}
-	};
+	}
 
 	function getFirstSelectedInstitution() {
 	
