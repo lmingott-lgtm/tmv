@@ -291,7 +291,20 @@ final class TMV_EM_Event_Types {
 
 	public static function ensure_default_terms(): void {
 		$formats = ['Colloquium', 'Conference', 'Course', 'Lecture', 'Masterclass', 'Outreach Event', 'Public Lecture', 'School', 'Seminar', 'Symposium', 'Tutorial', 'Workshop'];
-		$institutions = ['SISSA', 'ICTP', 'University of Trieste'];
+		$institutions = [
+			[
+				'name' => 'SISSA',
+				'slug' => 'sissa',
+			],
+			[
+				'name' => 'ICTP',
+				'slug' => 'ictp',
+			],
+			[
+				'name' => 'University of Trieste',
+				'slug' => 'units',
+			],
+		];
 		$languages = ['English', 'Italian'];
 		$modalities = ['In person', 'Hybrid', 'Online'];		
 		$topics = [
@@ -372,10 +385,33 @@ final class TMV_EM_Event_Types {
 			}
 		}
 		
-		foreach ($institutions as $term) {
-			if (!term_exists($term, self::TAX_INSTITUTION)) {
-				wp_insert_term($term, self::TAX_INSTITUTION);
+		foreach ($institutions as $institution) {
+			$existing_term = term_exists($institution['name'], self::TAX_INSTITUTION);
+		
+			if (!$existing_term) {
+				wp_insert_term(
+					$institution['name'],
+					self::TAX_INSTITUTION,
+					[
+						'slug' => $institution['slug'],
+					]
+				);
+		
+				continue;
 			}
+		
+			$term_id = is_array($existing_term)
+				? (int) $existing_term['term_id']
+				: (int) $existing_term;
+		
+			wp_update_term(
+				$term_id,
+				self::TAX_INSTITUTION,
+				[
+					'name' => $institution['name'],
+					'slug' => $institution['slug'],
+				]
+			);
 		}
 
 		foreach ($languages as $term) {
