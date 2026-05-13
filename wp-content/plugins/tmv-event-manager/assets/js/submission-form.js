@@ -285,30 +285,25 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function toggleModalityFields() {
-
 		if (!venueFields || !onlineFields || !venueName) {
 			return;
 		}
-
+	
 		const selectedValue = getSelectedModality();
-
+	
 		const showVenue =
 			selectedValue === 'in-person' ||
 			selectedValue === 'hybrid';
-
+	
 		const showOnline =
 			selectedValue === 'online' ||
 			selectedValue === 'hybrid';
-
+	
 		venueFields.classList.toggle('tmv-hidden', !showVenue);
 		onlineFields.classList.toggle('tmv-hidden', !showOnline);
-
+	
 		venueName.required = showVenue;
 	}
-
-	modalityFields.forEach(function (field) {
-		field.addEventListener('change', toggleModalityFields);
-	});
 
 	toggleModalityFields();
 
