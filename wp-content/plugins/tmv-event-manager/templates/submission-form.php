@@ -86,6 +86,24 @@
 			</div>
 
 			<!-- Format -->
+			<?php
+			$formats = get_terms([
+				'taxonomy'   => 'tmv_format',
+				'hide_empty' => false,
+			]);
+			
+			$format_data = [];
+			
+			if (!is_wp_error($formats)) {
+				foreach ($formats as $format) {
+					$format_data[] = [
+						'value' => $format->slug,
+						'label' => $format->name,
+					];
+				}
+			}
+			?>
+			
 			<div class="tmv-flex-col">
 				<label for="tmv_format_input"><strong>Format</strong>*</label><br>
 				<div class="tmv-tag-input-wrapper" data-formats='<?php echo esc_attr(wp_json_encode(array_map(static function ($format) { return ['value' => (string) $format->term_id, 'slug' => $format->slug, 'label' => $format->name]; }, $formats))); ?>'>
@@ -95,6 +113,9 @@
 				</div>
 				<div id="tmv_format_hidden_fields"></div>
 				<p id="tmv_format_message" class="tmv-format-message"></p>
+				<script type="application/json" id="tmv_format_data">
+					<?php echo wp_json_encode($format_data); ?>
+				</script>
 			</div>
 		</div>
 
@@ -247,7 +268,7 @@
 		</template>
 
 		<!-- Research Areas / Topics -->
-		<fieldset id="tmv_topics_fieldset" class="tmv-section-spacing tmv-input-full">
+		<fieldset id="tmv_topics_fieldset" class="tmv-field-large tmv-input-full">
 			<legend class="tmv-legend-reset"><strong>Research Areas</strong></legend>
 			<?php if (!empty($topics_data['has_topics'])) : ?>
 				<?php foreach ($topics_data['parent_topics'] as $parent_topic) : ?>
@@ -281,14 +302,6 @@
 			<label for="tmv_notes"><strong>Notes</strong></label><br>
 			<textarea id="tmv_notes" class="tmv-input-full" name="tmv_notes" rows="8" maxlength="5000"></textarea>
 		</p>
-
-		<!-- Language -->
-		<fieldset class="tmv-section-spacing">
-			<legend class="tmv-legend-reset"><strong>Language</strong></legend>
-			<?php foreach ($languages as $language) : ?>
-				<label class="tmv-label-block"><input type="radio" name="tmv_language" value="<?php echo esc_attr($language->term_id); ?>"> <?php echo esc_html($language->name); ?></label>
-			<?php endforeach; ?>
-		</fieldset>
 
 		<p><input type="submit" value="Submit Event"></p>
 	</form>
