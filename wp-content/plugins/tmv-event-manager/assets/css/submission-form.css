@@ -57,6 +57,7 @@
 .tmv-flex-row {
 	display: flex;
 	gap: var(--tmv-space-m);
+	margin-bottom: var(--tmv-space-s);
 }
 
 .tmv-flex-col {
