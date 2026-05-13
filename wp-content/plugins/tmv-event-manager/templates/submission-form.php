@@ -13,8 +13,6 @@
 		<input type="hidden" id="tmv_datetime_start" name="tmv_datetime_start" value="<?php echo esc_attr($value_start); ?>">
 		<input type="hidden" id="tmv_datetime_end" name="tmv_datetime_end" value="<?php echo esc_attr($value_end); ?>">
 
-		<h1>Event Submission Form</h1>
-
 		<!-- Title -->
 		<p class="tmv-field">
 			<label for="tmv_title"><strong>Title*</strong></label><br>
