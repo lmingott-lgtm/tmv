@@ -11,7 +11,7 @@ final class TMV_EM_Event_Types {
 	const TAX_INSTITUTION = 'tmv_institution';
 	const TAX_LANGUAGE = 'tmv_language';
 	const TAX_MODALITY = 'tmv_modality';
-	const TAX_TOPIC = 'tmv_topic';
+	const TAX_RESEARCH_AREA = 'tmv_research_area';
 
 	const META_CONTACT_EMAIL = 'tmv_contact_email';
 	const META_DATETIME_START = 'tmv_datetime_start';
@@ -156,28 +156,26 @@ final class TMV_EM_Event_Types {
 			'meta_box_cb'       	=> false,
 		]);
 
-		register_taxonomy(self::TAX_TOPIC, [self::CPT], [
+		register_taxonomy(self::TAX_RESEARCH_AREA, [self::CPT], [
 			'labels' => [
-				'name'          	=> 'Topics',
-				'singular_name' 	=> 'Topic',
-				'search_items'      => 'Search Topics',
-				'all_items'         => 'All Topics',
-				'parent_item'       => 'Parent Topic',
-				'parent_item_colon' => 'Parent Topic:',
-				'edit_item'         => 'Edit Topic',
-				'update_item'       => 'Update Topic',
-				'add_new_item'      => 'Add New Topic',
-				'new_item_name'     => 'New Topic Name',
-				'menu_name'         => 'Topics',
+				'name'          	=> 'Research Areas',
+				'singular_name' 	=> 'Research Area',
+				'search_items'      => 'Search Research Areas',
+				'all_items'         => 'All Research Areas',
+				'edit_item'         => 'Edit Research Area',
+				'update_item'       => 'Update Research Area',
+				'add_new_item'      => 'Add New Research Area',
+				'new_item_name'     => 'New Research Area Name',
+				'menu_name'         => 'Research Areas',
 			],
 			'rewrite' => [
-				'slug' => 'topic',
+				'slug' => 'research-area',
 			],
 			'public'            	=> true,
 			'show_in_rest'      	=> true,
 			'show_admin_column' 	=> true,
 			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> true,
+			'hierarchical'      	=> false,
 			'meta_box_cb' 			=> false,
 		]);
 	}
@@ -307,75 +305,18 @@ final class TMV_EM_Event_Types {
 		];
 		$languages = ['English', 'Italian'];
 		$modalities = ['In person', 'Hybrid', 'Online'];		
-		$topics = [
-			'Algebra' => [
-				'Algebraic Geometry',
-				'Analytic Number Theory',
-				'Arithmetic Geometry',
-				'Category Theory',
-				'Commutative Algebra',
-				'Number Theory',
-				'Representation Theory',
+		$research_areas = [
+			[
+				'name' => 'Geometry and Mathematical Physics',
+				'slug' => 'geometry',
 			],
-			'Geometry and Topology' => [
-				'Differential Geometry',
-				'Geometric Measure Theory',
-				'Geometric Topology',
-				'Holomorphic Dynamics',
-				'Low-Dimensional Topology',
-				'Noncommutative Geometry',
-				'Symplectic Geometry',
-				'Sub-Riemannian Geometry',
+			[
+				'name' => 'Mathematical Analysis',
+				'slug' => 'analysis',
 			],
-			'Analysis' => [
-				'Calculus of Variations',
-				'Complex Analysis',
-				'Conservation Laws',
-				'Control Theory',
-				'Dynamical Systems',
-				'Ergodic Theory',
-				'Functional Analysis',
-				'Geometric Analysis',
-				'Harmonic Analysis',
-				'Partial Differential Equations',
-				'Nonlinear PDEs',
-			],
-			'Probability and Statistics' => [
-				'High-Dimensional Statistics',
-				'Probability Theory',
-				'Statistical Inference',
-				'Stochastic PDEs',
-			],
-			'Mathematical Physics' => [
-				'General Relativity',
-				'Hamiltonian Systems',
-				'Integrable Systems',
-				'Nonlinear Waves',
-				'Quantum Field Theory',
-				'Quantum Geometry',
-				'Random Matrices',
-				'Statistical Mechanics',
-				'String Theory',
-			],
-			'Numerical Analysis' => [
-				'Approximation Theory',
-				'Computational Mechanics',
-				'Multiscale Methods',
-				'Inverse Problems',
-				'Numerical Linear Algebra',
-				'Numerical Methods for PDEs',
-				'Uncertainty Quantification',
-			],
-			'Data Science and AI' => [
-				'Data Science',
-				'Scientific Machine Learning',
-				'Theory of Machine Learning',
-			],
-			'History, Education and Outreach' => [
-				'History of Mathematics',
-				'Mathematics Education',
-				'Philosophy of Mathematics',
-				'Public Engagement',
+			[
+				'name' => 'Modelling and Applications',
+				'slug' => 'modelling',
 			],
 		];
 
