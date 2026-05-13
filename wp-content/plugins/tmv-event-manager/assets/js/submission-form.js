@@ -276,7 +276,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function getSelectedModality() {
 		const selected = document.querySelector('input[name="tmv_modality"]:checked');
-		return selected ? selected.value : '';
+	
+		if (!selected) {
+			return '';
+		}
+	
+		return selected.dataset.slug || selected.value || '';
 	}
 
 	function toggleModalityFields() {
