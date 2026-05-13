@@ -1,6 +1,271 @@
 document.addEventListener('DOMContentLoaded', function () {
 
 	/* =============================
+	 * FORMAT
+	 * ============================= */
+
+	const formatDataElement = document.getElementById('tmv_format_data');
+	
+	let formats = [];
+	
+	if (formatDataElement) {
+		try {
+			formats = JSON.parse(formatDataElement.textContent);
+		} catch (error) {
+			formats = [];
+		}
+	}
+
+	const formatInput = document.getElementById('tmv_format_input');
+	const formatChips = document.getElementById('tmv_format_chips');
+	const formatSuggestions = document.getElementById('tmv_format_suggestions');
+	const formatHiddenFields = document.getElementById('tmv_format_hidden_fields');
+	const formatMessage = document.getElementById('tmv_format_message');
+
+	const selectedFormats = [];
+
+	function normalizeFormat(text) {
+		return text.toLowerCase().trim();
+	}
+
+	function findExactFormatMatch(text) {
+		const normalized = normalizeFormat(text);
+
+		return formats.find(function (format) {
+			return normalizeFormat(format.label) === normalized;
+		});
+	}
+
+	function getFormatSuggestions(text) {
+		const normalized = normalizeFormat(text);
+
+		if (!normalized) {
+			return [];
+		}
+
+		return formats.filter(function (format) {
+			return (
+				normalizeFormat(format.label).includes(normalized) &&
+				!selectedFormats.includes(format.value)
+			);
+		});
+	}
+
+	function levenshtein(a, b) {
+
+		const matrix = [];
+
+		for (let i = 0; i <= b.length; i++) {
+			matrix[i] = [i];
+		}
+
+		for (let j = 0; j <= a.length; j++) {
+			matrix[0][j] = j;
+		}
+
+		for (let i = 1; i <= b.length; i++) {
+			for (let j = 1; j <= a.length; j++) {
+
+				if (b.charAt(i - 1) === a.charAt(j - 1)) {
+					matrix[i][j] = matrix[i - 1][j - 1];
+				} else {
+					matrix[i][j] = Math.min(
+						matrix[i - 1][j - 1] + 1,
+						matrix[i][j - 1] + 1,
+						matrix[i - 1][j] + 1
+					);
+				}
+			}
+		}
+
+		return matrix[b.length][a.length];
+	}
+
+	function getClosestFormatMatch(text) {
+
+		const normalized = normalizeFormat(text);
+
+		if (!normalized) {
+			return null;
+		}
+
+		const availableFormats = formats.filter(function (format) {
+			return !selectedFormats.includes(format.value);
+		});
+
+		let bestMatch = null;
+		let bestDistance = Infinity;
+
+		availableFormats.forEach(function (format) {
+
+			const distance = levenshtein(
+				normalized,
+				normalizeFormat(format.label)
+			);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				bestMatch = format;
+			}
+		});
+
+		return bestDistance <= 5 ? bestMatch : null;
+	}
+
+	function renderSelectedFormats() {
+
+		formatChips.innerHTML = '';
+		formatHiddenFields.innerHTML = '';
+
+		selectedFormats.forEach(function (value) {
+
+			const format = formats.find(function (item) {
+				return item.value === value;
+			});
+
+			if (!format) {
+				return;
+			}
+
+			const chip = document.createElement('span');
+
+			chip.className = 'tmv-format-chip';
+			chip.innerHTML = `${format.label} <button type="button" aria-label="Remove ${format.label}">×</button>`;
+
+			chip.querySelector('button').addEventListener('click', function () {
+				removeFormat(value);
+			});
+
+			formatChips.appendChild(chip);
+
+			const hiddenInput = document.createElement('input');
+
+			hiddenInput.type = 'hidden';
+			hiddenInput.name = 'tmv_format[]';
+			hiddenInput.value = value;
+
+			formatHiddenFields.appendChild(hiddenInput);
+		});
+	}
+
+	function addFormat(format) {
+
+		if (!format || selectedFormats.includes(format.value)) {
+			return;
+		}
+
+		selectedFormats.push(format.value);
+
+		formatInput.value = '';
+		formatMessage.textContent = '';
+		formatSuggestions.innerHTML = '';
+
+		renderSelectedFormats();
+	}
+
+	function removeFormat(value) {
+
+		const index = selectedFormats.indexOf(value);
+
+		if (index !== -1) {
+			selectedFormats.splice(index, 1);
+		}
+
+		renderSelectedFormats();
+	}
+
+	function renderFormatSuggestions() {
+
+		const currentValue = formatInput.value;
+		const matches = getFormatSuggestions(currentValue);
+
+		formatSuggestions.innerHTML = '';
+		formatMessage.textContent = '';
+
+		matches.forEach(function (format) {
+
+			const option = document.createElement('button');
+
+			option.type = 'button';
+			option.className = 'tmv-format-suggestion';
+			option.textContent = format.label;
+
+			option.addEventListener('click', function () {
+				addFormat(format);
+			});
+
+			formatSuggestions.appendChild(option);
+		});
+
+		if (
+			currentValue &&
+			matches.length === 0 &&
+			!findExactFormatMatch(currentValue)
+		) {
+			const closest = getClosestFormatMatch(currentValue);
+
+			if (closest) {
+				formatMessage.innerHTML = `No exact match. Did you mean <button type="button" id="tmv_closest_format">${closest.label}</button>?`;
+
+				document.getElementById('tmv_closest_format').addEventListener('click', function () {
+					addFormat(closest);
+				});
+			} else {
+				formatMessage.textContent = 'No matching predefined format found.';
+			}
+		}
+	}
+
+	if (
+		formatInput &&
+		formatChips &&
+		formatSuggestions &&
+		formatHiddenFields &&
+		formatMessage
+	) {
+		formatInput.addEventListener('input', renderFormatSuggestions);
+
+		formatInput.addEventListener('keydown', function (event) {
+
+			if (event.key !== 'Enter') {
+				return;
+			}
+
+			event.preventDefault();
+
+			const exactMatch = findExactFormatMatch(formatInput.value);
+
+			if (exactMatch) {
+				addFormat(exactMatch);
+				return;
+			}
+
+			const closest = getClosestFormatMatch(formatInput.value);
+
+			if (closest) {
+				formatMessage.innerHTML = `No exact match. Did you mean <button type="button" id="tmv_closest_format">${closest.label}</button>?`;
+
+				document.getElementById('tmv_closest_format').addEventListener('click', function () {
+					addFormat(closest);
+				});
+			}
+		});
+
+		const form = formatInput.closest('form');
+
+		if (form) {
+			form.addEventListener('submit', function (event) {
+
+				if (selectedFormats.length === 0) {
+					event.preventDefault();
+					formatMessage.textContent = 'Please select at least one format.';
+					formatInput.focus();
+				}
+			});
+		}
+	}
+
+	/* =============================
 	 * MODALITY
 	 * ============================= */
 
@@ -44,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 	/* =============================
-	 * REPEATABLE GROUPS
+	 * SPEAKERS AND ORGANIZERS
 	 * ============================= */
 
 	function initRepeatableGroup(config) {
