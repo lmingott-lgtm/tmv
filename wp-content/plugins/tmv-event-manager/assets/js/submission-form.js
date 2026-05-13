@@ -638,20 +638,6 @@ document.addEventListener('DOMContentLoaded', function () {
 					'Aula Magna'
 				],
 			}
-		},
-		'university-of-trieste': {
-			buildings: {
-				'H2': [
-					'2A'
-				],
-				'H3': [
-					'0B',
-					'1C',
-					'2B',
-					'3A',
-					'Aula Magna'
-				],
-			}
 		}
 	};
 
