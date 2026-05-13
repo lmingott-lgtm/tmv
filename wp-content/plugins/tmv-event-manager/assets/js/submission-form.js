@@ -268,12 +268,12 @@ document.addEventListener('DOMContentLoaded', function () {
 	/* =============================
 	 * MODALITY
 	 * ============================= */
-
+	
 	const modalityFields = document.querySelectorAll('input[name="tmv_modality"]');
 	const venueFields = document.getElementById('tmv_venue_fields');
 	const onlineFields = document.getElementById('tmv_online_fields');
 	const venueName = document.getElementById('tmv_venue_name');
-
+	
 	function getSelectedModality() {
 		const selected = document.querySelector('input[name="tmv_modality"]:checked');
 	
@@ -281,30 +281,32 @@ document.addEventListener('DOMContentLoaded', function () {
 			return '';
 		}
 	
-		return selected.dataset.slug || selected.value || '';
+		return selected.getAttribute('data-slug') || '';
 	}
-
-	function toggleModalityFields() {
-		if (!venueFields || !onlineFields || !venueName) {
-			return;
-		}
 	
+	function toggleModalityFields() {
 		const selectedValue = getSelectedModality();
 	
-		const showVenue =
-			selectedValue === 'in-person' ||
-			selectedValue === 'hybrid';
+		const showVenue = ['in-person', 'hybrid'].includes(selectedValue);
+		const showOnline = ['online', 'hybrid'].includes(selectedValue);
 	
-		const showOnline =
-			selectedValue === 'online' ||
-			selectedValue === 'hybrid';
+		if (venueFields) {
+			venueFields.classList.toggle('tmv-hidden', !showVenue);
+		}
 	
-		venueFields.classList.toggle('tmv-hidden', !showVenue);
-		onlineFields.classList.toggle('tmv-hidden', !showOnline);
+		if (onlineFields) {
+			onlineFields.classList.toggle('tmv-hidden', !showOnline);
+		}
 	
-		venueName.required = showVenue;
+		if (venueName) {
+			venueName.required = showVenue;
+		}
 	}
-
+	
+	modalityFields.forEach(function (field) {
+		field.addEventListener('change', toggleModalityFields);
+	});
+	
 	toggleModalityFields();
 
 
