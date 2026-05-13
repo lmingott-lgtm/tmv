@@ -780,7 +780,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		const venue = venueSelect.value;
-		const isKnownVenue = ['sissa', 'ictp', 'units'].includes(venue);
+		const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
 		const isOtherVenue =
 			venue === 'other';
 
