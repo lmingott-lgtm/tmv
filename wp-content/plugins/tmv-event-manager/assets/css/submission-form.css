@@ -258,7 +258,7 @@
 
 .tmv-format-suggestion:hover,
 .tmv-format-message button:hover { background-color: var(--tmv-color-primary-1); color: white !important; }
-.tmv-format-message { color: var(--tmv-color-dark-2); font-family: var(--tmv-font-family); font-size: 13px; margin-top: var(--tmv-space-xs); }
+.tmv-format-message { color: var(--tmv-color-dark-2); font-family: var(--tmv-font-family); font-size: 14px; }
 
 .tmv-date-time-options { margin-top: 0 !important; }
 
