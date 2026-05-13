@@ -596,47 +596,4 @@ final class TMV_EM_Event_Types {
 
     	return $sanitized;
 	}
-
-	public static function get_topics_template_data(int $post_id = 0): array {
-		$all_topics = get_terms([
-			'taxonomy'   => self::TAX_TOPIC,
-			'hide_empty' => false,
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-		]);
-	
-		$current_terms = [];
-	
-		if ($post_id > 0) {
-			$current_terms = wp_get_post_terms($post_id, self::TAX_TOPIC, ['fields' => 'ids']);
-			$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
-		}
-	
-		if (is_wp_error($all_topics) || empty($all_topics)) {
-			return [
-				'has_topics' => false,
-				'parent_topics' => [],
-				'child_topics_by_parent' => [],
-				'current_terms' => $current_terms,
-			];
-		}
-	
-		$parent_topics = [];
-		$child_topics_by_parent = [];
-	
-		foreach ($all_topics as $topic) {
-			if ((int) $topic->parent === 0) {
-				$parent_topics[$topic->term_id] = $topic;
-			} else {
-				$child_topics_by_parent[$topic->parent][] = $topic;
-			}
-		}
-	
-		return [
-			'has_topics' => true,
-			'parent_topics' => $parent_topics,
-			'child_topics_by_parent' => $child_topics_by_parent,
-			'current_terms' => $current_terms,
-		];
-	}
 }
