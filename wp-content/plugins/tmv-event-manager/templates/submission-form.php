@@ -31,6 +31,113 @@
 			>
 		</p>
 
+		<!-- Abstract -->
+		<p class="tmv-field">
+			<label for="tmv_abstract"><strong>Abstract</strong></label><br>
+			<textarea
+				id="tmv_abstract"
+				name="tmv_abstract"
+				rows="8"
+				maxlength="5000"
+				class="tmv-input-full"
+			></textarea>
+		</p>
+
+		<!-- Speakers -->
+		<fieldset id="tmv-speakers-fieldset" style="margin-bottom:20px;">
+			<legend class="tmv-legend-inline">
+				<strong>Speakers</strong>
+				<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
+			</legend>
+			<div id="tmv-speakers-container"></div>
+					
+			<!-- Appearing block -->
+			<template id="tmv-speaker-template">
+				<div class="tmv-speaker-block">
+							
+					<!-- Remove button -->
+					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+						<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+					</div>
+							
+					<!-- First and last name -->
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						<div class="tmv-flex-col">
+							<label for="tmv_speaker___INDEX___first_name">
+								<strong>First name</strong>
+							</label>
+							<input
+								id="tmv_speaker___INDEX___first_name"
+								type="text"
+								name="tmv_speakers[__INDEX__][first_name]"
+								class="tmv-input-full"
+							>
+						</div>
+						<div class="tmv-flex-col">
+							<label for="tmv_speaker___INDEX___last_name">
+								<strong>Last name</strong>
+							</label>
+							<input
+								id="tmv_speaker___INDEX___last_name"
+								type="text"
+								name="tmv_speakers[__INDEX__][last_name]"
+								class="tmv-input-full"
+							>
+						</div>
+					</div>
+							
+					<!-- Affiliation and e-mail -->
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						<div class="tmv-flex-col">
+							<label for="tmv_speaker___INDEX___affiliation">
+								<strong>Affiliation</strong>
+							</label>
+							<input
+								id="tmv_speaker___INDEX___affiliation"
+								type="text"
+								name="tmv_speakers[__INDEX__][affiliation]"
+								class="tmv-input-full"
+							>
+						</div>
+						<div class="tmv-flex-col">
+							<label for="tmv_speaker___INDEX___email">
+								<strong>E-mail Address</strong>
+							</label>
+							<input
+								id="tmv_speaker___INDEX___email"
+								type="email"
+								name="tmv_speakers[__INDEX__][email]"
+								placeholder="name@example.com"
+								class="tmv-input-full"
+							>
+						</div>
+					</div>
+							
+					<!-- Personal website -->
+					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+						<div class="tmv-flex-col">
+							<label for="tmv_speaker___INDEX___website">
+								<strong>Personal Website</strong>
+							</label>
+							<input
+								id="tmv_speaker___INDEX___website"
+								type="url"
+								name="tmv_speakers[__INDEX__][website]"
+								placeholder="https://example.com"
+								class="tmv-input-full"
+							>
+						</div>
+					</div>
+							
+				</div>
+			</template>
+		</fieldset>
+
+
+		
+
+		
+
 		<!-- Institution and format -->
 		<div class="tmv-flex-row tmv-field-spacing">
 			<div class="tmv-flex-col">
@@ -68,18 +175,6 @@
 				</div>
 			</div>
 		</div>
-		
-		<!-- Description -->
-		<p class="tmv-field-spacing">
-			<label for="tmv_description"><strong>Description</strong></label><br>
-			<textarea
-				id="tmv_description"
-				name="tmv_description"
-				rows="8"
-				maxlength="5000"
-				class="tmv-input-full tmv-box-sizing"
-			></textarea>
-		</p>
 
 		<!-- Date and time -->
 		<div class="tmv-flex-row">
