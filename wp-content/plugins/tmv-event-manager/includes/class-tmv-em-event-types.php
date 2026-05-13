@@ -386,13 +386,18 @@ final class TMV_EM_Event_Types {
 		}
 		
 		foreach ($institutions as $institution) {
-			$existing_term = term_exists($institution['name'], self::TAX_INSTITUTION);
+			$term_by_slug = get_term_by(
+				'slug',
+				$institution['slug'],
+				self::TAX_INSTITUTION
+			);
 		
-			if (!$existing_term) {
-				wp_insert_term(
-					$institution['name'],
+			if ($term_by_slug) {
+				wp_update_term(
+					(int) $term_by_slug->term_id,
 					self::TAX_INSTITUTION,
 					[
+						'name' => $institution['name'],
 						'slug' => $institution['slug'],
 					]
 				);
@@ -400,15 +405,29 @@ final class TMV_EM_Event_Types {
 				continue;
 			}
 		
-			$term_id = is_array($existing_term)
-				? (int) $existing_term['term_id']
-				: (int) $existing_term;
+			$term_by_name = get_term_by(
+				'name',
+				$institution['name'],
+				self::TAX_INSTITUTION
+			);
 		
-			wp_update_term(
-				$term_id,
+			if ($term_by_name) {
+				wp_update_term(
+					(int) $term_by_name->term_id,
+					self::TAX_INSTITUTION,
+					[
+						'name' => $institution['name'],
+						'slug' => $institution['slug'],
+					]
+				);
+		
+				continue;
+			}
+		
+			wp_insert_term(
+				$institution['name'],
 				self::TAX_INSTITUTION,
 				[
-					'name' => $institution['name'],
 					'slug' => $institution['slug'],
 				]
 			);
