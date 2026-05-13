@@ -173,6 +173,10 @@
 		</fieldset>
 
 		<!-- Venue fields -->
+		<script type="application/json" id="tmv_venue_data">
+			<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data()); ?>
+		</script>
+		
 		<div id="tmv_venue_fields" class="tmv-hidden">
 			<div class="tmv-field">
 				<label for="tmv_venue_name"><strong>Venue name*</strong></label><br>
