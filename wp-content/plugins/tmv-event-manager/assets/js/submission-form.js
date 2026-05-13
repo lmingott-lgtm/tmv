@@ -766,10 +766,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		const venue = venueSelect.value;
-
-		const isKnownVenue =
-			['sissa', 'ictp', 'units'].includes(venue);
-
+		const isKnownVenue = ['sissa', 'ictp', 'units'].includes(venue);
 		const isOtherVenue =
 			venue === 'other';
 
