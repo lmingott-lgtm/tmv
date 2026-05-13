@@ -642,12 +642,16 @@ document.addEventListener('DOMContentLoaded', function () {
 	};
 
 	function getFirstSelectedInstitution() {
-
+	
 		const selected = Array.from(institutionInputs).find(function (input) {
 			return input.checked;
 		});
-
-		return selected ? selected.value : '';
+	
+		if (!selected) {
+			return '';
+		}
+	
+		return selected.getAttribute('data-slug') || selected.value || '';
 	}
 
 	function preselectVenueFromInstitution() {
