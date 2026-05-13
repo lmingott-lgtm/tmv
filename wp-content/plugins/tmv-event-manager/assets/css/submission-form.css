@@ -186,7 +186,7 @@
 .tmv-public-event-form fieldset input[type="checkbox"] {
 	border-radius: var(--tmv-radius-xs);
 	flex-shrink: 0 !important;
-	top: 5px !important;
+	
 }
 .tmv-public-event-form fieldset input[type="radio"] { border-radius: var(--tmv-radius-pill); }
 .tmv-public-event-form input[type="checkbox"]:checked,
