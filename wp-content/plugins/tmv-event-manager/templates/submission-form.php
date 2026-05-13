@@ -78,7 +78,12 @@
 					<legend class="tmv-legend-reset"><strong>Organizing Institutions*</strong></legend>
 					<?php foreach ($institutions as $institution) : ?>
 						<label class="tmv-label-block">
-							<input type="checkbox" name="tmv_institutions[]" value="<?php echo esc_attr($institution->term_id); ?>" data-slug="<?php echo esc_attr($institution->slug); ?>">
+							<input
+								type="checkbox"
+								name="tmv_institutions[]"
+								value="<?php echo esc_attr($institution->term_id); ?>"
+								data-slug="<?php echo esc_attr($institution->slug); ?>"
+							>
 							<?php echo esc_html($institution->name); ?>
 						</label>
 					<?php endforeach; ?>
@@ -173,9 +178,24 @@
 				<label for="tmv_venue_name"><strong>Venue name*</strong></label><br>
 				<select id="tmv_venue_name" class="tmv-input-full" name="tmv_venue_name">
 					<option value="" selected disabled>Select venue</option>
-					<option value="sissa">SISSA</option>
-					<option value="ictp">ICTP</option>
-					<option value="units">University of Trieste</option>
+					<?php
+					$venue_terms = get_terms([
+						'taxonomy'   => 'tmv_institution',
+						'hide_empty' => false,
+					]);
+					if (!is_wp_error($venue_terms)) :
+						foreach ($venue_terms as $venue_term) :
+							?>
+							<option
+								value="<?php echo esc_attr($venue_term->slug); ?>"
+								data-term-id="<?php echo esc_attr($venue_term->term_id); ?>"
+							>
+								<?php echo esc_html($venue_term->name); ?>
+							</option>
+							<?php
+						endforeach;
+					endif;
+					?>
 					<option value="other">Other</option>
 				</select>
 			</div>
