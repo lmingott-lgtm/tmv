@@ -56,12 +56,12 @@
 				<div class="tmv-speaker-block">
 							
 					<!-- Remove button -->
-					<div class="tmv-flex-row" style="display:flex; justify-content:flex-end;">
+					<div style="display:flex; gap:20px; justify-content:flex-end;">
 						<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
 					</div>
 							
 					<!-- First and last name -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row">
 						<div class="tmv-flex-col">
 							<label for="tmv_speaker___INDEX___first_name">
 								<strong>First name</strong>
@@ -87,7 +87,7 @@
 					</div>
 							
 					<!-- Affiliation and e-mail -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row">
 						<div class="tmv-flex-col">
 							<label for="tmv_speaker___INDEX___affiliation">
 								<strong>Affiliation</strong>
@@ -114,7 +114,7 @@
 					</div>
 							
 					<!-- Personal website -->
-					<div class="tmv-flex-row" style="display:flex; gap:20px; margin-bottom:10px;">
+					<div class="tmv-flex-row">
 						<div class="tmv-flex-col">
 							<label for="tmv_speaker___INDEX___website">
 								<strong>Personal Website</strong>
