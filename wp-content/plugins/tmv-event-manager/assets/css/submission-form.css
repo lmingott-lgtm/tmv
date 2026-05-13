@@ -202,12 +202,12 @@
 	border-width: 0 2px 2px 0;
 	content: "";
 	height: 8px;
-	left: 4px;
+	left: 5px;
 	pointer-events: none;
 	position: absolute;
-	top: 1px;
+	top: 2px;
 	transform: rotate(45deg);
-	width: 4px;
+	width: 5px;
 }
 
 .tmv-speaker-block,
