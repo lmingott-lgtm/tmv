@@ -237,7 +237,6 @@
 	color: white;
 	display: inline-flex;
 	font-family: var(--tmv-font-family);
-	font-size: 13px;
 	font-weight: 500;
 	gap: var(--tmv-space-xs);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
