@@ -28,6 +28,7 @@ final class TMV_EM_Submission_Form {
 		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
 		$languages = self::get_terms_safe(TMV_EM_Event_Types::TAX_LANGUAGE);
 		$modalities = self::get_terms_safe(TMV_EM_Event_Types::TAX_MODALITY);
+		$research_areas = self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
 
 		$message = '';
 		if (isset($_GET['tmv_form_status'])) {
@@ -126,21 +127,12 @@ final class TMV_EM_Submission_Form {
 			}
 		}
 
-		$parent_topic_ids = [];
-		if (isset($_POST['tmv_parent_topics']) && is_array($_POST['tmv_parent_topics'])) {
-			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_parent_topics']));
-			$parent_topic_ids = self::validate_term_ids_for_taxonomy(
-				$parent_topic_ids,
-				TMV_EM_Event_Types::TAX_TOPIC
-			);
-		}
-
-		$topic_ids = [];
-		if (isset($_POST['tmv_topics']) && is_array($_POST['tmv_topics'])) {
-			$topic_ids = array_map('absint', wp_unslash($_POST['tmv_topics']));
-			$topic_ids = self::validate_term_ids_for_taxonomy(
-				$topic_ids,
-				TMV_EM_Event_Types::TAX_TOPIC
+		$research_area_ids = [];
+		if (isset($_POST['tmv_research_areas']) && is_array($_POST['tmv_research_areas'])) {
+			$research_area_ids = array_map('absint', wp_unslash($_POST['tmv_research_areas']));
+			$research_area_ids = self::validate_term_ids_for_taxonomy(
+				$research_area_ids,
+				TMV_EM_Event_Types::TAX_RESEARCH_AREA
 			);
 		}
 
@@ -207,16 +199,13 @@ final class TMV_EM_Submission_Form {
 		wp_set_post_terms($post_id, [$format_id], TMV_EM_Event_Types::TAX_FORMAT, false);
 		wp_set_post_terms($post_id, $institution_ids, TMV_EM_Event_Types::TAX_INSTITUTION, false);
 		wp_set_post_terms($post_id, [$modality_id], TMV_EM_Event_Types::TAX_MODALITY, false);
+		wp_set_post_terms($post_id, $research_area_ids, TMV_EM_Event_Types::TAX_RESEARCH_AREA, false);
 
 		if ($language_id > 0) {
 			wp_set_post_terms($post_id, [$language_id], TMV_EM_Event_Types::TAX_LANGUAGE, false);
 		}
 
 		$all_topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $topic_ids)));
-
-		if (!empty($all_topic_ids)) {
-			wp_set_post_terms($post_id, $all_topic_ids, TMV_EM_Event_Types::TAX_TOPIC, false);
-		}
 
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
