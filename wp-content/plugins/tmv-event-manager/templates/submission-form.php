@@ -205,7 +205,7 @@
 			</div>
 
 			<div id="tmv_known_venue_fields" class="tmv-hidden">
-				<div class="tmv-flex-row tmv-field">
+				<div class="tmv-flex-row tmv-field-large">
 					<div class="tmv-flex-col">
 						<label for="tmv_venue_building"><strong>Building</strong></label><br>
 						<select id="tmv_venue_building" class="tmv-input-full" name="tmv_venue_building"><option value="" selected disabled>Select building</option></select>
@@ -245,7 +245,7 @@
 					<input type="url" id="tmv_online_url" class="tmv-input-full" name="tmv_online_url" placeholder="https://example.org">
 				</div>
 			</div>
-
+			
 			<div class="tmv-field-large">
 				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
 				<textarea id="tmv_online_notes" class="tmv-input-full" name="tmv_online_notes" rows="6" maxlength="3000"></textarea>
