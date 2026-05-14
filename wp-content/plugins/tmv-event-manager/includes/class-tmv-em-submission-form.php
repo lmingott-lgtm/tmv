@@ -13,6 +13,7 @@ final class TMV_EM_Submission_Form {
 		add_action('init', [__CLASS__, 'handle_form_submission']);
 	}
 
+	/* Render Event Submission Form through shortcode */
 	public static function render_shortcode(): string {
 		self::enqueue_assets();
 
@@ -26,7 +27,6 @@ final class TMV_EM_Submission_Form {
 
 		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
 		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
-		$languages = self::get_terms_safe(TMV_EM_Event_Types::TAX_LANGUAGE);
 		$modalities = self::get_terms_safe(TMV_EM_Event_Types::TAX_MODALITY);
 		$research_areas = self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
 
@@ -57,6 +57,7 @@ final class TMV_EM_Submission_Form {
 		return ob_get_clean();
 	}
 
+	/* Collect and store data submitted through the form */
 	public static function handle_form_submission(): void {
 		if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 			return;
@@ -84,70 +85,119 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error');
 		}
 
-		$title = isset($_POST['tmv_title']) ? sanitize_text_field(wp_unslash($_POST['tmv_title'])) : '';
-		$description = isset($_POST['tmv_description']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_description'])) : '';
-		$datetime_start_input = isset($_POST['tmv_datetime_start']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_start'])) : '';
-		$datetime_end_input = isset($_POST['tmv_datetime_end']) ? sanitize_text_field(wp_unslash($_POST['tmv_datetime_end'])) : '';
+		/* Title, Abstract, Contact E-mail, Notes */
+		$title = isset($_POST['tmv_title'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_title']))
+			: '';
 
-		$format_id = isset($_POST['tmv_format']) ? absint(wp_unslash($_POST['tmv_format'])) : 0;
-		$format_id = self::validate_single_term_id_for_taxonomy(
-			$format_id,
+		$abstract = isset($_POST['tmv_abstract'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_abstract']))
+			: '';
+
+		$contact_email = isset($_POST['tmv_contact_email'])
+			? sanitize_email(wp_unslash($_POST['tmv_contact_email']))
+			: '';
+
+		$notes = isset($_POST['tmv_notes'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_notes']))
+			: '';
+
+		/* Dates and times */
+		$date_start = isset($_POST['tmv_date_start'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_start']))
+			: '';
+
+		$date_end = isset($_POST['tmv_date_end'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_end']))
+			: '';
+
+		$time_start = isset($_POST['tmv_time_start'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_start']))
+			: '';
+
+		$time_end = isset($_POST['tmv_time_end'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_end']))
+			: '';
+
+		$is_multi_day = !empty($_POST['tmv_is_multi_day']);
+		$has_time = !empty($_POST['tmv_has_time']);
+		
+		$datetime_start_input = self::build_datetime_local_input(
+			$date_start,
+			$has_time ? $time_start : '00:00'
+		);
+
+		$datetime_end_input = self::build_datetime_local_input(
+			$is_multi_day ? $date_end : $date_start,
+			$has_time ? $time_end : '23:59'
+		);
+
+		/* Format, Institutions, Modality, Research Areas*/
+		$format_ids = self::get_posted_term_ids(
+			'tmv_format',
 			TMV_EM_Event_Types::TAX_FORMAT
 		);
-
-		$institution_ids = [];
-		if (isset($_POST['tmv_institutions']) && is_array($_POST['tmv_institutions'])) {
-			$institution_ids = array_map('absint', wp_unslash($_POST['tmv_institutions']));
-			$institution_ids = self::validate_term_ids_for_taxonomy(
-				$institution_ids,
-				TMV_EM_Event_Types::TAX_INSTITUTION
-			);
-		}
-
-		$language_id = isset($_POST['tmv_language']) ? absint(wp_unslash($_POST['tmv_language'])) : 0;
-		$language_id = self::validate_single_term_id_for_taxonomy(
-			$language_id,
-			TMV_EM_Event_Types::TAX_LANGUAGE
+		
+		$institution_ids = self::get_posted_term_ids(
+			'tmv_institutions',
+			TMV_EM_Event_Types::TAX_INSTITUTION
 		);
 
-		$modality_id = isset($_POST['tmv_modality']) ? absint(wp_unslash($_POST['tmv_modality'])) : 0;
-		$modality_id = self::validate_single_term_id_for_taxonomy(
-			$modality_id,
+		$modality_id = self::get_posted_single_term_id(
+			'tmv_modality',
 			TMV_EM_Event_Types::TAX_MODALITY
 		);
+		
+		$research_area_ids = self::get_posted_term_ids(
+			'tmv_research_areas',
+			TMV_EM_Event_Types::TAX_RESEARCH_AREA
+		);
 
-		$modality_slug = '';
-		if ($modality_id > 0) {
-			$modality_term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
+		/* Venue fields */
+		$venue_name = isset($_POST['tmv_venue_name'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name']))
+			: '';
 
-			if ($modality_term instanceof WP_Term && !is_wp_error($modality_term)) {
-				$modality_slug = $modality_term->slug;
-			} else {
-				$modality_id = 0;
-			}
+		$venue_custom_name = isset($_POST['tmv_venue_custom_name'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name']))
+			: '';
+
+		$venue_building = isset($_POST['tmv_venue_building'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building']))
+			: '';
+
+		$venue_room = isset($_POST['tmv_venue_room'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room']))
+			: '';
+
+		$venue_address = isset($_POST['tmv_venue_address'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_address']))
+			: '';
+
+		$venue_notes = isset($_POST['tmv_venue_notes'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes']))
+			: '';
+
+		if ($venue_name === 'other') {
+			$venue_name = $venue_custom_name;
+			$venue_building = '';
+			$venue_room = '';
 		}
 
-		$research_area_ids = [];
-		if (isset($_POST['tmv_research_areas']) && is_array($_POST['tmv_research_areas'])) {
-			$research_area_ids = array_map('absint', wp_unslash($_POST['tmv_research_areas']));
-			$research_area_ids = self::validate_term_ids_for_taxonomy(
-				$research_area_ids,
-				TMV_EM_Event_Types::TAX_RESEARCH_AREA
-			);
-		}
+		/* Online fields */
+		$online_platform = isset($_POST['tmv_online_platform'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_online_platform']))
+			: '';
 
-		$contact_email = isset($_POST['tmv_contact_email']) ? sanitize_email(wp_unslash($_POST['tmv_contact_email'])) : '';
+		$online_url = isset($_POST['tmv_online_url'])
+			? esc_url_raw(wp_unslash($_POST['tmv_online_url']))
+			: '';
 
-		$venue_name = isset($_POST['tmv_venue_name']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name'])) : '';
-		$venue_building = isset($_POST['tmv_venue_building']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building'])) : '';
-		$venue_room = isset($_POST['tmv_venue_room']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room'])) : '';
-		$venue_address = isset($_POST['tmv_venue_address']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address'])) : '';
-		$venue_url = isset($_POST['tmv_venue_url']) ? esc_url_raw(wp_unslash($_POST['tmv_venue_url'])) : '';
+		$online_notes = isset($_POST['tmv_online_notes'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_online_notes']))
+			: '';
 
-		$online_platform = isset($_POST['tmv_online_platform']) ? sanitize_text_field(wp_unslash($_POST['tmv_online_platform'])) : '';
-		$online_url = isset($_POST['tmv_online_url']) ? esc_url_raw(wp_unslash($_POST['tmv_online_url'])) : '';
-		$online_notes = isset($_POST['tmv_online_notes']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_online_notes'])) : '';
-
+		/* Speakers and Organizers */
 		$speakers = isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])
 			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers']))
 			: [];
@@ -158,11 +208,36 @@ final class TMV_EM_Submission_Form {
 
 		if (
 			$title === '' ||
-			$format_id <= 0 ||
+			empty($format_ids) ||
 			empty($institution_ids) ||
 			$modality_id <= 0 ||
+			$date_start === '' ||
 			$datetime_start_input === '' ||
 			$datetime_end_input === ''
+		) {
+			self::redirect_with_status('error');
+		}
+
+		if ($is_multi_day && $date_end === '') {
+			self::redirect_with_status('error');
+		}
+
+		if ($has_time && ($time_start === '' || $time_end === '')) {
+			self::redirect_with_status('error');
+		}
+
+		if (
+			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
+			$venue_name === ''
+		) {
+			self::redirect_with_status('error');
+		}
+
+		if (
+			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
+			$venue_custom_name === '' &&
+			isset($_POST['tmv_venue_name']) &&
+			sanitize_text_field(wp_unslash($_POST['tmv_venue_name'])) === 'other'
 		) {
 			self::redirect_with_status('error');
 		}
@@ -178,13 +253,6 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error');
 		}
 
-		if (
-			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
-			$venue_name === ''
-		) {
-			self::redirect_with_status('error');
-		}
-
 		$post_id = wp_insert_post([
 			'post_type'   => TMV_EM_Event_Types::CPT,
 			'post_status' => 'pending',
@@ -196,27 +264,23 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error');
 		}
 
-		wp_set_post_terms($post_id, [$format_id], TMV_EM_Event_Types::TAX_FORMAT, false);
+		wp_set_post_terms($post_id, $format_ids, TMV_EM_Event_Types::TAX_FORMAT, false);
 		wp_set_post_terms($post_id, $institution_ids, TMV_EM_Event_Types::TAX_INSTITUTION, false);
 		wp_set_post_terms($post_id, [$modality_id], TMV_EM_Event_Types::TAX_MODALITY, false);
 		wp_set_post_terms($post_id, $research_area_ids, TMV_EM_Event_Types::TAX_RESEARCH_AREA, false);
 
-		if ($language_id > 0) {
-			wp_set_post_terms($post_id, [$language_id], TMV_EM_Event_Types::TAX_LANGUAGE, false);
-		}
-
-		$all_topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $topic_ids)));
-
+		update_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, $abstract);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, $notes);
+		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_DESCRIPTION, $description);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
-
+		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, $venue_room);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, $venue_address);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_URL, $venue_url);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, $venue_notes);
 
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, $online_platform);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, $online_url);
@@ -228,15 +292,47 @@ final class TMV_EM_Submission_Form {
 		self::redirect_with_status('success');
 	}
 
+	/* Retrieve all taxonomy terms */
 	private static function get_terms_safe(string $taxonomy): array {
 		$terms = get_terms([
 			'taxonomy'   => $taxonomy,
 			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
 		]);
-	
+
 		return is_wp_error($terms) ? [] : $terms;
 	}
 
+	/* Match submitted taxonomy terms with corresponding IDs (single select) */
+	private static function get_posted_single_term_id(string $field_name, string $taxonomy): int {
+		$term_ids = self::get_posted_term_ids($field_name, $taxonomy);
+	
+		if (empty($term_ids)) {
+			return 0;
+		}
+	
+		return (int) $term_ids[0];
+	}
+
+	/* Match submitted taxonomy terms with corresponding IDs (multi-select) */
+	private static function get_posted_term_ids(string $field_name, string $taxonomy): array {
+		if (!isset($_POST[$field_name]) || !is_array($_POST[$field_name])) {
+			return [];
+		}
+	
+		$values = array_map(
+			'sanitize_text_field',
+			wp_unslash($_POST[$field_name])
+		);
+	
+		return self::validate_term_values_for_taxonomy(
+			$values,
+			$taxonomy
+		);
+	}
+
+	/* Redirect after submit */
 	private static function redirect_with_status(string $status): void {
 		$redirect_url = wp_get_referer();
 
@@ -245,21 +341,23 @@ final class TMV_EM_Submission_Form {
 		}
 
 		$redirect_url = add_query_arg('tmv_form_status', $status, $redirect_url);
+
 		wp_safe_redirect($redirect_url);
 		exit;
 	}
 
+	/* Enqueue CSS and JS scripts for submission form */
 	public static function enqueue_assets(): void {
 		$css_file = TMV_EM_PATH . 'assets/css/submission-form.css';
-		$js_file  = TMV_EM_PATH . 'assets/js/submission-form.js';
-	
+		$js_file = TMV_EM_PATH . 'assets/js/submission-form.js';
+
 		wp_enqueue_style(
 			'submission-form',
 			TMV_EM_URL . 'assets/css/submission-form.css',
 			[],
 			file_exists($css_file) ? filemtime($css_file) : false
 		);
-	
+
 		wp_enqueue_script(
 			'submission-form',
 			TMV_EM_URL . 'assets/js/submission-form.js',
@@ -269,39 +367,53 @@ final class TMV_EM_Submission_Form {
 		);
 	}
 
-	private static function validate_term_ids_for_taxonomy(array $term_ids, string $taxonomy): array {
+	/* Build datetime from date and time fields */
+	private static function build_datetime_local_input(string $date, string $time): string {
+		$date = trim($date);
+		$time = trim($time);
+
+		if ($date === '') {
+			return '';
+		}
+
+		if ($time === '') {
+			$time = '00:00';
+		}
+
+		if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+			return '';
+		}
+
+		if (!preg_match('/^\d{2}:\d{2}$/', $time)) {
+			return '';
+		}
+
+		return $date . 'T' . $time;
+	}
+
+	/* Validate taxonomy terms */
+	private static function validate_term_values_for_taxonomy(array $values, string $taxonomy): array {
 		$valid_term_ids = [];
 
-		foreach ($term_ids as $term_id) {
-			$term_id = absint($term_id);
+		foreach ($values as $value) {
+			$value = is_string($value) ? trim($value) : '';
 
-			if (!$term_id) {
+			if ($value === '') {
 				continue;
 			}
 
-			$term = get_term($term_id, $taxonomy);
+			if (ctype_digit($value)) {
+				$term = get_term((int) $value, $taxonomy);
+			} else {
+				$term = get_term_by('slug', sanitize_title($value), $taxonomy);
+			}
 
 			if ($term instanceof WP_Term && !is_wp_error($term)) {
-				$valid_term_ids[] = $term_id;
+				$valid_term_ids[] = (int) $term->term_id;
 			}
 		}
 
 		return array_values(array_unique($valid_term_ids));
 	}
 
-	private static function validate_single_term_id_for_taxonomy(int $term_id, string $taxonomy): int {
-		$term_id = absint($term_id);
-
-		if (!$term_id) {
-			return 0;
-		}
-
-		$term = get_term($term_id, $taxonomy);
-
-		if ($term instanceof WP_Term && !is_wp_error($term)) {
-			return $term_id;
-		}
-
-		return 0;
-	}
 }
