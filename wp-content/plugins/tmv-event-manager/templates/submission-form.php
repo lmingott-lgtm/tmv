@@ -301,9 +301,17 @@
 		<!-- Research Areas -->
 		<fieldset class="tmv-input-full">
 			<legend class="tmv-legend-reset"><strong>Research Areas</strong></legend>
-			<label><input type="checkbox" name="tmv_research_areas[]" value="geometry">Geometry and Mathematical Physics</label><br>
-			<label><input type="checkbox" name="tmv_research_areas[]" value="analysis">Mathematical Analysis</label><br>
-			<label><input type="checkbox" name="tmv_research_areas[]" value="modelling">Mathematical Modelling and Applications</label> 
+			<?php foreach ($research_areas as $research_area) : ?>
+				<label class="tmv-label-block">
+					<input
+						type="checkbox"
+						name="tmv_research_areas[]"
+						value="<?php echo esc_attr($research_area->term_id); ?>"
+						data-slug="<?php echo esc_attr($research_area->slug); ?>"
+					>
+					<?php echo esc_html($research_area->name); ?>
+				</label>
+			<?php endforeach; ?>
 		</fieldset>
 
 		<!-- Contact email -->
