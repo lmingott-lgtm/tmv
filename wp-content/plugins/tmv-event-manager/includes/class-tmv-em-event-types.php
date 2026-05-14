@@ -311,7 +311,7 @@ final class TMV_EM_Event_Types {
 		];
 
 		self::ensure_named_slug_terms(self::TAX_FORMAT, $formats);
-		self::ensure_named_slug_terms(self::TAX_INSTITUTION, $institutions);ù
+		self::ensure_named_slug_terms(self::TAX_INSTITUTION, $institutions);
 		self::ensure_named_slug_terms(self::TAX_MODALITY, $modalities);
 		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
 	}
