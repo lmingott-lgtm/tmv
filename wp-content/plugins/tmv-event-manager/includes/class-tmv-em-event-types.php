@@ -9,28 +9,30 @@ final class TMV_EM_Event_Types {
 
 	const TAX_FORMAT = 'tmv_format';
 	const TAX_INSTITUTION = 'tmv_institution';
-	const TAX_LANGUAGE = 'tmv_language';
 	const TAX_MODALITY = 'tmv_modality';
 	const TAX_RESEARCH_AREA = 'tmv_research_area';
 
+	const META_ABSTRACT = 'tmv_abstract';
 	const META_CONTACT_EMAIL = 'tmv_contact_email';
+	const META_NOTES = 'tmv_notes';
+	
+	const META_SPEAKERS = 'tmv_speakers';
+	const META_ORGANIZERS = 'tmv_organizers';
+	
 	const META_DATETIME_START = 'tmv_datetime_start';
 	const META_DATETIME_END = 'tmv_datetime_end';
-	const META_DESCRIPTION = 'tmv_description';
-
-	const META_ONLINE_PLATFORM = 'tmv_online_platform';
-	const META_ONLINE_URL = 'tmv_online_url';
-	const META_ONLINE_NOTES = 'tmv_online_notes';
-
-	const META_ORGANIZERS = 'tmv_organizers';
-	const META_SPEAKERS = 'tmv_speakers';
 
 	const META_VENUE_NAME = 'tmv_venue_name';
 	const META_VENUE_BUILDING = 'tmv_venue_building';
 	const META_VENUE_ROOM = 'tmv_venue_room';
 	const META_VENUE_ADDRESS = 'tmv_venue_address';
-	const META_VENUE_URL = 'tmv_venue_url';
+	const META_VENUE_NOTES = 'tmv_venue_notes';
 
+	const META_ONLINE_PLATFORM = 'tmv_online_platform';
+	const META_ONLINE_URL = 'tmv_online_url';
+	const META_ONLINE_NOTES = 'tmv_online_notes';
+
+	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
 			'labels' => [
@@ -55,13 +57,13 @@ final class TMV_EM_Event_Types {
 			'rewrite' => [
 				'slug' => 'events',
 			],
-			'public'       => true,
+			'public'			 => true,
 			'publicly_queryable' => true,
-			'show_ui' => true,
-			'show_in_menu' => true,
-			'has_archive'  => true,
-			'supports'     => ['title'],
-			'menu_icon'    => 'dashicons-calendar-alt',
+			'show_ui'			 => true,
+			'show_in_menu'		 => true,
+			'has_archive'		 => true,
+			'supports'     		 => ['title'],
+			'menu_icon'    		 => 'dashicons-calendar-alt',
 		]);
 
 		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
@@ -105,29 +107,6 @@ final class TMV_EM_Event_Types {
 			'public'            	=> true,
 			'show_in_rest'      	=> true,
 			'show_admin_column' 	=> true,
-			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> false,
-			'meta_box_cb'       	=> false,
-		]);
-
-		register_taxonomy(self::TAX_LANGUAGE, [self::CPT], [
-			'labels' => [
-				'name'              => 'Languages',
-				'singular_name'     => 'Language',
-				'search_items'      => 'Search Languages',
-				'all_items'         => 'All Languages',
-				'edit_item'         => 'Edit Language',
-				'update_item'       => 'Update Language',
-				'add_new_item'      => 'Add New Language',
-				'new_item_name'     => 'New Language Name',
-				'menu_name'         => 'Languages',
-			],
-			'rewrite' => [
-				'slug' => 'language',
-			],
-			'public'            	=> true,
-			'show_in_rest'      	=> true,
-			'show_admin_column' 	=> false,
 			'show_in_quick_edit'	=> false,
 			'hierarchical'      	=> false,
 			'meta_box_cb'       	=> false,
@@ -180,11 +159,36 @@ final class TMV_EM_Event_Types {
 		]);
 	}
 
+	/* Meta fields registration */
 	public static function register_meta(): void {
+		self::register_protected_meta(
+			self::META_ABSTRACT,
+			'string',
+			'sanitize_textarea_field'
+		);
+		
 		self::register_protected_meta(
 			self::META_CONTACT_EMAIL,
 			'string',
 			'sanitize_email'
+		);
+
+		self::register_protected_meta(
+			self::META_NOTES,
+			'string',
+			'sanitize_textarea_field'
+		);
+
+		self::register_protected_meta(
+			self::META_SPEAKERS,
+			'array',
+			[__CLASS__, 'sanitize_people_group']
+		);
+
+		self::register_protected_meta(
+			self::META_ORGANIZERS,
+			'array',
+			[__CLASS__, 'sanitize_people_group']
 		);
 		
 		self::register_protected_meta(
@@ -197,42 +201,6 @@ final class TMV_EM_Event_Types {
 			self::META_DATETIME_END,
 			'string',
 			[__CLASS__, 'sanitize_datetime_utc']
-		);
-
-		self::register_protected_meta(
-			self::META_DESCRIPTION,
-			'string',
-			'sanitize_textarea_field'
-		);
-
-		self::register_protected_meta(
-			self::META_ORGANIZERS,
-			'array',
-			[__CLASS__, 'sanitize_people_group']
-		);
-
-		self::register_protected_meta(
-			self::META_SPEAKERS,
-			'array',
-			[__CLASS__, 'sanitize_people_group']
-		);
-		
-		self::register_protected_meta(
-			self::META_ONLINE_PLATFORM,
-			'string',
-			'sanitize_text_field'
-		);
-	
-		self::register_protected_meta(
-			self::META_ONLINE_URL,
-			'string',
-			'esc_url_raw'
-		);
-	
-		self::register_protected_meta(
-			self::META_ONLINE_NOTES,
-			'string',
-			'sanitize_textarea_field'
 		);
 
 		self::register_protected_meta(
@@ -260,12 +228,31 @@ final class TMV_EM_Event_Types {
 		);
 
 		self::register_protected_meta(
-			self::META_VENUE_URL,
+			self::META_VENUE_NOTES,
+			'string',
+			'sanitize_textarea_field'
+		);
+		
+		self::register_protected_meta(
+			self::META_ONLINE_PLATFORM,
+			'string',
+			'sanitize_text_field'
+		);
+	
+		self::register_protected_meta(
+			self::META_ONLINE_URL,
 			'string',
 			'esc_url_raw'
 		);
+	
+		self::register_protected_meta(
+			self::META_ONLINE_NOTES,
+			'string',
+			'sanitize_textarea_field'
+		);
 	}
 
+	/* Generalize meta field registratio */
 	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback): void {
 		register_post_meta(self::CPT, $meta_key, [
 			'type'              => $type,
@@ -276,6 +263,7 @@ final class TMV_EM_Event_Types {
 		]);
 	}
 
+	/* Give "Edit Post" capability to all authorized users */
 	public static function auth_edit_event_meta($allowed, $meta_key, $post_id, $user_id, $cap, $caps): bool {
 		$post_id = (int) $post_id;
 		$user_id = (int) $user_id;
@@ -287,135 +275,98 @@ final class TMV_EM_Event_Types {
 		return user_can($user_id, 'edit_post', $post_id);
 	}
 
+	/* Assign default terms to taxonomies */
 	public static function ensure_default_terms(): void {
-		$formats = ['Colloquium', 'Conference', 'Course', 'Lecture', 'Masterclass', 'Outreach Event', 'Public Lecture', 'School', 'Seminar', 'Symposium', 'Tutorial', 'Workshop'];
-		$institutions = [
-			[
-				'name' => 'SISSA',
-				'slug' => 'sissa',
-			],
-			[
-				'name' => 'ICTP',
-				'slug' => 'ictp',
-			],
-			[
-				'name' => 'University of Trieste',
-				'slug' => 'units',
-			],
+		$formats = [
+			['name' => 'Colloquium', 'slug' => 'colloquium'],
+			['name' => 'Conference', 'slug' => 'conference'],
+			['name' => 'Course', 'slug' => 'course'],
+			['name' => 'Lecture', 'slug' => 'lecture'],
+			['name' => 'Masterclass', 'slug' => 'masterclass'],
+			['name' => 'Outreach Event', 'slug' => 'outreach-event'],
+			['name' => 'Public Lecture', 'slug' => 'public-lecture'],
+			['name' => 'School', 'slug' => 'school'],
+			['name' => 'Seminar', 'slug' => 'seminar'],
+			['name' => 'Symposium', 'slug' => 'symposium'],
+			['name' => 'Tutorial', 'slug' => 'tutorial'],
+			['name' => 'Workshop', 'slug' => 'workshop'],
 		];
-		$languages = ['English', 'Italian'];
-		$modalities = ['In person', 'Hybrid', 'Online'];		
+		
+		$institutions = [
+			['name' => 'SISSA',	'slug' => 'sissa'],
+			['name' => 'ICTP', 'slug' => 'ictp'],
+			['name' => 'University of Trieste', 'slug' => 'units'],
+		];
+		
+		$modalities = [
+			['name' => 'In person',	'slug' => 'in-person'],
+			['name' => 'Hybrid', 'slug' => 'hybrid'],
+			['name' => 'Online', 'slug' => 'online'],
+		];
+		
 		$research_areas = [
-			[
-				'name' => 'Geometry and Mathematical Physics',
-				'slug' => 'geometry',
-			],
-			[
-				'name' => 'Mathematical Analysis',
-				'slug' => 'analysis',
-			],
-			[
-				'name' => 'Modelling and Applications',
-				'slug' => 'modelling',
-			],
+			['name' => 'Geometry and Mathematical Physics',	'slug' => 'geometry'],
+			['name' => 'Mathematical Analysis',	'slug' => 'analysis'],
+			['name' => 'Modelling and Applications', 'slug' => 'modelling'],
 		];
 
-		foreach ($formats as $format) {
-			if (!term_exists($term, self::TAX_FORMAT)) {
-				wp_insert_term($term, self::TAX_FORMAT);
+		self::ensure_named_slug_terms(self::TAX_FORMAT, $formats);
+		self::ensure_named_slug_terms(self::TAX_INSTITUTION, $institutions);ù
+		self::ensure_named_slug_terms(self::TAX_MODALITY, $modalities);
+		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
+	}
+
+	/* Assign names and slugs to taxonomy terms */
+	private static function ensure_named_slug_terms(string $taxonomy, array $terms): void {
+		foreach ($terms as $term) {
+			$name = isset($term['name']) ? (string) $term['name'] : '';
+			$slug = isset($term['slug']) ? (string) $term['slug'] : '';
+
+			if ($name === '' || $slug === '') {
+				continue;
 			}
-		}
-		
-		foreach ($institutions as $institution) {
-			$term_by_slug = get_term_by(
-				'slug',
-				$institution['slug'],
-				self::TAX_INSTITUTION
-			);
-		
-			if ($term_by_slug) {
+
+			$term_by_slug = get_term_by('slug', $slug, $taxonomy);
+
+			if ($term_by_slug instanceof WP_Term) {
 				wp_update_term(
 					(int) $term_by_slug->term_id,
-					self::TAX_INSTITUTION,
+					$taxonomy,
 					[
-						'name' => $institution['name'],
-						'slug' => $institution['slug'],
+						'name' => $name,
+						'slug' => $slug,
 					]
 				);
-		
+
 				continue;
 			}
-		
-			$term_by_name = get_term_by(
-				'name',
-				$institution['name'],
-				self::TAX_INSTITUTION
-			);
-		
-			if ($term_by_name) {
+
+			$term_by_name = get_term_by('name', $name, $taxonomy);
+
+			if ($term_by_name instanceof WP_Term) {
 				wp_update_term(
 					(int) $term_by_name->term_id,
-					self::TAX_INSTITUTION,
+					$taxonomy,
 					[
-						'name' => $institution['name'],
-						'slug' => $institution['slug'],
+						'name' => $name,
+						'slug' => $slug,
 					]
 				);
-		
+
 				continue;
 			}
-		
+
 			wp_insert_term(
-				$institution['name'],
-				self::TAX_INSTITUTION,
+				$name,
+				$taxonomy,
 				[
-					'slug' => $institution['slug'],
+					'slug' => $slug,
 				]
 			);
 		}
-
-		foreach ($languages as $language) {
-			if (!term_exists($term, self::TAX_LANGUAGE)) {
-				wp_insert_term($term, self::TAX_LANGUAGE);
-			}
-		}
-		
-		foreach ($modalities as $modality) {
-			if (!term_exists($term, self::TAX_MODALITY)) {
-				wp_insert_term($term, self::TAX_MODALITY);
-			}
-		}
-
-		foreach ($research_areas as $research_area) {
-			if (!term_exists($term, self::TAX_RESEARCH_AREA)) {
-				wp_insert_term($term, self::TAX_RESEARCH_AREA);
-			}
-		}
 	}
 
-	private static function ensure_term(string $taxonomy, string $name, int $parent = 0): int {
-		$existing = get_terms([
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
-			'name'       => $name,
-			'parent'     => $parent,
-		]);
-
-		if (!is_wp_error($existing) && !empty($existing)) {
-			return (int) $existing[0]->term_id;
-		}
-
-		$inserted = wp_insert_term($name, $taxonomy, [
-			'parent' => $parent,
-		]);
-
-		if (is_wp_error($inserted)) {
-			return 0;
-		}
-
-		return (int) $inserted['term_id'];
-	}
-
+	/* Get building and room data for each venue */
 	public static function get_venue_data(): array {
 		return [
 			'sissa' => [
@@ -476,6 +427,7 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
+	/* Convert local daet and time to UTC */
 	public static function convert_datetime_local_to_utc_mysql(string $input): string {
 		$input = trim($input);
 
@@ -496,6 +448,7 @@ final class TMV_EM_Event_Types {
 		}
 	}
 
+	/* Sanitize UTC date and time */
 	public static function sanitize_datetime_utc($value): string {
 		$value = is_string($value) ? trim($value) : '';
 
@@ -505,7 +458,7 @@ final class TMV_EM_Event_Types {
 
 		try {
 			$utc_tz = new DateTimeZone('UTC');
-			$dt     = new DateTime($value, $utc_tz);
+			$dt = new DateTime($value, $utc_tz);
 			$dt->setTimezone($utc_tz);
 
 			return $dt->format('Y-m-d H:i:s');
@@ -514,6 +467,7 @@ final class TMV_EM_Event_Types {
 		}
 	}
 
+	/* Convert UTC date and time to local (display only) */
 	public static function convert_utc_mysql_to_trieste_display(string $input, string $format = 'Y-m-d H:i'): string {
 		$input = trim($input);
 
@@ -522,7 +476,7 @@ final class TMV_EM_Event_Types {
 		}
 
 		try {
-			$utc_tz     = new DateTimeZone('UTC');
+			$utc_tz = new DateTimeZone('UTC');
 			$trieste_tz = new DateTimeZone('Europe/Rome');
 
 			$dt = new DateTime($input, $utc_tz);
@@ -534,6 +488,7 @@ final class TMV_EM_Event_Types {
 		}
 	}
 
+	/* Convert UTC date and time to local */
 	public static function convert_utc_mysql_to_trieste_datetime_local(string $input): string {
 		$input = trim($input);
 
@@ -542,7 +497,7 @@ final class TMV_EM_Event_Types {
 		}
 
 		try {
-			$utc_tz     = new DateTimeZone('UTC');
+			$utc_tz = new DateTimeZone('UTC');
 			$trieste_tz = new DateTimeZone('Europe/Rome');
 
 			$dt = new DateTime($input, $utc_tz);
@@ -554,40 +509,44 @@ final class TMV_EM_Event_Types {
 		}
 	}
 
-	public static function sanitize_people_group(mixed $people) : array {
-    	if (!is_array($people)) {
-        	return [];
-    	}
+	/* Sanitize speakers and organizers data */
+	public static function sanitize_people_group(mixed $people): array {
+		if (!is_array($people)) {
+			return [];
+		}
 
-    	$sanitized = [];
+		$sanitized = [];
 
-    	foreach ($people as $person) {
-        	if (!is_array($person)) {
-            	continue;
-        	}
+		foreach ($people as $person) {
+			if (!is_array($person)) {
+				continue;
+			}
 
-        	$first_name = isset($person['first_name']) ? sanitize_text_field($person['first_name']) : '';
+			$first_name = isset($person['first_name']) ? sanitize_text_field($person['first_name']) : '';
 			$last_name = isset($person['last_name']) ? sanitize_text_field($person['last_name']) : '';
 			$affiliation = isset($person['affiliation']) ? sanitize_text_field($person['affiliation']) : '';
 			$email = isset($person['email']) ? sanitize_email($person['email']) : '';
+			$website = isset($person['website']) ? esc_url_raw($person['website']) : '';
 
-        	if (
-            	$first_name === '' &&
-            	$last_name === '' &&
-            	$affiliation === '' &&
-            	$email === ''
-        	) {
-            	continue;
-        	}
+			if (
+				$first_name === '' &&
+				$last_name === '' &&
+				$affiliation === '' &&
+				$email === '' &&
+				$website === ''
+			) {
+				continue;
+			}
 
-        	$sanitized[] = [
-            	'first_name' => $first_name,
-            	'last_name' => $last_name,
-            	'affiliation' => $affiliation,
-            	'email' => $email,
-        	];
-    	}
+			$sanitized[] = [
+				'first_name' => $first_name,
+				'last_name' => $last_name,
+				'affiliation' => $affiliation,
+				'email' => $email,
+				'website' => $website,
+			];
+		}
 
-    	return $sanitized;
+		return $sanitized;
 	}
 }
