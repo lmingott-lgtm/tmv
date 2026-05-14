@@ -57,14 +57,14 @@
 						<input id="tmv_speaker___INDEX___affiliation" class="tmv-input-full" type="text" name="tmv_speakers[__INDEX__][affiliation]">
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___email"><strong>E-mail Address</strong></label>
+						<label for="tmv_speaker___INDEX___email"><strong>E-mail address</strong></label>
 						<input id="tmv_speaker___INDEX___email" class="tmv-input-full" type="email" name="tmv_speakers[__INDEX__][email]" placeholder="name@example.com">
 					</div>
 				</div>
 
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___website"><strong>Personal Website</strong></label>
+						<label for="tmv_speaker___INDEX___website"><strong>Personal website</strong></label>
 						<input id="tmv_speaker___INDEX___website" class="tmv-input-full" type="url" name="tmv_speakers[__INDEX__][website]" placeholder="https://example.com">
 					</div>
 				</div>
@@ -284,14 +284,14 @@
 						<input id="tmv_organizer___INDEX___affiliation" class="tmv-input-full" type="text" name="tmv_organizers[__INDEX__][affiliation]">
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___email"><strong>E-mail Address</strong></label>
+						<label for="tmv_organizer___INDEX___email"><strong>E-mail address</strong></label>
 						<input id="tmv_organizer___INDEX___email" class="tmv-input-full" type="email" name="tmv_organizers[__INDEX__][email]" placeholder="name@example.com">
 					</div>
 				</div>
 
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___website"><strong>Personal Website</strong></label>
+						<label for="tmv_organizer___INDEX___website"><strong>Personal website</strong></label>
 						<input id="tmv_organizer___INDEX___website" class="tmv-input-full" type="url" name="tmv_organizers[__INDEX__][website]" placeholder="https://example.com">
 					</div>
 				</div>
