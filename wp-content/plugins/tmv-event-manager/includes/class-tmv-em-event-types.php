@@ -320,7 +320,7 @@ final class TMV_EM_Event_Types {
 			],
 		];
 
-		foreach ($formats as $term) {
+		foreach ($formats as $format) {
 			if (!term_exists($term, self::TAX_FORMAT)) {
 				wp_insert_term($term, self::TAX_FORMAT);
 			}
@@ -374,27 +374,21 @@ final class TMV_EM_Event_Types {
 			);
 		}
 
-		foreach ($languages as $term) {
+		foreach ($languages as $language) {
 			if (!term_exists($term, self::TAX_LANGUAGE)) {
 				wp_insert_term($term, self::TAX_LANGUAGE);
 			}
 		}
 		
-		foreach ($modalities as $term) {
+		foreach ($modalities as $modality) {
 			if (!term_exists($term, self::TAX_MODALITY)) {
 				wp_insert_term($term, self::TAX_MODALITY);
 			}
 		}
 
-		foreach ($topics as $parent_name => $children) {
-			$parent_id = self::ensure_term(self::TAX_TOPIC, $parent_name);
-
-			if (!$parent_id) {
-				continue;
-			}
-
-			foreach ($children as $child_name) {
-				self::ensure_term(self::TAX_TOPIC, $child_name, $parent_id);
+		foreach ($research_areas as $research_area) {
+			if (!term_exists($term, self::TAX_RESEARCH_AREA)) {
+				wp_insert_term($term, self::TAX_RESEARCH_AREA);
 			}
 		}
 	}
