@@ -298,28 +298,12 @@
 			</div>
 		</template>
 
-		<!-- Research Areas / Topics -->
-		<fieldset id="tmv_topics_fieldset" class="tmv-field-large tmv-input-full">
+		<!-- Research Areas -->
+		<fieldset class="tmv-input-full">
 			<legend class="tmv-legend-reset"><strong>Research Areas</strong></legend>
-			<?php if (!empty($topics_data['has_topics'])) : ?>
-				<?php foreach ($topics_data['parent_topics'] as $parent_topic) : ?>
-					<?php $child_topics = $topics_data['child_topics_by_parent'][$parent_topic->term_id] ?? []; ?>
-					<div class="tmv-topic-row">
-						<div class="tmv-topic-parent">
-							<label class="tmv-label-block">
-								<input type="checkbox" class="tmv-parent-topic-checkbox" name="tmv_parent_topics[]" value="<?php echo esc_attr($parent_topic->term_id); ?>" data-child-target="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>">
-								<?php echo esc_html($parent_topic->name); ?>
-							</label>
-						</div>
-						<div id="tmv-child-topics-<?php echo esc_attr($parent_topic->term_id); ?>" class="tmv-child-topics">
-							<?php foreach ($child_topics as $child_topic) : ?>
-								<input type="checkbox" id="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>" name="tmv_topics[]" value="<?php echo esc_attr($child_topic->term_id); ?>" class="tmv-child-topic-input">
-								<label for="tmv_child_topic_<?php echo esc_attr($child_topic->term_id); ?>" class="tmv-child-topic-button"><?php echo esc_html($child_topic->name); ?></label>
-							<?php endforeach; ?>
-						</div>
-					</div>
-				<?php endforeach; ?>
-			<?php endif; ?>
+			<label><input type="checkbox" name="tmv_research_areas[]" value="geometry">Geometry and Mathematical Physics</label><br>
+			<label><input type="checkbox" name="tmv_research_areas[]" value="analysis">Mathematical Analysis</label><br>
+			<label><input type="checkbox" name="tmv_research_areas[]" value="modelling">Mathematical Modelling and Applications</label> 
 		</fieldset>
 
 		<!-- Contact email -->
