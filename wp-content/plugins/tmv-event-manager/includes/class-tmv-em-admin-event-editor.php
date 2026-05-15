@@ -140,7 +140,7 @@ final class TMV_EM_Admin_Event_Editor {
 			TMV_EM_Event_Types::TAX_RESEARCH_AREA => [
 				'label'    => 'Research Areas',
 				'multiple' => true,
-				'input'    => 'radio',
+				'input'    => 'checkbox',
 				'name'     => 'tmv_tax_research_areas[]',
 				'field'    => 'tmv_tax_research_areas',
 			],
