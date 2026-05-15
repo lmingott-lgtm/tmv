@@ -21,8 +21,8 @@
 
 		<!-- Abstract -->
 		<p class="tmv-field">
-			<label for="tmv_description"><strong>Abstract</strong></label><br>
-			<textarea id="tmv_description" name="tmv_description" rows="8" maxlength="5000" class="tmv-input-full"></textarea>
+			<label for="tmv_abstract"><strong>Abstract</strong></label><br>
+			<textarea id="tmv_abstract" name="tmv_abstract" rows="8" maxlength="5000" class="tmv-input-full"></textarea>
 		</p>
 
 		<!-- Speakers -->
