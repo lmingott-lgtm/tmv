@@ -111,7 +111,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 	
 		<p class="tmv-admin-field">
 			<label for="tmv_venue_notes_admin">Notes</label>
-			<textarea id="tmv_venue_notes_admin" name="tmv_venue_notes_admin" value="<?php echo esc_attr($details['venue_notes']); ?>" class="tmv-admin-input"></textarea>
+			<textarea id="tmv_venue_notes_admin" name="tmv_venue_notes_admin" value="<?php echo esc_textarea($details['venue_notes']); ?>" class="tmv-admin-input"></textarea>
 		</p>
 	</div>
 
