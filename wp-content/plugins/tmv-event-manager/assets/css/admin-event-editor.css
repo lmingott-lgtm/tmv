@@ -54,6 +54,13 @@
 	margin-bottom: 12px;
 }
 
+.tmv-admin-person-header {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
 .tmv-admin-person-title {
 	margin: 0 0 0.75rem;
 }
