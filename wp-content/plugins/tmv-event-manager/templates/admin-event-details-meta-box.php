@@ -196,81 +196,81 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	</div>
 
   	<!-- Speakers -->
-	<div class="tmv-admin-section-divider">
-		<hr>
-		<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
-	</div>
-	<?php
-	$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
-		$details['speakers'] ?? [],
-		5
-	);
-	?>
+	<section class="tmv-admin-meta-section">
+		<h3 class="tmv-admin-section-heading">Speakers</h3>
 	
-	<div id="tmv-admin-speakers-container">
-		<?php foreach ($speaker_rows as $index => $person) : ?>
+		<?php
+		$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
+			$details['speakers'] ?? [],
+			5
+		);
+		?>
+	
+		<div id="tmv-admin-speakers-container">
+			<?php foreach ($speaker_rows as $index => $person) : ?>
+				<?php
+				$type = 'speaker';
+				require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+				?>
+			<?php endforeach; ?>
+		</div>
+	
+		<p>
+			<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
+		</p>
+	
+		<template id="tmv-admin-speaker-template">
 			<?php
 			$type = 'speaker';
+			$index = '__INDEX__';
+			$person = [
+				'first_name'  => '',
+				'last_name'   => '',
+				'affiliation' => '',
+				'email'       => '',
+			];
 			require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
 			?>
-		<?php endforeach; ?>
-	</div>
-	
-	<p>
-		<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
-	</p>
-
-	<template id="tmv-admin-speaker-template">
-		<?php
-		$type = 'speaker';
-		$index = '__INDEX__';
-		$person = [
-			'first_name'  => '',
-			'last_name'   => '',
-			'affiliation' => '',
-			'email'       => '',
-		];
-		require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
-		?>
-	</template>
+		</template>
+	</section>
 
  	 <!-- Organizers -->
-	<div class="tmv-admin-section-divider">
-		<hr>
-		<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
-	</div>
-	<?php
-	$organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
-		$details['organizers'] ?? [],
-		5
-	);
-	?>
-		
-	<div id="tmv-admin-organizers-container">
-		<?php foreach ($organizer_rows as $index => $person) : ?>
+	<section class="tmv-admin-meta-section">
+		<h3 class="tmv-admin-section-heading">Organizers</h3>
+	
+		<?php
+		$organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
+			$details['organizers'] ?? [],
+			5
+		);
+		?>
+	
+		<div id="tmv-admin-organizers-container">
+			<?php foreach ($organizer_rows as $index => $person) : ?>
+				<?php
+				$type = 'organizer';
+				require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+				?>
+			<?php endforeach; ?>
+		</div>
+	
+		<p>
+			<button type="button" class="button" id="tmv-admin-add-organizer">+</button>
+		</p>
+	
+		<template id="tmv-admin-organizer-template">
 			<?php
 			$type = 'organizer';
+			$index = '__INDEX__';
+			$person = [
+				'first_name'  => '',
+				'last_name'   => '',
+				'affiliation' => '',
+				'email'       => '',
+			];
 			require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
 			?>
-		<?php endforeach; ?>
-	</div>
-		
-	<p>
-		<button type="button" class="button" id="tmv-admin-add-organizer">+</button>
-	</p>
-
-	<template id="tmv-admin-organizer-template">
-		<?php
-		$type = 'organizer';
-		$index = '__INDEX__';
-		$person = [
-			'first_name'  => '',
-			'last_name'   => '',
-			'affiliation' => '',
-			'email'       => '',
-		];
-		require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
-		?>
-	</template>
+		</template>
+	</section>
 
 </div>
