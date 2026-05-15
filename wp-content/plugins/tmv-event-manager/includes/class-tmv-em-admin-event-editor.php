@@ -244,15 +244,6 @@ final class TMV_EM_Admin_Event_Editor {
 			}
 		}
 	
-		if ($rows === []) {
-			$rows[] = [
-				'first_name'  => '',
-				'last_name'   => '',
-				'affiliation' => '',
-				'email'       => '',
-			];
-		}
-	
 		return $rows;
 	}
 
