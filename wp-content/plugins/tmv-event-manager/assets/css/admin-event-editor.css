@@ -1,3 +1,9 @@
+.tmv-admin-date-time-options {
+	border: 0;
+	margin: 0 0 1rem;
+	padding: 0;
+}
+
 .tmv-admin-details-box .tmv-admin-field {
 	margin-bottom: 1rem;
 }
@@ -8,8 +14,18 @@
 	margin-bottom: 0.35rem;
 }
 
+.tmv-admin-flex-row {
+	display: flex;
+	gap: 1rem;
+}
+
+.tmv-admin-flex-col {
+	flex: 1;
+	min-width: 0;
+}
+
 .tmv-admin-hidden {
-	display: none;
+	display: none !important;
 }
 
 .tmv-admin-input {
@@ -44,4 +60,11 @@
 
 .tmv-admin-section-heading {
 	margin: 0 0 0.75rem;
+}
+
+@media (max-width: 782px) {
+	.tmv-admin-flex-row {
+		flex-direction: column;
+		gap: 0;
+	}
 }
