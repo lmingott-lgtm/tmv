@@ -399,24 +399,24 @@ final class TMV_EM_Admin_Event_Editor {
 	// Save repeatable Speaker and Organizer groups
 	private static function save_people_groups(int $post_id): void {
 		$speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
-			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers_admin']))
+			? wp_unslash($_POST['tmv_speakers_admin'])
 			: [];
-
+		
 		$organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
-			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers_admin']))
+			? wp_unslash($_POST['tmv_organizers_admin'])
 			: [];
-
-		if (empty($speakers)) {
-			delete_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS);
-		} else {
-			update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, $speakers);
-		}
-
-		if (empty($organizers)) {
-			delete_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS);
-		} else {
-			update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
-		}
+		
+		update_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_SPEAKERS,
+			TMV_EM_Event_Types::sanitize_people_group($speakers)
+		);
+		
+		update_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_ORGANIZERS,
+			TMV_EM_Event_Types::sanitize_people_group($organizers)
+		);
 	}
 
 	// If a non-publisher edits a published event in the admin editor, send the event back to pending review
