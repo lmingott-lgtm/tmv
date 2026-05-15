@@ -368,7 +368,7 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Build datetime from date and time fields */
-	private static function build_datetime_local_input(string $date, string $time): string {
+	public static function build_datetime_local_input(string $date, string $time): string {
 		$date = trim($date);
 		$time = trim($time);
 
