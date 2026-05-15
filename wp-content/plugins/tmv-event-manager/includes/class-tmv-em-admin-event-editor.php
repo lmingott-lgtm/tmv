@@ -101,8 +101,6 @@ final class TMV_EM_Admin_Event_Editor {
 			];
 		}
 
-		$topics_data = TMV_EM_Event_Types::get_topics_template_data($post->ID);
-
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
 	}
 
