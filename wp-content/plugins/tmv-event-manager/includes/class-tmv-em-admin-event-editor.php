@@ -406,15 +406,23 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Save repeatable Speaker and Organizer groups
 	private static function save_people_groups(int $post_id): void {
-		$speakers = TMV_EM_Event_Types::sanitize_people_group($speakers);
-		$organizers = TMV_EM_Event_Types::sanitize_people_group($organizers);
-		
+		$raw_speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
+			? wp_unslash($_POST['tmv_speakers_admin'])
+			: [];
+	
+		$raw_organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
+			? wp_unslash($_POST['tmv_organizers_admin'])
+			: [];
+	
+		$speakers = TMV_EM_Event_Types::sanitize_people_group($raw_speakers);
+		$organizers = TMV_EM_Event_Types::sanitize_people_group($raw_organizers);
+	
 		update_post_meta(
 			$post_id,
 			TMV_EM_Event_Types::META_SPEAKERS,
 			is_array($speakers) ? $speakers : []
 		);
-		
+	
 		update_post_meta(
 			$post_id,
 			TMV_EM_Event_Types::META_ORGANIZERS,
