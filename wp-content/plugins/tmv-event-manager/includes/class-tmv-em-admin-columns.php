@@ -37,7 +37,6 @@ final class TMV_EM_Admin_Columns {
 			'cb'                       	=> $columns['cb'] ?? '',
 			'title'                    	=> $columns['title'] ?? 'Title',
 			'author'                   	=> $columns['author'] ?? 'Author',
-			'tmv_quick_edit_data'		=> '',
 			'tmv_submission_timestamp' 	=> 'Submitted on',
 			'tmv_datetime'       		=> 'Date and Time',
 			'tmv_institutions'         	=> 'Institutions',
@@ -50,24 +49,6 @@ final class TMV_EM_Admin_Columns {
 		if ($column === 'tmv_submission_timestamp') {
 			$submitted = get_post($post_id);
 			echo $submitted ? esc_html(get_the_date('Y-m-d H:i', $submitted)) : '—';
-			return;
-		}
-
-		// Quick Edit
-		if ($column === 'tmv_quick_edit_data') {
-			$format_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT, ['fields' => 'ids']);
-			$institution_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION, ['fields' => 'ids']);
-			$modality_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_MODALITY, ['fields' => 'ids']);
-			$research_area_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA, ['fields' => 'ids']);
-		
-			$data = [
-				'format'       		=> is_wp_error($format_ids) ? [] : array_map('intval', $format_ids),
-				'institutions' 		=> is_wp_error($institution_ids) ? [] : array_map('intval', $institution_ids),
-				'modality'     		=> is_wp_error($modality_ids) ? [] : array_map('intval', $modality_ids),
-				'research areas'	=> is_wp_error($research_area_ids) ? [] : array_map('intval', $research_area_ids),
-			];
-		
-			echo '<div class="tmv-quick-edit-data" data-tmv-quick-edit="' . esc_attr(wp_json_encode($data)) . '" style="display:none;"></div>';
 			return;
 		}
 
