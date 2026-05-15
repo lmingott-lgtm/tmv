@@ -14,6 +14,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			<button type="button" class="button tmv-admin-remove-<?php echo esc_attr($type); ?>">-</button>
 		</div>
 
+		<!-- First name -->
 		<p class="tmv-admin-field">
 			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_first_name">First name</label>
 			<input
@@ -25,6 +26,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			>
 		</p>
 
+		<!-- Last name -->
 		<p class="tmv-admin-field">
 			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_last_name">Last name</label>
 			<input
@@ -36,6 +38,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			>
 		</p>
 
+		<!-- Affiliation -->
 		<p class="tmv-admin-field">
 			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_affiliation">Affiliation</label>
 			<input
@@ -47,13 +50,26 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			>
 		</p>
 
+		<!-- E-mail address -->
 		<p class="tmv-admin-field">
-			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_email">Email</label>
+			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_email">E-mail address</label>
 			<input
 				type="email"
 				id="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_email"
 				name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][email]"
 				value="<?php echo esc_attr($person['email'] ?? ''); ?>"
+				class="tmv-admin-input"
+			>
+		</p>
+
+		<!-- Personal website -->
+		<p class="tmv-admin-field">
+			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_website">Personal website</label>
+			<input
+				type="url"
+				id="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_website"
+				name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][website]"
+				value="<?php echo esc_attr($person['website'] ?? ''); ?>"
 				class="tmv-admin-input"
 			>
 		</p>
