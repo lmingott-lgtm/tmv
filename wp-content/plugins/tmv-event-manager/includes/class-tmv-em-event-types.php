@@ -64,8 +64,6 @@ final class TMV_EM_Event_Types {
 			'has_archive'		 => true,
 			'supports'     		 => ['title'],
 			'menu_icon'    		 => 'dashicons-calendar-alt',
-			'capability_type' => ['tmv_event', 'tmv_events'],
-			'map_meta_cap'    => true,
 		]);
 
 		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
