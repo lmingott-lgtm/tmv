@@ -122,6 +122,10 @@ final class TMV_EM_Submission_Form {
 		$is_multi_day = !empty($_POST['tmv_is_multi_day']);
 		$has_time = !empty($_POST['tmv_has_time']);
 
+		if ($is_multi_day && $date_end === '') {
+			self::redirect_with_status('error');
+		}
+
 		if ($is_multi_day && $date_end <= $date_start) {
 			self::redirect_with_status('error');
 		}
