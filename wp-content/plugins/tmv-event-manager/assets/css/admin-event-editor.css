@@ -11,26 +11,6 @@
 	margin-bottom: 0.35rem;
 }
 
-.tmv-admin-topic-row {
-	margin-bottom: 0.75rem;
-}
-
-.tmv-admin-topic-parent-label {
-	margin-bottom: 0.4rem;
-}
-
-.tmv-admin-child-topics {
-	margin-left: 1.25rem;
-}
-
-.tmv-admin-topic-child-label {
-	margin-bottom: 0.25rem;
-}
-
-.tmv-admin-child-topics.is-disabled {
-	opacity: 0.6;
-}
-
 .tmv-admin-details-box .tmv-admin-field {
 	margin-bottom: 1rem;
 }
