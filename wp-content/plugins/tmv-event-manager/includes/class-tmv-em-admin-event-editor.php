@@ -147,17 +147,29 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Prepare all event meta values needed by the Event Details template
 	private static function get_event_details_template_data(int $post_id): array {
-			$start_local = $datetime_start !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start) : '';
-			$end_local = $datetime_end !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end) : '';
+		$datetime_start = (string) get_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_DATETIME_START,
+			true
+		);
+		
+		$datetime_end = (string) get_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_DATETIME_END,
+			true
+		);
+		
+		$start_local = $datetime_start !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start) : '';
+		$end_local = $datetime_end !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end) : '';
 			
-			$start_date = $start_local !== '' ? substr($start_local, 0, 10) : '';
-			$start_time = $start_local !== '' ? substr($start_local, 11, 5) : '';
+		$start_date = $start_local !== '' ? substr($start_local, 0, 10) : '';
+		$start_time = $start_local !== '' ? substr($start_local, 11, 5) : '';
 			
-			$end_date = $end_local !== '' ? substr($end_local, 0, 10) : '';
-			$end_time = $end_local !== '' ? substr($end_local, 11, 5) : '';
+		$end_date = $end_local !== '' ? substr($end_local, 0, 10) : '';
+		$end_time = $end_local !== '' ? substr($end_local, 11, 5) : '';
 			
-			$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
-			$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
+		$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
+		$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
 
 		return [
 			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
