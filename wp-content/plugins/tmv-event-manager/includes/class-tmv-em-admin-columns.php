@@ -53,23 +53,25 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
+		// Quick Edit
 		if ($column === 'tmv_quick_edit_data') {
 			$format_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT, ['fields' => 'ids']);
 			$institution_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION, ['fields' => 'ids']);
-			$language_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_LANGUAGE, ['fields' => 'ids']);
 			$modality_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_MODALITY, ['fields' => 'ids']);
+			$research_area_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA, ['fields' => 'ids']);
 		
 			$data = [
-				'format'       => is_wp_error($format_ids) ? [] : array_map('intval', $format_ids),
-				'institutions' => is_wp_error($institution_ids) ? [] : array_map('intval', $institution_ids),
-				'language'     => is_wp_error($language_ids) ? [] : array_map('intval', $language_ids),
-				'modality'     => is_wp_error($modality_ids) ? [] : array_map('intval', $modality_ids),
+				'format'       		=> is_wp_error($format_ids) ? [] : array_map('intval', $format_ids),
+				'institutions' 		=> is_wp_error($institution_ids) ? [] : array_map('intval', $institution_ids),
+				'modality'     		=> is_wp_error($modality_ids) ? [] : array_map('intval', $modality_ids),
+				'research areas'	=> is_wp_error($research_area_ids) ? [] : array_map('intval', $research_area_ids),
 			];
 		
 			echo '<div class="tmv-quick-edit-data" data-tmv-quick-edit="' . esc_attr(wp_json_encode($data)) . '" style="display:none;"></div>';
 			return;
 		}
 
+		// Date and Time
 		if ($column === 'tmv_datetime') {
 			$value_start = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
 			$value_end 	 = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
@@ -99,6 +101,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
+		// Institutions
 		if ($column === 'tmv_institutions') {
 			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION);
 
@@ -111,6 +114,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
+		// Format
 		if ($column === 'tmv_format') {
 			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
 
