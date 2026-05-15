@@ -208,6 +208,194 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	toggleModalityDependentFields();
 
+	/* =============================
+	 * VENUE
+	 * ============================= */
+	
+	const institutionInputs = document.querySelectorAll('input[name="tmv_tax_institutions[]"]');
+	
+	const venueSelect = document.getElementById('tmv_venue_name_admin');
+	const knownVenueFields = document.getElementById('tmv-admin-known-venue-fields');
+	const otherVenueFields = document.getElementById('tmv-admin-other-venue-fields');
+	
+	const buildingSelect = document.getElementById('tmv_venue_building_admin');
+	const roomSelect = document.getElementById('tmv_venue_room_admin');
+	const customVenueName = document.getElementById('tmv_venue_custom_name_admin');
+	
+	const venueDataElement = document.getElementById('tmv_admin_venue_data');
+	
+	let venueData = {};
+	let venueManuallyChanged = Boolean(venueSelect && venueSelect.value);
+	
+	if (venueDataElement) {
+		try {
+			venueData = JSON.parse(venueDataElement.textContent);
+		} catch (error) {
+			venueData = {};
+		}
+	}
+	
+	function getFirstSelectedInstitutionSlug() {
+		const selected = Array.from(institutionInputs).find(function (input) {
+			return input.checked;
+		});
+	
+		return selected ? (selected.getAttribute('data-slug') || '') : '';
+	}
+	
+	function resetSelect(select, placeholder) {
+		if (!select) {
+			return;
+		}
+	
+		select.innerHTML = '';
+	
+		const option = document.createElement('option');
+		option.value = '';
+		option.textContent = placeholder;
+		option.disabled = true;
+		option.selected = true;
+	
+		select.appendChild(option);
+	}
+	
+	function populateBuildings(venue, selectedBuilding = '') {
+		resetSelect(buildingSelect, 'Select building');
+		resetSelect(roomSelect, 'Select room');
+	
+		if (!venueData[venue] || !venueData[venue].buildings) {
+			return;
+		}
+	
+		Object.keys(venueData[venue].buildings).forEach(function (buildingName) {
+			const option = document.createElement('option');
+	
+			option.value = buildingName;
+			option.textContent = buildingName;
+			option.selected = buildingName === selectedBuilding;
+	
+			buildingSelect.appendChild(option);
+		});
+	}
+	
+	function populateRooms(venue, building, selectedRoom = '') {
+		resetSelect(roomSelect, 'Select room');
+	
+		if (
+			!venueData[venue] ||
+			!venueData[venue].buildings ||
+			!venueData[venue].buildings[building]
+		) {
+			return;
+		}
+	
+		venueData[venue].buildings[building].forEach(function (roomName) {
+			const option = document.createElement('option');
+	
+			option.value = roomName;
+			option.textContent = roomName;
+			option.selected = roomName === selectedRoom;
+	
+			roomSelect.appendChild(option);
+		});
+	}
+	
+	function updateVenueFields() {
+		if (!venueSelect || !knownVenueFields || !otherVenueFields) {
+			return;
+		}
+	
+		const venue = venueSelect.value;
+		const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
+		const isOtherVenue = venue === 'other';
+	
+		knownVenueFields.classList.toggle('tmv-admin-hidden', !isKnownVenue);
+		otherVenueFields.classList.toggle('tmv-admin-hidden', !isOtherVenue);
+	
+		if (customVenueName) {
+			customVenueName.required = isOtherVenue;
+		}
+	
+		if (isKnownVenue) {
+			const currentBuilding = buildingSelect ? buildingSelect.dataset.currentValue || buildingSelect.value : '';
+			const currentRoom = roomSelect ? roomSelect.dataset.currentValue || roomSelect.value : '';
+	
+			populateBuildings(venue, currentBuilding);
+	
+			if (currentBuilding) {
+				populateRooms(venue, currentBuilding, currentRoom);
+			}
+	
+			if (customVenueName) {
+				customVenueName.value = '';
+			}
+		}
+	
+		if (isOtherVenue) {
+			resetSelect(buildingSelect, 'Select building');
+			resetSelect(roomSelect, 'Select room');
+		}
+	}
+	
+	function preselectVenueFromInstitution() {
+		if (!venueSelect || venueManuallyChanged) {
+			return;
+		}
+	
+		const firstInstitutionSlug = getFirstSelectedInstitutionSlug();
+	
+		if (!firstInstitutionSlug) {
+			return;
+		}
+	
+		venueSelect.value = firstInstitutionSlug;
+		updateVenueFields();
+	}
+	
+	institutionInputs.forEach(function (input) {
+		input.addEventListener('change', preselectVenueFromInstitution);
+	});
+	
+	if (venueSelect) {
+		venueSelect.addEventListener('change', function () {
+			venueManuallyChanged = true;
+	
+			if (buildingSelect) {
+				buildingSelect.dataset.currentValue = '';
+			}
+	
+			if (roomSelect) {
+				roomSelect.dataset.currentValue = '';
+			}
+	
+			updateVenueFields();
+		});
+	}
+	
+	if (buildingSelect) {
+		buildingSelect.addEventListener('change', function () {
+			if (!venueSelect) {
+				return;
+			}
+	
+			buildingSelect.dataset.currentValue = buildingSelect.value;
+	
+			if (roomSelect) {
+				roomSelect.dataset.currentValue = '';
+			}
+	
+			populateRooms(venueSelect.value, buildingSelect.value);
+		});
+	}
+	
+	if (roomSelect) {
+		roomSelect.addEventListener('change', function () {
+			roomSelect.dataset.currentValue = roomSelect.value;
+		});
+	}
+	
+	preselectVenueFromInstitution();
+	updateVenueFields();
 
 	/* =============================
 	 * SPEAKERS AND ORGANIZERS
