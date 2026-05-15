@@ -80,21 +80,52 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	// Set End Time > Start Time
+	function addOneMinute(timeString) {
+		const parts = timeString.split(':');
+	
+		const hours = parseInt(parts[0], 10);
+		const minutes = parseInt(parts[1], 10);
+	
+		const totalMinutes = (hours * 60) + minutes + 1;
+	
+		if (totalMinutes >= 24 * 60) {
+			return '';
+		}
+	
+		const nextHours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
+	
+		return `${nextHours}:${nextMinutes}`;
+	}
+	
 	function validateEndTime() {
 		if (!multiDayCheckbox || !timeCheckbox || !startTime || !endTime) {
 			return;
 		}
 	
 		endTime.setCustomValidity('');
+		endTime.removeAttribute('min');
 	
 		if (
-			timeCheckbox.checked &&
-			!multiDayCheckbox.checked &&
-			startTime.value &&
-			endTime.value &&
-			endTime.value <= startTime.value
+			!timeCheckbox.checked ||
+			multiDayCheckbox.checked ||
+			!startTime.value
 		) {
-			endTime.setCustomValidity('End time must be later than start time.');
+			return;
+		}
+	
+		const minEndTime = addOneMinute(startTime.value);
+	
+		if (minEndTime === '') {
+			endTime.value = '';
+			endTime.setCustomValidity('For a single-day event, start time cannot be 23:59.');
+			return;
+		}
+	
+		endTime.min = minEndTime;
+	
+		if (!endTime.value || endTime.value < minEndTime) {
+			endTime.value = minEndTime;
 		}
 	}
 
@@ -122,10 +153,12 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	if (startTime) {
 		startTime.addEventListener('change', updateAllDateTimeRules);
+		startTime.addEventListener('input', updateAllDateTimeRules);
 	}
 	
 	if (endTime) {
 		endTime.addEventListener('change', validateEndTime);
+		endTime.addEventListener('input', validateEndTime);
 	}
 	
 	updateAllDateTimeRules();
