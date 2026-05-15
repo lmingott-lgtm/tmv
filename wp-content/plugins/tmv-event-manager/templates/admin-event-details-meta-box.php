@@ -201,14 +201,76 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 		<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
 	</div>
 	<?php
-	require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
-	tmv_em_render_person_fields('Speaker', 'tmv_speakers_admin', $speaker_rows);
+	$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
+		$details['speakers'] ?? [],
+		5
+	);
 	?>
+	
+	<div id="tmv-admin-speakers-container">
+		<?php foreach ($speaker_rows as $index => $person) : ?>
+			<?php
+			$type = 'speaker';
+			require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+			?>
+		<?php endforeach; ?>
+	</div>
+	
+	<p>
+		<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
+	</p>
+
+	<template id="tmv-admin-speaker-template">
+		<?php
+		$type = 'speaker';
+		$index = '__INDEX__';
+		$person = [
+			'first_name'  => '',
+			'last_name'   => '',
+			'affiliation' => '',
+			'email'       => '',
+		];
+		require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+		?>
+	</template>
 
  	 <!-- Organizers -->
 	<div class="tmv-admin-section-divider">
 		<hr>
 		<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
 	</div>
-	<?php tmv_em_render_person_fields('Organizer', 'tmv_organizers_admin', $organizer_rows); ?>
+	<?php
+	$organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
+		$details['organizers'] ?? [],
+		5
+	);
+	?>
+		
+	<div id="tmv-admin-organizers-container">
+		<?php foreach ($organizer_rows as $index => $person) : ?>
+			<?php
+			$type = 'organizer';
+			require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+			?>
+		<?php endforeach; ?>
+	</div>
+		
+	<p>
+		<button type="button" class="button" id="tmv-admin-add-organizer">+</button>
+	</p>
+
+	<template id="tmv-admin-organizer-template">
+		<?php
+		$type = 'organizer';
+		$index = '__INDEX__';
+		$person = [
+			'first_name'  => '',
+			'last_name'   => '',
+			'affiliation' => '',
+			'email'       => '',
+		];
+		require TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+		?>
+	</template>
+
 </div>
