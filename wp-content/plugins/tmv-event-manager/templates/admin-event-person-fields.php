@@ -69,7 +69,6 @@ if (!function_exists('tmv_em_render_person_fields')) {
 					<button
 						type="button"
 						class="button tmv-admin-remove-<?php echo esc_attr($type); ?>"
-						aria-label="Remove <?php echo esc_attr($type); ?>"
 					>
 						-
 					</button>
