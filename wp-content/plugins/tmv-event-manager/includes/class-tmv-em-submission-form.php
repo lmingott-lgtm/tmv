@@ -147,6 +147,19 @@ final class TMV_EM_Submission_Form {
 			'tmv_modality',
 			TMV_EM_Event_Types::TAX_MODALITY
 		);
+
+		$modality_slug = '';
+
+		if ($modality_id > 0) {
+			$modality_term = get_term(
+				$modality_id,
+				TMV_EM_Event_Types::TAX_MODALITY
+			);
+		
+			if ($modality_term && !is_wp_error($modality_term)) {
+				$modality_slug = $modality_term->slug;
+			}
+		}
 		
 		$research_area_ids = self::get_posted_term_ids(
 			'tmv_research_areas',
@@ -211,6 +224,7 @@ final class TMV_EM_Submission_Form {
 			empty($format_ids) ||
 			empty($institution_ids) ||
 			$modality_id <= 0 ||
+			$modality_slug === '' ||
 			$date_start === '' ||
 			$datetime_start_input === '' ||
 			$datetime_end_input === ''
@@ -304,9 +318,22 @@ final class TMV_EM_Submission_Form {
 		return is_wp_error($terms) ? [] : $terms;
 	}
 
-	/* Match submitted taxonomy terms with corresponding IDs (single select) */
+	/* Match a submitted single taxonomy term value with the corresponding term ID */
 	private static function get_posted_single_term_id(string $field_name, string $taxonomy): int {
-		$term_ids = self::get_posted_term_ids($field_name, $taxonomy);
+		if (!isset($_POST[$field_name]) || is_array($_POST[$field_name])) {
+			return 0;
+		}
+	
+		$value = sanitize_text_field(wp_unslash($_POST[$field_name]));
+	
+		if ($value === '') {
+			return 0;
+		}
+	
+		$term_ids = self::validate_term_values_for_taxonomy(
+			[$value],
+			$taxonomy
+		);
 	
 		if (empty($term_ids)) {
 			return 0;
