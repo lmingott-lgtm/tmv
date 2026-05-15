@@ -15,33 +15,91 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 
 <div class="tmv-admin-details-box">
 
-	<!-- Start date and time -->
-	<p class="tmv-admin-field">
-		<label for="tmv_datetime_start_admin" class="tmv-admin-field-label">
-			<strong>Start date and time (Trieste time)</strong>
-		</label>
-		<input
-			type="datetime-local"
-			id="tmv_datetime_start_admin"
-			name="tmv_datetime_start_admin"
-			value="<?php echo esc_attr($details['datetime_start_for_input']); ?>"
-			class="tmv-admin-input"
-		>
-	</p>
-
-  	<!-- End date and time -->
-	<p class="tmv-admin-field">
-		<label for="tmv_datetime_end_admin" class="tmv-admin-field-label">
-			<strong>End date and time (Trieste time)</strong>
-		</label>
-		<input
-			type="datetime-local"
-			id="tmv_datetime_end_admin"
-			name="tmv_datetime_end_admin"
-			value="<?php echo esc_attr($details['datetime_end_for_input']); ?>"
-			class="tmv-admin-input"
-		>
-	</p>
+	<!-- Date and time -->
+	<div class="tmv-admin-date-time-section">
+	
+		<div class="tmv-admin-flex-row">
+			<p class="tmv-admin-field tmv-admin-flex-col">
+				<label for="tmv_date_start_admin" class="tmv-admin-field-label">
+					<strong>Start date*</strong>
+				</label>
+				<input
+					type="date"
+					id="tmv_date_start_admin"
+					name="tmv_date_start_admin"
+					value="<?php echo esc_attr($details['date_start_for_input']); ?>"
+					class="tmv-admin-input"
+					required
+				>
+			</p>
+	
+			<p id="tmv-admin-end-date-block" class="tmv-admin-field tmv-admin-flex-col tmv-admin-hidden">
+				<label for="tmv_date_end_admin" class="tmv-admin-field-label">
+					<strong>End date*</strong>
+				</label>
+				<input
+					type="date"
+					id="tmv_date_end_admin"
+					name="tmv_date_end_admin"
+					value="<?php echo esc_attr($details['date_end_for_input']); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+		</div>
+	
+		<div id="tmv-admin-time-block" class="tmv-admin-flex-row tmv-admin-hidden">
+			<p class="tmv-admin-field tmv-admin-flex-col">
+				<label for="tmv_time_start_admin" class="tmv-admin-field-label">
+					<strong>Start time*</strong>
+				</label>
+				<input
+					type="time"
+					id="tmv_time_start_admin"
+					name="tmv_time_start_admin"
+					value="<?php echo esc_attr($details['time_start_for_input']); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+	
+			<p class="tmv-admin-field tmv-admin-flex-col">
+				<label for="tmv_time_end_admin" class="tmv-admin-field-label">
+					<strong>End time*</strong>
+				</label>
+				<input
+					type="time"
+					id="tmv_time_end_admin"
+					name="tmv_time_end_admin"
+					value="<?php echo esc_attr($details['time_end_for_input']); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+		</div>
+	
+		<fieldset class="tmv-admin-date-time-options">
+			<label class="tmv-admin-option-label">
+				<input
+					type="checkbox"
+					id="tmv_is_multi_day_admin"
+					name="tmv_is_multi_day_admin"
+					value="1"
+					<?php checked($details['is_multi_day']); ?>
+				>
+				Multi-day event
+			</label>
+	
+			<label class="tmv-admin-option-label">
+				<input
+					type="checkbox"
+					id="tmv_has_time_admin"
+					name="tmv_has_time_admin"
+					value="1"
+					<?php checked($details['has_time']); ?>
+				>
+				Specify time
+			</label>
+		</fieldset>
+	
+	</div>
 
   	<!-- Abstract -->
 	<p class="tmv-admin-field">
