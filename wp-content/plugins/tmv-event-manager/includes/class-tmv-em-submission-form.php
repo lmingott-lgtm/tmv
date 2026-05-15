@@ -205,6 +205,29 @@ final class TMV_EM_Submission_Form {
 			$venue_room = '';
 		}
 
+		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+		
+		if (!$has_venue_fields) {
+			$venue_name = '';
+			$venue_custom_name = '';
+			$venue_building = '';
+			$venue_room = '';
+			$venue_address = '';
+			$venue_notes = '';
+		}
+
+		if ($has_venue_fields && $venue_name === 'other') {
+			$venue_name = $venue_custom_name;
+			$venue_building = '';
+			$venue_room = '';
+		}
+		
+		if ($has_venue_fields && $venue_name !== 'other') {
+			$venue_custom_name = '';
+			$venue_address = '';
+			$venue_notes = '';
+		}
+
 		/* Online fields */
 		$online_platform = isset($_POST['tmv_online_platform'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_online_platform']))
@@ -217,6 +240,14 @@ final class TMV_EM_Submission_Form {
 		$online_notes = isset($_POST['tmv_online_notes'])
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_online_notes']))
 			: '';
+		
+		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
+		
+		if (!$has_online_fields) {
+			$online_platform = '';
+			$online_url = '';
+			$online_notes = '';
+		}
 
 		/* Speakers and Organizers */
 		$speakers = isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])
