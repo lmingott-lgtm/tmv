@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$speaker_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
+$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	is_array($details['speakers']) ? $details['speakers'] : []
 );
 
-$organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
+$organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	is_array($details['organizers']) ? $details['organizers'] : []
 );
 ?>
@@ -43,7 +43,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		>
 	</p>
 
-  	<!-- Description -->
+  	<!-- Abstract -->
 	<p class="tmv-admin-field">
 		<label for="tmv_abstract_admin" class="tmv-admin-field-label">
 			<strong>Abstract</strong>
