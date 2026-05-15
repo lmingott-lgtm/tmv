@@ -45,15 +45,15 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 
   	<!-- Description -->
 	<p class="tmv-admin-field">
-		<label for="tmv_description_admin" class="tmv-admin-field-label">
-			<strong>Description</strong>
+		<label for="tmv_abstract_admin" class="tmv-admin-field-label">
+			<strong>Abstract</strong>
 		</label>
 		<textarea
-			id="tmv_description_admin"
-			name="tmv_description_admin"
+			id="tmv_abstract_admin"
+			name="tmv_abstract_admin"
 			rows="6"
 			class="tmv-admin-input"
-		><?php echo esc_textarea($details['description']); ?></textarea>
+		><?php echo esc_textarea($details['abstract']); ?></textarea>
 	</p>
 
   	<!-- Contact e-mail -->
@@ -68,6 +68,19 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 			value="<?php echo esc_attr($details['contact_email']); ?>"
 			class="tmv-admin-input"
 		>
+	</p>
+
+	<!-- Notes -->
+	<p class="tmv-admin-field">
+		<label for="tmv_notes_admin" class="tmv-admin-field-label">
+			<strong>Notes</strong>
+		</label>
+		<textarea
+			id="tmv_notes_admin"
+			name="tmv_notes_admin"
+			rows="6"
+			class="tmv-admin-input"
+		><?php echo esc_textarea($details['notes']); ?></textarea>
 	</p>
 
   	<!-- Venue section -->
@@ -97,8 +110,8 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_template_people_rows(
 		</p>
 	
 		<p class="tmv-admin-field">
-			<label for="tmv_venue_url_admin">Google Maps URL</label>
-			<input type="url" id="tmv_venue_url_admin" name="tmv_venue_url_admin" value="<?php echo esc_attr($details['venue_url']); ?>" class="tmv-admin-input">
+			<label for="tmv_venue_notes_admin">Notes</label>
+			<textarea id="tmv_venue_notes_admin" name="tmv_venue_notes_admin" value="<?php echo esc_attr($details['venue_notes']); ?>" class="tmv-admin-input">
 		</p>
 	</div>
 
