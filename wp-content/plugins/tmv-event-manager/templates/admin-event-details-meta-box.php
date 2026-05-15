@@ -236,13 +236,12 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 		?>
 	</template>
 	
-	
 	<!-- Organizers -->
 	<div class="tmv-admin-section-divider">
 		<hr>
 		<div class="tmv-admin-section-heading-row">
 			<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
-			<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
+			<button type="button" class="button" id="tmv-admin-add-organizer">+</button>
 		</div>
 	</div>
 	
