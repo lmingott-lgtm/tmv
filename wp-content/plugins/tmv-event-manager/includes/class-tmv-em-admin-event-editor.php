@@ -179,6 +179,14 @@ final class TMV_EM_Admin_Event_Editor {
 			get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true)
 		);
 
+		$venue_name = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
+		$venue_data = TMV_EM_Event_Types::get_venue_data();
+		
+		$venue_is_other = $venue_name !== '' && !array_key_exists($venue_name, $venue_data);
+		
+		$venue_select_value = $venue_is_other ? 'other' : $venue_name;
+		$venue_custom_name = $venue_is_other ? $venue_name : '';
+
 		return [
 			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
 			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
@@ -194,7 +202,9 @@ final class TMV_EM_Admin_Event_Editor {
 			'speakers'   => $speakers,
 			'organizers' => $organizers,
 			
-			'venue_name'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true),
+			'venue_name'        => $venue_select_value,
+			'venue_is_other'    => $venue_is_other,
+			'venue_custom_name' => $venue_custom_name,
 			'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
 			'venue_room'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
 			'venue_address'    	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
@@ -332,9 +342,6 @@ final class TMV_EM_Admin_Event_Editor {
 			'tmv_abstract_admin'		 => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
 			'tmv_contact_email_admin'    => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
 			'tmv_notes_admin'		 	 => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
-			'tmv_venue_name_admin'       => [TMV_EM_Event_Types::META_VENUE_NAME, 'sanitize_text_field'],
-			'tmv_venue_building_admin'   => [TMV_EM_Event_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
-			'tmv_venue_room_admin'       => [TMV_EM_Event_Types::META_VENUE_ROOM, 'sanitize_text_field'],
 			'tmv_venue_address_admin'    => [TMV_EM_Event_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
 			'tmv_venue_notes_admin'      => [TMV_EM_Event_Types::META_VENUE_NOTES, 'sanitize_textarea_field'],
 			'tmv_online_platform_admin'  => [TMV_EM_Event_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
@@ -351,6 +358,32 @@ final class TMV_EM_Admin_Event_Editor {
 			$value = call_user_func($sanitize_callback, $raw_value);
 			update_post_meta($post_id, $meta_key, $value);
 		}
+
+		$venue_name = isset($_POST['tmv_venue_name_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
+			: '';
+		
+		$venue_custom_name = isset($_POST['tmv_venue_custom_name_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
+			: '';
+		
+		$venue_building = isset($_POST['tmv_venue_building_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
+			: '';
+		
+		$venue_room = isset($_POST['tmv_venue_room_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
+			: '';
+		
+		if ($venue_name === 'other') {
+			$venue_name = $venue_custom_name;
+			$venue_building = '';
+			$venue_room = '';
+		}
+		
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, $venue_room);
 
 		// Save Date and Time information
 		$date_start = isset($_POST['tmv_date_start_admin'])
