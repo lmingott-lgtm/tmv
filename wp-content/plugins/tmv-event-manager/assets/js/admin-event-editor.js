@@ -3,27 +3,13 @@ document.addEventListener('DOMContentLoaded', function () {
 	const venueFields = document.getElementById('tmv-admin-venue-fields');
 	const onlineFields = document.getElementById('tmv-admin-online-fields');
 
+	// Get the slug of the selected Modality
 	function getSelectedModalitySlug() {
 		const selected = document.querySelector('input[name="tmv_tax_modality"]:checked');
 		return selected ? (selected.getAttribute('data-slug') || '') : '';
 	}
 
-	function clearFields(container) {
-		if (!container) {
-			return;
-		}
-
-		const inputs = container.querySelectorAll('input, textarea, select');
-
-		inputs.forEach(function (input) {
-			if (input.type === 'checkbox' || input.type === 'radio') {
-				input.checked = false;
-			} else {
-				input.value = '';
-			}
-		});
-	}
-
+	// Display Venue or Online fields depending on Modality
 	function toggleModalityDependentFields() {
 		if (!venueFields || !onlineFields) {
 			return;
