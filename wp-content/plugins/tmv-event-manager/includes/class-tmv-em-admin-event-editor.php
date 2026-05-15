@@ -147,20 +147,29 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Prepare all event meta values needed by the Event Details template
 	private static function get_event_details_template_data(int $post_id): array {
-		$datetime_start = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-		$datetime_end = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
+			$start_local = $datetime_start !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start) : '';
+			$end_local = $datetime_end !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end) : '';
+			
+			$start_date = $start_local !== '' ? substr($start_local, 0, 10) : '';
+			$start_time = $start_local !== '' ? substr($start_local, 11, 5) : '';
+			
+			$end_date = $end_local !== '' ? substr($end_local, 0, 10) : '';
+			$end_time = $end_local !== '' ? substr($end_local, 11, 5) : '';
+			
+			$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
+			$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
 
 		return [
 			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
 			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
 			'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
-			
-			'datetime_start_for_input' => $datetime_start !== ''
-				? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start)
-				: '',
-			'datetime_end_for_input' => $datetime_end !== ''
-				? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end)
-				: '',
+
+			'date_start_for_input' => $start_date,
+			'date_end_for_input'   => $is_multi_day ? $end_date : '',
+			'time_start_for_input' => $has_time ? $start_time : '',
+			'time_end_for_input'   => $has_time ? $end_time : '',
+			'is_multi_day'         => $is_multi_day,
+			'has_time'             => $has_time,
 
 			'speakers'		=> get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true),
 			'organizers'	=> get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true),
@@ -302,31 +311,56 @@ final class TMV_EM_Admin_Event_Editor {
 			update_post_meta($post_id, $meta_key, $value);
 		}
 
-		if (isset($_POST['tmv_datetime_start_admin'])) {
-			$start_local = sanitize_text_field(wp_unslash($_POST['tmv_datetime_start_admin']));
-			$start_utc = $start_local !== ''
-				? TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($start_local)
-				: '';
-
-			if ($start_utc === '') {
-				delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START);
-			} else {
-				update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $start_utc);
-			}
+		// Save Date and Time information
+		$date_start = isset($_POST['tmv_date_start_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_start_admin']))
+			: '';
+		
+		$date_end = isset($_POST['tmv_date_end_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_end_admin']))
+			: '';
+		
+		$time_start = isset($_POST['tmv_time_start_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_start_admin']))
+			: '';
+		
+		$time_end = isset($_POST['tmv_time_end_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_end_admin']))
+			: '';
+		
+		$is_multi_day = !empty($_POST['tmv_is_multi_day_admin']);
+		$has_time = !empty($_POST['tmv_has_time_admin']);
+		
+		$datetime_start_local = TMV_EM_Submission_Form::build_datetime_local_input(
+			$date_start,
+			$has_time ? $time_start : '00:00'
+		);
+		
+		$datetime_end_local = TMV_EM_Submission_Form::build_datetime_local_input(
+			$is_multi_day ? $date_end : $date_start,
+			$has_time ? $time_end : '23:59'
+		);
+		
+		if ($datetime_start_local === '' || $datetime_end_local === '') {
+			delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START);
+			delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END);
+			return;
 		}
-
-		if (isset($_POST['tmv_datetime_end_admin'])) {
-			$end_local = sanitize_text_field(wp_unslash($_POST['tmv_datetime_end_admin']));
-			$end_utc = $end_local !== ''
-				? TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($end_local)
-				: '';
-
-			if ($end_utc === '') {
-				delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END);
-			} else {
-				update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $end_utc);
-			}
+		
+		$datetime_start_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_start_local);
+		$datetime_end_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_end_local);
+		
+		if (
+			$datetime_start_utc === '' ||
+			$datetime_end_utc === '' ||
+			strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)
+		) {
+			return;
 		}
+		
+		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
+		
 	}
 
 	// Save repeatable Speaker and Organizer groups
