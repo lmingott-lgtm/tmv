@@ -112,6 +112,25 @@ document.addEventListener('DOMContentLoaded', function () {
 		return bestDistance <= 5 ? bestMatch : null;
 	}
 
+	function renderClosestFormatMessage(closest) {
+		formatMessage.textContent = '';
+	
+		const textBefore = document.createTextNode('No exact match. Did you mean ');
+		const button = document.createElement('button');
+		const textAfter = document.createTextNode('?');
+	
+		button.type = 'button';
+		button.textContent = closest.label;
+	
+		button.addEventListener('click', function () {
+			addFormat(closest);
+		});
+	
+		formatMessage.appendChild(textBefore);
+		formatMessage.appendChild(button);
+		formatMessage.appendChild(textAfter);
+	}
+
 	function renderSelectedFormats() {
 
 		formatChips.innerHTML = '';
@@ -128,14 +147,23 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 
 			const chip = document.createElement('span');
-
 			chip.className = 'tmv-format-chip';
-			chip.innerHTML = `${format.label} <button type="button" aria-label="Remove ${format.label}">×</button>`;
-
-			chip.querySelector('button').addEventListener('click', function () {
+			
+			const chipLabel = document.createElement('span');
+			chipLabel.textContent = format.label;
+			
+			const removeButton = document.createElement('button');
+			removeButton.type = 'button';
+			removeButton.setAttribute('aria-label', 'Remove ' + format.label);
+			removeButton.textContent = '×';
+			
+			removeButton.addEventListener('click', function () {
 				removeFormat(value);
 			});
-
+			
+			chip.appendChild(chipLabel);
+			chip.appendChild(removeButton);
+			
 			formatChips.appendChild(chip);
 
 			const hiddenInput = document.createElement('input');
@@ -205,11 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			const closest = getClosestFormatMatch(currentValue);
 
 			if (closest) {
-				formatMessage.innerHTML = `No exact match. Did you mean <button type="button" id="tmv_closest_format">${closest.label}</button>?`;
-
-				document.getElementById('tmv_closest_format').addEventListener('click', function () {
-					addFormat(closest);
-				});
+				renderClosestFormatMessage(closest);
 			} else {
 				formatMessage.textContent = 'No matching predefined format found.';
 			}
@@ -243,11 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			const closest = getClosestFormatMatch(formatInput.value);
 
 			if (closest) {
-				formatMessage.innerHTML = `No exact match. Did you mean <button type="button" id="tmv_closest_format">${closest.label}</button>?`;
-
-				document.getElementById('tmv_closest_format').addEventListener('click', function () {
-					addFormat(closest);
-				});
+				renderClosestFormatMessage(closest);
 			}
 		});
 
