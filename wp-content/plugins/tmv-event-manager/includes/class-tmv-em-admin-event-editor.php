@@ -120,9 +120,9 @@ final class TMV_EM_Admin_Event_Editor {
 		return [
 			TMV_EM_Event_Types::TAX_FORMAT => [
 				'label'    => 'Format',
-				'multiple' => false,
-				'input'    => 'radio',
-				'name'     => 'tmv_tax_format',
+				'multiple' => true,
+				'input'    => 'checkbox',
+				'name'     => 'tmv_tax_format[]',
 				'field'    => 'tmv_tax_format',
 			],
 			TMV_EM_Event_Types::TAX_INSTITUTION => [
@@ -132,19 +132,19 @@ final class TMV_EM_Admin_Event_Editor {
 				'name'     => 'tmv_tax_institutions[]',
 				'field'    => 'tmv_tax_institutions',
 			],
-			TMV_EM_Event_Types::TAX_LANGUAGE => [
-				'label'    => 'Language',
-				'multiple' => false,
-				'input'    => 'radio',
-				'name'     => 'tmv_tax_language',
-				'field'    => 'tmv_tax_language',
-			],
 			TMV_EM_Event_Types::TAX_MODALITY => [
 				'label'    => 'Modality',
 				'multiple' => false,
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_modality',
 				'field'    => 'tmv_tax_modality',
+			],
+			TMV_EM_Event_Types::TAX_RESEARCH_AREA => [
+				'label'    => 'Research Areas',
+				'multiple' => true,
+				'input'    => 'radio',
+				'name'     => 'tmv_tax_research_areas[]',
+				'field'    => 'tmv_tax_research_areas',
 			],
 		];
 	}
@@ -155,24 +155,29 @@ final class TMV_EM_Admin_Event_Editor {
 		$datetime_end = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 
 		return [
+			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
+			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
+			'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
+			
 			'datetime_start_for_input' => $datetime_start !== ''
 				? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start)
 				: '',
 			'datetime_end_for_input' => $datetime_end !== ''
 				? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end)
 				: '',
-			'description'      => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DESCRIPTION, true),
-			'contact_email'    => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
-			'venue_name'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true),
-			'venue_building'   => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
-			'venue_room'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
-			'venue_address'    => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
-			'venue_url'        => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_URL, true),
-			'online_platform'  => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
-			'online_url'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
-			'online_notes'     => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
-			'speakers'         => get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true),
-			'organizers'       => get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true),
+
+			'speakers'		=> get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true),
+			'organizers'	=> get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true),
+			
+			'venue_name'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true),
+			'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
+			'venue_room'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
+			'venue_address'    	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
+			'venue_notes'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, true),
+			
+			'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
+			'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
+			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
 		];
 	}
 
@@ -229,7 +234,6 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		self::save_standard_taxonomies($post_id);
-		self::save_topic_taxonomy($post_id);
 		self::save_meta_fields($post_id);
 		self::save_people_groups($post_id);
 		self::maybe_set_post_pending($post_id);
@@ -276,43 +280,17 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	}
 
-	// Save the hierarchical Topics taxonomy by merging selected parent and child terms into a single final term set
-	private static function save_topic_taxonomy(int $post_id): void {
-		$parent_topic_ids = [];
-		if (isset($_POST['tmv_tax_parent_topics']) && is_array($_POST['tmv_tax_parent_topics'])) {
-			$parent_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_parent_topics']));
-			$parent_topic_ids = array_values(array_filter($parent_topic_ids, function ($term_id) {
-				$term = get_term($term_id, TMV_EM_Event_Types::TAX_TOPIC);
-				return $term instanceof WP_Term && !is_wp_error($term);
-			}));
-			$parent_topic_ids = array_values(array_unique($parent_topic_ids));
-		}
-
-		$child_topic_ids = [];
-		if (isset($_POST['tmv_tax_child_topics']) && is_array($_POST['tmv_tax_child_topics'])) {
-			$child_topic_ids = array_map('absint', wp_unslash($_POST['tmv_tax_child_topics']));
-			$child_topic_ids = array_values(array_filter($child_topic_ids, function ($term_id) {
-				$term = get_term($term_id, TMV_EM_Event_Types::TAX_TOPIC);
-				return $term instanceof WP_Term && !is_wp_error($term);
-			}));
-			$child_topic_ids = array_values(array_unique($child_topic_ids));
-		}
-
-		$topic_ids = array_values(array_unique(array_merge($parent_topic_ids, $child_topic_ids)));
-
-		wp_set_post_terms($post_id, $topic_ids, TMV_EM_Event_Types::TAX_TOPIC, false);
-	}
-
 	// Save scalar meta fields from the Event Details meta box
 	private static function save_meta_fields(int $post_id): void {
 		$meta_map = [
-			'tmv_description_admin'      => [TMV_EM_Event_Types::META_DESCRIPTION, 'sanitize_textarea_field'],
+			'tmv_abstract_admin'		 => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
 			'tmv_contact_email_admin'    => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
+			'tmv_notes_admin'		 	 => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
 			'tmv_venue_name_admin'       => [TMV_EM_Event_Types::META_VENUE_NAME, 'sanitize_text_field'],
 			'tmv_venue_building_admin'   => [TMV_EM_Event_Types::META_VENUE_BUILDING, 'sanitize_text_field'],
 			'tmv_venue_room_admin'       => [TMV_EM_Event_Types::META_VENUE_ROOM, 'sanitize_text_field'],
 			'tmv_venue_address_admin'    => [TMV_EM_Event_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
-			'tmv_venue_url_admin'        => [TMV_EM_Event_Types::META_VENUE_URL, 'esc_url_raw'],
+			'tmv_venue_notes_admin'      => [TMV_EM_Event_Types::META_VENUE_NOTES, 'sanitize_textarea_field'],
 			'tmv_online_platform_admin'  => [TMV_EM_Event_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
 			'tmv_online_url_admin'       => [TMV_EM_Event_Types::META_ONLINE_URL, 'esc_url_raw'],
 			'tmv_online_notes_admin'     => [TMV_EM_Event_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
