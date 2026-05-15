@@ -240,12 +240,14 @@ final class TMV_EM_Admin_Event_Editor {
 			$last_name   = isset($person['last_name']) ? trim((string) $person['last_name']) : '';
 			$affiliation = isset($person['affiliation']) ? trim((string) $person['affiliation']) : '';
 			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
+			$website     = isset($person['website']) ? trim((string) $person['website']) : '';
 	
 			if (
 				$first_name === '' &&
 				$last_name === '' &&
 				$affiliation === '' &&
-				$email === ''
+				$email === '' &&
+				$website === ''
 			) {
 				continue;
 			}
@@ -255,6 +257,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'last_name'   => $last_name,
 				'affiliation' => $affiliation,
 				'email'       => $email,
+				'website'     => $website,
 			];
 	
 			if (count($rows) >= $max_items) {
