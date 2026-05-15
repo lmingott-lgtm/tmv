@@ -211,18 +211,48 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Build the fixed-size data structure used to render Speaker/Organizer fields
 	public static function get_people_group_rows(array $people, int $max_items = 5): array {
-		$people = self::normalize_people_group($people);
 		$rows = [];
-
-		for ($i = 0; $i < $max_items; $i++) {
-			$rows[] = $people[$i] ?? [
+	
+		foreach ($people as $person) {
+			if (!is_array($person)) {
+				continue;
+			}
+	
+			$first_name  = isset($person['first_name']) ? trim((string) $person['first_name']) : '';
+			$last_name   = isset($person['last_name']) ? trim((string) $person['last_name']) : '';
+			$affiliation = isset($person['affiliation']) ? trim((string) $person['affiliation']) : '';
+			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
+	
+			if (
+				$first_name === '' &&
+				$last_name === '' &&
+				$affiliation === '' &&
+				$email === ''
+			) {
+				continue;
+			}
+	
+			$rows[] = [
+				'first_name'  => $first_name,
+				'last_name'   => $last_name,
+				'affiliation' => $affiliation,
+				'email'       => $email,
+			];
+	
+			if (count($rows) >= $max_items) {
+				break;
+			}
+		}
+	
+		if ($rows === []) {
+			$rows[] = [
 				'first_name'  => '',
 				'last_name'   => '',
 				'affiliation' => '',
 				'email'       => '',
 			];
 		}
-
+	
 		return $rows;
 	}
 
