@@ -106,10 +106,8 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Render the Event Details meta box
 	public static function render_event_details_meta_box(\WP_Post $post): void {
-		wp_nonce_field('tmv_save_admin_event_meta', 'tmv_admin_event_meta_nonce');
-
 		$details = self::get_event_details_template_data($post->ID);
-
+		
 		require TMV_EM_PATH . 'templates/admin-event-details-meta-box.php';
 	}
 
@@ -191,7 +189,7 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	// Build the fixed-size data structure used to render Speaker/Organizer fields
-	private static function get_people_group_rows(array $people, int $max_items = 5): array {
+	public static function get_people_group_rows(array $people, int $max_items = 5): array {
 		$people = self::normalize_people_group($people);
 		$rows = [];
 
@@ -371,10 +369,5 @@ final class TMV_EM_Admin_Event_Editor {
 				'post_status' => 'pending',
 			]);
 		}
-	}
-
-	// Expose people-group rows to the person-fields template
-	public static function get_template_people_rows(array $people, int $max_items = 5): array {
-		return self::get_people_group_rows($people, $max_items);
 	}
 }
