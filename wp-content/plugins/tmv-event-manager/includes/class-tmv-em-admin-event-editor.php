@@ -171,6 +171,14 @@ final class TMV_EM_Admin_Event_Editor {
 		$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
 		$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
 
+		if ($is_multi_day && $date_end === '') {
+			return;
+		}
+		
+		if ($is_multi_day && $date_end <= $date_start) {
+			return;
+		}
+
 		$speakers = self::normalize_people_group(
 			get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true)
 		);
