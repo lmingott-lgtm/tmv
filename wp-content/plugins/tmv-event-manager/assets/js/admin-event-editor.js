@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		
 			const html = template.innerHTML.replace(/__INDEX__/g, getCount());
 		
-			container.insertAdjacentHTML('beforeend', html);
+			container.insertAdjacentHTML('afterbegin', html);
 			renumberBlocks();
 			updateAddButtonState();
 		}
@@ -288,15 +288,10 @@ document.addEventListener('DOMContentLoaded', function () {
 				return;
 			}
 
-			// Keep at least one empty block visible.
-			if (getCount() <= 1) {
-				block.querySelectorAll('input').forEach(function (input) {
-					input.value = '';
-				});
-			} else {
+			if (block) {
 				block.remove();
 			}
-
+			
 			renumberBlocks();
 			updateAddButtonState();
 		});
