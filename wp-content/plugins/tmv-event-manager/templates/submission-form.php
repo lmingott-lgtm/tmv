@@ -10,8 +10,6 @@
 		<!-- Anti-spam field -->
 		<input type="text" name="tmv_hp_field" value="" autocomplete="off" class="tmv-hp-field">
 		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
-		<input type="hidden" id="tmv_datetime_start" name="tmv_datetime_start" value="<?php echo esc_attr($value_start); ?>">
-		<input type="hidden" id="tmv_datetime_end" name="tmv_datetime_end" value="<?php echo esc_attr($value_end); ?>">
 
 		<!-- Title -->
 		<p class="tmv-field">
