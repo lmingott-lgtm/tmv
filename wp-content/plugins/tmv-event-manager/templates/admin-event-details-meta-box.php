@@ -3,14 +3,6 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-
-$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
-	is_array($details['speakers']) ? $details['speakers'] : []
-);
-
-$organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
-	is_array($details['organizers']) ? $details['organizers'] : []
-);
 ?>
 
 <div class="tmv-admin-details-box">
