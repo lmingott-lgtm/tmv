@@ -171,14 +171,6 @@ final class TMV_EM_Admin_Event_Editor {
 		$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
 		$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
 
-		if ($is_multi_day && $date_end === '') {
-			return;
-		}
-		
-		if ($is_multi_day && $date_end <= $date_start) {
-			return;
-		}
-
 		$speakers = self::normalize_people_group(
 			get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true)
 		);
@@ -347,17 +339,38 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	}
 
+	// Return the slug of the Modality term currently submitted in the admin editor
+	private static function get_submitted_modality_slug(): string {
+		if (!isset($_POST['tmv_tax_modality'])) {
+			return '';
+		}
+	
+		$modality_id = absint(wp_unslash($_POST['tmv_tax_modality']));
+	
+		if ($modality_id <= 0) {
+			return '';
+		}
+	
+		$term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
+	
+		if (!$term instanceof WP_Term || is_wp_error($term)) {
+			return '';
+		}
+	
+		return $term->slug;
+	}
+
 	// Save scalar meta fields from the Event Details meta box
 	private static function save_meta_fields(int $post_id): void {
+		$modality_slug = self::get_submitted_modality_slug();
+	
+		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
+	
 		$meta_map = [
-			'tmv_abstract_admin'		 => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
-			'tmv_contact_email_admin'    => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
-			'tmv_notes_admin'		 	 => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
-			'tmv_venue_address_admin'    => [TMV_EM_Event_Types::META_VENUE_ADDRESS, 'sanitize_text_field'],
-			'tmv_venue_notes_admin'      => [TMV_EM_Event_Types::META_VENUE_NOTES, 'sanitize_textarea_field'],
-			'tmv_online_platform_admin'  => [TMV_EM_Event_Types::META_ONLINE_PLATFORM, 'sanitize_text_field'],
-			'tmv_online_url_admin'       => [TMV_EM_Event_Types::META_ONLINE_URL, 'esc_url_raw'],
-			'tmv_online_notes_admin'     => [TMV_EM_Event_Types::META_ONLINE_NOTES, 'sanitize_textarea_field'],
+			'tmv_abstract_admin'       => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
+			'tmv_contact_email_admin' => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
+			'tmv_notes_admin'         => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
 		];
 
 		foreach ($meta_map as $field_name => [$meta_key, $sanitize_callback]) {
@@ -370,33 +383,7 @@ final class TMV_EM_Admin_Event_Editor {
 			update_post_meta($post_id, $meta_key, $value);
 		}
 
-		$venue_name = isset($_POST['tmv_venue_name_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
-			: '';
-		
-		$venue_custom_name = isset($_POST['tmv_venue_custom_name_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
-			: '';
-		
-		$venue_building = isset($_POST['tmv_venue_building_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
-			: '';
-		
-		$venue_room = isset($_POST['tmv_venue_room_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
-			: '';
-		
-		if ($venue_name === 'other') {
-			$venue_name = $venue_custom_name;
-			$venue_building = '';
-			$venue_room = '';
-		}
-		
-		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, $venue_room);
-
-		// Save Date and Time information
+		// Date and Time
 		$date_start = isset($_POST['tmv_date_start_admin'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_date_start_admin']))
 			: '';
@@ -415,6 +402,14 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		$is_multi_day = !empty($_POST['tmv_is_multi_day_admin']);
 		$has_time = !empty($_POST['tmv_has_time_admin']);
+
+		if ($is_multi_day && $date_end === '') {
+			return;
+		}
+		
+		if ($is_multi_day && $date_end <= $date_start) {
+			return;
+		}
 		
 		$datetime_start_local = TMV_EM_Submission_Form::build_datetime_local_input(
 			$date_start,
@@ -445,7 +440,75 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
+
+		// Venue fields
+		$venue_name = isset($_POST['tmv_venue_name_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
+			: '';
 		
+		$venue_custom_name = isset($_POST['tmv_venue_custom_name_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
+			: '';
+		
+		$venue_building = isset($_POST['tmv_venue_building_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
+			: '';
+		
+		$venue_room = isset($_POST['tmv_venue_room_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
+			: '';
+		
+		$venue_address = isset($_POST['tmv_venue_address_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin']))
+			: '';
+		
+		$venue_notes = isset($_POST['tmv_venue_notes_admin'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin']))
+			: '';
+		
+		if (!$has_venue_fields) {
+			$venue_name = '';
+			$venue_building = '';
+			$venue_room = '';
+			$venue_address = '';
+			$venue_notes = '';
+		} elseif ($venue_name === 'other') {
+			$venue_name = $venue_custom_name;
+			$venue_building = '';
+			$venue_room = '';
+		} else {
+			$venue_address = '';
+			$venue_notes = '';
+		}
+		
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, $venue_room);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, $venue_address);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, $venue_notes);
+
+		// Online fields
+		$online_platform = isset($_POST['tmv_online_platform_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_online_platform_admin']))
+			: '';
+		
+		$online_url = isset($_POST['tmv_online_url_admin'])
+			? esc_url_raw(wp_unslash($_POST['tmv_online_url_admin']))
+			: '';
+		
+		$online_notes = isset($_POST['tmv_online_notes_admin'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_online_notes_admin']))
+			: '';
+		
+		if (!$has_online_fields) {
+			$online_platform = '';
+			$online_url = '';
+			$online_notes = '';
+		}
+
+		update_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, $online_platform);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, $online_url);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, $online_notes);
 	}
 
 	// Save repeatable Speaker and Organizer groups
