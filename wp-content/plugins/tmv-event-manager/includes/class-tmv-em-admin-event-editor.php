@@ -171,6 +171,14 @@ final class TMV_EM_Admin_Event_Editor {
 		$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
 		$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
 
+		$speakers = self::normalize_people_group(
+			get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true)
+		);
+		
+		$organizers = self::normalize_people_group(
+			get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true)
+		);
+
 		return [
 			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
 			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
@@ -183,8 +191,8 @@ final class TMV_EM_Admin_Event_Editor {
 			'is_multi_day'         => $is_multi_day,
 			'has_time'             => $has_time,
 
-			'speakers'		=> get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true),
-			'organizers'	=> get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true),
+			'speakers'   => $speakers,
+			'organizers' => $organizers,
 			
 			'venue_name'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true),
 			'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
@@ -398,24 +406,19 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Save repeatable Speaker and Organizer groups
 	private static function save_people_groups(int $post_id): void {
-		$speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
-			? wp_unslash($_POST['tmv_speakers_admin'])
-			: [];
-		
-		$organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
-			? wp_unslash($_POST['tmv_organizers_admin'])
-			: [];
+		$speakers = TMV_EM_Event_Types::sanitize_people_group($speakers);
+		$organizers = TMV_EM_Event_Types::sanitize_people_group($organizers);
 		
 		update_post_meta(
 			$post_id,
 			TMV_EM_Event_Types::META_SPEAKERS,
-			TMV_EM_Event_Types::sanitize_people_group($speakers)
+			is_array($speakers) ? $speakers : []
 		);
 		
 		update_post_meta(
 			$post_id,
 			TMV_EM_Event_Types::META_ORGANIZERS,
-			TMV_EM_Event_Types::sanitize_people_group($organizers)
+			is_array($organizers) ? $organizers : []
 		);
 	}
 
