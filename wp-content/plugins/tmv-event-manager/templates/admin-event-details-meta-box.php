@@ -305,6 +305,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 				'last_name'   => '',
 				'affiliation' => '',
 				'email'       => '',
+				'website'     => '',
 			]
 		);
 		?>
@@ -342,6 +343,7 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 				'last_name'   => '',
 				'affiliation' => '',
 				'email'       => '',
+				'website'     => '',
 			]
 		);
 		?>
