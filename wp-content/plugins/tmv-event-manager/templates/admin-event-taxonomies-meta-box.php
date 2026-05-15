@@ -32,6 +32,4 @@ if (!defined('ABSPATH')) {
 			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
-
-	<?php require TMV_EM_PATH . 'templates/admin-event-topics-meta-box.php'; ?>
 </div>
