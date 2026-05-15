@@ -141,7 +141,11 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 		><?php echo esc_textarea($details['notes']); ?></textarea>
 	</p>
 
-  	<!-- Venue section -->
+	<!-- Venue section -->
+	<script type="application/json" id="tmv_admin_venue_data">
+		<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data()); ?>
+	</script>
+	
 	<div id="tmv-admin-venue-fields">
 		<hr>
 	
@@ -149,28 +153,98 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	
 		<p class="tmv-admin-field">
 			<label for="tmv_venue_name_admin">Venue name</label>
-			<input type="text" id="tmv_venue_name_admin" name="tmv_venue_name_admin" value="<?php echo esc_attr($details['venue_name']); ?>" class="tmv-admin-input">
+			<select
+				id="tmv_venue_name_admin"
+				name="tmv_venue_name_admin"
+				class="tmv-admin-input"
+			>
+				<option value="" disabled>Select venue</option>
+	
+				<?php
+				$venue_terms = get_terms([
+					'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
+					'hide_empty' => false,
+				]);
+				?>
+	
+				<?php if (!is_wp_error($venue_terms)) : ?>
+					<?php foreach ($venue_terms as $venue_term) : ?>
+						<option
+							value="<?php echo esc_attr($venue_term->slug); ?>"
+							<?php selected($details['venue_name'], $venue_term->slug); ?>
+						>
+							<?php echo esc_html($venue_term->name); ?>
+						</option>
+					<?php endforeach; ?>
+				<?php endif; ?>
+	
+				<option value="other" <?php selected($details['venue_is_other'], true); ?>>
+					Other
+				</option>
+			</select>
 		</p>
 	
-		<p class="tmv-admin-field">
-			<label for="tmv_venue_building_admin">Building</label>
-			<input type="text" id="tmv_venue_building_admin" name="tmv_venue_building_admin" value="<?php echo esc_attr($details['venue_building']); ?>" class="tmv-admin-input">
-		</p>
+		<div id="tmv-admin-known-venue-fields" class="tmv-admin-hidden">
+			<div class="tmv-admin-flex-row">
+				<p class="tmv-admin-field tmv-admin-flex-col">
+					<label for="tmv_venue_building_admin">Building</label>
+					<select
+						id="tmv_venue_building_admin"
+						name="tmv_venue_building_admin"
+						class="tmv-admin-input"
+						data-current-value="<?php echo esc_attr($details['venue_building']); ?>"
+					>
+						<option value="" disabled selected>Select building</option>
+					</select>
+				</p>
 	
-		<p class="tmv-admin-field">
-			<label for="tmv_venue_room_admin">Room</label>
-			<input type="text" id="tmv_venue_room_admin" name="tmv_venue_room_admin" value="<?php echo esc_attr($details['venue_room']); ?>" class="tmv-admin-input">
-		</p>
+				<p class="tmv-admin-field tmv-admin-flex-col">
+					<label for="tmv_venue_room_admin">Room</label>
+					<select
+						id="tmv_venue_room_admin"
+						name="tmv_venue_room_admin"
+						class="tmv-admin-input"
+						data-current-value="<?php echo esc_attr($details['venue_room']); ?>"
+					>
+						<option value="" disabled selected>Select room</option>
+					</select>
+				</p>
+			</div>
+		</div>
 	
-		<p class="tmv-admin-field">
-			<label for="tmv_venue_address_admin">Address</label>
-			<input type="text" id="tmv_venue_address_admin" name="tmv_venue_address_admin" value="<?php echo esc_attr($details['venue_address']); ?>" class="tmv-admin-input">
-		</p>
+		<div id="tmv-admin-other-venue-fields" class="tmv-admin-hidden">
+			<p class="tmv-admin-field">
+				<label for="tmv_venue_custom_name_admin">Specify venue</label>
+				<input
+					type="text"
+					id="tmv_venue_custom_name_admin"
+					name="tmv_venue_custom_name_admin"
+					value="<?php echo esc_attr($details['venue_custom_name']); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
 	
-		<p class="tmv-admin-field">
-			<label for="tmv_venue_notes_admin">Notes</label>
-			<textarea id="tmv_venue_notes_admin" name="tmv_venue_notes_admin" value="<?php echo esc_textarea($details['venue_notes']); ?>" class="tmv-admin-input"></textarea>
-		</p>
+			<p class="tmv-admin-field">
+				<label for="tmv_venue_address_admin">Address</label>
+				<input
+					type="text"
+					id="tmv_venue_address_admin"
+					name="tmv_venue_address_admin"
+					value="<?php echo esc_attr($details['venue_address']); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+	
+			<p class="tmv-admin-field">
+				<label for="tmv_venue_notes_admin">Venue notes</label>
+				<textarea
+					id="tmv_venue_notes_admin"
+					name="tmv_venue_notes_admin"
+					rows="4"
+					class="tmv-admin-input"
+				><?php echo esc_textarea($details['venue_notes']); ?></textarea>
+			</p>
+		</div>
 	</div>
 
   	<!-- Online section -->
