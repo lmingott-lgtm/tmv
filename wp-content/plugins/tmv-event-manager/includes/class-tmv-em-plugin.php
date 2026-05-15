@@ -13,7 +13,6 @@ final class TMV_EM_Plugin {
 		TMV_EM_Submission_Form::init();
 		TMV_EM_Admin_Columns::init();
 		TMV_EM_Admin_Event_Editor::init();
-		TMV_EM_Admin_Event_Quick_Edit::init();
 	}
 
 	public static function activate(): void {
