@@ -258,9 +258,13 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (getCount() >= config.maxItems) {
 				return;
 			}
-
+		
+			if (!template.innerHTML.trim()) {
+				return;
+			}
+		
 			const html = template.innerHTML.replace(/__INDEX__/g, getCount());
-
+		
 			container.insertAdjacentHTML('beforeend', html);
 			renumberBlocks();
 			updateAddButtonState();
