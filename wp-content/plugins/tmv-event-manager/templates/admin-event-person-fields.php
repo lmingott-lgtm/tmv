@@ -9,7 +9,10 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 	$name_prefix = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 	?>
 	<div class="tmv-admin-person-card tmv-admin-<?php echo esc_attr($type); ?>-block">
-		<h4 class="tmv-admin-person-title"><?php echo esc_html($label); ?></h4>
+		<div class="tmv-admin-person-header">
+			<h4 class="tmv-admin-person-title"><?php echo esc_html($label); ?></h4>
+			<button type="button" class="button tmv-admin-remove-<?php echo esc_attr($type); ?>">-</button>
+		</div>
 
 		<p class="tmv-admin-field">
 			<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_first_name">First name</label>
@@ -55,14 +58,6 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			>
 		</p>
 
-		<p class="tmv-admin-remove-row">
-			<button
-				type="button"
-				class="button tmv-admin-remove-<?php echo esc_attr($type); ?>"
-			>
-				-
-			</button>
-		</p>
 	</div>
 	<?php
 }
