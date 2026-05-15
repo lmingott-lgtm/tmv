@@ -263,7 +263,7 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error');
 		}
 
-		if (strtotime($datetime_end_utc) < strtotime($datetime_start_utc)) {
+		if (strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)) {
 			self::redirect_with_status('error');
 		}
 
