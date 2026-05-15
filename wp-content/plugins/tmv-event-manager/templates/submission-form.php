@@ -93,10 +93,10 @@
 			<!-- Format -->
 			<?php
 			$formats = get_terms([
-				'taxonomy'   => 'tmv_format',
+				'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
 				'hide_empty' => false,
 			]);
-			
+						
 			$format_data = [];
 			
 			if (!is_wp_error($formats)) {
@@ -111,7 +111,7 @@
 			
 			<div class="tmv-flex-col">
 				<label for="tmv_format_input"><strong>Format</strong>*</label><br>
-				<div class="tmv-tag-input-wrapper" data-formats='<?php echo esc_attr(wp_json_encode(array_map(static function ($format) { return ['value' => (string) $format->term_id, 'slug' => $format->slug, 'label' => $format->name]; }, $formats))); ?>'>
+				<div class="tmv-tag-input-wrapper">
 					<div id="tmv_format_chips" class="tmv-format-chips"></div>
 					<input type="text" id="tmv_format_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing a format...">
 					<div id="tmv_format_suggestions" class="tmv-format-suggestions"></div>
