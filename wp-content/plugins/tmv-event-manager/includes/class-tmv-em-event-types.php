@@ -182,13 +182,15 @@ final class TMV_EM_Event_Types {
 		self::register_protected_meta(
 			self::META_SPEAKERS,
 			'array',
-			[__CLASS__, 'sanitize_people_group']
+			[__CLASS__, 'sanitize_people_group'],
+			false
 		);
-
+		
 		self::register_protected_meta(
 			self::META_ORGANIZERS,
 			'array',
-			[__CLASS__, 'sanitize_people_group']
+			[__CLASS__, 'sanitize_people_group'],
+			false
 		);
 		
 		self::register_protected_meta(
@@ -252,12 +254,12 @@ final class TMV_EM_Event_Types {
 		);
 	}
 
-	/* Generalize meta field registratio */
-	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback): void {
+	/* Generalize meta field registration */
+	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback, bool|array $show_in_rest = true): void {
 		register_post_meta(self::CPT, $meta_key, [
 			'type'              => $type,
 			'single'            => true,
-			'show_in_rest'      => true,
+			'show_in_rest'      => $show_in_rest,
 			'sanitize_callback' => $sanitize_callback,
 			'auth_callback'     => [__CLASS__, 'auth_edit_event_meta'],
 		]);
