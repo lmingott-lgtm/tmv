@@ -3,37 +3,32 @@ document.addEventListener('DOMContentLoaded', function () {
 	const venueFields = document.getElementById('tmv-admin-venue-fields');
 	const onlineFields = document.getElementById('tmv-admin-online-fields');
 
-	// Get the slug of the selected Modality
+	// Get the slug of the selected modality
 	function getSelectedModalitySlug() {
 		const selected = document.querySelector('input[name="tmv_tax_modality"]:checked');
 		return selected ? (selected.getAttribute('data-slug') || '') : '';
 	}
 
-	// Display Venue or Online fields depending on Modality
-	function toggleModalityDependentFields() {
-		if (!venueFields || !onlineFields) {
+	// Set visible fields
+	function setVisible(element, visible) {
+		if (!element) {
 			return;
 		}
 
+		element.classList.toggle('tmv-admin-hidden', !visible);
+	}
+
+	// Display Venue or Online fields depending on Modality
+	function toggleModalityDependentFields() {
 		const modality = getSelectedModalitySlug();
 
-		if (modality === 'in-person') {
-			venueFields.style.display = '';
-			onlineFields.style.display = 'none';
-		} else if (modality === 'online') {
-			venueFields.style.display = 'none';
-			onlineFields.style.display = '';
-		} else if (modality === 'hybrid') {
-			venueFields.style.display = '';
-			onlineFields.style.display = '';
-		} else {
-			venueFields.style.display = 'none';
-			onlineFields.style.display = 'none';
-		}
+		setVisible(venueFields, modality === 'in-person' || modality === 'hybrid');
+		setVisible(onlineFields, modality === 'online' || modality === 'hybrid');
 	}
 
 	modalityInputs.forEach(function (input) {
 		input.addEventListener('change', toggleModalityDependentFields);
 	});
+
 	toggleModalityDependentFields();
 });
