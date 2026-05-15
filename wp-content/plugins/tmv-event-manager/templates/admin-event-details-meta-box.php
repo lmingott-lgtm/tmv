@@ -202,7 +202,10 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	<!-- Speakers -->
 	<div class="tmv-admin-section-divider">
 		<hr>
-		<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
+		<div class="tmv-admin-section-heading-row">
+			<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
+			<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
+		</div>
 	</div>
 	
 	<?php
@@ -217,10 +220,6 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 			<?php tmv_em_render_single_person_fields('speaker', $index, $person); ?>
 		<?php endforeach; ?>
 	</div>
-	
-	<p>
-		<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
-	</p>
 	
 	<template id="tmv-admin-speaker-template">
 		<?php
@@ -241,7 +240,10 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 	<!-- Organizers -->
 	<div class="tmv-admin-section-divider">
 		<hr>
-		<p class="tmv-admin-section-heading"><strong>Organizers</strong></p>
+		<div class="tmv-admin-section-heading-row">
+			<p class="tmv-admin-section-heading"><strong>Speakers</strong></p>
+			<button type="button" class="button" id="tmv-admin-add-speaker">+</button>
+		</div>
 	</div>
 	
 	<?php
@@ -256,10 +258,6 @@ $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 			<?php tmv_em_render_single_person_fields('organizer', $index, $person); ?>
 		<?php endforeach; ?>
 	</div>
-	
-	<p>
-		<button type="button" class="button" id="tmv-admin-add-organizer">+</button>
-	</p>
 	
 	<template id="tmv-admin-organizer-template">
 		<?php
