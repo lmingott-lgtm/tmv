@@ -1,3 +1,23 @@
+.tmv-admin-details-box .tmv-admin-field {
+	margin-bottom: 1rem;
+}
+
+.tmv-admin-field label,
+.tmv-admin-field-label {
+	display: block;
+	margin-bottom: 0.35rem;
+}
+
+.tmv-admin-hidden {
+	display: none;
+}
+
+.tmv-admin-input {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
 .tmv-admin-meta-section {
 	margin-bottom: 1.25rem;
 }
@@ -11,26 +31,6 @@
 	margin-bottom: 0.35rem;
 }
 
-.tmv-admin-details-box .tmv-admin-field {
-	margin-bottom: 1rem;
-}
-
-.tmv-admin-field label,
-.tmv-admin-field-label {
-	display: block;
-	margin-bottom: 0.35rem;
-}
-
-.tmv-admin-input {
-	width: 100%;
-	max-width: 100%;
-	box-sizing: border-box;
-}
-
-.tmv-admin-section-heading {
-	margin: 0 0 0.75rem;
-}
-
 .tmv-admin-person-card {
 	border: 1px solid #ccd0d4;
 	border-radius: 6px;
@@ -39,5 +39,9 @@
 }
 
 .tmv-admin-person-title {
+	margin: 0 0 0.75rem;
+}
+
+.tmv-admin-section-heading {
 	margin: 0 0 0.75rem;
 }
