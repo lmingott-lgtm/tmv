@@ -563,7 +563,7 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		wp_update_post([
 			'ID'          => $post_id,
-			'post_status' => 'pending',
+			'post_status' => 'draft',
 		]);
 	
 		$is_updating = false;
