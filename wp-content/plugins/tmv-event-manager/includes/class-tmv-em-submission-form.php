@@ -178,34 +178,29 @@ final class TMV_EM_Submission_Form {
 		$venue_name = isset($_POST['tmv_venue_name'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name']))
 			: '';
-
+		
 		$venue_custom_name = isset($_POST['tmv_venue_custom_name'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name']))
 			: '';
-
+		
 		$venue_building = isset($_POST['tmv_venue_building'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building']))
 			: '';
-
+		
 		$venue_room = isset($_POST['tmv_venue_room'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room']))
 			: '';
-
+		
 		$venue_address = isset($_POST['tmv_venue_address'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_address']))
 			: '';
-
+		
 		$venue_notes = isset($_POST['tmv_venue_notes'])
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes']))
 			: '';
-
-		if ($venue_name === 'other') {
-			$venue_name = $venue_custom_name;
-			$venue_building = '';
-			$venue_room = '';
-		}
-
+		
 		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+		$submitted_venue_name = $venue_name;
 		
 		if (!$has_venue_fields) {
 			$venue_name = '';
@@ -214,15 +209,19 @@ final class TMV_EM_Submission_Form {
 			$venue_room = '';
 			$venue_address = '';
 			$venue_notes = '';
-		}
-
-		if ($has_venue_fields && $venue_name === 'other') {
+		} elseif ($submitted_venue_name === 'other') {
+			if ($venue_custom_name === '') {
+				self::redirect_with_status('error');
+			}
+		
 			$venue_name = $venue_custom_name;
 			$venue_building = '';
 			$venue_room = '';
-		}
+		} else {
+			if ($venue_name === '') {
+				self::redirect_with_status('error');
+			}
 		
-		if ($has_venue_fields && $venue_name !== 'other') {
 			$venue_custom_name = '';
 			$venue_address = '';
 			$venue_notes = '';
@@ -276,22 +275,6 @@ final class TMV_EM_Submission_Form {
 		}
 
 		if ($has_time && ($time_start === '' || $time_end === '')) {
-			self::redirect_with_status('error');
-		}
-
-		if (
-			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
-			$venue_name === ''
-		) {
-			self::redirect_with_status('error');
-		}
-
-		if (
-			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
-			$venue_custom_name === '' &&
-			isset($_POST['tmv_venue_name']) &&
-			sanitize_text_field(wp_unslash($_POST['tmv_venue_name'])) === 'other'
-		) {
 			self::redirect_with_status('error');
 		}
 
