@@ -692,7 +692,7 @@ final class TMV_EM_Admin_Event_Editor {
 		delete_transient($transient_key);
 	
 		echo '<div class="notice notice-error is-dismissible">';
-		echo '<p><strong>Event not published.</strong> The event was moved back to pending because the following required fields are missing or invalid:</p>';
+		echo '<p><strong>Event not published.</strong> The event was moved back to draft because the following required fields are missing or invalid:</p>';
 		echo '<ul>';
 	
 		foreach ($missing_fields as $field) {
