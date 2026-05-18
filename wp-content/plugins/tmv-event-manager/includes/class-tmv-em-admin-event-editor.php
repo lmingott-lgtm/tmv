@@ -13,6 +13,7 @@ final class TMV_EM_Admin_Event_Editor {
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
+		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action(
 			'save_post_' . TMV_EM_Event_Types::CPT,
 			[__CLASS__, 'save_admin_meta_boxes'],
@@ -295,6 +296,7 @@ final class TMV_EM_Admin_Event_Editor {
 		self::save_standard_taxonomies($post_id);
 		self::save_meta_fields($post_id);
 		self::save_people_groups($post_id);
+		self::maybe_prevent_incomplete_publication($post_id);
 		self::maybe_set_post_pending($post_id);
 	}
 
@@ -537,6 +539,42 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
+	// Prevent publishing events that do not have the required fields
+	private static function maybe_prevent_incomplete_publication(int $post_id): void {
+		static $is_updating = false;
+	
+		if ($is_updating) {
+			return;
+		}
+	
+		$post = get_post($post_id);
+	
+		if (!$post || $post->post_status !== 'publish') {
+			return;
+		}
+	
+		$missing_fields = self::get_missing_required_fields_for_publication($post_id);
+	
+		if (empty($missing_fields)) {
+			return;
+		}
+	
+		$is_updating = true;
+	
+		wp_update_post([
+			'ID'          => $post_id,
+			'post_status' => 'pending',
+		]);
+	
+		$is_updating = false;
+	
+		set_transient(
+			'tmv_publish_validation_notice_' . get_current_user_id(),
+			$missing_fields,
+			60
+		);
+	}
+
 	// If a non-publisher edits a published event in the admin editor, send the event back to pending review
 	private static function maybe_set_post_pending(int $post_id): void {
 		$post = get_post($post_id);
@@ -554,5 +592,114 @@ final class TMV_EM_Admin_Event_Editor {
 				'post_status' => 'pending',
 			]);
 		}
+	}
+
+	// Return the list of required fields missing from an event
+	private static function get_missing_required_fields_for_publication(int $post_id): array {
+		$missing = [];
+	
+		$post = get_post($post_id);
+	
+		if (!$post || trim($post->post_title) === '') {
+			$missing[] = 'Title';
+		}
+	
+		$datetime_start = (string) get_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_DATETIME_START,
+			true
+		);
+	
+		$datetime_end = (string) get_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_DATETIME_END,
+			true
+		);
+	
+		if ($datetime_start === '') {
+			$missing[] = 'Start date';
+		}
+	
+		if ($datetime_end === '') {
+			$missing[] = 'End date';
+		}
+	
+		if (
+			$datetime_start !== '' &&
+			$datetime_end !== '' &&
+			strtotime($datetime_end) <= strtotime($datetime_start)
+		) {
+			$missing[] = 'Valid date/time range';
+		}
+	
+		$format_ids = wp_get_post_terms(
+			$post_id,
+			TMV_EM_Event_Types::TAX_FORMAT,
+			['fields' => 'ids']
+		);
+	
+		if (is_wp_error($format_ids) || empty($format_ids)) {
+			$missing[] = 'Format';
+		}
+	
+		$institution_ids = wp_get_post_terms(
+			$post_id,
+			TMV_EM_Event_Types::TAX_INSTITUTION,
+			['fields' => 'ids']
+		);
+	
+		if (is_wp_error($institution_ids) || empty($institution_ids)) {
+			$missing[] = 'Institution';
+		}
+	
+		$modality_terms = wp_get_post_terms(
+			$post_id,
+			TMV_EM_Event_Types::TAX_MODALITY
+		);
+	
+		if (is_wp_error($modality_terms) || empty($modality_terms)) {
+			$missing[] = 'Modality';
+			return $missing;
+		}
+	
+		$modality_slug = $modality_terms[0]->slug;
+	
+		$venue_name = (string) get_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_VENUE_NAME,
+			true
+		);
+	
+		if (
+			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
+			$venue_name === ''
+		) {
+			$missing[] = 'Venue name';
+		}
+	
+		return $missing;
+	}
+
+	// Show an admin notice when publication was blocked because required fields are missing
+	public static function show_publish_validation_notice(): void {
+		$transient_key = 'tmv_publish_validation_notice_' . get_current_user_id();
+		$missing_fields = get_transient($transient_key);
+	
+		if (empty($missing_fields) || !is_array($missing_fields)) {
+			return;
+		}
+	
+		delete_transient($transient_key);
+	
+		echo '<div class="notice notice-error is-dismissible">';
+		echo '<p><strong>Event not published.</strong> The event was moved back to pending because the following required fields are missing or invalid:</p>';
+		echo '<ul>';
+	
+		foreach ($missing_fields as $field) {
+			echo '<li>' . esc_html($field) . '</li>';
+		}
+	
+		echo '</ul>';
+		echo '</div>';
 	}
 }
