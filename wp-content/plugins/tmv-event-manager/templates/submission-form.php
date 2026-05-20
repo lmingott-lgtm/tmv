@@ -246,7 +246,7 @@
 			
 			<div class="tmv-field-large">
 				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
-				<p style="margin-bottom:0;"><small>These notes will not appear on the public view of the TMV. Yet, they will appear in e-mail reminders for the corresponding event.</small></p>
+				<p style="margin:0;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
 				<textarea id="tmv_online_notes" class="tmv-input-full" name="tmv_online_notes" rows="6" maxlength="3000"></textarea>
 			</div>
 		</div>
