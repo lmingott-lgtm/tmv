@@ -383,14 +383,28 @@ final class TMV_EM_Submission_Form {
 
 	/* Redirect after submit */
 	private static function redirect_with_status(string $status): void {
-		$redirect_url = wp_get_referer();
-
+		$redirect_url = isset($_POST['_wp_http_referer'])
+			? wp_unslash($_POST['_wp_http_referer'])
+			: '';
+	
+		if (!$redirect_url) {
+			$redirect_url = wp_get_referer();
+		}
+	
+		if (!$redirect_url) {
+			$redirect_url = get_permalink();
+		}
+	
 		if (!$redirect_url) {
 			$redirect_url = home_url('/');
 		}
-
-		$redirect_url = add_query_arg('tmv_form_status', $status, $redirect_url);
-
+	
+		$redirect_url = add_query_arg(
+			'tmv_form_status',
+			$status,
+			$redirect_url
+		);
+	
 		wp_safe_redirect($redirect_url);
 		exit;
 	}
