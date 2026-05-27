@@ -504,7 +504,7 @@ final class TMV_EM_Admin_Event_Editor {
 			: '';
 		
 		$online_url = isset($_POST['tmv_online_url_admin'])
-			? esc_url_raw(wp_unslash($_POST['tmv_online_url_admin']))
+			? TMV_EM_Event_Types::sanitize_public_url((string) wp_unslash($_POST['tmv_online_url_admin']))
 			: '';
 		
 		$online_notes = isset($_POST['tmv_online_notes_admin'])
