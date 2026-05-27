@@ -524,7 +524,7 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Convert local daet and time to UTC */
+	/* Convert local date and time to UTC */
 	public static function convert_datetime_local_to_utc_mysql(string $input): string {
 		$input = trim($input);
 
@@ -623,7 +623,7 @@ final class TMV_EM_Event_Types {
 			$last_name = isset($person['last_name']) ? sanitize_text_field($person['last_name']) : '';
 			$affiliation = isset($person['affiliation']) ? sanitize_text_field($person['affiliation']) : '';
 			$email = isset($person['email']) ? sanitize_email($person['email']) : '';
-			$website = isset($person['website']) ? esc_url_raw($person['website']) : '';
+			$website = isset($person['website']) ? self::sanitize_public_url((string) $person['website']) : '';
 
 			if (
 				$first_name === '' &&
