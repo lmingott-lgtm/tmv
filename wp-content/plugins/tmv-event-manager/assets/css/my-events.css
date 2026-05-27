@@ -55,12 +55,12 @@
 
 /* Column widths */
 .tmv-col-title {
-	width: 270px;
+	width: 320px;
 	white-space: normal;
 }
 
 .tmv-col-date {
-	width: 160px;
+	width: 240px;
 }
 
 .tmv-col-status {
@@ -68,12 +68,12 @@
 }
 
 .tmv-col-format {
-	width: 180px;
+	width: 200px;
 	white-space: normal;
 }
 
 .tmv-col-actions {
-	width: 90px;
+	width: 80px;
 }
 
 /* Regular cells */
@@ -147,7 +147,7 @@
 .tmv-my-events-actions {
 	display: flex;
 	align-items: center;
-	gap: var(--tmv-space-xs);
+	gap: 0;
 }
 
 .tmv-my-events-action {
