@@ -86,10 +86,6 @@
 	white-space: normal;
 }
 
-.tmv-my-events-actions-separator {
-	margin: 0 0.35rem;
-}
-
 /* Status badge */
 .tmv-status-badge {
 	display: inline-flex;
@@ -110,4 +106,54 @@
 
 .tmv-status-badge--pending {
 	background-color: var(--tmv-color-notice-warning);
+}
+
+/* Actions */
+.tmv-my-events-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.tmv-my-events-action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 999px;
+	text-decoration: none;
+	color: #374151;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tmv-my-events-action svg {
+	display: block;
+	fill: currentColor;
+}
+
+.tmv-my-events-action:hover,
+.tmv-my-events-action:focus {
+	background-color: #f3f4f6;
+	color: #111827;
+}
+
+.tmv-my-events-action--delete {
+	color: #b91c1c;
+}
+
+.tmv-my-events-action--delete:hover,
+.tmv-my-events-action--delete:focus {
+	background-color: #fee2e2;
+	color: #991b1b;
+}
+
+.tmv-my-events-action--restore {
+	color: #047857;
+}
+
+.tmv-my-events-action--restore:hover,
+.tmv-my-events-action--restore:focus {
+	background-color: #d1fae5;
+	color: #065f46;
 }
