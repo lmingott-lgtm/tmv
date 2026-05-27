@@ -159,6 +159,17 @@ final class TMV_EM_My_Events {
 		return $post ? get_the_date('Y-m-d H:i', $post) : '—';
 	}
 
+	/* Return the date when the event was moved to trash */
+	public static function get_deleted_date(int $event_id): string {
+		$timestamp = (int) get_post_meta($event_id, '_wp_trash_meta_time', true);
+	
+		if (!$timestamp) {
+			return '—';
+		}
+	
+		return wp_date('Y-m-d H:i', $timestamp, wp_timezone());
+	}
+
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
 		return add_query_arg(
