@@ -1,4 +1,34 @@
 <?php
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+$old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
+
+$old_format_values = $old_values['tmv_format'] ?? [];
+if (!is_array($old_format_values)) {
+	$old_format_values = $old_format_values !== '' ? [$old_format_values] : [];
+}
+
+$old_institution_values = $old_values['tmv_institutions'] ?? [];
+if (!is_array($old_institution_values)) {
+	$old_institution_values = $old_institution_values !== '' ? [$old_institution_values] : [];
+}
+
+$old_research_area_values = $old_values['tmv_research_areas'] ?? [];
+if (!is_array($old_research_area_values)) {
+	$old_research_area_values = $old_research_area_values !== '' ? [$old_research_area_values] : [];
+}
+
+$old_speakers = $old_values['tmv_speakers'] ?? [];
+if (!is_array($old_speakers)) {
+	$old_speakers = [];
+}
+
+$old_organizers = $old_values['tmv_organizers'] ?? [];
+if (!is_array($old_organizers)) {
+	$old_organizers = [];
+}
 ?>
 
 <div class="tmv-public-event-form-wrapper">
@@ -11,16 +41,34 @@
 		<input type="text" name="tmv_hp_field" value="" autocomplete="off" class="tmv-hp-field">
 		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
 
+		<script type="application/json" id="tmv_old_values_data">
+			<?php echo wp_json_encode($old_values); ?>
+		</script>
+
 		<!-- Title -->
 		<p class="tmv-field">
 			<label for="tmv_title"><strong>Title*</strong></label><br>
-			<input type="text" id="tmv_title" name="tmv_title" required maxlength="255" class="tmv-input-full">
+			<input
+				type="text"
+				id="tmv_title"
+				name="tmv_title"
+				required
+				maxlength="255"
+				class="tmv-input-full"
+				value="<?php echo esc_attr($old_values['tmv_title'] ?? ''); ?>"
+			>
 		</p>
 
 		<!-- Abstract -->
 		<p class="tmv-field">
 			<label for="tmv_abstract"><strong>Abstract</strong></label><br>
-			<textarea id="tmv_abstract" name="tmv_abstract" rows="8" maxlength="5000" class="tmv-input-full"></textarea>
+			<textarea
+				id="tmv_abstract"
+				name="tmv_abstract"
+				rows="8"
+				maxlength="5000"
+				class="tmv-input-full"
+			><?php echo esc_textarea($old_values['tmv_abstract'] ?? ''); ?></textarea>
 		</p>
 
 		<!-- Speakers -->
@@ -29,7 +77,77 @@
 				<strong>Speakers</strong>
 				<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
 			</legend>
-			<div id="tmv-speakers-container"></div>
+
+			<div id="tmv-speakers-container">
+				<?php foreach ($old_speakers as $index => $speaker) : ?>
+					<div class="tmv-speaker-block">
+						<div class="tmv-flex-end">
+							<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"><strong>First name</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][first_name]"
+									value="<?php echo esc_attr($speaker['first_name'] ?? ''); ?>"
+								>
+							</div>
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"><strong>Last name</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][last_name]"
+									value="<?php echo esc_attr($speaker['last_name'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation"><strong>Affiliation</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][affiliation]"
+									value="<?php echo esc_attr($speaker['affiliation'] ?? ''); ?>"
+								>
+							</div>
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_email"><strong>E-mail address</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_email"
+									class="tmv-input-full"
+									type="email"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][email]"
+									placeholder="name@example.com"
+									value="<?php echo esc_attr($speaker['email'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_website"><strong>Personal website</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_website"
+									class="tmv-input-full"
+									type="url"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][website]"
+									placeholder="https://example.com"
+									value="<?php echo esc_attr($speaker['website'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
 		</fieldset>
 
 		<template id="tmv-speaker-template">
@@ -81,6 +199,7 @@
 								name="tmv_institutions[]"
 								value="<?php echo esc_attr($institution->term_id); ?>"
 								data-slug="<?php echo esc_attr($institution->slug); ?>"
+								<?php checked(in_array((string) $institution->term_id, array_map('strval', $old_institution_values), true)); ?>
 							>
 							<?php echo esc_html($institution->name); ?>
 						</label>
@@ -94,9 +213,9 @@
 				'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
 				'hide_empty' => false,
 			]);
-						
+
 			$format_data = [];
-			
+
 			if (!is_wp_error($formats)) {
 				foreach ($formats as $format) {
 					$format_data[] = [
@@ -106,7 +225,7 @@
 				}
 			}
 			?>
-			
+
 			<div class="tmv-flex-col">
 				<label for="tmv_format_input"><strong>Format</strong>*</label><br>
 				<div class="tmv-tag-input-wrapper">
@@ -114,7 +233,11 @@
 					<input type="text" id="tmv_format_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing a format...">
 					<div id="tmv_format_suggestions" class="tmv-format-suggestions"></div>
 				</div>
-				<div id="tmv_format_hidden_fields"></div>
+				<div id="tmv_format_hidden_fields">
+					<?php foreach ($old_format_values as $old_format_value) : ?>
+						<input type="hidden" name="tmv_format[]" value="<?php echo esc_attr($old_format_value); ?>">
+					<?php endforeach; ?>
+				</div>
 				<p id="tmv_format_message" class="tmv-format-message"></p>
 				<script type="application/json" id="tmv_format_data">
 					<?php echo wp_json_encode($format_data); ?>
@@ -127,28 +250,71 @@
 			<div class="tmv-flex-row tmv-person-row">
 				<div class="tmv-flex-col">
 					<label for="tmv_date_start"><strong>Start date*</strong></label><br>
-					<input type="date" id="tmv_date_start" class="tmv-input-full" name="tmv_date_start" required>
+					<input
+						type="date"
+						id="tmv_date_start"
+						class="tmv-input-full"
+						name="tmv_date_start"
+						required
+						value="<?php echo esc_attr($old_values['tmv_date_start'] ?? ''); ?>"
+					>
 				</div>
 				<div id="tmv_end_date_block" class="tmv-flex-col tmv-hidden">
 					<label for="tmv_date_end"><strong>End date*</strong></label><br>
-					<input type="date" id="tmv_date_end" class="tmv-input-full" name="tmv_date_end">
+					<input
+						type="date"
+						id="tmv_date_end"
+						class="tmv-input-full"
+						name="tmv_date_end"
+						value="<?php echo esc_attr($old_values['tmv_date_end'] ?? ''); ?>"
+					>
 				</div>
 			</div>
 
 			<div id="tmv_time_block" class="tmv-flex-row tmv-person-row tmv-hidden">
 				<div class="tmv-flex-col">
 					<label for="tmv_time_start"><strong>Start time*</strong></label><br>
-					<input type="time" id="tmv_time_start" class="tmv-input-full" name="tmv_time_start">
+					<input
+						type="time"
+						id="tmv_time_start"
+						class="tmv-input-full"
+						name="tmv_time_start"
+						value="<?php echo esc_attr($old_values['tmv_time_start'] ?? ''); ?>"
+					>
 				</div>
 				<div class="tmv-flex-col">
 					<label for="tmv_time_end"><strong>End time*</strong></label><br>
-					<input type="time" id="tmv_time_end" class="tmv-input-full" name="tmv_time_end">
+					<input
+						type="time"
+						id="tmv_time_end"
+						class="tmv-input-full"
+						name="tmv_time_end"
+						value="<?php echo esc_attr($old_values['tmv_time_end'] ?? ''); ?>"
+					>
 				</div>
 			</div>
 
 			<fieldset class="tmv-date-time-options">
-				<label class="tmv-label-block"><input type="checkbox" id="tmv_is_multi_day" name="tmv_is_multi_day" value="1"> Multi-day event</label>
-				<label class="tmv-label-block"><input type="checkbox" id="tmv_has_time" name="tmv_has_time" value="1"> Specify time</label>
+				<label class="tmv-label-block">
+					<input
+						type="checkbox"
+						id="tmv_is_multi_day"
+						name="tmv_is_multi_day"
+						value="1"
+						<?php checked(!empty($old_values['tmv_is_multi_day'])); ?>
+					>
+					Multi-day event
+				</label>
+				<label class="tmv-label-block">
+					<input
+						type="checkbox"
+						id="tmv_has_time"
+						name="tmv_has_time"
+						value="1"
+						<?php checked(!empty($old_values['tmv_has_time'])); ?>
+					>
+					Specify time
+				</label>
 			</fieldset>
 		</div>
 
@@ -164,6 +330,7 @@
 						value="<?php echo esc_attr($modality->term_id); ?>"
 						data-slug="<?php echo esc_attr($modality->slug); ?>"
 						required
+						<?php checked((string) ($old_values['tmv_modality'] ?? ''), (string) $modality->term_id); ?>
 					>
 					<?php echo esc_html($modality->name); ?>
 				</label>
@@ -174,23 +341,25 @@
 		<script type="application/json" id="tmv_venue_data">
 			<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data()); ?>
 		</script>
-		
+
 		<div id="tmv_venue_fields" class="tmv-hidden">
 			<div class="tmv-field">
 				<label for="tmv_venue_name"><strong>Venue name*</strong></label><br>
 				<select id="tmv_venue_name" class="tmv-input-full" name="tmv_venue_name">
-					<option value="" selected disabled>Select venue</option>
+					<option value="" disabled <?php selected(($old_values['tmv_venue_name'] ?? '') === ''); ?>>Select venue</option>
 					<?php
 					$venue_terms = get_terms([
 						'taxonomy'   => 'tmv_institution',
 						'hide_empty' => false,
 					]);
+
 					if (!is_wp_error($venue_terms)) :
 						foreach ($venue_terms as $venue_term) :
 							?>
 							<option
 								value="<?php echo esc_attr($venue_term->slug); ?>"
 								data-term-id="<?php echo esc_attr($venue_term->term_id); ?>"
+								<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug); ?>
 							>
 								<?php echo esc_html($venue_term->name); ?>
 							</option>
@@ -198,7 +367,7 @@
 						endforeach;
 					endif;
 					?>
-					<option value="other">Other</option>
+					<option value="other" <?php selected((string) ($old_values['tmv_venue_name'] ?? ''), 'other'); ?>>Other</option>
 				</select>
 			</div>
 
@@ -206,11 +375,25 @@
 				<div class="tmv-flex-row tmv-field-large">
 					<div class="tmv-flex-col">
 						<label for="tmv_venue_building"><strong>Building</strong></label><br>
-						<select id="tmv_venue_building" class="tmv-input-full" name="tmv_venue_building"><option value="" selected disabled>Select building</option></select>
+						<select
+							id="tmv_venue_building"
+							class="tmv-input-full"
+							name="tmv_venue_building"
+							data-old-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? ''); ?>"
+						>
+							<option value="" selected disabled>Select building</option>
+						</select>
 					</div>
 					<div class="tmv-flex-col">
 						<label for="tmv_venue_room"><strong>Room</strong></label><br>
-						<select id="tmv_venue_room" class="tmv-input-full" name="tmv_venue_room"><option value="" selected disabled>Select room</option></select>
+						<select
+							id="tmv_venue_room"
+							class="tmv-input-full"
+							name="tmv_venue_room"
+							data-old-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? ''); ?>"
+						>
+							<option value="" selected disabled>Select room</option>
+						</select>
 					</div>
 				</div>
 			</div>
@@ -218,15 +401,33 @@
 			<div id="tmv_other_venue_fields" class="tmv-hidden">
 				<div class="tmv-field">
 					<label for="tmv_venue_custom_name"><strong>Specify venue*</strong></label><br>
-					<input type="text" id="tmv_venue_custom_name" class="tmv-input-full" name="tmv_venue_custom_name">
+					<input
+						type="text"
+						id="tmv_venue_custom_name"
+						class="tmv-input-full"
+						name="tmv_venue_custom_name"
+						value="<?php echo esc_attr($old_values['tmv_venue_custom_name'] ?? ''); ?>"
+					>
 				</div>
 				<div class="tmv-field">
 					<label for="tmv_venue_address"><strong>Address</strong></label><br>
-					<input type="text" id="tmv_venue_address" class="tmv-input-full" name="tmv_venue_address">
+					<input
+						type="text"
+						id="tmv_venue_address"
+						class="tmv-input-full"
+						name="tmv_venue_address"
+						value="<?php echo esc_attr($old_values['tmv_venue_address'] ?? ''); ?>"
+					>
 				</div>
 				<div class="tmv-field-large">
 					<label for="tmv_venue_notes"><strong>Venue notes</strong></label><br>
-					<textarea id="tmv_venue_notes" class="tmv-input-full" name="tmv_venue_notes" rows="4" maxlength="3000"></textarea>
+					<textarea
+						id="tmv_venue_notes"
+						class="tmv-input-full"
+						name="tmv_venue_notes"
+						rows="4"
+						maxlength="3000"
+					><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
 				</div>
 			</div>
 		</div>
@@ -236,17 +437,36 @@
 			<div class="tmv-flex-row tmv-field">
 				<div class="tmv-flex-col">
 					<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
-					<input type="text" id="tmv_online_platform" class="tmv-input-full" name="tmv_online_platform">
+					<input
+						type="text"
+						id="tmv_online_platform"
+						class="tmv-input-full"
+						name="tmv_online_platform"
+						value="<?php echo esc_attr($old_values['tmv_online_platform'] ?? ''); ?>"
+					>
 				</div>
 				<div class="tmv-flex-col">
 					<label for="tmv_online_url"><strong>Videoconference URL</strong></label><br>
-					<input type="url" id="tmv_online_url" class="tmv-input-full" name="tmv_online_url" placeholder="https://example.org">
+					<input
+						type="url"
+						id="tmv_online_url"
+						class="tmv-input-full"
+						name="tmv_online_url"
+						placeholder="https://example.org"
+						value="<?php echo esc_attr($old_values['tmv_online_url'] ?? ''); ?>"
+					>
 				</div>
 			</div>
-			
+
 			<div class="tmv-field-large">
 				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
-				<textarea id="tmv_online_notes" class="tmv-input-full" name="tmv_online_notes" rows="6" maxlength="3000"></textarea>
+				<textarea
+					id="tmv_online_notes"
+					class="tmv-input-full"
+					name="tmv_online_notes"
+					rows="6"
+					maxlength="3000"
+				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
 				<p style="line-height:1.1; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
 			</div>
 		</div>
@@ -257,7 +477,77 @@
 				<strong>Organizers</strong>
 				<button type="button" id="tmv-add-organizer" aria-label="Add organizer">+</button>
 			</legend>
-			<div id="tmv-organizers-container"></div>
+
+			<div id="tmv-organizers-container">
+				<?php foreach ($old_organizers as $index => $organizer) : ?>
+					<div class="tmv-organizer-block">
+						<div class="tmv-flex-end">
+							<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"><strong>First name</strong></label>
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_organizers[<?php echo esc_attr($index); ?>][first_name]"
+									value="<?php echo esc_attr($organizer['first_name'] ?? ''); ?>"
+								>
+							</div>
+							<div class="tmv-flex-col">
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"><strong>Last name</strong></label>
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_organizers[<?php echo esc_attr($index); ?>][last_name]"
+									value="<?php echo esc_attr($organizer['last_name'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_affiliation"><strong>Affiliation</strong></label>
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index); ?>_affiliation"
+									class="tmv-input-full"
+									type="text"
+									name="tmv_organizers[<?php echo esc_attr($index); ?>][affiliation]"
+									value="<?php echo esc_attr($organizer['affiliation'] ?? ''); ?>"
+								>
+							</div>
+							<div class="tmv-flex-col">
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_email"><strong>E-mail address</strong></label>
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index); ?>_email"
+									class="tmv-input-full"
+									type="email"
+									name="tmv_organizers[<?php echo esc_attr($index); ?>][email]"
+									placeholder="name@example.com"
+									value="<?php echo esc_attr($organizer['email'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_website"><strong>Personal website</strong></label>
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index); ?>_website"
+									class="tmv-input-full"
+									type="url"
+									name="tmv_organizers[<?php echo esc_attr($index); ?>][website]"
+									placeholder="https://example.com"
+									value="<?php echo esc_attr($organizer['website'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
 		</fieldset>
 
 		<template id="tmv-organizer-template">
@@ -307,6 +597,7 @@
 						name="tmv_research_areas[]"
 						value="<?php echo esc_attr($research_area->term_id); ?>"
 						data-slug="<?php echo esc_attr($research_area->slug); ?>"
+						<?php checked(in_array((string) $research_area->term_id, array_map('strval', $old_research_area_values), true)); ?>
 					>
 					<?php echo esc_html($research_area->name); ?>
 				</label>
@@ -316,13 +607,27 @@
 		<!-- Contact email -->
 		<p class="tmv-field">
 			<label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
-			<input type="email" id="tmv_contact_email" name="tmv_contact_email" maxlength="320" placeholder="name@example.com" class="tmv-input-full">
+			<input
+				type="email"
+				id="tmv_contact_email"
+				name="tmv_contact_email"
+				maxlength="320"
+				placeholder="name@example.com"
+				class="tmv-input-full"
+				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? ''); ?>"
+			>
 		</p>
 
 		<!-- Notes -->
 		<p class="tmv-field">
 			<label for="tmv_notes"><strong>Notes</strong></label><br>
-			<textarea id="tmv_notes" class="tmv-input-full" name="tmv_notes" rows="8" maxlength="5000"></textarea>
+			<textarea
+				id="tmv_notes"
+				class="tmv-input-full"
+				name="tmv_notes"
+				rows="8"
+				maxlength="5000"
+			><?php echo esc_textarea($old_values['tmv_notes'] ?? ''); ?></textarea>
 		</p>
 
 		<p><input type="submit" value="Submit Event"></p>
