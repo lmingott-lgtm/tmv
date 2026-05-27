@@ -152,22 +152,43 @@ final class TMV_EM_My_Events {
 		return $labels[$status] ?? '—';
 	}
 
-	/* Return the event creation date */
-	public static function get_created_date(int $event_id): string {
-		$post = get_post($event_id);
-
-		return $post ? get_the_date('Y-m-d H:i', $post) : '—';
-	}
-
-	/* Return the date when the event was moved to trash */
-	public static function get_deleted_date(int $event_id): string {
-		$timestamp = (int) get_post_meta($event_id, '_wp_trash_meta_time', true);
+	/* Return the event start/end date and time */
+	public static function get_event_datetime(int $event_id): string {
+		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
+		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 	
-		if (!$timestamp) {
+		$start_label = $start !== ''
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($start)
+			: '—';
+	
+		$end_label = $end !== ''
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($end)
+			: '—';
+	
+		if ($start_label === '—' && $end_label === '—') {
 			return '—';
 		}
 	
-		return wp_date('Y-m-d H:i', $timestamp, wp_timezone());
+		if ($end_label === '—') {
+			return esc_html($start_label);
+		}
+	
+		return sprintf(
+			'%s<br>%s',
+			esc_html($start_label),
+			esc_html($end_label)
+		);
+	}
+	
+	/* Return the event format terms */
+	public static function get_event_format(int $event_id): string {
+		$terms = get_the_terms($event_id, TMV_EM_Event_Types::TAX_FORMAT);
+	
+		if (empty($terms) || is_wp_error($terms)) {
+			return '—';
+		}
+	
+		return implode(', ', wp_list_pluck($terms, 'name'));
 	}
 
 	/* Build the front-end edit URL */
