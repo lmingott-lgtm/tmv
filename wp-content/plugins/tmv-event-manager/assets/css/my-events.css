@@ -111,5 +111,5 @@
 }
 
 .tmv-status-badge--pending {
-	color: background-color: var(--tmv-color-notice-warning);
+	color: var(--tmv-color-notice-warning);
 }
