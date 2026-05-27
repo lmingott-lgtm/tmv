@@ -131,12 +131,15 @@
 	fill: currentColor;
 }
 
-.tmv-my-events-action--edit {
+.tmv-my-events-action--edit,
+.tmv-my-events-action--restore {
 	color: var(--tmv-color-primary-1);
 }
 
 .tmv-my-events-action--edit:hover,
-.tmv-my-events-action--edit:focus {
+.tmv-my-events-action--edit:focus,
+.tmv-my-events-action--restore:hover,
+.tmv-my-events-action--restore:focus {
 	background-color: var(--tmv-color-primary-1);
 	color: white;
 }
@@ -148,15 +151,5 @@
 .tmv-my-events-action--delete:hover,
 .tmv-my-events-action--delete:focus {
 	background-color: var(--tmv-color-notice-error);
-	color: white;
-}
-
-.tmv-my-events-action--restore {
-	color: var(--tmv-color-notice-success);
-}
-
-.tmv-my-events-action--restore:hover,
-.tmv-my-events-action--restore:focus {
-	background-color: var(--tmv-color-notice-success);
 	color: white;
 }
