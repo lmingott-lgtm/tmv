@@ -5,9 +5,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * ============================= */
 
 	const formatDataElement = document.getElementById('tmv_format_data');
-	
+
 	let formats = [];
-	
+
 	if (formatDataElement) {
 		try {
 			formats = JSON.parse(formatDataElement.textContent);
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	const selectedFormats = [];
 
 	function normalizeFormat(text) {
-		return text.toLowerCase().trim();
+		return String(text || '').toLowerCase().trim();
 	}
 
 	function findExactFormatMatch(text) {
@@ -33,6 +33,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		return formats.find(function (format) {
 			return normalizeFormat(format.label) === normalized;
+		});
+	}
+
+	function findFormatByValue(value) {
+		return formats.find(function (format) {
+			return String(format.value) === String(value);
 		});
 	}
 
@@ -52,7 +58,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function levenshtein(a, b) {
-
 		const matrix = [];
 
 		for (let i = 0; i <= b.length; i++) {
@@ -65,7 +70,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		for (let i = 1; i <= b.length; i++) {
 			for (let j = 1; j <= a.length; j++) {
-
 				if (b.charAt(i - 1) === a.charAt(j - 1)) {
 					matrix[i][j] = matrix[i - 1][j - 1];
 				} else {
@@ -82,7 +86,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function getClosestFormatMatch(text) {
-
 		const normalized = normalizeFormat(text);
 
 		if (!normalized) {
@@ -97,7 +100,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		let bestDistance = Infinity;
 
 		availableFormats.forEach(function (format) {
-
 			const distance = levenshtein(
 				normalized,
 				normalizeFormat(format.label)
@@ -113,34 +115,38 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function renderClosestFormatMessage(closest) {
+		if (!formatMessage) {
+			return;
+		}
+
 		formatMessage.textContent = '';
-	
+
 		const textBefore = document.createTextNode('No exact match. Did you mean ');
 		const button = document.createElement('button');
 		const textAfter = document.createTextNode('?');
-	
+
 		button.type = 'button';
 		button.textContent = closest.label;
-	
+
 		button.addEventListener('click', function () {
 			addFormat(closest);
 		});
-	
+
 		formatMessage.appendChild(textBefore);
 		formatMessage.appendChild(button);
 		formatMessage.appendChild(textAfter);
 	}
 
 	function renderSelectedFormats() {
+		if (!formatChips || !formatHiddenFields) {
+			return;
+		}
 
 		formatChips.innerHTML = '';
 		formatHiddenFields.innerHTML = '';
 
 		selectedFormats.forEach(function (value) {
-
-			const format = formats.find(function (item) {
-				return item.value === value;
-			});
+			const format = findFormatByValue(value);
 
 			if (!format) {
 				return;
@@ -148,22 +154,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			const chip = document.createElement('span');
 			chip.className = 'tmv-format-chip';
-			
+
 			const chipLabel = document.createElement('span');
 			chipLabel.textContent = format.label;
-			
+
 			const removeButton = document.createElement('button');
 			removeButton.type = 'button';
 			removeButton.setAttribute('aria-label', 'Remove ' + format.label);
 			removeButton.textContent = '×';
-			
+
 			removeButton.addEventListener('click', function () {
 				removeFormat(value);
 			});
-			
+
 			chip.appendChild(chipLabel);
 			chip.appendChild(removeButton);
-			
+
 			formatChips.appendChild(chip);
 
 			const hiddenInput = document.createElement('input');
@@ -177,22 +183,28 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function addFormat(format) {
-
 		if (!format || selectedFormats.includes(format.value)) {
 			return;
 		}
 
 		selectedFormats.push(format.value);
 
-		formatInput.value = '';
-		formatMessage.textContent = '';
-		formatSuggestions.innerHTML = '';
+		if (formatInput) {
+			formatInput.value = '';
+		}
+
+		if (formatMessage) {
+			formatMessage.textContent = '';
+		}
+
+		if (formatSuggestions) {
+			formatSuggestions.innerHTML = '';
+		}
 
 		renderSelectedFormats();
 	}
 
 	function removeFormat(value) {
-
 		const index = selectedFormats.indexOf(value);
 
 		if (index !== -1) {
@@ -203,7 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function renderFormatSuggestions() {
-
 		const currentValue = formatInput.value;
 		const matches = getFormatSuggestions(currentValue);
 
@@ -211,7 +222,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		formatMessage.textContent = '';
 
 		matches.forEach(function (format) {
-
 			const option = document.createElement('button');
 
 			option.type = 'button';
@@ -240,6 +250,24 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+	function restoreFormatsFromHiddenFields() {
+		if (!formatHiddenFields) {
+			return;
+		}
+
+		const hiddenInputs = formatHiddenFields.querySelectorAll('input[name="tmv_format[]"]');
+
+		hiddenInputs.forEach(function (input) {
+			const format = findFormatByValue(input.value);
+
+			if (format && !selectedFormats.includes(format.value)) {
+				selectedFormats.push(format.value);
+			}
+		});
+
+		renderSelectedFormats();
+	}
+
 	if (
 		formatInput &&
 		formatChips &&
@@ -247,10 +275,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		formatHiddenFields &&
 		formatMessage
 	) {
+		restoreFormatsFromHiddenFields();
+
 		formatInput.addEventListener('input', renderFormatSuggestions);
 
 		formatInput.addEventListener('keydown', function (event) {
-
 			if (event.key !== 'Enter') {
 				return;
 			}
@@ -275,7 +304,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		if (form) {
 			form.addEventListener('submit', function (event) {
-
 				if (selectedFormats.length === 0) {
 					event.preventDefault();
 					formatMessage.textContent = 'Please select at least one format.';
@@ -285,48 +313,90 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+
+	/* =============================
+	 * REQUIRED INSTITUTIONS
+	 * ============================= */
+
+	const institutionInputs = document.querySelectorAll('input[name="tmv_institutions[]"]');
+
+	function validateInstitutions() {
+		if (!institutionInputs.length) {
+			return true;
+		}
+
+		const hasInstitution = Array.from(institutionInputs).some(function (input) {
+			return input.checked;
+		});
+
+		institutionInputs.forEach(function (input) {
+			input.setCustomValidity(
+				hasInstitution ? '' : 'Please select at least one organizing institution.'
+			);
+		});
+
+		return hasInstitution;
+	}
+
+	institutionInputs.forEach(function (input) {
+		input.addEventListener('change', validateInstitutions);
+	});
+
+	if (institutionInputs.length) {
+		const form = institutionInputs[0].closest('form');
+
+		if (form) {
+			form.addEventListener('submit', function () {
+				validateInstitutions();
+			});
+		}
+	}
+
+	validateInstitutions();
+
+
 	/* =============================
 	 * MODALITY
 	 * ============================= */
-	
+
 	const modalityFields = document.querySelectorAll('input[name="tmv_modality"]');
 	const venueFields = document.getElementById('tmv_venue_fields');
 	const onlineFields = document.getElementById('tmv_online_fields');
 	const venueName = document.getElementById('tmv_venue_name');
-	
+
 	function getSelectedModality() {
 		const selected = document.querySelector('input[name="tmv_modality"]:checked');
-	
+
 		if (!selected) {
 			return '';
 		}
-	
+
 		return selected.getAttribute('data-slug') || '';
 	}
-	
+
 	function toggleModalityFields() {
 		const selectedValue = getSelectedModality();
-	
+
 		const showVenue = ['in-person', 'hybrid'].includes(selectedValue);
 		const showOnline = ['online', 'hybrid'].includes(selectedValue);
-	
+
 		if (venueFields) {
 			venueFields.classList.toggle('tmv-hidden', !showVenue);
 		}
-	
+
 		if (onlineFields) {
 			onlineFields.classList.toggle('tmv-hidden', !showOnline);
 		}
-	
+
 		if (venueName) {
 			venueName.required = showVenue;
 		}
 	}
-	
+
 	modalityFields.forEach(function (field) {
 		field.addEventListener('change', toggleModalityFields);
 	});
-	
+
 	toggleModalityFields();
 
 
@@ -335,7 +405,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * ============================= */
 
 	function initRepeatableGroup(config) {
-
 		const container = document.getElementById(config.containerId);
 		const addButton = document.getElementById(config.addButtonId);
 		const template = document.getElementById(config.templateId);
@@ -349,11 +418,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		function renumberBlocks() {
-
 			const blocks = container.querySelectorAll(config.blockSelector);
 
 			blocks.forEach(function (block, index) {
-
 				block.querySelectorAll('[name]').forEach(function (field) {
 					field.name = field.name.replace(
 						/\[\d+\]/,
@@ -374,7 +441,6 @@ document.addEventListener('DOMContentLoaded', function () {
 						'_' + index + '_'
 					);
 				});
-
 			});
 		}
 
@@ -384,7 +450,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		function addBlock() {
-
 			const count = getCount();
 
 			if (count >= config.maxItems) {
@@ -405,7 +470,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 
 		container.addEventListener('click', function (event) {
-
 			if (!event.target.matches(config.removeSelector)) {
 				return;
 			}
@@ -421,7 +485,11 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 		});
 
-		addBlock();
+		if (getCount() === 0) {
+			addBlock();
+		} else {
+			renumberBlocks();
+		}
 
 		updateAddButtonState();
 	}
@@ -462,7 +530,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	const endTime = document.getElementById('tmv_time_end');
 
 	function getNextDate(dateString) {
-
 		const parts = dateString.split('-');
 
 		const year = parseInt(parts[0], 10);
@@ -484,21 +551,20 @@ document.addEventListener('DOMContentLoaded', function () {
 		const parts = timeString.split(':');
 		const hours = parseInt(parts[0], 10);
 		const minutes = parseInt(parts[1], 10);
-	
+
 		const totalMinutes = (hours * 60) + minutes + 1;
-	
+
 		if (totalMinutes >= 24 * 60) {
 			return '';
 		}
-	
+
 		const nextHours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
 		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
-	
+
 		return `${nextHours}:${nextMinutes}`;
 	}
 
 	function updateEndDateVisibility() {
-
 		if (
 			!startDate ||
 			!endDate ||
@@ -521,7 +587,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		if (!startDate.value) {
-			endDate.value = '';
 			endDate.min = '';
 			return;
 		}
@@ -536,7 +601,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function updateTimeVisibility() {
-	
 		if (
 			!timeCheckbox ||
 			!timeBlock ||
@@ -545,14 +609,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		) {
 			return;
 		}
-	
+
 		const hasTime = timeCheckbox.checked;
-	
+
 		timeBlock.classList.toggle('tmv-hidden', !hasTime);
-	
+
 		startTime.required = hasTime;
 		endTime.required = hasTime;
-	
+
 		if (!hasTime) {
 			startTime.value = '';
 			endTime.value = '';
@@ -562,7 +626,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function validateEndTime() {
-	
 		if (
 			!multiDayCheckbox ||
 			!timeCheckbox ||
@@ -571,10 +634,10 @@ document.addEventListener('DOMContentLoaded', function () {
 		) {
 			return;
 		}
-	
+
 		endTime.setCustomValidity('');
 		endTime.removeAttribute('min');
-	
+
 		if (
 			!timeCheckbox.checked ||
 			multiDayCheckbox.checked ||
@@ -582,17 +645,17 @@ document.addEventListener('DOMContentLoaded', function () {
 		) {
 			return;
 		}
-	
+
 		const minEndTime = addOneMinute(startTime.value);
-	
+
 		if (minEndTime === '') {
 			endTime.value = '';
 			endTime.setCustomValidity('For a single-day event, start time cannot be 23:59.');
 			return;
 		}
-	
+
 		endTime.min = minEndTime;
-	
+
 		if (!endTime.value || endTime.value < minEndTime) {
 			endTime.value = minEndTime;
 		}
@@ -624,7 +687,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		startTime.addEventListener('change', updateAllDateTimeRules);
 		startTime.addEventListener('input', updateAllDateTimeRules);
 	}
-	
+
 	if (endTime) {
 		endTime.addEventListener('change', validateEndTime);
 		endTime.addEventListener('input', validateEndTime);
@@ -637,8 +700,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * VENUE
 	 * ============================= */
 
-	const institutionInputs = document.querySelectorAll('input[name="tmv_institutions[]"]');
-
 	const venueSelect = document.getElementById('tmv_venue_name');
 	const knownVenueFields = document.getElementById('tmv_known_venue_fields');
 	const otherVenueFields = document.getElementById('tmv_other_venue_fields');
@@ -648,12 +709,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	const customVenueName = document.getElementById('tmv_venue_custom_name');
 
-	let venueManuallyChanged = false;
-
 	const venueDataElement = document.getElementById('tmv_venue_data');
 
 	let venueData = {};
-	
+
 	if (venueDataElement) {
 		try {
 			venueData = JSON.parse(venueDataElement.textContent);
@@ -662,49 +721,25 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+	let venueManuallyChanged = !!(venueSelect && venueSelect.value);
+
 	function getFirstSelectedInstitution() {
-	
 		const selected = Array.from(institutionInputs).find(function (input) {
 			return input.checked;
 		});
-	
+
 		if (!selected) {
 			return '';
 		}
-	
+
 		return selected.getAttribute('data-slug') || selected.value || '';
 	}
 
-	function preselectVenueFromInstitution() {
-
-		if (venueManuallyChanged) {
+	function updateSelectPlaceholder(select) {
+		if (!select) {
 			return;
 		}
 
-		const firstInstitution = getFirstSelectedInstitution();
-
-		venueSelect.value = firstInstitution || '';
-
-		updateVenueFields();
-	}
-
-	function resetSelect(select, placeholder) {
-
-		select.innerHTML = '';
-
-		const option = document.createElement('option');
-
-		option.value = '';
-		option.textContent = placeholder;
-		option.disabled = true;
-		option.selected = true;
-
-		select.appendChild(option);
-
-		updateSelectPlaceholder(select);
-	}
-
-	function updateSelectPlaceholder(select) {
 		select.classList.toggle(
 			'tmv-placeholder',
 			!select.value && document.activeElement !== select
@@ -712,6 +747,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function initPlaceholderSelect(select) {
+		if (!select) {
+			return;
+		}
 
 		updateSelectPlaceholder(select);
 
@@ -728,17 +766,62 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	function populateBuildings(venue) {
+	function resetSelect(select, placeholder) {
+		if (!select) {
+			return;
+		}
+
+		select.innerHTML = '';
+
+		const option = document.createElement('option');
+
+		option.value = '';
+		option.textContent = placeholder;
+		option.disabled = true;
+		option.selected = true;
+
+		select.appendChild(option);
+
+		updateSelectPlaceholder(select);
+	}
+
+	function setSelectValueIfAvailable(select, value) {
+		if (!select || !value) {
+			return;
+		}
+
+		const optionExists = Array.from(select.options).some(function (option) {
+			return option.value === value;
+		});
+
+		if (optionExists) {
+			select.value = value;
+		}
+
+		updateSelectPlaceholder(select);
+	}
+
+	function getOldSelectValue(select) {
+		if (!select) {
+			return '';
+		}
+
+		return select.getAttribute('data-old-value') || '';
+	}
+
+	function populateBuildings(venue, restoreOldValue) {
+		if (!buildingSelect || !roomSelect) {
+			return;
+		}
 
 		resetSelect(buildingSelect, 'Select building');
 		resetSelect(roomSelect, 'Select room');
 
-		if (!venueData[venue]) {
+		if (!venueData[venue] || !venueData[venue].buildings) {
 			return;
 		}
 
 		Object.keys(venueData[venue].buildings).forEach(function (buildingName) {
-
 			const option = document.createElement('option');
 
 			option.value = buildingName;
@@ -747,23 +830,34 @@ document.addEventListener('DOMContentLoaded', function () {
 			buildingSelect.appendChild(option);
 		});
 
+		if (restoreOldValue) {
+			setSelectValueIfAvailable(buildingSelect, getOldSelectValue(buildingSelect));
+
+			if (buildingSelect.value) {
+				populateRooms(venue, buildingSelect.value, true);
+			}
+		}
+
 		updateSelectPlaceholder(buildingSelect);
 		updateSelectPlaceholder(roomSelect);
 	}
 
-	function populateRooms(venue, building) {
+	function populateRooms(venue, building, restoreOldValue) {
+		if (!roomSelect) {
+			return;
+		}
 
 		resetSelect(roomSelect, 'Select room');
 
 		if (
 			!venueData[venue] ||
+			!venueData[venue].buildings ||
 			!venueData[venue].buildings[building]
 		) {
 			return;
 		}
 
 		venueData[venue].buildings[building].forEach(function (roomName) {
-
 			const option = document.createElement('option');
 
 			option.value = roomName;
@@ -772,11 +866,14 @@ document.addEventListener('DOMContentLoaded', function () {
 			roomSelect.appendChild(option);
 		});
 
+		if (restoreOldValue) {
+			setSelectValueIfAvailable(roomSelect, getOldSelectValue(roomSelect));
+		}
+
 		updateSelectPlaceholder(roomSelect);
 	}
 
-	function updateVenueFields() {
-
+	function updateVenueFields(restoreOldValues) {
 		if (
 			!venueSelect ||
 			!knownVenueFields ||
@@ -788,8 +885,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		const venue = venueSelect.value;
 		const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
-		const isOtherVenue =
-			venue === 'other';
+		const isOtherVenue = venue === 'other';
 
 		updateSelectPlaceholder(venueSelect);
 
@@ -806,14 +902,30 @@ document.addEventListener('DOMContentLoaded', function () {
 		customVenueName.required = isOtherVenue;
 
 		if (isKnownVenue) {
-			populateBuildings(venue);
-			customVenueName.value = '';
+			populateBuildings(venue, !!restoreOldValues);
 		}
 
 		if (isOtherVenue) {
 			resetSelect(buildingSelect, 'Select building');
 			resetSelect(roomSelect, 'Select room');
 		}
+
+		if (!isKnownVenue && !isOtherVenue) {
+			resetSelect(buildingSelect, 'Select building');
+			resetSelect(roomSelect, 'Select room');
+		}
+	}
+
+	function preselectVenueFromInstitution() {
+		if (!venueSelect || venueManuallyChanged) {
+			return;
+		}
+
+		const firstInstitution = getFirstSelectedInstitution();
+
+		venueSelect.value = firstInstitution || '';
+
+		updateVenueFields(false);
 	}
 
 	institutionInputs.forEach(function (input) {
@@ -821,22 +933,20 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	if (venueSelect) {
-
 		venueSelect.addEventListener('change', function () {
 			venueManuallyChanged = true;
-			updateVenueFields();
+			updateVenueFields(false);
 		});
 
 		initPlaceholderSelect(venueSelect);
 	}
 
 	if (buildingSelect) {
-
 		buildingSelect.addEventListener('change', function () {
-
 			populateRooms(
 				venueSelect.value,
-				buildingSelect.value
+				buildingSelect.value,
+				false
 			);
 
 			updateSelectPlaceholder(buildingSelect);
@@ -847,7 +957,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	if (roomSelect) {
-
 		roomSelect.addEventListener('change', function () {
 			updateSelectPlaceholder(roomSelect);
 		});
@@ -855,7 +964,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		initPlaceholderSelect(roomSelect);
 	}
 
-	preselectVenueFromInstitution();
-	updateVenueFields();
+	if (venueSelect && venueSelect.value) {
+		updateVenueFields(true);
+	} else {
+		preselectVenueFromInstitution();
+		updateVenueFields(false);
+	}
 
 });
