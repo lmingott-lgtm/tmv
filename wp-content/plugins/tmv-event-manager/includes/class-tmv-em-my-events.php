@@ -153,7 +153,7 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Return the event start/end date */
-	public static function get_event_datetime(int $event_id): string {
+	public static function get_event_date(int $event_id): string {
 		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
 		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 	
