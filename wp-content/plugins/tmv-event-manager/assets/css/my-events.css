@@ -29,3 +29,64 @@
 .tmv-my-events-actions-separator {
 	margin: 0 0.35rem;
 }
+
+/* Wrapper */
+.tmv-my-events-table-wrapper {
+	margin-bottom: var(--tmv-space-l);
+}
+
+/* Table */
+.tmv-my-events-table {
+	background-color: var(--tmv-color-light-1);
+	border: 0;
+	margin-bottom: var(--tmv-space-s);
+}
+
+/*  Header row */
+.tmv-my-events-table thead {
+	background-color: var(--tmv-color-light-2);
+}
+
+/* Cells */
+.tmv-my-events-table th,
+.tmv-my-events-table td {
+	border-bottom: 0;
+	border-right: 1px solid var(--tmv-color-neutral);
+	font-family: var(--tmv-font-family);
+}
+
+.tmv-my-events-table th:last-child,
+.tmv-my-events-table td:last-child {
+	border-right: 0;
+}
+
+.tmv-my-events-table th {
+	color: var(--tmv-color-dark-2);
+}
+
+.tmv-my-events-table td {
+	border-bottom: 0;
+	color: var(--tmv-color-dark-1);
+}
+
+/* Status badge */
+.tmv-status-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.25rem 0.65rem;
+	border-radius: 999px;
+	color: white;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.tmv-status-badge--publish {
+	background-color: var(--tmv-color-notice-success);
+}
+
+.tmv-status-badge--pending {
+	color: background-color: var(--tmv-color-notice-warning);
+}
