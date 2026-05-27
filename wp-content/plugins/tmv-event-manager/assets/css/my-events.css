@@ -131,28 +131,32 @@
 	fill: currentColor;
 }
 
-.tmv-my-events-action:hover,
-.tmv-my-events-action:focus {
-	background-color: #f3f4f6;
-	color: #111827;
+.tmv-my-events-action--edit {
+	color: var(--tmv-color-primary-1);
+}
+
+.tmv-my-events-action--edit:hover,
+.tmv-my-events-action--edit:focus {
+	background-color: var(--tmv-color-primary-1);
+	color: white;
 }
 
 .tmv-my-events-action--delete {
-	color: #b91c1c;
+	color: var(--tmv-color-notice-error);
 }
 
 .tmv-my-events-action--delete:hover,
 .tmv-my-events-action--delete:focus {
-	background-color: #fee2e2;
-	color: #991b1b;
+	background-color: var(--tmv-color-notice-error);
+	color: white;
 }
 
 .tmv-my-events-action--restore {
-	color: #047857;
+	color: var(--tmv-color-notice-success);
 }
 
 .tmv-my-events-action--restore:hover,
 .tmv-my-events-action--restore:focus {
-	background-color: #d1fae5;
-	color: #065f46;
+	background-color: var(--tmv-color-notice-success);
+	color: white;
 }
