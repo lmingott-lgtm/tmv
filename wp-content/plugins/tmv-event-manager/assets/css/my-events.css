@@ -6,12 +6,12 @@
 
 .tmv-my-events-table {
 	width: 100%;
+	min-width: 720px;
 	border-collapse: collapse;
-	min-width: 640px;
 }
 
 .tmv-my-events-table--deleted {
-	min-width: 480px;
+	min-width: 620px;
 }
 
 .tmv-my-events-table th,
