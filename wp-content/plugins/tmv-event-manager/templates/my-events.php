@@ -10,9 +10,9 @@ if (!defined('ABSPATH')) {
 
 	<h2>My Events</h2>
 
-	<?php if (!$events->have_posts()) : ?>
+	<?php if (!$active_events->have_posts()) : ?>
 
-		<p>You have not submitted any events yet.</p>
+		<p>You have no active events.</p>
 
 	<?php else : ?>
 
@@ -22,15 +22,15 @@ if (!defined('ABSPATH')) {
 					<th>Event title</th>
 					<th>Status</th>
 					<th>Created</th>
-					<th>Date and time</th>
+					<th>Date / Time</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
 
 			<tbody>
-				<?php while ($events->have_posts()) : ?>
+				<?php while ($active_events->have_posts()) : ?>
 					<?php
-					$events->the_post();
+					$active_events->the_post();
 
 					$event_id = get_the_ID();
 					$status = get_post_status($event_id);
@@ -54,35 +54,84 @@ if (!defined('ABSPATH')) {
 						</td>
 
 						<td>
-							<?php if ($status === 'trash') : ?>
+							<a
+								href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id)); ?>"
+								class="tmv-my-events-action tmv-my-events-action--edit"
+							>
+								Edit
+							</a>
 
-								<a
-									href="<?php echo esc_url(TMV_EM_My_Events::get_restore_url($event_id)); ?>"
-									class="tmv-my-events-action tmv-my-events-action--restore"
-								>
-									Restore
-								</a>
+							<span class="tmv-my-events-actions-separator">|</span>
 
-							<?php else : ?>
+							<a
+								href="<?php echo esc_url(TMV_EM_My_Events::get_trash_url($event_id)); ?>"
+								class="tmv-my-events-action tmv-my-events-action--delete"
+								onclick="return confirm('Are you sure you want to delete this event?');"
+							>
+								Delete
+							</a>
+						</td>
+					</tr>
 
-								<a
-									href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id)); ?>"
-									class="tmv-my-events-action tmv-my-events-action--edit"
-								>
-									Edit
-								</a>
+				<?php endwhile; ?>
+			</tbody>
+		</table>
 
-								<span class="tmv-my-events-actions-separator">|</span>
+	<?php endif; ?>
 
-								<a
-									href="<?php echo esc_url(TMV_EM_My_Events::get_trash_url($event_id)); ?>"
-									class="tmv-my-events-action tmv-my-events-action--delete"
-									onclick="return confirm('Are you sure you want to delete this event?');"
-								>
-									Delete
-								</a>
 
-							<?php endif; ?>
+	<h2>Deleted Events</h2>
+
+	<?php if (!$trashed_events->have_posts()) : ?>
+
+		<p>You have no deleted events.</p>
+
+	<?php else : ?>
+
+		<table class="tmv-my-events-table tmv-my-events-table--deleted">
+			<thead>
+				<tr>
+					<th>Event title</th>
+					<th>Status</th>
+					<th>Created</th>
+					<th>Date / Time</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				<?php while ($trashed_events->have_posts()) : ?>
+					<?php
+					$trashed_events->the_post();
+
+					$event_id = get_the_ID();
+					$status = get_post_status($event_id);
+					?>
+
+					<tr class="tmv-my-events-row tmv-my-events-row--trash">
+						<td>
+							<strong><?php echo esc_html(get_the_title($event_id)); ?></strong>
+						</td>
+
+						<td>
+							<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
+						</td>
+
+						<td>
+							<?php echo esc_html(TMV_EM_My_Events::get_created_date($event_id)); ?>
+						</td>
+
+						<td>
+							<?php echo wp_kses_post(TMV_EM_My_Events::get_event_datetime($event_id)); ?>
+						</td>
+
+						<td>
+							<a
+								href="<?php echo esc_url(TMV_EM_My_Events::get_restore_url($event_id)); ?>"
+								class="tmv-my-events-action tmv-my-events-action--restore"
+							>
+								Restore
+							</a>
 						</td>
 					</tr>
 
