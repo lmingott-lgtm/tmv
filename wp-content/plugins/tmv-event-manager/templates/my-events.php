@@ -47,7 +47,9 @@ if (!defined('ABSPATH')) {
 							</td>
 
 							<td>
-								<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
+								<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status); ?>">
+									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
+								</span>
 							</td>
 
 							<td>
