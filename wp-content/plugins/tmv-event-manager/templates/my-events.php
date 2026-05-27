@@ -56,22 +56,30 @@ if (!defined('ABSPATH')) {
 								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
 							</td>
 
-							<td>
+							<td class="tmv-my-events-actions">
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--edit"
+									aria-label="Edit event"
+									title="Edit event"
 								>
-									Edit
+									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+										<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"></path>
+										<path d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path>
+									</svg>
 								</a>
-
-								<span class="tmv-my-events-actions-separator">|</span>
-
+							
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_trash_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--delete"
+									aria-label="Delete event"
+									title="Delete event"
 									onclick="return confirm('Are you sure you want to delete this event?');"
 								>
-									Delete
+									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+										<path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12z"></path>
+										<path d="M8 4l1-1h6l1 1h4v2H4V4h4z"></path>
+									</svg>
 								</a>
 							</td>
 						</tr>
@@ -124,12 +132,16 @@ if (!defined('ABSPATH')) {
 								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
 							</td>
 
-							<td>
+							<td class="tmv-my-events-actions">
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_restore_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--restore"
+									aria-label="Restore event"
+									title="Restore event"
 								>
-									Restore
+									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+										<path d="M12 5a7 7 0 1 1-6.32 4H3l4-4 4 4H8.1A5 5 0 1 0 12 7V5z"></path>
+									</svg>
 								</a>
 							</td>
 						</tr>
