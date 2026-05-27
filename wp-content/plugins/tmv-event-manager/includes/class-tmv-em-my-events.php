@@ -25,14 +25,8 @@ final class TMV_EM_My_Events {
 
 		self::handle_action();
 
-		$events = new WP_Query([
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => ['draft', 'pending', 'publish', 'trash'],
-			'author'         => get_current_user_id(),
-			'posts_per_page' => -1,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-		]);
+		$active_events = self::get_user_events(['draft', 'pending', 'publish']);
+		$trashed_events = self::get_user_events(['trash']);
 
 		ob_start();
 
@@ -49,7 +43,19 @@ final class TMV_EM_My_Events {
 		return ob_get_clean();
 	}
 
-	/* Handle trash and restore actions from My Events */
+	/* Query current user's events by status */
+	private static function get_user_events(array $statuses): WP_Query {
+		return new WP_Query([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => $statuses,
+			'author'         => get_current_user_id(),
+			'posts_per_page' => -1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		]);
+	}
+
+	/* Handle trash and restore actions */
 	private static function handle_action(): void {
 		if (empty($_GET[self::ACTION_QUERY_VAR]) || empty($_GET['event_id'])) {
 			return;
@@ -69,16 +75,11 @@ final class TMV_EM_My_Events {
 		}
 
 		if ($action === 'trash') {
-			wp_trash_post($event_id);
+			self::trash_event($event_id);
 		}
 
 		if ($action === 'restore') {
-			wp_untrash_post($event_id);
-
-			wp_update_post([
-				'ID'          => $event_id,
-				'post_status' => 'pending',
-			]);
+			self::restore_event($event_id);
 		}
 
 		wp_safe_redirect(remove_query_arg([
@@ -99,6 +100,33 @@ final class TMV_EM_My_Events {
 			$post->post_type === TMV_EM_Event_Types::CPT &&
 			(int) $post->post_author === get_current_user_id()
 		);
+	}
+
+	/* Move an event to trash */
+	private static function trash_event(int $event_id): void {
+		$post = get_post($event_id);
+
+		if (!$post || $post->post_status === 'trash') {
+			return;
+		}
+
+		wp_trash_post($event_id);
+	}
+
+	/* Restore a trashed event and send it back to pending review */
+	private static function restore_event(int $event_id): void {
+		$post = get_post($event_id);
+
+		if (!$post || $post->post_status !== 'trash') {
+			return;
+		}
+
+		wp_untrash_post($event_id);
+
+		wp_update_post([
+			'ID'          => $event_id,
+			'post_status' => 'pending',
+		]);
 	}
 
 	/* Return a readable label for the event status */
@@ -173,7 +201,7 @@ final class TMV_EM_My_Events {
 		return wp_nonce_url($url, self::get_nonce_action($action, $event_id));
 	}
 
-	/* Build the nonce action name for a My Events action */
+	/* Build the nonce action name */
 	private static function get_nonce_action(string $action, int $event_id): string {
 		return 'tmv_my_events_' . $action . '_' . $event_id;
 	}
