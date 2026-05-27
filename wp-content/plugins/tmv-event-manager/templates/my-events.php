@@ -20,11 +20,11 @@ if (!defined('ABSPATH')) {
 			<table class="tmv-my-events-table">
 				<thead>
 					<tr>
-						<th>Event title</th>
-						<th>Event date</th>
-						<th>Status</th>
-						<th>Format</th>
-						<th>Actions</th>
+						<th class="tmv-col-title">Event title</th>
+						<th class="tmv-col-date">Event date</th>
+						<th class="tmv-col-status">Status</th>
+						<th class="tmv-col-format">Format</th>
+						<th class="tmv-col-actions">Actions</th>
 					</tr>
 				</thead>
 
@@ -38,42 +38,42 @@ if (!defined('ABSPATH')) {
 						?>
 
 						<tr class="tmv-my-events-row tmv-my-events-row--<?php echo esc_attr($status); ?>">
-							<td>
+							<td class="tmv-col-title">
 								<?php echo esc_html(get_the_title($event_id)); ?>
 							</td>
 
-							<td>
-								<?php echo wp_kses_post(TMV_EM_My_Events::get_event_datetime($event_id)); ?>
+							<td class="tmv-col-date">
+								<?php echo esc_html(TMV_EM_My_Events::get_event_date($event_id)); ?>
 							</td>
 
-							<td>
+							<td class="tmv-col-status">
 								<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status); ?>">
 									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
 								</span>
 							</td>
 
-							<td>
+							<td class="tmv-col-format">
 								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
 							</td>
 
-							<td class="tmv-my-events-actions">
+							<td class="tmv-col-actions tmv-my-events-actions">
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--edit"
 									aria-label="Edit event"
-									title="Edit event"
+									data-tooltip="Edit"
 								>
 									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
 										<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"></path>
 										<path d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path>
 									</svg>
 								</a>
-							
+
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_trash_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--delete"
 									aria-label="Delete event"
-									title="Delete event"
+									data-tooltip="Delete"
 									onclick="return confirm('Are you sure you want to delete this event?');"
 								>
 									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
@@ -104,10 +104,11 @@ if (!defined('ABSPATH')) {
 			<table class="tmv-my-events-table tmv-my-events-table--deleted">
 				<thead>
 					<tr>
-						<th>Event title</th>
-						<th>Event date</th>
-						<th>Format</th>
-						<th>Actions</th>
+						<th class="tmv-col-title">Event title</th>
+						<th class="tmv-col-date">Event date</th>
+						<th class="tmv-col-status">Status</th>
+						<th class="tmv-col-format">Format</th>
+						<th class="tmv-col-actions">Actions</th>
 					</tr>
 				</thead>
 
@@ -117,27 +118,34 @@ if (!defined('ABSPATH')) {
 						$trashed_events->the_post();
 
 						$event_id = get_the_ID();
+						$status = get_post_status($event_id);
 						?>
 
 						<tr class="tmv-my-events-row tmv-my-events-row--trash">
-							<td>
+							<td class="tmv-col-title">
 								<?php echo esc_html(get_the_title($event_id)); ?>
 							</td>
 
-							<td>
-								<?php echo wp_kses_post(TMV_EM_My_Events::get_event_datetime($event_id)); ?>
+							<td class="tmv-col-date">
+								<?php echo esc_html(TMV_EM_My_Events::get_event_date($event_id)); ?>
 							</td>
 
-							<td>
+							<td class="tmv-col-status">
+								<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status); ?>">
+									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
+								</span>
+							</td>
+
+							<td class="tmv-col-format">
 								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
 							</td>
 
-							<td class="tmv-my-events-actions">
+							<td class="tmv-col-actions tmv-my-events-actions">
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_restore_url($event_id)); ?>"
 									class="tmv-my-events-action tmv-my-events-action--restore"
 									aria-label="Restore event"
-									title="Restore event"
+									data-tooltip="Restore"
 								>
 									<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
 										<path d="M12 5a7 7 0 1 1-6.32 4H3l4-4 4 4H8.1A5 5 0 1 0 12 7V5z"></path>
