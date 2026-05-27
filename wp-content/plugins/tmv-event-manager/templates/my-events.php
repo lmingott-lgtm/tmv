@@ -80,38 +80,38 @@ if (!defined('ABSPATH')) {
 	<h2>Deleted Events</h2>
 
 	<?php if (!$trashed_events->have_posts()) : ?>
-
+	
 		<p>You have no deleted events.</p>
-
+	
 	<?php else : ?>
-
+	
 		<div class="tmv-my-events-table-wrapper">
 			<table class="tmv-my-events-table tmv-my-events-table--deleted">
 				<thead>
 					<tr>
 						<th>Event title</th>
-						<th>Created</th>
+						<th>Deleted</th>
 						<th>Actions</th>
 					</tr>
 				</thead>
-
+	
 				<tbody>
 					<?php while ($trashed_events->have_posts()) : ?>
 						<?php
 						$trashed_events->the_post();
-
+	
 						$event_id = get_the_ID();
 						?>
-
+	
 						<tr class="tmv-my-events-row tmv-my-events-row--trash">
 							<td>
 								<strong><?php echo esc_html(get_the_title($event_id)); ?></strong>
 							</td>
-
+	
 							<td>
-								<?php echo esc_html(TMV_EM_My_Events::get_created_date($event_id)); ?>
+								<?php echo esc_html(TMV_EM_My_Events::get_deleted_date($event_id)); ?>
 							</td>
-
+	
 							<td>
 								<a
 									href="<?php echo esc_url(TMV_EM_My_Events::get_restore_url($event_id)); ?>"
@@ -121,12 +121,12 @@ if (!defined('ABSPATH')) {
 								</a>
 							</td>
 						</tr>
-
+	
 					<?php endwhile; ?>
 				</tbody>
 			</table>
 		</div>
-
+	
 	<?php endif; ?>
 
 </div>
