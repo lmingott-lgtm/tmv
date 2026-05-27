@@ -21,6 +21,13 @@ final class TMV_EM_Admin_Columns {
 		);
 
 		add_filter(
+			'display_post_states',
+			[__CLASS__, 'remove_default_post_states'],
+			10,
+			2
+		);
+
+		add_filter(
 			'manage_edit-' . TMV_EM_Event_Types::CPT . '_sortable_columns',
 			[__CLASS__, 'register_sortable_columns']
 		);
@@ -121,6 +128,16 @@ final class TMV_EM_Admin_Columns {
 			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
 			return;
 		}
+	}
+
+	// Remove default "— Draft" and "— Pending" from event title
+	public static function remove_default_post_states(array $post_states, WP_Post $post): array {
+		if ($post->post_type !== TMV_EM_Event_Types::POST_TYPE) {
+			return $post_states;
+		}
+		unset($post_states['draft']);
+		unset($post_states['pending']);
+		return $post_states;
 	}
 
 	// Register which custom admin columns can be sorted by clicking on the column header
