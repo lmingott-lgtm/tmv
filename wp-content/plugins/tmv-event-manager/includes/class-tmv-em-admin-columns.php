@@ -37,6 +37,7 @@ final class TMV_EM_Admin_Columns {
 			'cb'                       	=> $columns['cb'] ?? '',
 			'title'                    	=> $columns['title'] ?? 'Title',
 			'author'                   	=> $columns['author'] ?? 'Author',
+			'tmv_status'				=> 'Status',
 			'tmv_submission_timestamp' 	=> 'Submitted on',
 			'tmv_datetime'       		=> 'Date and Time',
 			'tmv_institutions'         	=> 'Institutions',
@@ -46,6 +47,19 @@ final class TMV_EM_Admin_Columns {
 
 	// Render the content of each custom admin column
 	public static function render_admin_columns(string $column, int $post_id): void {
+		// Editorial status
+		if ($column === 'tmv_status') {
+			$status = get_post_status($post_id);
+			$labels = [
+				'draft'   => 'Draft',
+				'pending' => 'Pending Review',
+				'publish' => 'Published',
+			];
+			echo esc_html($labels[$status] ?? '—');
+			return;
+		}
+
+		// Submitted on
 		if ($column === 'tmv_submission_timestamp') {
 			$submitted = get_post($post_id);
 			echo $submitted ? esc_html(get_the_date('Y-m-d H:i', $submitted)) : '—';
