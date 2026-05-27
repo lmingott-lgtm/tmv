@@ -58,25 +58,25 @@
 
 /* Colum width */
 .tmv-col-title {
-	width: 28%;
+	width: 25%;
 	white-space: normal;
 }
 
 .tmv-col-date {
-	width: 18%;
+	width: 20%;
 }
 
 .tmv-col-status {
-	width: 18%;
+	width: 15%;
 }
 
 .tmv-col-format {
-	width: 24%;
+	width: 25%;
 	white-space: normal;
 }
 
 .tmv-col-actions {
-	width: 12%;
+	width: 15%;
 }
 
 /* Text in first column */
