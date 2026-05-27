@@ -468,20 +468,29 @@ final class TMV_EM_Admin_Event_Editor {
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin']))
 			: '';
 		
-		if (!$has_venue_fields) {
-			$venue_name = '';
-			$venue_building = '';
-			$venue_room = '';
-			$venue_address = '';
-			$venue_notes = '';
-		} elseif ($venue_name === 'other') {
-			$venue_name = $venue_custom_name;
-			$venue_building = '';
-			$venue_room = '';
-		} else {
-			$venue_address = '';
-			$venue_notes = '';
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
+			[
+				'venue_name'        => $venue_name,
+				'venue_custom_name' => $venue_custom_name,
+				'venue_building'    => $venue_building,
+				'venue_room'        => $venue_room,
+				'venue_address'     => $venue_address,
+				'venue_notes'       => $venue_notes,
+			],
+			$has_venue_fields
+		);
+		
+		if (!empty($venue_validation['errors'])) {
+			return;
 		}
+		
+		$venue_values = $venue_validation['values'];
+		
+		$venue_name = $venue_values['venue_name'];
+		$venue_building = $venue_values['venue_building'];
+		$venue_room = $venue_values['venue_room'];
+		$venue_address = $venue_values['venue_address'];
+		$venue_notes = $venue_values['venue_notes'];
 		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
