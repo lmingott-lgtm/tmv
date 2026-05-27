@@ -56,7 +56,12 @@
 	background-color: var(--tmv-color-light-2);
 }
 
-/* Cells */
+/* First column */
+.tmv-my-events-table tbody td:first-child {
+	font-weight: 500;
+}
+
+/* Regular cells */
 .tmv-my-events-table th,
 .tmv-my-events-table td {
 	border-bottom: 0;
