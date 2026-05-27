@@ -152,32 +152,39 @@ final class TMV_EM_My_Events {
 		return $labels[$status] ?? '—';
 	}
 
-	/* Return the event start/end date and time */
+	/* Return the event start/end date */
 	public static function get_event_datetime(int $event_id): string {
 		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
 		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
 	
-		$start_label = $start !== ''
-			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($start)
-			: '—';
-	
-		$end_label = $end !== ''
-			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($end)
-			: '—';
-	
-		if ($start_label === '—' && $end_label === '—') {
+		if ($start === '') {
 			return '—';
 		}
 	
-		if ($end_label === '—') {
-			return esc_html($start_label);
+		$start_date = self::format_utc_date_for_display($start);
+		$end_date = $end !== '' ? self::format_utc_date_for_display($end) : '';
+	
+		if ($end_date === '' || $end_date === $start_date) {
+			return esc_html($start_date);
 		}
 	
 		return sprintf(
 			'%s<br>%s',
-			esc_html($start_label),
-			esc_html($end_label)
+			esc_html($start_date),
+			esc_html($end_date)
 		);
+	}
+
+	/* Convert a UTC datetime string to a date-only display value */
+	private static function format_utc_date_for_display(string $datetime): string {
+		try {
+			$date = new DateTimeImmutable($datetime, new DateTimeZone('UTC'));
+			$date = $date->setTimezone(wp_timezone());
+	
+			return $date->format('Y-m-d');
+		} catch (Exception $e) {
+			return '—';
+		}
 	}
 	
 	/* Return the event format terms */
