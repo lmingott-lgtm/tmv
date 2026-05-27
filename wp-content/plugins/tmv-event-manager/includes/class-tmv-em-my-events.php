@@ -23,6 +23,7 @@ final class TMV_EM_My_Events {
 			wp_die('You are not allowed to access this page.');
 		}
 
+		self::enqueue_assets();
 		self::handle_action();
 
 		$active_events = self::get_user_events(['draft', 'pending', 'publish']);
@@ -41,6 +42,16 @@ final class TMV_EM_My_Events {
 		wp_reset_postdata();
 
 		return ob_get_clean();
+	}
+
+	/* Enqueue CSS/JS */
+	private static function enqueue_assets(): void {
+		wp_enqueue_style(
+			'tmv-my-events',
+			TMV_EM_URL . 'assets/css/my-events.css',
+			[],
+			filemtime(TMV_EM_PATH . 'assets/css/my-events.css')
+		);
 	}
 
 	/* Query current user's events by status */
@@ -146,30 +157,6 @@ final class TMV_EM_My_Events {
 		$post = get_post($event_id);
 
 		return $post ? get_the_date('Y-m-d H:i', $post) : '—';
-	}
-
-	/* Return the event start/end date and time */
-	public static function get_event_datetime(int $event_id): string {
-		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
-
-		$start_label = $start !== ''
-			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($start)
-			: '—';
-
-		$end_label = $end !== ''
-			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($end)
-			: '—';
-
-		if ($start_label === '—' && $end_label === '—') {
-			return '—';
-		}
-
-		return sprintf(
-			'Start: %s<br>End: %s',
-			esc_html($start_label),
-			esc_html($end_label)
-		);
 	}
 
 	/* Build the front-end edit URL */
