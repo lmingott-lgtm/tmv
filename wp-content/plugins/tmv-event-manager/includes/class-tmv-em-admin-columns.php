@@ -173,6 +173,7 @@ final class TMV_EM_Admin_Columns {
 		$selected_author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
 		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
 		$selected_format = isset($_GET['tmv_format']) ? sanitize_text_field(wp_unslash($_GET['tmv_format'])) : '';
+		$selected_status = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
 	
 		wp_dropdown_users([
 			'name'              => 'tmv_author',
@@ -182,6 +183,23 @@ final class TMV_EM_Admin_Columns {
 			'orderby'           => 'display_name',
 			'order'             => 'ASC',
 		]);
+
+		$status_options = [
+			''        => 'All statuses',
+			'draft'   => 'Draft',
+			'pending' => 'Pending Review',
+			'publish' => 'Published',
+		];
+		echo '<select name="tmv_status" id="tmv_status">';
+		foreach ($status_options as $value => $label) {
+			printf(
+				'<option value="%s"%s>%s</option>',
+				esc_attr($value),
+				selected($selected_status, $value, false),
+				esc_html($label)
+			);
+		}
+		echo '</select>';
 	
 		wp_dropdown_categories([
 			'show_option_all' => 'All institutions',
@@ -219,6 +237,12 @@ final class TMV_EM_Admin_Columns {
 		$author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
 		if ($author > 0) {
 			$query->set('author', $author);
+		}
+
+		$status = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
+		$allowed_statuses = ['draft', 'pending', 'publish'];
+		if (in_array($status, $allowed_statuses, true)) {
+			$query->set('post_status', $status);
 		}
 
 		$institution = isset($_GET['tmv_institution'])
