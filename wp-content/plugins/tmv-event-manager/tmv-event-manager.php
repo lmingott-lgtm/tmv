@@ -20,6 +20,7 @@ require_once TMV_EM_PATH . 'includes/class-tmv-em-auth.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-submission-form.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-columns.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
 
 TMV_EM_Plugin::init();
 
