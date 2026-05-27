@@ -56,7 +56,30 @@
 	background-color: var(--tmv-color-light-2);
 }
 
-/* First column */
+/* Colum width */
+.tmv-col-title {
+	width: 28%;
+	white-space: normal;
+}
+
+.tmv-col-date {
+	width: 18%;
+}
+
+.tmv-col-status {
+	width: 18%;
+}
+
+.tmv-col-format {
+	width: 24%;
+	white-space: normal;
+}
+
+.tmv-col-actions {
+	width: 12%;
+}
+
+/* Text in first column */
 .tmv-my-events-table tbody td:first-child {
 	font-weight: 500;
 }
@@ -111,6 +134,10 @@
 
 .tmv-status-badge--pending {
 	background-color: var(--tmv-color-notice-warning);
+}
+
+.tmv-status-badge--trash {
+	background-color: var(--tmv-color-notice-error);
 }
 
 /* Actions */
