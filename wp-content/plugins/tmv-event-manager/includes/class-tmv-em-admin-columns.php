@@ -132,7 +132,7 @@ final class TMV_EM_Admin_Columns {
 
 	// Remove default "— Draft" and "— Pending" from event title
 	public static function remove_default_post_states(array $post_states, WP_Post $post): array {
-		if ($post->post_type !== TMV_EM_Event_Types::POST_TYPE) {
+		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
 			return $post_states;
 		}
 		unset($post_states['draft']);
