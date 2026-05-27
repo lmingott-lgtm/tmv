@@ -36,6 +36,8 @@ final class TMV_EM_Submission_Form {
 
 			if ($status === 'success') {
 				$message = '<div class="tmv-form-notice tmv-form-success">Event submitted successfully.</div>';
+			} elseif ($status === 'missing_field') {
+				$message = '<div class="tmv-form-notice tmv-form-error">Please check that all required fields are completed correctly.</div>';
 			} elseif ($status === 'error') {
 				$message = '<div class="tmv-form-notice tmv-form-error">There was an error while submitting the event.</div>';
 			}
@@ -123,11 +125,11 @@ final class TMV_EM_Submission_Form {
 		$has_time = !empty($_POST['tmv_has_time']);
 
 		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 
 		if ($is_multi_day && $date_end <= $date_start) {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 		
 		$datetime_start_input = self::build_datetime_local_input(
@@ -211,7 +213,7 @@ final class TMV_EM_Submission_Form {
 			$venue_notes = '';
 		} elseif ($submitted_venue_name === 'other') {
 			if ($venue_custom_name === '') {
-				self::redirect_with_status('error');
+				self::redirect_with_status('missing_field');
 			}
 		
 			$venue_name = $venue_custom_name;
@@ -219,7 +221,7 @@ final class TMV_EM_Submission_Form {
 			$venue_room = '';
 		} else {
 			if ($venue_name === '') {
-				self::redirect_with_status('error');
+				self::redirect_with_status('missing_field');
 			}
 		
 			$venue_custom_name = '';
@@ -267,22 +269,22 @@ final class TMV_EM_Submission_Form {
 			$datetime_start_input === '' ||
 			$datetime_end_input === ''
 		) {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 
 		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 
 		if ($has_time && ($time_start === '' || $time_end === '')) {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 
 		$datetime_start_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
 		$datetime_end_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
 
 		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
-			self::redirect_with_status('error');
+			self::redirect_with_status('missing_field');
 		}
 
 		if (strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)) {
