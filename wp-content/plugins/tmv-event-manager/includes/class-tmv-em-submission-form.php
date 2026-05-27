@@ -247,7 +247,7 @@ final class TMV_EM_Submission_Form {
 			: '';
 
 		$online_url = isset($_POST['tmv_online_url'])
-			? esc_url_raw(wp_unslash($_POST['tmv_online_url']))
+			? trim((string) wp_unslash($_POST['tmv_online_url']))
 			: '';
 
 		$online_notes = isset($_POST['tmv_online_notes'])
@@ -255,11 +255,17 @@ final class TMV_EM_Submission_Form {
 			: '';
 		
 		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
+
+		if ($has_online_fields && $online_url !== '' && !TMV_EM_Event_Types::is_valid_public_url($online_url)) {
+			self::redirect_with_status('missing_field', true);
+		}
 		
 		if (!$has_online_fields) {
 			$online_platform = '';
 			$online_url = '';
 			$online_notes = '';
+		} else {
+			$online_url = TMV_EM_Event_Types::sanitize_public_url($online_url);
 		}
 
 		/* Speakers and Organizers */
