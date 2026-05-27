@@ -361,3 +361,22 @@
 	.tmv-public-event-form .tmv-flex-row > * { flex: none; width: 100%; }
 	.tmv-public-event-form .tmv-child-topics { margin-left: 0 !important; }
 }
+
+/* -------- NOTICES -------- */
+
+.tmv-form-notice {
+	border-radius: var(--tmv-radius-s);
+	color: var(--tmv-color-dark-1);
+	font-family: var(--tmv-font-family);
+	font-weight: 600;
+	margin-bottom: var(--tmv-space-m);
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+}
+
+.tmv-form-success {
+	background-color: #f94144;
+}
+
+.tmv-form-error {
+	background-color: #43aa8b;
+}
