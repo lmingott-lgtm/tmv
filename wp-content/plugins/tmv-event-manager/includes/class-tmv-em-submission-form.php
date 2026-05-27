@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Submission_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
+	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
 
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
@@ -16,46 +17,59 @@ final class TMV_EM_Submission_Form {
 	/* Render Event Submission Form through shortcode */
 	public static function render_shortcode(): string {
 		self::enqueue_assets();
-
+	
 		if (!is_user_logged_in()) {
 			auth_redirect();
 		}
-
+	
 		if (!current_user_can('edit_posts')) {
 			wp_die('You are not allowed to access this page.');
 		}
-
+	
 		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
 		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
 		$modalities = self::get_terms_safe(TMV_EM_Event_Types::TAX_MODALITY);
 		$research_areas = self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
-
+	
 		$message = '';
+		$status = '';
+		$old_values = [];
+	
 		if (isset($_GET['tmv_form_status'])) {
 			$status = sanitize_text_field(wp_unslash($_GET['tmv_form_status']));
-
+	
 			if ($status === 'success') {
 				$message = '<div class="tmv-form-notice tmv-form-success">Event submitted successfully.</div>';
+				self::delete_old_values();
 			} elseif ($status === 'missing_field') {
 				$message = '<div class="tmv-form-notice tmv-form-error">Please check that all required fields are completed correctly.</div>';
+				$old_values = self::get_old_values();
+				self::delete_old_values();
 			} elseif ($status === 'error') {
 				$message = '<div class="tmv-form-notice tmv-form-error">There was an error while submitting the event.</div>';
+				$old_values = self::get_old_values();
+				self::delete_old_values();
 			}
 		}
-
-		$value_start = '';
-		$value_end = '';
-
+	
+		/*
+		 * Backward-compatible variables for the template.
+		 * If the template no longer uses $value_start / $value_end,
+		 * these can be removed later.
+		 */
+		$value_start = $old_values['tmv_date_start'] ?? '';
+		$value_end = $old_values['tmv_date_end'] ?? '';
+	
 		ob_start();
-
+	
 		$template_path = TMV_EM_PATH . 'templates/submission-form.php';
-
+	
 		if (!file_exists($template_path)) {
 			return '<div class="tmv-form-notice tmv-form-error">Form template not found.</div>';
 		}
-
+	
 		include $template_path;
-
+	
 		return ob_get_clean();
 	}
 
@@ -125,11 +139,11 @@ final class TMV_EM_Submission_Form {
 		$has_time = !empty($_POST['tmv_has_time']);
 
 		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 
 		if ($is_multi_day && $date_end <= $date_start) {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 		
 		$datetime_start_input = self::build_datetime_local_input(
@@ -213,7 +227,7 @@ final class TMV_EM_Submission_Form {
 			$venue_notes = '';
 		} elseif ($submitted_venue_name === 'other') {
 			if ($venue_custom_name === '') {
-				self::redirect_with_status('missing_field');
+				self::redirect_with_status('missing_field', true);
 			}
 		
 			$venue_name = $venue_custom_name;
@@ -221,7 +235,7 @@ final class TMV_EM_Submission_Form {
 			$venue_room = '';
 		} else {
 			if ($venue_name === '') {
-				self::redirect_with_status('missing_field');
+				self::redirect_with_status('missing_field', true);
 			}
 		
 			$venue_custom_name = '';
@@ -269,26 +283,26 @@ final class TMV_EM_Submission_Form {
 			$datetime_start_input === '' ||
 			$datetime_end_input === ''
 		) {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 
 		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 
 		if ($has_time && ($time_start === '' || $time_end === '')) {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 
 		$datetime_start_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
 		$datetime_end_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
 
 		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
-			self::redirect_with_status('missing_field');
+			self::redirect_with_status('missing_field', true);
 		}
 
 		if (strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)) {
-			self::redirect_with_status('error');
+			self::redirect_with_status('error', true);
 		}
 
 		$post_id = wp_insert_post([
@@ -299,7 +313,7 @@ final class TMV_EM_Submission_Form {
 		], true);
 
 		if (is_wp_error($post_id) || !$post_id) {
-			self::redirect_with_status('error');
+			self::redirect_with_status('error', true);
 		}
 
 		wp_set_post_terms($post_id, $format_ids, TMV_EM_Event_Types::TAX_FORMAT, false);
@@ -383,8 +397,121 @@ final class TMV_EM_Submission_Form {
 		);
 	}
 
+	/* Get the user-specific transient key used to store temporary form values */
+	private static function get_old_values_transient_key(): string {
+		return self::OLD_VALUES_TRANSIENT_PREFIX . get_current_user_id();
+	}
+
+	/* Store sanitized submitted form values temporarily for repopulation after validation errors */
+	private static function store_old_values(): void {
+		if (!is_user_logged_in()) {
+			return;
+		}
+	
+		$old_values = [];
+	
+		$text_fields = [
+			'tmv_title',
+			'tmv_contact_email',
+			'tmv_date_start',
+			'tmv_date_end',
+			'tmv_time_start',
+			'tmv_time_end',
+			'tmv_format',
+			'tmv_modality',
+			'tmv_venue_name',
+			'tmv_venue_custom_name',
+			'tmv_venue_building',
+			'tmv_venue_room',
+			'tmv_venue_address',
+			'tmv_online_platform',
+			'tmv_online_url',
+		];
+	
+		foreach ($text_fields as $field) {
+			if (isset($_POST[$field]) && !is_array($_POST[$field])) {
+				$old_values[$field] = sanitize_text_field(wp_unslash($_POST[$field]));
+			}
+		}
+	
+		$textarea_fields = [
+			'tmv_abstract',
+			'tmv_notes',
+			'tmv_venue_notes',
+			'tmv_online_notes',
+		];
+	
+		foreach ($textarea_fields as $field) {
+			if (isset($_POST[$field]) && !is_array($_POST[$field])) {
+				$old_values[$field] = sanitize_textarea_field(wp_unslash($_POST[$field]));
+			}
+		}
+	
+		$array_fields = [
+			'tmv_institutions',
+			'tmv_research_areas',
+		];
+	
+		foreach ($array_fields as $field) {
+			if (isset($_POST[$field]) && is_array($_POST[$field])) {
+				$old_values[$field] = array_map(
+					'sanitize_text_field',
+					wp_unslash($_POST[$field])
+				);
+			}
+		}
+	
+		$checkbox_fields = [
+			'tmv_is_multi_day',
+			'tmv_has_time',
+		];
+	
+		foreach ($checkbox_fields as $field) {
+			$old_values[$field] = !empty($_POST[$field]) ? '1' : '';
+		}
+	
+		if (isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])) {
+			$old_values['tmv_speakers'] = TMV_EM_Event_Types::sanitize_people_group(
+				wp_unslash($_POST['tmv_speakers'])
+			);
+		}
+	
+		if (isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])) {
+			$old_values['tmv_organizers'] = TMV_EM_Event_Types::sanitize_people_group(
+				wp_unslash($_POST['tmv_organizers'])
+			);
+		}
+	
+		set_transient(
+			self::get_old_values_transient_key(),
+			$old_values,
+			10 * MINUTE_IN_SECONDS
+		);
+	}
+	
+	/* Retrieve temporarily stored form values for the current user */
+	private static function get_old_values(): array {
+		if (!is_user_logged_in()) {
+			return [];
+		}
+		$old_values = get_transient(self::get_old_values_transient_key());
+		return is_array($old_values) ? $old_values : [];
+	}
+
+	/* Delete temporarily stored form values for the current user */
+	private static function delete_old_values(): void {
+		if (!is_user_logged_in()) {
+			return;
+		}
+		delete_transient(self::get_old_values_transient_key());
+	}
+
 	/* Redirect after submit */
-	private static function redirect_with_status(string $status): void {
+	private static function redirect_with_status(string $status, bool $preserve_values = false): void {
+		if ($preserve_values && in_array($status, ['missing_field', 'error'], true)) {
+			self::store_old_values();
+		}
+	
 		$redirect_url = isset($_POST['_wp_http_referer'])
 			? wp_unslash($_POST['_wp_http_referer'])
 			: '';
