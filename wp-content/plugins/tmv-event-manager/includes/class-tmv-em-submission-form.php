@@ -156,7 +156,7 @@ final class TMV_EM_Submission_Form {
 			$has_time ? $time_end : '23:59'
 		);
 
-		/* Format, Institutions, Modality, Research Areas*/
+		/* Format, Institutions, Modality, Research Areas */
 		$format_ids = self::get_posted_term_ids(
 			'tmv_format',
 			TMV_EM_Event_Types::TAX_FORMAT
@@ -216,32 +216,30 @@ final class TMV_EM_Submission_Form {
 			: '';
 		
 		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
-		$submitted_venue_name = $venue_name;
 		
-		if (!$has_venue_fields) {
-			$venue_name = '';
-			$venue_custom_name = '';
-			$venue_building = '';
-			$venue_room = '';
-			$venue_address = '';
-			$venue_notes = '';
-		} elseif ($submitted_venue_name === 'other') {
-			if ($venue_custom_name === '') {
-				self::redirect_with_status('missing_field', true);
-			}
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
+			[
+				'venue_name'        => $venue_name,
+				'venue_custom_name' => $venue_custom_name,
+				'venue_building'    => $venue_building,
+				'venue_room'        => $venue_room,
+				'venue_address'     => $venue_address,
+				'venue_notes'       => $venue_notes,
+			],
+			$has_venue_fields
+		);
 		
-			$venue_name = $venue_custom_name;
-			$venue_building = '';
-			$venue_room = '';
-		} else {
-			if ($venue_name === '') {
-				self::redirect_with_status('missing_field', true);
-			}
-		
-			$venue_custom_name = '';
-			$venue_address = '';
-			$venue_notes = '';
+		if (!empty($venue_validation['errors'])) {
+			self::redirect_with_status('missing_field', true);
 		}
+		
+		$venue_values = $venue_validation['values'];
+		
+		$venue_name = $venue_values['venue_name'];
+		$venue_building = $venue_values['venue_building'];
+		$venue_room = $venue_values['venue_room'];
+		$venue_address = $venue_values['venue_address'];
+		$venue_notes = $venue_values['venue_notes'];
 
 		/* Online fields */
 		$online_platform = isset($_POST['tmv_online_platform'])
