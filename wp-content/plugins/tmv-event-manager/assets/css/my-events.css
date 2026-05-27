@@ -29,16 +29,6 @@
 	--tmv-space-l: 40px;
 }
 
-
-
-.tmv-my-events-table td:first-child {
-	white-space: normal;
-}
-
-.tmv-my-events-actions-separator {
-	margin: 0 0.35rem;
-}
-
 /* Wrapper */
 .tmv-my-events-table-wrapper {
 	margin-bottom: var(--tmv-space-l);
@@ -90,6 +80,14 @@
 .tmv-my-events-table td {
 	border-bottom: 0;
 	color: var(--tmv-color-dark-1);
+}
+
+.tmv-my-events-table td:first-child {
+	white-space: normal;
+}
+
+.tmv-my-events-actions-separator {
+	margin: 0 0.35rem;
 }
 
 /* Status badge */
