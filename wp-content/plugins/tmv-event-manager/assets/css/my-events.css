@@ -112,7 +112,7 @@
 .tmv-my-events-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--tmv-space-xs);
 }
 
 .tmv-my-events-action {
@@ -121,9 +121,8 @@
 	justify-content: center;
 	width: 2rem;
 	height: 2rem;
-	border-radius: 999px;
+	border-radius: var(--tmv-radius-pill);
 	text-decoration: none;
-	color: #374151;
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
