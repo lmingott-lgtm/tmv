@@ -1,0 +1,31 @@
+.tmv-my-events-table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.tmv-my-events-table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 640px;
+}
+
+.tmv-my-events-table--deleted {
+	min-width: 480px;
+}
+
+.tmv-my-events-table th,
+.tmv-my-events-table td {
+	padding: 0.75rem;
+	text-align: left;
+	vertical-align: top;
+	white-space: nowrap;
+}
+
+.tmv-my-events-table td:first-child {
+	white-space: normal;
+}
+
+.tmv-my-events-actions-separator {
+	margin: 0 0.35rem;
+}
