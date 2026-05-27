@@ -429,6 +429,101 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
+	/* Validate venue fields */
+	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
+		$errors = [];
+	
+		$venue_name = isset($venue_fields['venue_name'])
+			? sanitize_text_field($venue_fields['venue_name'])
+			: '';
+	
+		$venue_custom_name = isset($venue_fields['venue_custom_name'])
+			? sanitize_text_field($venue_fields['venue_custom_name'])
+			: '';
+	
+		$venue_building = isset($venue_fields['venue_building'])
+			? sanitize_text_field($venue_fields['venue_building'])
+			: '';
+	
+		$venue_room = isset($venue_fields['venue_room'])
+			? sanitize_text_field($venue_fields['venue_room'])
+			: '';
+	
+		$venue_address = isset($venue_fields['venue_address'])
+			? sanitize_text_field($venue_fields['venue_address'])
+			: '';
+	
+		$venue_notes = isset($venue_fields['venue_notes'])
+			? sanitize_textarea_field($venue_fields['venue_notes'])
+			: '';
+	
+		if (!$has_venue_fields) {
+			return [
+				'values' => [
+					'venue_name'     => '',
+					'venue_building' => '',
+					'venue_room'     => '',
+					'venue_address'  => '',
+					'venue_notes'    => '',
+				],
+				'errors' => [],
+			];
+		}
+	
+		if ($venue_name === '') {
+			$errors['tmv_venue_name'] = 'Please select a venue.';
+		}
+	
+		if ($venue_name === 'other') {
+			if ($venue_custom_name === '') {
+				$errors['tmv_venue_custom_name'] = 'Please specify the venue name.';
+			}
+	
+			$venue_name = $venue_custom_name;
+			$venue_building = '';
+			$venue_room = '';
+		} else {
+			$venue_data = self::get_venue_data();
+	
+			if ($venue_name !== '' && !isset($venue_data[$venue_name])) {
+				$errors['tmv_venue_name'] = 'The selected venue is not valid.';
+			}
+	
+			if ($venue_name !== '' && isset($venue_data[$venue_name])) {
+				$buildings = $venue_data[$venue_name]['buildings'];
+	
+				if ($venue_building !== '' && !isset($buildings[$venue_building])) {
+					$errors['tmv_venue_building'] = 'The selected building is not valid for this venue.';
+				}
+	
+				if ($venue_room !== '') {
+					if ($venue_building === '') {
+						$errors['tmv_venue_room'] = 'Please select a building before selecting a room.';
+					} elseif (
+						isset($buildings[$venue_building]) &&
+						!in_array($venue_room, $buildings[$venue_building], true)
+					) {
+						$errors['tmv_venue_room'] = 'The selected room is not valid for this building.';
+					}
+				}
+			}
+	
+			$venue_address = '';
+			$venue_notes = '';
+		}
+	
+		return [
+			'values' => [
+				'venue_name'     => $venue_name,
+				'venue_building' => $venue_building,
+				'venue_room'     => $venue_room,
+				'venue_address'  => $venue_address,
+				'venue_notes'    => $venue_notes,
+			],
+			'errors' => $errors,
+		];
+	}
+
 	/* Convert local daet and time to UTC */
 	public static function convert_datetime_local_to_utc_mysql(string $input): string {
 		$input = trim($input);
