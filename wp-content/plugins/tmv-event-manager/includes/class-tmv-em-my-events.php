@@ -1,1 +1,180 @@
+<?php
 
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+final class TMV_EM_My_Events {
+
+	const SHORTCODE = 'tmv_my_events';
+	const ACTION_QUERY_VAR = 'tmv_my_events_action';
+
+	public static function init(): void {
+		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
+	}
+
+	/* Render My Events through shortcode */
+	public static function render_shortcode(): string {
+		if (!is_user_logged_in()) {
+			auth_redirect();
+		}
+
+		if (!current_user_can('edit_posts')) {
+			wp_die('You are not allowed to access this page.');
+		}
+
+		self::handle_action();
+
+		$events = new WP_Query([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => ['draft', 'pending', 'publish', 'trash'],
+			'author'         => get_current_user_id(),
+			'posts_per_page' => -1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		]);
+
+		ob_start();
+
+		$template_path = TMV_EM_PATH . 'templates/my-events.php';
+
+		if (file_exists($template_path)) {
+			require $template_path;
+		} else {
+			echo '<p>My Events template not found.</p>';
+		}
+
+		wp_reset_postdata();
+
+		return ob_get_clean();
+	}
+
+	/* Handle trash and restore actions from My Events */
+	private static function handle_action(): void {
+		if (empty($_GET[self::ACTION_QUERY_VAR]) || empty($_GET['event_id'])) {
+			return;
+		}
+
+		$action = sanitize_key(wp_unslash($_GET[self::ACTION_QUERY_VAR]));
+		$event_id = absint(wp_unslash($_GET['event_id']));
+
+		if (!$event_id || !in_array($action, ['trash', 'restore'], true)) {
+			return;
+		}
+
+		check_admin_referer(self::get_nonce_action($action, $event_id));
+
+		if (!self::current_user_owns_event($event_id)) {
+			wp_die('You are not allowed to manage this event.');
+		}
+
+		if ($action === 'trash') {
+			wp_trash_post($event_id);
+		}
+
+		if ($action === 'restore') {
+			wp_untrash_post($event_id);
+
+			wp_update_post([
+				'ID'          => $event_id,
+				'post_status' => 'pending',
+			]);
+		}
+
+		wp_safe_redirect(remove_query_arg([
+			self::ACTION_QUERY_VAR,
+			'event_id',
+			'_wpnonce',
+		]));
+
+		exit;
+	}
+
+	/* Check whether the current user owns the selected event */
+	private static function current_user_owns_event(int $event_id): bool {
+		$post = get_post($event_id);
+
+		return (
+			$post instanceof WP_Post &&
+			$post->post_type === TMV_EM_Event_Types::CPT &&
+			(int) $post->post_author === get_current_user_id()
+		);
+	}
+
+	/* Return a readable label for the event status */
+	public static function get_status_label(string $status): string {
+		$labels = [
+			'draft'   => 'Draft',
+			'pending' => 'Pending Review',
+			'publish' => 'Published',
+			'trash'   => 'Deleted',
+		];
+
+		return $labels[$status] ?? '—';
+	}
+
+	/* Return the event creation date */
+	public static function get_created_date(int $event_id): string {
+		$post = get_post($event_id);
+
+		return $post ? get_the_date('Y-m-d H:i', $post) : '—';
+	}
+
+	/* Return the event start/end date and time */
+	public static function get_event_datetime(int $event_id): string {
+		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
+		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
+
+		$start_label = $start !== ''
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($start)
+			: '—';
+
+		$end_label = $end !== ''
+			? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($end)
+			: '—';
+
+		if ($start_label === '—' && $end_label === '—') {
+			return '—';
+		}
+
+		return sprintf(
+			'Start: %s<br>End: %s',
+			esc_html($start_label),
+			esc_html($end_label)
+		);
+	}
+
+	/* Build the front-end edit URL */
+	public static function get_edit_url(int $event_id): string {
+		return add_query_arg(
+			'event_id',
+			$event_id,
+			home_url(TMV_EM_Auth::REDIRECT_URL)
+		);
+	}
+
+	/* Build a nonce-protected trash URL */
+	public static function get_trash_url(int $event_id): string {
+		return self::get_action_url('trash', $event_id);
+	}
+
+	/* Build a nonce-protected restore URL */
+	public static function get_restore_url(int $event_id): string {
+		return self::get_action_url('restore', $event_id);
+	}
+
+	/* Build a nonce-protected action URL */
+	private static function get_action_url(string $action, int $event_id): string {
+		$url = add_query_arg([
+			self::ACTION_QUERY_VAR => $action,
+			'event_id'             => $event_id,
+		]);
+
+		return wp_nonce_url($url, self::get_nonce_action($action, $event_id));
+	}
+
+	/* Build the nonce action name for a My Events action */
+	private static function get_nonce_action(string $action, int $event_id): string {
+		return 'tmv_my_events_' . $action . '_' . $event_id;
+	}
+}
