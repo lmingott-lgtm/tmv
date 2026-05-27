@@ -646,4 +646,34 @@ final class TMV_EM_Event_Types {
 
 		return $sanitized;
 	}
+
+	/* Validate public HTTP/HTTPS URLs */
+	public static function is_valid_public_url(string $url): bool {
+		$url = trim($url);
+	
+		if ($url === '') {
+			return true;
+		}
+	
+		$scheme = wp_parse_url($url, PHP_URL_SCHEME);
+	
+		if (!in_array($scheme, ['http', 'https'], true)) {
+			return false;
+		}
+	
+		return (bool) wp_http_validate_url($url);
+	}
+
+	/* Sanitize public HTTP/HTTPS URLs */
+	public static function sanitize_public_url(string $url): string {
+		$url = trim($url);
+	
+		if ($url === '') {
+			return '';
+		}
+	
+		$url = esc_url_raw($url, ['http', 'https']);
+	
+		return self::is_valid_public_url($url) ? $url : '';
+	}
 }
