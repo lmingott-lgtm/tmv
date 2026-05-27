@@ -13,6 +13,8 @@
 	--tmv-color-dark-1: #032845;
 	--tmv-color-dark-2: #004375;
 	--tmv-color-neutral: #6e99ac;
+	--tmv-color-notice-success: #43aa8b;
+	--tmv-color-notice-error: #f94144;
 	--tmv-font-family: 'Inter', sans-serif;
 	--tmv-icon-size: 12px;
 	--tmv-icon-size-l: 16px;
@@ -365,8 +367,8 @@
 /* -------- NOTICES -------- */
 
 .tmv-form-notice {
+	background-color: white;
 	border-radius: var(--tmv-radius-s);
-	color: var(--tmv-color-dark-1);
 	font-family: var(--tmv-font-family);
 	font-weight: 600;
 	margin-bottom: var(--tmv-space-m);
@@ -374,9 +376,11 @@
 }
 
 .tmv-form-success {
-	background-color: #43aa8b;
+	border: 2px solid var(--tmv-color-notice-success);
+	color: var(--tmv-color-notice-success);
 }
 
 .tmv-form-error {
-	background-color: #f94144;
+	border: 2px solid var(--tmv-color-notice-error);
+	color: var(--tmv-color-notice-error);
 }
