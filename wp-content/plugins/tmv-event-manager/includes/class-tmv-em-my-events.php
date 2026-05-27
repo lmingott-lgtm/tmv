@@ -169,19 +169,19 @@ final class TMV_EM_My_Events {
 		}
 	
 		return sprintf(
-			'%s<br>%s',
+			'%s to %s',
 			esc_html($start_date),
 			esc_html($end_date)
 		);
 	}
-
+	
 	/* Convert a UTC datetime string to a date-only display value */
 	private static function format_utc_date_for_display(string $datetime): string {
 		try {
 			$date = new DateTimeImmutable($datetime, new DateTimeZone('UTC'));
 			$date = $date->setTimezone(wp_timezone());
 	
-			return $date->format('Y-m-d');
+			return $date->format('d/m/Y');
 		} catch (Exception $e) {
 			return '—';
 		}
