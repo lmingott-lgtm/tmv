@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
 
 <div class="tmv-my-events">
 
-	<h2>My Events</h2>
+	<h2>Active Events</h2>
 
 	<?php if (!$active_events->have_posts()) : ?>
 
