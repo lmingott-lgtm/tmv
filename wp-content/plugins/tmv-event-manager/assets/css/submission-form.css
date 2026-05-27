@@ -15,6 +15,7 @@
 	--tmv-color-neutral: #6e99ac;
 	--tmv-color-notice-success: #43aa8b;
 	--tmv-color-notice-error: #f94144;
+	--tmv-color-notice-warning: #f8961e;
 	--tmv-font-family: 'Inter', sans-serif;
 	--tmv-icon-size: 12px;
 	--tmv-icon-size-l: 16px;
@@ -383,4 +384,9 @@
 .tmv-form-error {
 	border: 2px solid var(--tmv-color-notice-error);
 	color: var(--tmv-color-notice-error);
+}
+
+.tmv-form-warning {
+	border: 2px solid var(--tmv-color-notice-warning);
+	color: var(--tmv-color-notice-warning);
 }
