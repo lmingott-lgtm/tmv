@@ -39,7 +39,7 @@ if (!defined('ABSPATH')) {
 
 						<tr class="tmv-my-events-row tmv-my-events-row--<?php echo esc_attr($status); ?>">
 							<td>
-								<strong><?php echo esc_html(get_the_title($event_id)); ?></strong>
+								<?php echo esc_html(get_the_title($event_id)); ?>
 							</td>
 
 							<td>
@@ -121,7 +121,7 @@ if (!defined('ABSPATH')) {
 
 						<tr class="tmv-my-events-row tmv-my-events-row--trash">
 							<td>
-								<strong><?php echo esc_html(get_the_title($event_id)); ?></strong>
+								<?php echo esc_html(get_the_title($event_id)); ?>
 							</td>
 
 							<td>
