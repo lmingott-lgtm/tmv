@@ -4,7 +4,7 @@
 <div class="tmv-public-event-form-wrapper">
 	<?php echo wp_kses_post($message); ?>
 
-	<form method="post" class="tmv-public-event-form">
+	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(get_permalink()); ?>">
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
 		<!-- Anti-spam field -->
