@@ -25,6 +25,9 @@ final class TMV_EM_Submission_Form {
 		if (!current_user_can('edit_posts')) {
 			wp_die('You are not allowed to access this page.');
 		}
+
+		$edit_event_id = self::get_edit_event_id_from_request();
+		$is_edit_mode = $edit_event_id > 0;
 	
 		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
 		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
