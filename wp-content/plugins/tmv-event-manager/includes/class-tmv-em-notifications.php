@@ -167,7 +167,7 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"Corrections have been requested for your event.\n\nEvent: %s\nCurrent status: %s\n\n%s\nYou can review your event here:\n%s",
+			"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\nEvent: %s\nCurrent status: %s\n\n%sYou can edit your event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::format_review_note($review_note),
