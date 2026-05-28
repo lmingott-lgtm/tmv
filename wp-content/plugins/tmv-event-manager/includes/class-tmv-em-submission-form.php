@@ -50,7 +50,7 @@ final class TMV_EM_Submission_Form {
 			} elseif ($status === 'updated_pending_review') {
 				$message = '<div class="tmv-form-notice tmv-form-warning">Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.</div>';
 				self::delete_old_values();
-			} elseif ($status === 'missing_field') { elseif ($status === 'missing_field') {
+			} elseif ($status === 'missing_field') {
 				$message = '<div class="tmv-form-notice tmv-form-error">Please check that all required fields are completed correctly.</div>';
 				$old_values = self::get_old_values();
 				self::delete_old_values();
