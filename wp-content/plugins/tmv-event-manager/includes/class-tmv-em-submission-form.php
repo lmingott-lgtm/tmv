@@ -36,7 +36,7 @@ final class TMV_EM_Submission_Form {
 	
 		$message = '';
 		$status = '';
-		$is_edit_mode ? self::get_event_values_for_form($edit_event_id) : [];
+		$old_values = $is_edit_mode ? self::get_event_values_for_form($edit_event_id) : [];
 	
 		if (isset($_GET['tmv_form_status'])) {
 			$status = sanitize_text_field(wp_unslash($_GET['tmv_form_status']));
@@ -446,6 +446,13 @@ final class TMV_EM_Submission_Form {
 			$datetime_start['time'] === '00:00' &&
 			$datetime_end['time'] === '23:59'
 		);
+
+		$stored_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
+
+		$is_known_venue = self::is_known_venue_slug($stored_venue_name);
+		
+		$form_venue_name = $is_known_venue ? $stored_venue_name : 'other';
+		$form_venue_custom_name = $is_known_venue ? '' : $stored_venue_name;
 	
 		return [
 			'tmv_title'             => get_the_title($event_id),
@@ -465,7 +472,8 @@ final class TMV_EM_Submission_Form {
 			'tmv_modality'          => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_MODALITY),
 			'tmv_research_areas'    => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
 	
-			'tmv_venue_name'        => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true),
+			'tmv_venue_name'        => $form_venue_name,
+			'tmv_venue_custom_name' => $form_venue_custom_name,
 			'tmv_venue_building'    => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
 			'tmv_venue_room'        => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
 			'tmv_venue_address'     => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
@@ -606,7 +614,6 @@ final class TMV_EM_Submission_Form {
 			'tmv_date_end',
 			'tmv_time_start',
 			'tmv_time_end',
-			'tmv_format',
 			'tmv_modality',
 			'tmv_venue_name',
 			'tmv_venue_custom_name',
@@ -637,6 +644,7 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		$array_fields = [
+			'tmv_format',
 			'tmv_institutions',
 			'tmv_research_areas',
 		];
@@ -795,6 +803,21 @@ final class TMV_EM_Submission_Form {
 		}
 
 		return array_values(array_unique($valid_term_ids));
+	}
+
+	/* Check whether a stored venue name matches one of the known institution venue slugs */
+	private static function is_known_venue_slug(string $venue_name): bool {
+		if ($venue_name === '') {
+			return false;
+		}
+	
+		$term = get_term_by(
+			'slug',
+			$venue_name,
+			TMV_EM_Event_Types::TAX_INSTITUTION
+		);
+	
+		return $term instanceof WP_Term;
 	}
 
 }
