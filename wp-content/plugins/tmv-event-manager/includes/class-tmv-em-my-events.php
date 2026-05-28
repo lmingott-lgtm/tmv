@@ -152,6 +152,7 @@ final class TMV_EM_My_Events {
 		}
 
 		update_post_meta($event_id, self::META_EDITORIAL_FLAG, self::FLAG_RESTORED);
+		do_action('tmv_em_event_restored_from_frontend', (int) $event_id);
 	}
 
 	/* Return a readable label for the event status */
