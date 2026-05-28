@@ -272,7 +272,7 @@ class TMV_EM_Notifications {
 	/* Get all Reviewer email addresses */
 	private static function get_reviewer_emails(): array {
 		$users = get_users([
-			'role'   => 'tmv_reviewer',
+			'role'   => 'reviewer',
 			'fields' => ['user_email'],
 		]);
 
