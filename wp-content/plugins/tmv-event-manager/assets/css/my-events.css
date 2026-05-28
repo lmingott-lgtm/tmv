@@ -164,8 +164,9 @@
 }
 
 @media (max-width: 1024px) {
-	.tmv-date-range-separator {
-		display: block;
+	.tmv-date-range-separator::before {
+		content: "\A";
+		white-space: pre;
 	}
 }
 
