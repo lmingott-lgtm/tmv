@@ -83,7 +83,7 @@ final class TMV_EM_Admin_Columns {
 						margin-top:4px;
 						padding:2px 6px;
 						border-radius:999px;
-						background:#2f2f2f;
+						background:#333333;
 						color:#fff;
 						font-size:11px;
 						line-height:1.4;
