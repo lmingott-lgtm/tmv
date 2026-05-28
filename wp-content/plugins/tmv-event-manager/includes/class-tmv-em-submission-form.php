@@ -47,7 +47,10 @@ final class TMV_EM_Submission_Form {
 			} elseif ($status === 'updated') {
 				$message = '<div class="tmv-form-notice tmv-form-success">Event updated successfully.</div>';
 				self::delete_old_values();
-			} elseif ($status === 'missing_field') {
+			} elseif ($status === 'updated_pending_review') {
+				$message = '<div class="tmv-form-notice tmv-form-warning">Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.</div>';
+				self::delete_old_values();
+			} elseif ($status === 'missing_field') { elseif ($status === 'missing_field') {
 				$message = '<div class="tmv-form-notice tmv-form-error">Please check that all required fields are completed correctly.</div>';
 				$old_values = self::get_old_values();
 				self::delete_old_values();
@@ -320,6 +323,8 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error', true);
 		}
 
+		$requires_review = false;
+
 		if ($is_edit_mode) {
 			$requires_review = self::requires_pending_review_after_critical_update(
 				$edit_event_id,
@@ -382,6 +387,10 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, $speakers);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 
+		if ($is_edit_mode && $requires_review) {
+			self::redirect_with_status('updated_pending_review');
+		}
+		
 		self::redirect_with_status($is_edit_mode ? 'updated' : 'success');
 	}
 
