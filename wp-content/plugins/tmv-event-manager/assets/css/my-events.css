@@ -203,9 +203,9 @@
 /* Flags */
 .tmv-event-flag {
 	display: inline-block;
-	margin-top: 4px;
+	margin-top: var(--tmv-space-xs);
 	padding: 2px 6px;
-	border-radius: 4px;
+	border-radius: var(--tmv-radius-xs);
 	font-size: 0.85em;
 	font-weight: 600;
 	line-height: 1.3;
