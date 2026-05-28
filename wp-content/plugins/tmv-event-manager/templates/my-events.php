@@ -81,10 +81,6 @@ if (!defined('ABSPATH')) {
 									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
 								</span>
 							</td>
-
-							<td class="tmv-col-format">
-								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
-							</td>
 						</tr>
 
 					<?php endwhile; ?>
@@ -153,10 +149,6 @@ if (!defined('ABSPATH')) {
 								<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status); ?>">
 									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
 								</span>
-							</td>
-
-							<td class="tmv-col-format">
-								<?php echo esc_html(TMV_EM_My_Events::get_event_format($event_id)); ?>
 							</td>
 						</tr>
 
