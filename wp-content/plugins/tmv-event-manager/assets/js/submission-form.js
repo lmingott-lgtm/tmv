@@ -902,6 +902,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		);
 
 		customVenueName.required = isOtherVenue;
+		customVenueName.disabled = !isOtherVenue;
+
+		if (!isOtherVenue) {
+			customVenueName.value = '';
+			customVenueName.setCustomValidity('');
+		}
 
 		if (isKnownVenue) {
 			populateBuildings(venue, !!restoreOldValues);
