@@ -78,7 +78,16 @@ final class TMV_EM_Admin_Columns {
 				$flag_labels = self::get_editorial_flag_labels();
 
 				if (isset($flag_labels[$flag])) {
-					echo '<br><span class="tmv-status-flag tmv-status-flag--' . esc_attr($flag) . '">';
+					echo '<br><span style="
+						display:inline-block;
+						margin-top:4px;
+						padding:2px 6px;
+						border-radius:999px;
+						background:#f0f0f1;
+						font-size:11px;
+						line-height:1.4;
+						white-space:nowrap;
+					">';
 					echo esc_html($flag_labels[$flag]);
 					echo '</span>';
 				}
