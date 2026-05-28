@@ -12,6 +12,7 @@ final class TMV_EM_Submission_Form {
 	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
 
 	const FLAG_NEEDS_CORRECTION = 'needs_correction';
+	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
 	const FLAG_CRITICAL_UPDATE = 'critical_update';
 	const FLAG_RESTORED = 'restored';
 
@@ -433,7 +434,7 @@ final class TMV_EM_Submission_Form {
 		}
 		
 		if ($is_edit_mode) {
-			self::maybe_clear_needs_correction_flag_after_contributor_update((int) $post_id);
+			self::maybe_mark_correction_submitted_after_contributor_update((int) $post_id);
 		}
 		
 		self::redirect_with_status($is_edit_mode ? 'updated' : 'success');
@@ -920,29 +921,31 @@ final class TMV_EM_Submission_Form {
 		delete_transient(self::get_old_values_transient_key());
 	}
 
-		/* Clear the Needs correction flag after the Contributor updates a pending event */
-	private static function maybe_clear_needs_correction_flag_after_contributor_update(int $post_id): void {
+	/* Mark an event as resubmitted when the Contributor updates it after corrections were requested */
+	private static function maybe_mark_correction_submitted_after_contributor_update(int $post_id): void {
 		$flag = (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true);
-
+	
 		if ($flag !== self::FLAG_NEEDS_CORRECTION) {
 			return;
 		}
-
+	
 		$post = get_post($post_id);
-
+	
 		if (!$post instanceof WP_Post) {
 			return;
 		}
-
+	
 		if ((int) $post->post_author !== get_current_user_id()) {
 			return;
 		}
-
+	
 		if (current_user_can('edit_others_posts')) {
 			return;
 		}
-
-		delete_post_meta($post_id, self::META_EDITORIAL_FLAG);
+	
+		update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_CORRECTION_SUBMITTED);
+	
+		do_action('tmv_em_correction_submitted', (int) $post_id);
 	}
 
 	/* Redirect after submit */
