@@ -157,6 +157,13 @@ final class TMV_EM_Event_Types {
 			'hierarchical'      	=> false,
 			'meta_box_cb' 			=> false,
 		]);
+
+		add_action(
+			'save_post_' . self::CPT,
+			[__CLASS__, 'sanitize_event_slug_on_save'],
+			20,
+			3
+		);
 	}
 
 	/* Meta fields registration */
@@ -697,5 +704,53 @@ final class TMV_EM_Event_Types {
 			self::CPT,
 			0
 		);
+	}
+	
+	/* Keep event slugs clean whenever an event post is saved */
+	public static function sanitize_event_slug_on_save(int $post_id, WP_Post $post, bool $update): void {
+		static $is_updating = false;
+	
+		if ($is_updating) {
+			return;
+		}
+	
+		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+			return;
+		}
+	
+		if (wp_is_post_revision($post_id)) {
+			return;
+		}
+	
+		if ($post->post_type !== self::CPT) {
+			return;
+		}
+	
+		if ($post->post_status === 'auto-draft') {
+			return;
+		}
+	
+		if (trim($post->post_title) === '') {
+			return;
+		}
+	
+		$clean_slug = self::generate_event_slug(
+			$post->post_title,
+			$post_id,
+			$post->post_status
+		);
+	
+		if ($post->post_name === $clean_slug) {
+			return;
+		}
+	
+		$is_updating = true;
+	
+		wp_update_post([
+			'ID'        => $post_id,
+			'post_name' => $clean_slug,
+		]);
+	
+		$is_updating = false;
 	}
 }
