@@ -266,7 +266,7 @@ class TMV_EM_Notifications {
 			return false;
 		}
 
-		return $post->post_type === TMV_EM_Event_Types::CPT_EVENT;
+		return $post->post_type === TMV_EM_Event_Types::CPT;
 	}
 
 	/* Get all Reviewer email addresses */
