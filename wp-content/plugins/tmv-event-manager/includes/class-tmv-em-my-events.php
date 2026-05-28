@@ -195,7 +195,7 @@ final class TMV_EM_My_Events {
 	/* Format a date range compactly */
 	private static function format_date_range(array $start, array $end): string {
 		if ($start['year'] !== $end['year']) {
-			return $start['full'] . ' to ' . $end['full'];
+			return $start['full'] . ' to<br>' . $end['full'];
 		}
 	
 		if ($start['month'] !== $end['month']) {
