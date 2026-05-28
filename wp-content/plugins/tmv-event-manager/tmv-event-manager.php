@@ -21,6 +21,7 @@ require_once TMV_EM_PATH . 'includes/class-tmv-em-submission-form.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-columns.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
+require_once TMV_EM_PLUGIN_DIR . 'includes/class-tmv-em-notifications.php';
 
 TMV_EM_Plugin::init();
 
