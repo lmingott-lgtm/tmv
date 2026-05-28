@@ -5,9 +5,11 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_My_Events {
-
 	const SHORTCODE = 'tmv_my_events';
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
+
+	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+	const FLAG_RESTORED = 'restored';
 
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
@@ -124,7 +126,7 @@ final class TMV_EM_My_Events {
 		wp_trash_post($event_id);
 	}
 
-	/* Restore a trashed event and send it back to pending review */
+	/* Restore a trashed event from My Events and flag it for editorial attention */
 	private static function restore_event(int $event_id): void {
 		$post = get_post($event_id);
 
@@ -134,10 +136,16 @@ final class TMV_EM_My_Events {
 
 		wp_untrash_post($event_id);
 
-		wp_update_post([
+		$result = wp_update_post([
 			'ID'          => $event_id,
 			'post_status' => 'pending',
-		]);
+		], true);
+
+		if (is_wp_error($result)) {
+			return;
+		}
+
+		update_post_meta($event_id, self::META_EDITORIAL_FLAG, self::FLAG_RESTORED);
 	}
 
 	/* Return a readable label for the event status */
