@@ -67,7 +67,15 @@
 	width: 20%;
 }
 
-/* Mobile table width */
+@media (max-width: 1024px) {
+	.tmv-col-title {
+		width: 45%;
+	}
+	.tmv-col-status {
+		width: 25%;
+	}
+}
+
 @media (max-width: 640px) {
 	.tmv-my-events-table {
 		width: 250%;
