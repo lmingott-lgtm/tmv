@@ -152,7 +152,7 @@ final class TMV_EM_My_Events {
 		return $labels[$status] ?? '—';
 	}
 
-	/* Return the event start/end date */
+	/* Return the event date without times */
 	public static function get_event_date(int $event_id): string {
 		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
 		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
@@ -161,30 +161,61 @@ final class TMV_EM_My_Events {
 			return '—';
 		}
 	
-		$start_date = self::format_utc_date_for_display($start);
-		$end_date = $end !== '' ? self::format_utc_date_for_display($end) : '';
+		$start_date = self::get_utc_datetime_parts($start);
+		$end_date = $end !== '' ? self::get_utc_datetime_parts($end) : null;
 	
-		if ($end_date === '' || $end_date === $start_date) {
-			return esc_html($start_date);
+		if (!$start_date) {
+			return '—';
 		}
 	
-		return sprintf(
-			'%s to %s',
-			esc_html($start_date),
-			esc_html($end_date)
-		);
+		if (!$end_date || $start_date['full'] === $end_date['full']) {
+			return $start_date['full'];
+		}
+	
+		return self::format_date_range($start_date, $end_date);
 	}
 	
-	/* Convert a UTC datetime string to a date-only display value */
-	private static function format_utc_date_for_display(string $datetime): string {
+	/* Convert a UTC datetime string to date parts in the site timezone */
+	private static function get_utc_datetime_parts(string $datetime): ?array {
 		try {
 			$date = new DateTimeImmutable($datetime, new DateTimeZone('UTC'));
 			$date = $date->setTimezone(wp_timezone());
 	
-			return $date->format('d/m/Y');
+			return [
+				'day'   => $date->format('d'),
+				'month' => $date->format('m'),
+				'year'  => $date->format('Y'),
+				'full'  => $date->format('d/m/Y'),
+			];
 		} catch (Exception $e) {
-			return '—';
+			return null;
 		}
+	}
+	
+	/* Format a date range compactly */
+	private static function format_date_range(array $start, array $end): string {
+		if ($start['year'] !== $end['year']) {
+			return $start['full'] . ' to ' . $end['full'];
+		}
+	
+		if ($start['month'] !== $end['month']) {
+			return sprintf(
+				'%s/%s-%s/%s/%s',
+				$start['day'],
+				$start['month'],
+				$end['day'],
+				$end['month'],
+				$end['year']
+			);
+		}
+	
+		return sprintf(
+			'%s-%s/%s/%s',
+			$start['day'],
+			$end['day'],
+			$end['month'],
+			$end['year']
+		);
 	}
 	
 	/* Return the event format terms */
