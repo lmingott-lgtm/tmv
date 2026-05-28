@@ -676,4 +676,26 @@ final class TMV_EM_Event_Types {
 	
 		return self::is_valid_public_url($url) ? $url : '';
 	}
+
+	/* Remove trash-related suffixes from an event slug */
+	public static function clean_event_slug(string $slug): string {
+		$slug = sanitize_title($slug);
+		$slug = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $slug);
+		$slug = trim($slug, '-_');
+	
+		return $slug !== '' ? $slug : 'event';
+	}
+	
+	/* Generate a clean, WordPress-safe slug for an event */
+	public static function generate_event_slug(string $title, int $post_id = 0, string $post_status = 'pending'): string {
+		$slug = self::clean_event_slug($title);
+	
+		return wp_unique_post_slug(
+			$slug,
+			$post_id,
+			$post_status,
+			self::CPT,
+			0
+		);
+	}
 }
