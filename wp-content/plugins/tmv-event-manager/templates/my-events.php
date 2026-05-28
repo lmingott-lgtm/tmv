@@ -76,9 +76,20 @@ if (!defined('ABSPATH')) {
 							</td>
 
 							<td class="tmv-col-status">
+								<?php
+								$event_id = get_the_ID();
+								$flag_label = TMV_EM_My_Events::get_frontend_editorial_flag_label($event_id);
+								?>
+								
 								<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status); ?>">
-									<?php echo esc_html(TMV_EM_My_Events::get_status_label($status)); ?>
+									<?php echo esc_html(TMV_EM_My_Events::get_status_label((string) get_post_status($event_id))); ?>
 								</span>
+								
+								<?php if ($flag_label !== '') : ?>
+									<span class="tmv-event-flag tmv-event-flag-needs-correction">
+										<?php echo esc_html($flag_label); ?>
+									</span>
+								<?php endif; ?>
 							</td>
 						</tr>
 
