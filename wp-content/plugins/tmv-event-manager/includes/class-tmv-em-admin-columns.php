@@ -8,6 +8,7 @@ final class TMV_EM_Admin_Columns {
 	private const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
 
 	private const FLAG_NEEDS_CORRECTION = 'needs_correction';
+	private const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
 	private const FLAG_CRITICAL_UPDATE = 'critical_update';
 	private const FLAG_RESTORED = 'restored';
 
@@ -195,6 +196,7 @@ final class TMV_EM_Admin_Columns {
 
 		if (!in_array($flag, [
 			self::FLAG_NEEDS_CORRECTION,
+			self::FLAG_CORRECTION_SUBMITTED,
 			self::FLAG_CRITICAL_UPDATE,
 			self::FLAG_RESTORED,
 		], true)) {
@@ -216,6 +218,7 @@ final class TMV_EM_Admin_Columns {
 	private static function get_editorial_flag_labels(): array {
 		return [
 			self::FLAG_NEEDS_CORRECTION => 'Needs correction',
+			self::FLAG_CORRECTION_SUBMITTED => 'Correction submitted',
 			self::FLAG_CRITICAL_UPDATE  => 'Critical update',
 			self::FLAG_RESTORED         => 'Restored',
 		];
