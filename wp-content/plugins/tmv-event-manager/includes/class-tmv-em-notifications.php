@@ -15,6 +15,7 @@ class TMV_EM_Notifications {
 		add_action('tmv_em_critical_update', [__CLASS__, 'notify_critical_update'], 10, 1);
 		add_action('tmv_em_event_restored_from_frontend', [__CLASS__, 'notify_restored_event'], 10, 1);
 		add_action('tmv_em_event_needs_correction', [__CLASS__, 'notify_event_needs_correction'], 10, 2);
+		add_action('tmv_em_correction_submitted', [__CLASS__, 'notify_correction_submitted'], 10, 1);
 	}
 
 	/* Handle native WordPress post status transitions for TMV events */
@@ -175,6 +176,36 @@ class TMV_EM_Notifications {
 		);
 
 		self::send_email($email, $subject, $message);
+	}
+
+	/* Notify all Reviewers when a Contributor updates an event after corrections were requested */
+	public static function notify_correction_submitted(int $event_id): void {
+		$post = get_post($event_id);
+	
+		if (!self::is_tmv_event($post)) {
+			return;
+		}
+	
+		$emails = self::get_reviewer_emails();
+	
+		if (empty($emails)) {
+			return;
+		}
+	
+		$subject = sprintf(
+			'[TMV] Correction submitted: %s',
+			self::get_event_title($post)
+		);
+	
+		$message = sprintf(
+			"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\nEvent: %s\nCurrent status: %s\nOwner: %s\n\nReview the event here:\n%s",
+			self::get_event_title($post),
+			self::get_status_label($post->post_status),
+			self::get_author_display_name($post),
+			self::get_admin_event_edit_url($post->ID)
+		);
+	
+		self::send_email($emails, $subject, $message);
 	}
 
 	/* Notify the event owner when the event is published */
