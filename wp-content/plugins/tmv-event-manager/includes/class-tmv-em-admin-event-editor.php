@@ -5,6 +5,12 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Event_Editor {
+	private const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+	private const META_REVIEW_NOTE = '_tmv_review_note';
+	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
+	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at';
+
+	private const FLAG_NEEDS_CORRECTION = 'needs_correction';
 
 	// Register admin hooks for:
 	// - adding the custom meta boxes
@@ -14,6 +20,8 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
+		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
+
 		add_action(
 			'save_post_' . TMV_EM_Event_Types::CPT,
 			[__CLASS__, 'save_admin_meta_boxes'],
@@ -214,6 +222,11 @@ final class TMV_EM_Admin_Event_Editor {
 			'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
 			'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
 			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
+
+			'review_note' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
+			'editorial_flag' => (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true),
+			'review_note_by' => self::get_review_note_author_label($post_id),
+			'review_note_at' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
 		];
 	}
 
@@ -296,6 +309,7 @@ final class TMV_EM_Admin_Event_Editor {
 		self::save_standard_taxonomies($post_id);
 		self::save_meta_fields($post_id);
 		self::save_people_groups($post_id);
+		self::save_editorial_review_action($post_id);
 		self::maybe_prevent_incomplete_publication($post_id);
 		self::maybe_set_post_pending($post_id);
 	}
@@ -710,5 +724,84 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		echo '</ul>';
 		echo '</div>';
+	}
+
+	// Save editorial review note and optionally request corrections from the contributor
+	private static function save_editorial_review_action(int $post_id): void {
+		$request_corrections = isset($_POST['tmv_request_corrections'])
+			&& sanitize_text_field(wp_unslash($_POST['tmv_request_corrections'])) === '1';
+
+		$review_note = isset($_POST['tmv_review_note'])
+			? sanitize_textarea_field(wp_unslash($_POST['tmv_review_note']))
+			: '';
+
+		if ($review_note !== '') {
+			update_post_meta($post_id, self::META_REVIEW_NOTE, $review_note);
+			update_post_meta($post_id, self::META_REVIEW_NOTE_BY, get_current_user_id());
+			update_post_meta($post_id, self::META_REVIEW_NOTE_AT, current_time('mysql'));
+		} else {
+			delete_post_meta($post_id, self::META_REVIEW_NOTE);
+			delete_post_meta($post_id, self::META_REVIEW_NOTE_BY);
+			delete_post_meta($post_id, self::META_REVIEW_NOTE_AT);
+		}
+
+		if (!$request_corrections) {
+			return;
+		}
+
+		if ($review_note === '') {
+			set_transient(
+				'tmv_review_note_required_notice_' . get_current_user_id(),
+				true,
+				60
+			);
+
+			return;
+		}
+
+		update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_NEEDS_CORRECTION);
+
+		$post = get_post($post_id);
+
+		if ($post && $post->post_status !== 'pending') {
+			wp_update_post([
+				'ID'          => $post_id,
+				'post_status' => 'pending',
+			]);
+		}
+
+		do_action('tmv_em_event_needs_correction', $post_id, $review_note);
+	}
+
+	// Show an admin notice when corrections are requested without a review note
+	public static function show_review_note_required_notice(): void {
+		$transient_key = 'tmv_review_note_required_notice_' . get_current_user_id();
+
+		if (!get_transient($transient_key)) {
+			return;
+		}
+
+		delete_transient($transient_key);
+
+		echo '<div class="notice notice-error is-dismissible">';
+		echo '<p><strong>TMV:</strong> Please add a review note before requesting corrections from the contributor.</p>';
+		echo '</div>';
+	}
+
+	// Return the label of the Reviewer who last saved the review note
+	private static function get_review_note_author_label(int $post_id): string {
+		$user_id = (int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true);
+
+		if ($user_id <= 0) {
+			return '';
+		}
+
+		$user = get_userdata($user_id);
+
+		if (!$user) {
+			return '';
+		}
+
+		return $user->display_name ?: $user->user_login;
 	}
 }
