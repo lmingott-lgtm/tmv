@@ -39,8 +39,8 @@
 
 /* Table */
 .tmv-my-events-table {
-	width: 820px;
-	min-width: 820px;
+	width: 100%;
+	min-width: 100%;
 	margin-bottom: var(--tmv-space-s);
 	border: 0;
 	border-collapse: collapse;
@@ -55,16 +55,24 @@
 
 /* Column widths */
 .tmv-col-title {
-	width: 260px;
+	width: 50%;
 	white-space: normal;
 }
 
 .tmv-col-date {
-	width: 240px;
+	width: 30%;
 }
 
 .tmv-col-status {
-	width: 160px;
+	width: 20%;
+}
+
+/* Mobile table width */
+@media (max-width: 768px) {
+	.tmv-my-events-table {
+		width: 200%;
+		min-width: 200%;
+	}
 }
 
 /* Title cell */
@@ -125,9 +133,8 @@
 	color: var(--tmv-color-dark-1);
 }
 
-/* Allow long titles and formats to wrap */
-.tmv-my-events-table td.tmv-col-title,
-.tmv-my-events-table td.tmv-col-format {
+/* Allow long titles to wrap */
+.tmv-my-events-table td.tmv-col-title {
 	white-space: normal;
 }
 
@@ -167,12 +174,6 @@
 }
 
 /* Actions */
-.tmv-my-events-actions {
-	display: flex;
-	align-items: center;
-	gap: 0;
-}
-
 .tmv-my-events-action {
 	position: relative;
 	display: inline-flex;
