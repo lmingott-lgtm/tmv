@@ -217,17 +217,6 @@ final class TMV_EM_My_Events {
 			$end['year']
 		);
 	}
-	
-	/* Return the event format terms */
-	public static function get_event_format(int $event_id): string {
-		$terms = get_the_terms($event_id, TMV_EM_Event_Types::TAX_FORMAT);
-	
-		if (empty($terms) || is_wp_error($terms)) {
-			return '—';
-		}
-	
-		return implode(', ', wp_list_pluck($terms, 'name'));
-	}
 
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
