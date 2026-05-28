@@ -157,6 +157,18 @@
 	font-weight: 500;
 }
 
+/* Date range separator */
+.tmv-date-range-separator {
+	display: inline;
+	white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+	.tmv-date-range-separator {
+		display: block;
+	}
+}
+
 /* Status badge */
 .tmv-status-badge {
 	display: inline-flex;
