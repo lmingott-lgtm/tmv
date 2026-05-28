@@ -304,7 +304,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		if (form) {
 			form.addEventListener('submit', function (event) {
-				if (selectedFormats.length === 0) {
+				const submittedFormats = formatHiddenFields.querySelectorAll('input[name="tmv_format[]"]');
+				
+				if (selectedFormats.length === 0 && submittedFormats.length === 0) {
 					event.preventDefault();
 					formatMessage.textContent = 'Please select at least one format.';
 					formatInput.focus();
