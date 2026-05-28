@@ -33,7 +33,7 @@ final class TMV_EM_Admin_Columns {
 		);
 
 		add_action('transition_post_status',
-			[__CLASS__, 'clear_flags_on_publish'],
+			[__CLASS__, 'clear_editorial_flags_on_final_status'],
 			10,
 			3
 		);
@@ -177,23 +177,27 @@ final class TMV_EM_Admin_Columns {
 		return $post_states;
 	}
 
-		/* Clear temporary editorial flags when an event is published */
-	public static function clear_flags_on_publish(string $new_status, string $old_status, WP_Post $post): void {
+	/* Clear temporary editorial flags when an event is published or trashed */
+	public static function clear_editorial_flags_on_final_status(string $new_status, string $old_status, WP_Post $post): void {
 		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
 
-		if ($new_status !== 'publish') {
+		if (!in_array($new_status, ['publish', 'trash'], true)) {
 			return;
 		}
 
-		if ($old_status === 'publish') {
+		if ($old_status === $new_status) {
 			return;
 		}
 
 		$flag = (string) get_post_meta($post->ID, self::META_EDITORIAL_FLAG, true);
 
-		if (!in_array($flag, [self::FLAG_CRITICAL_UPDATE, self::FLAG_RESTORED], true)) {
+		if (!in_array($flag, [
+			self::FLAG_NEEDS_CORRECTION,
+			self::FLAG_CRITICAL_UPDATE,
+			self::FLAG_RESTORED,
+		], true)) {
 			return;
 		}
 
