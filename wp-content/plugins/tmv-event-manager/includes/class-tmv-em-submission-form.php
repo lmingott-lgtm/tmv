@@ -725,6 +725,8 @@ final class TMV_EM_Submission_Form {
 			$redirect_url = home_url('/');
 		}
 	
+		$redirect_url = remove_query_arg('tmv_form_status', $redirect_url);
+		
 		$redirect_url = add_query_arg(
 			'tmv_form_status',
 			$status,
