@@ -7,6 +7,61 @@ if (!defined('ABSPATH')) {
 
 <div class="tmv-admin-details-box">
 
+	<!-- Editorial review -->
+	<div class="tmv-admin-editorial-review-section">
+		<p class="tmv-admin-section-heading">
+			<strong>Editorial Review</strong>
+		</p>
+
+		<p class="tmv-admin-field">
+			<label for="tmv_review_note" class="tmv-admin-field-label">
+				<strong>Review note to contributor</strong>
+			</label>
+			<textarea
+				id="tmv_review_note"
+				name="tmv_review_note"
+				rows="5"
+				class="tmv-admin-input"
+				placeholder="Explain what needs to be corrected before publication."
+			><?php echo esc_textarea($details['review_note'] ?? ''); ?></textarea>
+		</p>
+
+		<p class="tmv-admin-field">
+			<label class="tmv-admin-option-label">
+				<input
+					type="checkbox"
+					name="tmv_request_corrections"
+					value="1"
+				>
+				Request corrections from contributor
+			</label>
+		</p>
+
+		<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') : ?>
+			<p class="description">
+				<strong>Current editorial flag:</strong> Needs correction
+			</p>
+		<?php endif; ?>
+
+		<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
+			<p class="description">
+				Last review note:
+				<?php if (!empty($details['review_note_by'])) : ?>
+					by <?php echo esc_html($details['review_note_by']); ?>
+				<?php endif; ?>
+				<?php if (!empty($details['review_note_at'])) : ?>
+					on <?php echo esc_html($details['review_note_at']); ?>
+				<?php endif; ?>
+			</p>
+		<?php endif; ?>
+
+		<p class="description">
+			If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by email.
+		</p>
+
+		<hr>
+	</div>
+
 	<!-- Date and time -->
 	<div class="tmv-admin-date-time-section">
 	
