@@ -9,6 +9,8 @@ final class TMV_EM_My_Events {
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
 
 	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+
+	const FLAG_NEEDS_CORRECTION = 'needs_correction';
 	const FLAG_RESTORED = 'restored';
 
 	public static function init(): void {
@@ -165,6 +167,30 @@ final class TMV_EM_My_Events {
 		];
 
 		return $labels[$status] ?? '—';
+	}
+
+	/* Return a readable front-end editorial flag label for the event owner */
+	public static function get_frontend_editorial_flag_label(int $event_id): string {
+		$flag = (string) get_post_meta($event_id, self::META_EDITORIAL_FLAG, true);
+	
+		if ($flag === self::FLAG_NEEDS_CORRECTION) {
+			return 'Corrections requested';
+		}
+	
+		return '';
+	}
+
+	/* Return the full front-end status label, including owner-relevant editorial flags */
+	public static function get_frontend_status_label(int $event_id): string {
+		$status = (string) get_post_status($event_id);
+		$status_label = self::get_status_label($status);
+		$flag_label = self::get_frontend_editorial_flag_label($event_id);
+	
+		if ($flag_label === '') {
+			return $status_label;
+		}
+	
+		return $status_label . ' — ' . $flag_label;
 	}
 
 	/* Return the event date without times */
