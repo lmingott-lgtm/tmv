@@ -610,14 +610,27 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 	
-		$old_datetime_start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-		$old_datetime_end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
-	
-		if ($old_datetime_start !== (string) $new_values['datetime_start_utc']) {
+		$old_datetime_start = self::split_utc_datetime_for_form(
+			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true)
+		);
+		
+		$old_datetime_end = self::split_utc_datetime_for_form(
+			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true)
+		);
+		
+		$old_date_start = $old_datetime_start['date'];
+		$old_date_end = $old_datetime_end['date'] !== ''
+			? $old_datetime_end['date']
+			: $old_date_start;
+		
+		$new_date_start = (string) $new_values['date_start'];
+		$new_date_end = (string) $new_values['date_end'];
+		
+		if ($old_date_start !== $new_date_start) {
 			return true;
 		}
-	
-		if ($old_datetime_end !== (string) $new_values['datetime_end_utc']) {
+		
+		if ($old_date_end !== $new_date_end) {
 			return true;
 		}
 	
