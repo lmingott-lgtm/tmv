@@ -76,6 +76,28 @@
 	width: 100px;
 }
 
+/* Title cell */
+.tmv-event-title-cell {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--tmv-space-s);
+}
+
+.tmv-event-title {
+	min-width: 0;
+	font-weight: 500;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.tmv-my-events-actions {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 0;
+}
+
 /* Regular cells */
 .tmv-my-events-table th,
 .tmv-my-events-table td {
