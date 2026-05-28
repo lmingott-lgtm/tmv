@@ -321,10 +321,29 @@ final class TMV_EM_Submission_Form {
 		}
 
 		if ($is_edit_mode) {
-			$post_id = wp_update_post([
+			$requires_review = self::requires_pending_review_after_critical_update(
+				$edit_event_id,
+				[
+					'title'              => $title,
+					'datetime_start_utc' => $datetime_start_utc,
+					'datetime_end_utc'   => $datetime_end_utc,
+					'format_ids'         => $format_ids,
+					'institution_ids'    => $institution_ids,
+					'modality_id'        => $modality_id,
+					'venue_name'         => $venue_name,
+				]
+			);
+		
+			$post_data = [
 				'ID'         => $edit_event_id,
 				'post_title' => $title,
-			], true);
+			];
+		
+			if ($requires_review) {
+				$post_data['post_status'] = 'pending';
+			}
+		
+			$post_id = wp_update_post($post_data, true);
 		} else {
 			$post_id = wp_insert_post([
 				'post_type'   => TMV_EM_Event_Types::CPT,
@@ -551,6 +570,122 @@ final class TMV_EM_Submission_Form {
 		$value = get_post_meta($event_id, $meta_key, true);
 	
 		return is_array($value) ? $value : [];
+	}
+
+	/* Check whether a published event edited by its Contributor needs renewed review */
+	private static function requires_pending_review_after_critical_update(int $event_id, array $new_values): bool {
+		$post = get_post($event_id);
+	
+		if (!$post instanceof WP_Post) {
+			return false;
+		}
+	
+		if ($post->post_status !== 'publish') {
+			return false;
+		}
+	
+		if ((int) $post->post_author !== get_current_user_id()) {
+			return false;
+		}
+	
+		if (current_user_can('edit_others_posts')) {
+			return false;
+		}
+	
+		$old_title = get_the_title($event_id);
+	
+		if (!self::strings_are_relevantly_similar($old_title, (string) $new_values['title'])) {
+			return true;
+		}
+	
+		$old_datetime_start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
+		$old_datetime_end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
+	
+		if ($old_datetime_start !== (string) $new_values['datetime_start_utc']) {
+			return true;
+		}
+	
+		if ($old_datetime_end !== (string) $new_values['datetime_end_utc']) {
+			return true;
+		}
+	
+		$old_format_ids = self::normalize_term_id_list(
+			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_FORMAT)
+		);
+	
+		$new_format_ids = self::normalize_term_id_list($new_values['format_ids']);
+	
+		if ($old_format_ids !== $new_format_ids) {
+			return true;
+		}
+	
+		$old_institution_ids = self::normalize_term_id_list(
+			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION)
+		);
+	
+		$new_institution_ids = self::normalize_term_id_list($new_values['institution_ids']);
+	
+		if ($old_institution_ids !== $new_institution_ids) {
+			return true;
+		}
+	
+		$old_modality_ids = self::normalize_term_id_list(
+			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_MODALITY)
+		);
+	
+		$new_modality_ids = self::normalize_term_id_list([(int) $new_values['modality_id']]);
+	
+		if ($old_modality_ids !== $new_modality_ids) {
+			return true;
+		}
+	
+		$old_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
+	
+		if (!self::strings_are_relevantly_similar($old_venue_name, (string) $new_values['venue_name'])) {
+			return true;
+		}
+	
+		return false;
+	}
+
+	/* Normalize term ID lists before comparing them */
+	private static function normalize_term_id_list(array $ids): array {
+		$ids = array_map('absint', $ids);
+		$ids = array_filter($ids);
+		$ids = array_values(array_unique($ids));
+	
+		sort($ids, SORT_NUMERIC);
+	
+		return $ids;
+	}
+	
+	/* Compare two strings using a 90% similarity threshold */
+	private static function strings_are_relevantly_similar(string $old_value, string $new_value): bool {
+		$old_value = self::normalize_comparable_string($old_value);
+		$new_value = self::normalize_comparable_string($new_value);
+	
+		if ($old_value === $new_value) {
+			return true;
+		}
+	
+		if ($old_value === '' || $new_value === '') {
+			return false;
+		}
+	
+		similar_text($old_value, $new_value, $percentage);
+	
+		return $percentage >= 90;
+	}
+
+	/* Normalize strings before similarity checks */
+	private static function normalize_comparable_string(string $value): string {
+		$value = wp_strip_all_tags($value);
+		$value = html_entity_decode($value, ENT_QUOTES, get_bloginfo('charset'));
+		$value = trim(preg_replace('/\s+/', ' ', $value));
+	
+		return function_exists('mb_strtolower')
+			? mb_strtolower($value)
+			: strtolower($value);
 	}
 
 	/* Match a submitted single taxonomy term value with the corresponding term ID */
