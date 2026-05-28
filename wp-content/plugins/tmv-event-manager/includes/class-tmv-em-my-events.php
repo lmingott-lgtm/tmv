@@ -23,6 +23,9 @@ final class TMV_EM_My_Events {
 			wp_die('You are not allowed to access this page.');
 		}
 
+		$edit_event_id = self::get_edit_event_id_from_request();
+		$is_edit_mode = $edit_event_id > 0;
+
 		self::enqueue_assets();
 		self::handle_action();
 
@@ -201,7 +204,7 @@ final class TMV_EM_My_Events {
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
 		return add_query_arg(
-			'event_id',
+			'tmv_event_id',
 			$event_id,
 			home_url(TMV_EM_Auth::REDIRECT_URL)
 		);
