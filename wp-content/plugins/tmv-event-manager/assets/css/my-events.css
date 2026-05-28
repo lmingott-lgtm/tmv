@@ -221,7 +221,7 @@
 }
 
 .tmv-event-flag-needs-correction {
-	background-color: var(--tmv-color-neutral);
+	background-color: var(--tmv-color-primary-1);
 	color: white;
 }
 
