@@ -23,9 +23,6 @@ final class TMV_EM_My_Events {
 			wp_die('You are not allowed to access this page.');
 		}
 
-		$edit_event_id = self::get_edit_event_id_from_request();
-		$is_edit_mode = $edit_event_id > 0;
-
 		self::enqueue_assets();
 		self::handle_action();
 
