@@ -348,21 +348,36 @@ final class TMV_EM_Submission_Form {
 				]
 			);
 		
+			$new_status = $requires_review
+				? 'pending'
+				: (string) get_post_status($edit_event_id);
+			
+			if ($new_status === '') {
+				$new_status = 'pending';
+			}
+			
 			$post_data = [
 				'ID'         => $edit_event_id,
 				'post_title' => $title,
+				'post_name'  => TMV_EM_Event_Types::generate_event_slug(
+					$title,
+					$edit_event_id,
+					$new_status
+				),
 			];
-		
+			
 			if ($requires_review) {
 				$post_data['post_status'] = 'pending';
 			}
-		
+			
 			$post_id = wp_update_post($post_data, true);
+			
 		} else {
 			$post_id = wp_insert_post([
 				'post_type'   => TMV_EM_Event_Types::CPT,
 				'post_status' => 'pending',
 				'post_title'  => $title,
+				'post_name'   => TMV_EM_Event_Types::generate_event_slug($title, 0, 'pending'),
 				'post_author' => get_current_user_id(),
 			], true);
 		}
