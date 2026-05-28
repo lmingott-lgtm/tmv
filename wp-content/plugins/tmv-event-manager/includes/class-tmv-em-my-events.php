@@ -135,10 +135,17 @@ final class TMV_EM_My_Events {
 		}
 
 		wp_untrash_post($event_id);
-
+		
+		$title = (string) get_post_field('post_title', $event_id, 'raw');
+		
 		$result = wp_update_post([
 			'ID'          => $event_id,
 			'post_status' => 'pending',
+			'post_name'   => TMV_EM_Event_Types::generate_event_slug(
+				$title,
+				$event_id,
+				'pending'
+			),
 		], true);
 
 		if (is_wp_error($result)) {
