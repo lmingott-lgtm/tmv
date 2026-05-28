@@ -8,6 +8,12 @@ final class TMV_EM_Submission_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
 	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
+		
+	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+
+	const FLAG_NEEDS_CORRECTION = 'needs_correction';
+	const FLAG_CRITICAL_UPDATE = 'critical_update';
+	const FLAG_RESTORED = 'restored';
 
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
@@ -391,7 +397,12 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 
 		if ($is_edit_mode && $requires_review) {
+			update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_CRITICAL_UPDATE);
 			self::redirect_with_status('updated_pending_review');
+		}
+
+		if ($is_edit_mode) {
+			self::maybe_clear_needs_correction_flag_after_contributor_update($post_id);
 		}
 		
 		self::redirect_with_status($is_edit_mode ? 'updated' : 'success');
@@ -876,6 +887,31 @@ final class TMV_EM_Submission_Form {
 			return;
 		}
 		delete_transient(self::get_old_values_transient_key());
+	}
+
+		/* Clear the Needs correction flag after the Contributor updates a pending event */
+	private static function maybe_clear_needs_correction_flag_after_contributor_update(int $post_id): void {
+		$flag = (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true);
+
+		if ($flag !== self::FLAG_NEEDS_CORRECTION) {
+			return;
+		}
+
+		$post = get_post($post_id);
+
+		if (!$post instanceof WP_Post) {
+			return;
+		}
+
+		if ((int) $post->post_author !== get_current_user_id()) {
+			return;
+		}
+
+		if (current_user_can('edit_others_posts')) {
+			return;
+		}
+
+		delete_post_meta($post_id, self::META_EDITORIAL_FLAG);
 	}
 
 	/* Redirect after submit */
