@@ -34,7 +34,7 @@ if (!is_array($old_organizers)) {
 <div class="tmv-public-event-form-wrapper">
 	<?php echo wp_kses_post($message); ?>
 
-	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>" novalidate>
+	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>">
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
 		<!-- Anti-spam field -->
