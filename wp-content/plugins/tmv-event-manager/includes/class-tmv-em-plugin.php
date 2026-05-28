@@ -14,6 +14,7 @@ final class TMV_EM_Plugin {
 		TMV_EM_Admin_Columns::init();
 		TMV_EM_Admin_Event_Editor::init();
 		TMV_EM_My_Events::init();
+		TMV_EM_Notifications::init();
 	}
 
 	public static function activate(): void {
