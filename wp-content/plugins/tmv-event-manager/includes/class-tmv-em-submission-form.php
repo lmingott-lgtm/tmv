@@ -332,8 +332,8 @@ final class TMV_EM_Submission_Form {
 				$edit_event_id,
 				[
 					'title'              => $title,
-					'datetime_start_utc' => $datetime_start_utc,
-					'datetime_end_utc'   => $datetime_end_utc,
+					'date_start'        => $date_start,
+					'date_end'          => $is_multi_day ? $date_end : $date_start,
 					'format_ids'         => $format_ids,
 					'institution_ids'    => $institution_ids,
 					'modality_id'        => $modality_id,
