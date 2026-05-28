@@ -72,7 +72,7 @@ if (!defined('ABSPATH')) {
 							</td>
 
 							<td class="tmv-col-date">
-								<?php echo esc_html(TMV_EM_My_Events::get_event_date($event_id)); ?>
+								<?php echo wp_kses_post(TMV_EM_My_Events::get_event_date($event_id)); ?>
 							</td>
 
 							<td class="tmv-col-status">
@@ -140,7 +140,7 @@ if (!defined('ABSPATH')) {
 							</td>
 
 							<td class="tmv-col-date">
-								<?php echo esc_html(TMV_EM_My_Events::get_event_date($event_id)); ?>
+								<?php echo wp_kses_post(TMV_EM_My_Events::get_event_date($event_id)); ?>
 							</td>
 
 							<td class="tmv-col-status">
