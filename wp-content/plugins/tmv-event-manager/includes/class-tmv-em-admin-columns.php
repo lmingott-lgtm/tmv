@@ -32,6 +32,12 @@ final class TMV_EM_Admin_Columns {
 			2
 		);
 
+		add_action('transition_post_status',
+			[__CLASS__, 'clear_flags_on_publish'],
+			10,
+			3
+		);
+
 		add_filter(
 			'manage_edit-' . TMV_EM_Event_Types::CPT . '_sortable_columns',
 			[__CLASS__, 'register_sortable_columns']
@@ -169,6 +175,29 @@ final class TMV_EM_Admin_Columns {
 		unset($post_states['draft']);
 		unset($post_states['pending']);
 		return $post_states;
+	}
+
+		/* Clear temporary editorial flags when an event is published */
+	public static function clear_flags_on_publish(string $new_status, string $old_status, WP_Post $post): void {
+		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+
+		if ($new_status !== 'publish') {
+			return;
+		}
+
+		if ($old_status === 'publish') {
+			return;
+		}
+
+		$flag = (string) get_post_meta($post->ID, self::META_EDITORIAL_FLAG, true);
+
+		if (!in_array($flag, [self::FLAG_CRITICAL_UPDATE, self::FLAG_RESTORED], true)) {
+			return;
+		}
+
+		delete_post_meta($post->ID, self::META_EDITORIAL_FLAG);
 	}
 
 	// Return the editorial flag assigned to an event, if valid
