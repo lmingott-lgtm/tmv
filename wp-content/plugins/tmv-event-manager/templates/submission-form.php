@@ -34,12 +34,13 @@ if (!is_array($old_organizers)) {
 <div class="tmv-public-event-form-wrapper">
 	<?php echo wp_kses_post($message); ?>
 
-	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(get_permalink()); ?>">
+	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>">
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
 		<!-- Anti-spam field -->
 		<input type="text" name="tmv_hp_field" value="" autocomplete="off" class="tmv-hp-field">
 		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
+		<input type="hidden" name="tmv_event_id" value="<?php echo esc_attr($edit_event_id ?? 0); ?>">
 
 		<script type="application/json" id="tmv_old_values_data">
 			<?php echo wp_json_encode($old_values); ?>
@@ -630,6 +631,11 @@ if (!is_array($old_organizers)) {
 			><?php echo esc_textarea($old_values['tmv_notes'] ?? ''); ?></textarea>
 		</p>
 
-		<p><input type="submit" value="Submit Event"></p>
+		<p>
+			<input
+				type="submit"
+				value="<?php echo !empty($is_edit_mode) ? 'Update Event' : 'Submit Event'; ?>"
+			>
+		</p>
 	</form>
 </div>
