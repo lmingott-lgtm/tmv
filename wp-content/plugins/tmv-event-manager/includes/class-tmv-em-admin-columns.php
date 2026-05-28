@@ -5,6 +5,11 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Columns {
+	private const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+
+	private const FLAG_NEEDS_CORRECTION = 'needs_correction';
+	private const FLAG_CRITICAL_UPDATE = 'critical_update';
+	private const FLAG_RESTORED = 'restored';
 
 	// Register all hooks needed for the admin columns interface
 	public static function init(): void {
@@ -54,15 +59,31 @@ final class TMV_EM_Admin_Columns {
 
 	// Render the content of each custom admin column
 	public static function render_admin_columns(string $column, int $post_id): void {
-		// Editorial status
+		
+		// Editorial status + flag
 		if ($column === 'tmv_status') {
 			$status = get_post_status($post_id);
-			$labels = [
+
+			$status_labels = [
 				'draft'   => 'Draft',
 				'pending' => 'Pending Review',
 				'publish' => 'Published',
 			];
-			echo esc_html($labels[$status] ?? '—');
+
+			echo esc_html($status_labels[$status] ?? '—');
+
+			$flag = self::get_editorial_flag($post_id);
+
+			if ($flag !== '') {
+				$flag_labels = self::get_editorial_flag_labels();
+
+				if (isset($flag_labels[$flag])) {
+					echo '<br><span class="tmv-status-flag tmv-status-flag--' . esc_attr($flag) . '">';
+					echo esc_html($flag_labels[$flag]);
+					echo '</span>';
+				}
+			}
+
 			return;
 		}
 
@@ -138,6 +159,23 @@ final class TMV_EM_Admin_Columns {
 		unset($post_states['draft']);
 		unset($post_states['pending']);
 		return $post_states;
+	}
+
+	// Return the editorial flag assigned to an event, if valid
+	private static function get_editorial_flag(int $post_id): string {
+		$flag = (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true);
+		$valid_flags = array_keys(self::get_editorial_flag_labels());
+
+		return in_array($flag, $valid_flags, true) ? $flag : '';
+	}
+
+	// Return labels for editorial flags shown in the Status column
+	private static function get_editorial_flag_labels(): array {
+		return [
+			self::FLAG_NEEDS_CORRECTION => 'Needs correction',
+			self::FLAG_CRITICAL_UPDATE  => 'Critical update',
+			self::FLAG_RESTORED         => 'Restored',
+		];
 	}
 
 	// Register which custom admin columns can be sorted by clicking on the column header
