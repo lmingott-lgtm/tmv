@@ -333,40 +333,51 @@ final class TMV_EM_Submission_Form {
 
 		$requires_review = false;
 
+		$critical_update_context_marked = false;
+		
 		if ($is_edit_mode) {
 			$requires_review = self::requires_pending_review_after_critical_update(
 				$edit_event_id,
 				[
 					'title'              => $title,
-					'date_start'        => $date_start,
-					'date_end'          => $is_multi_day ? $date_end : $date_start,
+					'date_start'         => $date_start,
+					'date_end'           => $is_multi_day ? $date_end : $date_start,
 					'format_ids'         => $format_ids,
 					'institution_ids'    => $institution_ids,
 					'modality_id'        => $modality_id,
 					'venue_choice'       => $venue_choice,
-					'venue_custom_name'  => $venue_custom_name
+					'venue_custom_name'  => $venue_custom_name,
 				]
 			);
 		
 			$new_status = $requires_review
 				? 'pending'
 				: (string) get_post_status($edit_event_id);
-			
+		
 			if ($new_status === '') {
 				$new_status = 'pending';
 			}
-			
+		
 			$post_data = [
 				'ID'         => $edit_event_id,
 				'post_title' => $title,
 			];
-			
+		
 			if ($requires_review) {
 				$post_data['post_status'] = 'pending';
+		
+				if (class_exists('TMV_EM_Notifications')) {
+					TMV_EM_Notifications::mark_critical_update_context($edit_event_id);
+					$critical_update_context_marked = true;
+				}
 			}
-			
+		
 			$post_id = wp_update_post($post_data, true);
-			
+		
+			if ($critical_update_context_marked && class_exists('TMV_EM_Notifications')) {
+				TMV_EM_Notifications::clear_status_change_context($edit_event_id);
+			}
+		
 		} else {
 			$post_id = wp_insert_post([
 				'post_type'   => TMV_EM_Event_Types::CPT,
@@ -374,7 +385,7 @@ final class TMV_EM_Submission_Form {
 				'post_title'  => $title,
 				'post_author' => get_current_user_id(),
 			], true);
-			
+		
 			if (!is_wp_error($post_id) && $post_id) {
 				TMV_EM_Event_Types::force_event_slug((int) $post_id, $title);
 			}
@@ -409,13 +420,20 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, $speakers);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 
+		if (!$is_edit_mode) {
+			do_action('tmv_em_event_submitted', (int) $post_id);
+		}
+		
 		if ($is_edit_mode && $requires_review) {
 			update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_CRITICAL_UPDATE);
+		
+			do_action('tmv_em_critical_update', (int) $post_id);
+		
 			self::redirect_with_status('updated_pending_review');
 		}
-
+		
 		if ($is_edit_mode) {
-			self::maybe_clear_needs_correction_flag_after_contributor_update($post_id);
+			self::maybe_clear_needs_correction_flag_after_contributor_update((int) $post_id);
 		}
 		
 		self::redirect_with_status($is_edit_mode ? 'updated' : 'success');
