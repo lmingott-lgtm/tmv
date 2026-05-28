@@ -209,6 +209,8 @@ final class TMV_EM_Submission_Form {
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name']))
 			: '';
 		
+		$venue_choice = $venue_name;
+		
 		$venue_custom_name = isset($_POST['tmv_venue_custom_name'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name']))
 			: '';
@@ -335,7 +337,8 @@ final class TMV_EM_Submission_Form {
 					'format_ids'         => $format_ids,
 					'institution_ids'    => $institution_ids,
 					'modality_id'        => $modality_id,
-					'venue_name'         => $venue_name,
+					'venue_choice'       => $venue_choice,
+					'venue_custom_name'  => $venue_custom_name
 				]
 			);
 		
@@ -649,9 +652,24 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		$old_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
-	
-		if (!self::strings_are_relevantly_similar($old_venue_name, (string) $new_values['venue_name'])) {
+		
+		$old_venue_choice = self::is_known_venue_slug($old_venue_name)
+			? $old_venue_name
+			: 'other';
+		
+		$new_venue_choice = (string) $new_values['venue_choice'];
+		
+		if ($old_venue_choice !== $new_venue_choice) {
 			return true;
+		}
+		
+		if ($new_venue_choice === 'other') {
+			$old_venue_custom_name = $old_venue_name;
+			$new_venue_custom_name = (string) $new_values['venue_custom_name'];
+		
+			if (!self::strings_are_relevantly_similar($old_venue_custom_name, $new_venue_custom_name)) {
+				return true;
+			}
 		}
 	
 		return false;
