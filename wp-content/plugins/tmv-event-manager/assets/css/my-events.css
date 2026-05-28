@@ -39,8 +39,8 @@
 
 /* Table */
 .tmv-my-events-table {
-	width: 800px;
-	min-width: 800px;
+	width: 820px;
+	min-width: 820px;
 	margin-bottom: var(--tmv-space-s);
 	border: 0;
 	border-collapse: collapse;
@@ -60,7 +60,7 @@
 }
 
 .tmv-col-date {
-	width: 220px;
+	width: 240px;
 }
 
 .tmv-col-status {
