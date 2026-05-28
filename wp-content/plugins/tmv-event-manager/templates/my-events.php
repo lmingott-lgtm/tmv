@@ -23,7 +23,6 @@ if (!defined('ABSPATH')) {
 						<th class="tmv-col-title">Event title</th>
 						<th class="tmv-col-date">Event date</th>
 						<th class="tmv-col-status">Status</th>
-						<th class="tmv-col-format">Format</th>
 					</tr>
 				</thead>
 
@@ -106,7 +105,6 @@ if (!defined('ABSPATH')) {
 						<th class="tmv-col-title">Event title</th>
 						<th class="tmv-col-date">Event date</th>
 						<th class="tmv-col-status">Status</th>
-						<th class="tmv-col-format">Format</th>
 					</tr>
 				</thead>
 
