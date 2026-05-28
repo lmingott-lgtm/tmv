@@ -901,10 +901,12 @@ document.addEventListener('DOMContentLoaded', function () {
 			!isOtherVenue
 		);
 
-		customVenueName.required = isOtherVenue;
-		customVenueName.disabled = !isOtherVenue;
-
-		if (!isOtherVenue) {
+		const shouldRequireCustomVenue = isOtherVenue && !venueFields.classList.contains('tmv-hidden');
+		
+		customVenueName.required = shouldRequireCustomVenue;
+		customVenueName.disabled = !shouldRequireCustomVenue;
+		
+		if (!shouldRequireCustomVenue) {
 			customVenueName.value = '';
 			customVenueName.setCustomValidity('');
 		}
