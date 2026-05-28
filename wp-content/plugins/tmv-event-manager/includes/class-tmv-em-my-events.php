@@ -194,15 +194,18 @@ final class TMV_EM_My_Events {
 	
 	/* Format a date range compactly */
 	private static function format_date_range(array $start, array $end): string {
+		$separator = '<span class="tmv-date-range-separator"> to </span>';
+	
 		if ($start['year'] !== $end['year']) {
-			return $start['full'] . ' to<br>' . $end['full'];
+			return $start['full'] . $separator . $end['full'];
 		}
 	
 		if ($start['month'] !== $end['month']) {
 			return sprintf(
-				'%s/%s–%s/%s/%s',
+				'%s/%s%s%s/%s/%s',
 				$start['day'],
 				$start['month'],
+				$separator,
 				$end['day'],
 				$end['month'],
 				$end['year']
@@ -210,8 +213,9 @@ final class TMV_EM_My_Events {
 		}
 	
 		return sprintf(
-			'%s–%s/%s/%s',
+			'%s%s%s/%s/%s',
 			$start['day'],
+			$separator,
 			$end['day'],
 			$end['month'],
 			$end['year']
