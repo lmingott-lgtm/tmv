@@ -200,7 +200,7 @@ final class TMV_EM_My_Events {
 	
 		if ($start['month'] !== $end['month']) {
 			return sprintf(
-				'%s/%s-%s/%s/%s',
+				'%s/%s–%s/%s/%s',
 				$start['day'],
 				$start['month'],
 				$end['day'],
@@ -210,7 +210,7 @@ final class TMV_EM_My_Events {
 		}
 	
 		return sprintf(
-			'%s-%s/%s/%s',
+			'%s–%s/%s/%s',
 			$start['day'],
 			$end['day'],
 			$end['month'],
