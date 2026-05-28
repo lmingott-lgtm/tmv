@@ -684,18 +684,32 @@ final class TMV_EM_Event_Types {
 		return self::is_valid_public_url($url) ? $url : '';
 	}
 
-	/* Remove trash-related suffixes from an event slug */
-	public static function clean_event_slug(string $slug): string {
-		$slug = sanitize_title($slug);
-		$slug = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $slug);
-		$slug = trim($slug, '-_');
+	/* Remove trash-related suffixes from a slug-like string */
+	public static function clean_event_slug(string $value, int $post_id = 0): string {
+		$value = trim($value);
 	
-		return $slug !== '' ? $slug : 'event';
+		// Remove one or more WordPress trash suffixes, even if repeated.
+		$value = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $value);
+		$value = trim((string) $value, '-_ ');
+	
+		$slug = sanitize_title($value);
+		$slug = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $slug);
+		$slug = trim((string) $slug, '-_');
+	
+		if ($slug !== '') {
+			return $slug;
+		}
+	
+		if ($post_id > 0) {
+			return 'event-' . $post_id;
+		}
+	
+		return 'event';
 	}
 	
-	/* Generate a clean, WordPress-safe slug for an event */
+	/* Generate a clean, WordPress-safe slug for an event from its title */
 	public static function generate_event_slug(string $title, int $post_id = 0, string $post_status = 'pending'): string {
-		$slug = self::clean_event_slug($title);
+		$slug = self::clean_event_slug($title, $post_id);
 	
 		return wp_unique_post_slug(
 			$slug,
@@ -708,12 +722,6 @@ final class TMV_EM_Event_Types {
 	
 	/* Keep event slugs clean whenever an event post is saved */
 	public static function sanitize_event_slug_on_save(int $post_id, WP_Post $post, bool $update): void {
-		static $is_updating = false;
-	
-		if ($is_updating) {
-			return;
-		}
-	
 		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
 			return;
 		}
@@ -730,27 +738,42 @@ final class TMV_EM_Event_Types {
 			return;
 		}
 	
-		if (trim($post->post_title) === '') {
+		$title = (string) get_post_field('post_title', $post_id, 'raw');
+	
+		if (trim($title) === '') {
 			return;
 		}
 	
 		$clean_slug = self::generate_event_slug(
-			$post->post_title,
+			$title,
 			$post_id,
 			$post->post_status
 		);
+	
+		if ($clean_slug === '') {
+			return;
+		}
 	
 		if ($post->post_name === $clean_slug) {
 			return;
 		}
 	
-		$is_updating = true;
+		remove_action(
+			'save_post_' . self::CPT,
+			[__CLASS__, 'sanitize_event_slug_on_save'],
+			20
+		);
 	
 		wp_update_post([
 			'ID'        => $post_id,
 			'post_name' => $clean_slug,
 		]);
 	
-		$is_updating = false;
+		add_action(
+			'save_post_' . self::CPT,
+			[__CLASS__, 'sanitize_event_slug_on_save'],
+			20,
+			3
+		);
 	}
 }
