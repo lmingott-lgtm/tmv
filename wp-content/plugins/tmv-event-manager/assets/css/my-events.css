@@ -67,15 +67,6 @@
 	width: 160px;
 }
 
-.tmv-col-format {
-	width: 160px;
-	white-space: normal;
-}
-
-.tmv-col-actions {
-	width: 100px;
-}
-
 /* Title cell */
 .tmv-event-title-cell {
 	display: flex;
