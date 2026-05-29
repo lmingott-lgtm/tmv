@@ -1,44 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
 
 	/* =============================
- * CHARACTER COUNTERS
- * ============================= */
+	 * CHARACTER COUNTERS
+	 * ============================= */
 
-	const characterCounters = document.querySelectorAll('[data-tmv-counter-for]');
-	
-	function updateCharacterCounter(counter) {
-		const fieldId = counter.getAttribute('data-tmv-counter-for');
-		const field = document.getElementById(fieldId);
-	
-		if (!field) {
-			return;
-		}
-	
-		const maxLength = parseInt(field.getAttribute('maxlength'), 10);
-	
-		if (!maxLength) {
-			return;
-		}
-	
-		const currentLength = field.value.length;
-	
-		counter.textContent = currentLength + ' / ' + maxLength + ' characters';
-	}
-	
-	characterCounters.forEach(function (counter) {
-		const fieldId = counter.getAttribute('data-tmv-counter-for');
-		const field = document.getElementById(fieldId);
-	
-		if (!field) {
-			return;
-		}
-	
-		field.addEventListener('input', function () {
-			updateCharacterCounter(counter);
-		});
-	
-		updateCharacterCounter(counter);
-	});
+	TMVEventUI.initCharacterCounters();
 
 	/* =============================
 	 * FORMAT
@@ -396,347 +362,64 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	validateInstitutions();
 
+	/* =============================
+	 * DATE AND TIME
+	 * ============================= */
+
+	TMVEventUI.initDateTimeRules({
+		startDateId: 'tmv_date_start',
+		endDateId: 'tmv_date_end',
+		multiDayCheckboxId: 'tmv_is_multi_day',
+		timeCheckboxId: 'tmv_has_time',
+		endDateBlockId: 'tmv_end_date_block',
+		timeBlockId: 'tmv_time_block',
+		startTimeId: 'tmv_time_start',
+		endTimeId: 'tmv_time_end',
+		hiddenClass: 'tmv-hidden',
+		singleDayEndTimeError: 'For a single-day event, start time cannot be 23:59.'
+	});
 
 	/* =============================
 	 * MODALITY
 	 * ============================= */
 
-	const modalityFields = document.querySelectorAll('input[name="tmv_modality"]');
-	const venueFields = document.getElementById('tmv_venue_fields');
-	const onlineFields = document.getElementById('tmv_online_fields');
-	const venueName = document.getElementById('tmv_venue_name');
-
-	function getSelectedModality() {
-		const selected = document.querySelector('input[name="tmv_modality"]:checked');
-
-		if (!selected) {
-			return '';
-		}
-
-		return selected.getAttribute('data-slug') || '';
-	}
-
-	function toggleModalityFields() {
-		const selectedValue = getSelectedModality();
-
-		const showVenue = ['in-person', 'hybrid'].includes(selectedValue);
-		const showOnline = ['online', 'hybrid'].includes(selectedValue);
-
-		if (venueFields) {
-			venueFields.classList.toggle('tmv-hidden', !showVenue);
-		}
-
-		if (onlineFields) {
-			onlineFields.classList.toggle('tmv-hidden', !showOnline);
-		}
-
-		if (venueName) {
-			venueName.required = showVenue;
-		}
-	}
-
-	modalityFields.forEach(function (field) {
-		field.addEventListener('change', toggleModalityFields);
+	const modalityController = TMVEventUI.initModalityToggle({
+		inputSelector: 'input[name="tmv_modality"]',
+		venueFieldsId: 'tmv_venue_fields',
+		onlineFieldsId: 'tmv_online_fields',
+		venueRequiredFieldId: 'tmv_venue_name',
+		hiddenClass: 'tmv-hidden'
 	});
-
-	toggleModalityFields();
 
 
 	/* =============================
 	 * SPEAKERS AND ORGANIZERS
 	 * ============================= */
 
-	function initRepeatableGroup(config) {
-		const container = document.getElementById(config.containerId);
-		const addButton = document.getElementById(config.addButtonId);
-		const template = document.getElementById(config.templateId);
-
-		if (!container || !addButton || !template) {
-			return;
-		}
-
-		function getCount() {
-			return container.querySelectorAll(config.blockSelector).length;
-		}
-
-		function renumberBlocks() {
-			const blocks = container.querySelectorAll(config.blockSelector);
-
-			blocks.forEach(function (block, index) {
-				block.querySelectorAll('[name]').forEach(function (field) {
-					field.name = field.name.replace(
-						/\[\d+\]/,
-						'[' + index + ']'
-					);
-				});
-
-				block.querySelectorAll('[id]').forEach(function (field) {
-					field.id = field.id.replace(
-						/_\d+_/,
-						'_' + index + '_'
-					);
-				});
-
-				block.querySelectorAll('label[for]').forEach(function (label) {
-					label.htmlFor = label.htmlFor.replace(
-						/_\d+_/,
-						'_' + index + '_'
-					);
-				});
-			});
-		}
-
-		function updateAddButtonState() {
-			addButton.style.display =
-				getCount() >= config.maxItems ? 'none' : '';
-		}
-
-		function addBlock() {
-			const count = getCount();
-
-			if (count >= config.maxItems) {
-				return;
-			}
-
-			const html = template.innerHTML.replace(/__INDEX__/g, count);
-
-			container.insertAdjacentHTML('beforeend', html);
-
-			renumberBlocks();
-			updateAddButtonState();
-		}
-
-		addButton.addEventListener('click', function (event) {
-			event.preventDefault();
-			addBlock();
-		});
-
-		container.addEventListener('click', function (event) {
-			if (!event.target.matches(config.removeSelector)) {
-				return;
-			}
-
-			event.preventDefault();
-
-			const block = event.target.closest(config.blockSelector);
-
-			if (block) {
-				block.remove();
-				renumberBlocks();
-				updateAddButtonState();
-			}
-		});
-
-		if (getCount() === 0) {
-			addBlock();
-		} else {
-			renumberBlocks();
-		}
-
-		updateAddButtonState();
-	}
-
-	initRepeatableGroup({
+	TMVEventUI.initRepeatableGroup({
 		containerId: 'tmv-speakers-container',
 		addButtonId: 'tmv-add-speaker',
 		templateId: 'tmv-speaker-template',
 		blockSelector: '.tmv-speaker-block',
 		removeSelector: '.tmv-remove-speaker',
-		maxItems: 5
+		maxItems: 5,
+		insertPosition: 'beforeend',
+		ensureOne: true
 	});
 
-	initRepeatableGroup({
+	TMVEventUI.initRepeatableGroup({
 		containerId: 'tmv-organizers-container',
 		addButtonId: 'tmv-add-organizer',
 		templateId: 'tmv-organizer-template',
 		blockSelector: '.tmv-organizer-block',
 		removeSelector: '.tmv-remove-organizer',
+		maxItems: 5,
+		insertPosition: 'beforeend',
+		ensureOne: true
+	});	blockSelector: '.tmv-organizer-block',
+		removeSelector: '.tmv-remove-organizer',
 		maxItems: 5
 	});
-
-
-	/* =============================
-	 * DATE AND TIME
-	 * ============================= */
-
-	const startDate = document.getElementById('tmv_date_start');
-	const endDate = document.getElementById('tmv_date_end');
-
-	const multiDayCheckbox = document.getElementById('tmv_is_multi_day');
-	const timeCheckbox = document.getElementById('tmv_has_time');
-
-	const endDateBlock = document.getElementById('tmv_end_date_block');
-	const timeBlock = document.getElementById('tmv_time_block');
-
-	const startTime = document.getElementById('tmv_time_start');
-	const endTime = document.getElementById('tmv_time_end');
-
-	function getNextDate(dateString) {
-		const parts = dateString.split('-');
-
-		const year = parseInt(parts[0], 10);
-		const month = parseInt(parts[1], 10) - 1;
-		const day = parseInt(parts[2], 10);
-
-		const date = new Date(year, month, day);
-
-		date.setDate(date.getDate() + 1);
-
-		const nextYear = date.getFullYear();
-		const nextMonth = String(date.getMonth() + 1).padStart(2, '0');
-		const nextDay = String(date.getDate()).padStart(2, '0');
-
-		return `${nextYear}-${nextMonth}-${nextDay}`;
-	}
-
-	function addOneMinute(timeString) {
-		const parts = timeString.split(':');
-		const hours = parseInt(parts[0], 10);
-		const minutes = parseInt(parts[1], 10);
-
-		const totalMinutes = (hours * 60) + minutes + 1;
-
-		if (totalMinutes >= 24 * 60) {
-			return '';
-		}
-
-		const nextHours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
-		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
-
-		return `${nextHours}:${nextMinutes}`;
-	}
-
-	function updateEndDateVisibility() {
-		if (
-			!startDate ||
-			!endDate ||
-			!multiDayCheckbox ||
-			!endDateBlock
-		) {
-			return;
-		}
-
-		const isMultiDay = multiDayCheckbox.checked;
-
-		endDateBlock.classList.toggle('tmv-hidden', !isMultiDay);
-
-		endDate.required = isMultiDay;
-
-		if (!isMultiDay) {
-			endDate.value = '';
-			endDate.min = '';
-			return;
-		}
-
-		if (!startDate.value) {
-			endDate.min = '';
-			return;
-		}
-
-		const minEndDate = getNextDate(startDate.value);
-
-		endDate.min = minEndDate;
-
-		if (!endDate.value || endDate.value < minEndDate) {
-			endDate.value = minEndDate;
-		}
-	}
-
-	function updateTimeVisibility() {
-		if (
-			!timeCheckbox ||
-			!timeBlock ||
-			!startTime ||
-			!endTime
-		) {
-			return;
-		}
-
-		const hasTime = timeCheckbox.checked;
-
-		timeBlock.classList.toggle('tmv-hidden', !hasTime);
-
-		startTime.required = hasTime;
-		endTime.required = hasTime;
-
-		if (!hasTime) {
-			startTime.value = '';
-			endTime.value = '';
-			endTime.removeAttribute('min');
-			endTime.setCustomValidity('');
-		}
-	}
-
-	function validateEndTime() {
-		if (
-			!multiDayCheckbox ||
-			!timeCheckbox ||
-			!startTime ||
-			!endTime
-		) {
-			return;
-		}
-
-		endTime.setCustomValidity('');
-		endTime.removeAttribute('min');
-
-		if (
-			!timeCheckbox.checked ||
-			multiDayCheckbox.checked ||
-			!startTime.value
-		) {
-			return;
-		}
-
-		const minEndTime = addOneMinute(startTime.value);
-
-		if (minEndTime === '') {
-			endTime.value = '';
-			endTime.setCustomValidity('For a single-day event, start time cannot be 23:59.');
-			return;
-		}
-
-		endTime.min = minEndTime;
-
-		if (!endTime.value || endTime.value < minEndTime) {
-			endTime.value = minEndTime;
-		}
-	}
-
-	function updateAllDateTimeRules() {
-		updateEndDateVisibility();
-		updateTimeVisibility();
-		validateEndTime();
-	}
-
-	if (multiDayCheckbox) {
-		multiDayCheckbox.addEventListener('change', updateAllDateTimeRules);
-	}
-
-	if (timeCheckbox) {
-		timeCheckbox.addEventListener('change', updateAllDateTimeRules);
-	}
-
-	if (startDate) {
-		startDate.addEventListener('change', updateAllDateTimeRules);
-	}
-
-	if (endDate) {
-		endDate.addEventListener('change', updateAllDateTimeRules);
-	}
-
-	if (startTime) {
-		startTime.addEventListener('change', updateAllDateTimeRules);
-		startTime.addEventListener('input', updateAllDateTimeRules);
-	}
-
-	if (endTime) {
-		endTime.addEventListener('change', validateEndTime);
-		endTime.addEventListener('input', validateEndTime);
-	}
-
-	updateAllDateTimeRules();
-
 
 	/* =============================
 	 * VENUE
