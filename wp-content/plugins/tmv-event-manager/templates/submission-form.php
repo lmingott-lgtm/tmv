@@ -231,7 +231,7 @@ if (!is_array($old_organizers)) {
 				<label for="tmv_format_input"><strong>Format</strong>*</label><br>
 				<div class="tmv-tag-input-wrapper">
 					<div id="tmv_format_chips" class="tmv-format-chips"></div>
-					<input type="text" id="tmv_format_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing a format...">
+					<input type="text" id="tmv_format_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing a format (e.g. Conference, Lecture, Workshop)">
 					<div id="tmv_format_suggestions" class="tmv-format-suggestions"></div>
 				</div>
 				<div id="tmv_format_hidden_fields">
@@ -607,7 +607,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Contact email -->
 		<p class="tmv-field">
-			<label for="tmv_contact_email"><strong>Contact E-mail</strong></label><br>
+			<label for="tmv_contact_email"><strong>Contact e-mail</strong></label><br>
 			<input
 				type="email"
 				id="tmv_contact_email"
@@ -621,7 +621,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Notes -->
 		<p class="tmv-field">
-			<label for="tmv_notes"><strong>Notes</strong></label><br>
+			<label for="tmv_notes"><strong>General notes about the event</strong></label><br>
 			<textarea
 				id="tmv_notes"
 				class="tmv-input-full"
