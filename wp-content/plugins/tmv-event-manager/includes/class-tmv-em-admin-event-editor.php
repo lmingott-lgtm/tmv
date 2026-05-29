@@ -18,7 +18,7 @@ final class TMV_EM_Admin_Event_Editor {
 	// - saving submitted taxonomy/meta values
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
-		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
+		add_action('admin_ueue_scripts', [__CLASS__, 'ueue_admin_assets']);
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 
@@ -77,10 +77,18 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 
 		wp_enqueue_script(
-			'tmv-admin-event-editor',
-			TMV_EM_URL . 'assets/js/admin-event-editor.js',
+			'tmv-em-event-ui-shared',
+			TMV_EM_PLUGIN_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
-			file_exists($js_file) ? filemtime($js_file) : false,
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/tmv-event-ui-shared.js'),
+			true
+		);
+
+		wp_enqueue_script(
+			'tmv-em-admin-event-editor',
+			TMV_EM_PLUGIN_URL . 'assets/js/admin-event-editor.js',
+			['tmv-em-event-ui-shared'],
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/admin-event-editor.js'),
 			true
 		);
 	}
