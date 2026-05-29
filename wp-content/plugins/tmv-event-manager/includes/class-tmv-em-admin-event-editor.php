@@ -63,29 +63,30 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		$css_file = TMV_EM_PATH . 'assets/css/admin-event-editor.css';
-		$js_file  = TMV_EM_PATH . 'assets/js/admin-event-editor.js';
-
+		$css_file       = TMV_EM_PATH . 'assets/css/admin-event-editor.css';
+		$shared_js_file = TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$js_file        = TMV_EM_PATH . 'assets/js/admin-event-editor.js';
+		
 		wp_enqueue_style(
 			'tmv-admin-event-editor',
 			TMV_EM_URL . 'assets/css/admin-event-editor.css',
 			[],
 			file_exists($css_file) ? filemtime($css_file) : false
 		);
-
+		
 		wp_enqueue_script(
 			'tmv-em-event-ui-shared',
 			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
-			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/tmv-event-ui-shared.js'),
+			file_exists($shared_js_file) ? filemtime($shared_js_file) : false,
 			true
 		);
-
+		
 		wp_enqueue_script(
 			'tmv-em-admin-event-editor',
 			TMV_EM_URL . 'assets/js/admin-event-editor.js',
 			['tmv-em-event-ui-shared'],
-			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/admin-event-editor.js'),
+			file_exists($js_file) ? filemtime($js_file) : false,
 			true
 		);
 	}
