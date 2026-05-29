@@ -51,10 +51,17 @@ final class TMV_EM_My_Events {
 	/* Enqueue CSS/JS */
 	private static function enqueue_assets(): void {
 		wp_enqueue_style(
-			'tmv-my-events',
-			TMV_EM_URL . 'assets/css/my-events.css',
+			'tmv-em-shared',
+			TMV_EM_PLUGIN_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			filemtime(TMV_EM_PATH . 'assets/css/my-events.css')
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/tmv-em-shared.css')
+		);
+		
+		wp_enqueue_style(
+			'tmv-em-my-events',
+			TMV_EM_PLUGIN_URL . 'assets/css/my-events.css',
+			['tmv-em-shared'],
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/my-events.css')
 		);
 	}
 
