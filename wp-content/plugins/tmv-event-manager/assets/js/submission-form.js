@@ -383,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * MODALITY
 	 * ============================= */
 
-	const modalityController = TMVEventUI.initModalityToggle({
+	TMVEventUI.initModalityToggle({
 		inputSelector: 'input[name="tmv_modality"]',
 		venueFieldsId: 'tmv_venue_fields',
 		onlineFieldsId: 'tmv_online_fields',
