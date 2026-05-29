@@ -5,12 +5,9 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Event_Editor {
-	private const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
 	private const META_REVIEW_NOTE = '_tmv_review_note';
 	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
 	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at';
-
-	private const FLAG_NEEDS_CORRECTION = 'needs_correction';
 
 	// Register admin hooks for:
 	// - adding the custom meta boxes
@@ -234,7 +231,7 @@ final class TMV_EM_Admin_Event_Editor {
 			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
 
 			'review_note' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
-			'editorial_flag' => (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true),
+			'editorial_flag' => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
 			'review_note_by' => self::get_review_note_author_label($post_id),
 			'review_note_at' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
 		];
@@ -955,7 +952,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_NEEDS_CORRECTION);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION);
 
 		$post = get_post($post_id);
 
