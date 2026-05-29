@@ -8,11 +8,6 @@ final class TMV_EM_My_Events {
 	const SHORTCODE = 'tmv_my_events';
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
 
-	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
-
-	const FLAG_NEEDS_CORRECTION = 'needs_correction';
-	const FLAG_RESTORED = 'restored';
-
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 	}
@@ -160,7 +155,7 @@ final class TMV_EM_My_Events {
 			return;
 		}
 
-		update_post_meta($event_id, self::META_EDITORIAL_FLAG, self::FLAG_RESTORED);
+		update_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_RESTORED);
 		do_action('tmv_em_event_restored_from_frontend', (int) $event_id);
 	}
 
@@ -178,9 +173,9 @@ final class TMV_EM_My_Events {
 
 	/* Return a readable front-end editorial flag label for the event owner */
 	public static function get_frontend_editorial_flag_label(int $event_id): string {
-		$flag = (string) get_post_meta($event_id, self::META_EDITORIAL_FLAG, true);
+		$flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 	
-		if ($flag === self::FLAG_NEEDS_CORRECTION) {
+		if ($flag === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
 			return 'Corrections requested';
 		}
 	
