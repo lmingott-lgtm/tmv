@@ -131,11 +131,13 @@ final class TMV_EM_Submission_Form {
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_abstract']))
 			: '';
 
-		$contact_email = isset($_POST['tmv_contact_email'])
-			? sanitize_email(wp_unslash($_POST['tmv_contact_email']))
+		$raw_contact_email = isset($_POST['tmv_contact_email'])
+			? trim((string) wp_unslash($_POST['tmv_contact_email']))
 			: '';
 		
-		if ($contact_email !== '' && !is_email($contact_email)) {
+		$contact_email = TMV_EM_Event_Types::sanitize_optional_email($raw_contact_email);
+		
+		if ($raw_contact_email !== '' && $contact_email === '') {
 			self::redirect_with_status('error', true);
 		}
 
