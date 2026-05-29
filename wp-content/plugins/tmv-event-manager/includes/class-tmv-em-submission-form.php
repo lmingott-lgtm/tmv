@@ -990,10 +990,17 @@ final class TMV_EM_Submission_Form {
 		$js_file = TMV_EM_PATH . 'assets/js/submission-form.js';
 
 		wp_enqueue_style(
-			'submission-form',
-			TMV_EM_URL . 'assets/css/submission-form.css',
+			'tmv-em-shared',
+			TMV_EM_PLUGIN_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			file_exists($css_file) ? filemtime($css_file) : false
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/tmv-em-shared.css')
+		);
+
+		wp_enqueue_style(
+			'tmv-em-submission-form',
+			TMV_EM_PLUGIN_URL . 'assets/css/submission-form.css',
+			['tmv-em-shared'],
+			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/submission-form.css')
 		);
 
 		wp_enqueue_script(
