@@ -134,6 +134,10 @@ final class TMV_EM_Submission_Form {
 		$contact_email = isset($_POST['tmv_contact_email'])
 			? sanitize_email(wp_unslash($_POST['tmv_contact_email']))
 			: '';
+		
+		if ($contact_email !== '' && !is_email($contact_email)) {
+			self::redirect_with_status('error', true);
+		}
 
 		$notes = isset($_POST['tmv_notes'])
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_notes']))
