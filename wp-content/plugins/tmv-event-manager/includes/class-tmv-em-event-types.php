@@ -302,8 +302,8 @@ final class TMV_EM_Event_Types {
 		];
 		
 		$institutions = [
-			['name' => 'SISSA',	'slug' => 'sissa'],
-			['name' => 'ICTP', 'slug' => 'ictp'],
+			['name' => 'SISSA – International School for Advanced Studies',	'slug' => 'sissa'],
+			['name' => 'ICTP – International Centre for Theoretical Physics', 'slug' => 'ictp'],
 			['name' => 'University of Trieste', 'slug' => 'units'],
 		];
 		
