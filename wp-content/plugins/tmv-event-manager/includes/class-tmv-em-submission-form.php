@@ -1007,23 +1007,37 @@ final class TMV_EM_Submission_Form {
 	public static function build_datetime_local_input(string $date, string $time): string {
 		$date = trim($date);
 		$time = trim($time);
-
+	
 		if ($date === '') {
 			return '';
 		}
-
+	
 		if ($time === '') {
 			$time = '00:00';
 		}
-
-		if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+	
+		$date_object = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$date_errors = DateTimeImmutable::getLastErrors();
+	
+		if (
+			!$date_object ||
+			($date_errors !== false && ($date_errors['warning_count'] > 0 || $date_errors['error_count'] > 0)) ||
+			$date_object->format('Y-m-d') !== $date
+		) {
 			return '';
 		}
-
-		if (!preg_match('/^\d{2}:\d{2}$/', $time)) {
+	
+		$time_object = DateTimeImmutable::createFromFormat('!H:i', $time);
+		$time_errors = DateTimeImmutable::getLastErrors();
+	
+		if (
+			!$time_object ||
+			($time_errors !== false && ($time_errors['warning_count'] > 0 || $time_errors['error_count'] > 0)) ||
+			$time_object->format('H:i') !== $time
+		) {
 			return '';
 		}
-
+	
 		return $date . 'T' . $time;
 	}
 
