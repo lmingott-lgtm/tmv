@@ -416,9 +416,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		maxItems: 5,
 		insertPosition: 'beforeend',
 		ensureOne: true
-	});	blockSelector: '.tmv-organizer-block',
-		removeSelector: '.tmv-remove-organizer',
-		maxItems: 5
 	});
 
 	/* =============================
