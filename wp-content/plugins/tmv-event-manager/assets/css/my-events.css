@@ -2,33 +2,6 @@
  * MY EVENTS PAGE
  * ============================ */
 
-:root {
-	--tmv-border-size: 2px;
-	--tmv-color-primary-1: #3085c8;
-	--tmv-color-primary-2: #61a4d9;
-	--tmv-color-accent-1: #df3753;
-	--tmv-color-accent-2: #f26a8d;
-	--tmv-color-light-1: #f1f9fe;
-	--tmv-color-light-2: #ddecf8;
-	--tmv-color-dark-1: #032845;
-	--tmv-color-dark-2: #004375;
-	--tmv-color-neutral: #6e99ac;
-	--tmv-color-notice-success: #43aa8b;
-	--tmv-color-notice-error: #f94144;
-	--tmv-color-notice-warning: #f8961e;
-	--tmv-font-family: 'Inter', sans-serif;
-	--tmv-icon-size: 12px;
-	--tmv-icon-size-l: 16px;
-	--tmv-radius-xs: 4px;
-	--tmv-radius-s: 8px;
-	--tmv-radius-l: 16px;
-	--tmv-radius-pill: 999px;
-	--tmv-space-xs: 6px;
-	--tmv-space-s: 10px;
-	--tmv-space-m: 20px;
-	--tmv-space-l: 40px;
-}
-
 /* Wrapper */
 .tmv-my-events-table-wrapper {
 	width: 100%;
