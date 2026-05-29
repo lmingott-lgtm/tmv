@@ -218,6 +218,8 @@ final class TMV_EM_Submission_Form {
 		);
 
 		/* Venue fields */
+		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+		
 		$venue_name = isset($_POST['tmv_venue_name'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name']))
 			: '';
@@ -244,8 +246,6 @@ final class TMV_EM_Submission_Form {
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes']))
 			: '';
 		
-		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
-		
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
 			[
 				'venue_name'        => $venue_name,
@@ -271,19 +271,25 @@ final class TMV_EM_Submission_Form {
 		$venue_notes = $venue_values['venue_notes'];
 
 		/* Online fields */
+		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
+		
 		$online_platform = isset($_POST['tmv_online_platform'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_online_platform']))
 			: '';
 
-		$online_url = isset($_POST['tmv_online_url'])
+		$raw_online_url = isset($_POST['tmv_online_url'])
 			? trim((string) wp_unslash($_POST['tmv_online_url']))
 			: '';
+		
+		$online_url = TMV_EM_Event_Types::sanitize_public_url($raw_online_url);
+		
+		if ($has_online_fields && $raw_online_url !== '' && $online_url === '') {
+			self::redirect_with_status('error', true);
+		}
 
 		$online_notes = isset($_POST['tmv_online_notes'])
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_online_notes']))
 			: '';
-		
-		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
 
 		if ($has_online_fields && $online_url !== '' && !TMV_EM_Event_Types::is_valid_public_url($online_url)) {
 			self::redirect_with_status('missing_field', true);
