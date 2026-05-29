@@ -161,6 +161,17 @@
 	outline: none;
 }
 
+/* Character counter */
+.tmv-character-counter {
+	color: var(--tmv-color-neutral);
+	font-family: var(--tmv-font-family);
+	font-size: 0.8rem;
+	font-style: italic;
+	line-height: 1.3;
+	margin: var(--tmv-space-xs) 0 0;
+	text-align: right;
+}
+
 /* -------- DROPDOWN MENUS -------- */
 
 /* Dropdown menu boxes */
