@@ -22,6 +22,8 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 
+		add_filter('wp_insert_post_data', [__CLASS__, 'prevent_incomplete_publication_before_save'], 20, 2);
+
 		add_action(
 			'save_post_' . TMV_EM_Event_Types::CPT,
 			[__CLASS__, 'save_admin_meta_boxes'],
@@ -569,6 +571,183 @@ final class TMV_EM_Admin_Event_Editor {
 			TMV_EM_Event_Types::META_ORGANIZERS,
 			is_array($organizers) ? $organizers : []
 		);
+	}
+
+	// Prevent incomplete events from being saved as published from the full admin editor.
+	public static function prevent_incomplete_publication_before_save(array $data, array $postarr): array {
+		if (($data['post_type'] ?? '') !== TMV_EM_Event_Types::CPT) {
+			return $data;
+		}
+	
+		if (($data['post_status'] ?? '') !== 'publish') {
+			return $data;
+		}
+	
+		$post_id = isset($postarr['ID']) ? absint($postarr['ID']) : 0;
+	
+		if ($post_id <= 0) {
+			return $data;
+		}
+	
+		if (
+			!isset($_POST['tmv_admin_event_meta_nonce']) ||
+			!wp_verify_nonce(
+				sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])),
+				'tmv_save_admin_event_meta'
+			)
+		) {
+			return $data;
+		}
+	
+		$missing_fields = self::get_missing_required_fields_for_publication_from_request($data);
+	
+		if (empty($missing_fields)) {
+			return $data;
+		}
+	
+		$data['post_status'] = 'draft';
+	
+		set_transient(
+			'tmv_publish_validation_notice_' . get_current_user_id(),
+			$missing_fields,
+			60
+		);
+	
+		return $data;
+	}
+
+	// Return missing required fields using the values submitted in the admin editor request.
+	private static function get_missing_required_fields_for_publication_from_request(array $data): array {
+		$missing = [];
+	
+		if (trim((string) ($data['post_title'] ?? '')) === '') {
+			$missing[] = 'Title';
+		}
+	
+		$date_start = isset($_POST['tmv_date_start_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_start_admin']))
+			: '';
+	
+		$date_end = isset($_POST['tmv_date_end_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_date_end_admin']))
+			: '';
+	
+		$time_start = isset($_POST['tmv_time_start_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_start_admin']))
+			: '';
+	
+		$time_end = isset($_POST['tmv_time_end_admin'])
+			? sanitize_text_field(wp_unslash($_POST['tmv_time_end_admin']))
+			: '';
+	
+		$is_multi_day = !empty($_POST['tmv_is_multi_day_admin']);
+		$has_time = !empty($_POST['tmv_has_time_admin']);
+	
+		if ($date_start === '') {
+			$missing[] = 'Start date';
+		}
+	
+		if ($is_multi_day && $date_end === '') {
+			$missing[] = 'End date';
+		}
+	
+		if ($has_time && ($time_start === '' || $time_end === '')) {
+			$missing[] = 'Start/end time';
+		}
+	
+		$datetime_start_local = TMV_EM_Submission_Form::build_datetime_local_input(
+			$date_start,
+			$has_time ? $time_start : '00:00'
+		);
+	
+		$datetime_end_local = TMV_EM_Submission_Form::build_datetime_local_input(
+			$is_multi_day ? $date_end : $date_start,
+			$has_time ? $time_end : '23:59'
+		);
+	
+		if ($datetime_start_local === '' || $datetime_end_local === '') {
+			$missing[] = 'Valid date/time range';
+		} else {
+			$datetime_start_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_start_local);
+			$datetime_end_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_end_local);
+	
+			if (
+				$datetime_start_utc === '' ||
+				$datetime_end_utc === '' ||
+				strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)
+			) {
+				$missing[] = 'Valid date/time range';
+			}
+		}
+	
+		$format_ids = [];
+	
+		if (isset($_POST['tmv_tax_format']) && is_array($_POST['tmv_tax_format'])) {
+			$format_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_format'])));
+		}
+	
+		if (empty($format_ids)) {
+			$missing[] = 'Format';
+		}
+	
+		$institution_ids = [];
+	
+		if (isset($_POST['tmv_tax_institutions']) && is_array($_POST['tmv_tax_institutions'])) {
+			$institution_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_institutions'])));
+		}
+	
+		if (empty($institution_ids)) {
+			$missing[] = 'Institution';
+		}
+	
+		$modality_id = isset($_POST['tmv_tax_modality'])
+			? absint(wp_unslash($_POST['tmv_tax_modality']))
+			: 0;
+	
+		if ($modality_id <= 0) {
+			$missing[] = 'Modality';
+			return array_values(array_unique($missing));
+		}
+	
+		$modality_term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
+	
+		if (!$modality_term instanceof WP_Term || is_wp_error($modality_term)) {
+			$missing[] = 'Modality';
+			return array_values(array_unique($missing));
+		}
+	
+		$modality_slug = $modality_term->slug;
+		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+	
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
+			[
+				'venue_name'        => isset($_POST['tmv_venue_name_admin'])
+					? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
+					: '',
+				'venue_custom_name' => isset($_POST['tmv_venue_custom_name_admin'])
+					? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
+					: '',
+				'venue_building'    => isset($_POST['tmv_venue_building_admin'])
+					? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
+					: '',
+				'venue_room'        => isset($_POST['tmv_venue_room_admin'])
+					? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
+					: '',
+				'venue_address'     => isset($_POST['tmv_venue_address_admin'])
+					? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin']))
+					: '',
+				'venue_notes'       => isset($_POST['tmv_venue_notes_admin'])
+					? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin']))
+					: '',
+			],
+			$has_venue_fields
+		);
+	
+		if (!empty($venue_validation['errors'])) {
+			$missing[] = 'Venue name';
+		}
+	
+		return array_values(array_unique($missing));
 	}
 
 	// Prevent publishing events that do not have the required fields
