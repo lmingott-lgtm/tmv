@@ -54,10 +54,13 @@ if (!is_array($old_organizers)) {
 				id="tmv_title"
 				name="tmv_title"
 				required
-				maxlength="255"
+				maxlength="250"
 				class="tmv-input-full"
 				value="<?php echo esc_attr($old_values['tmv_title'] ?? ''); ?>"
 			>
+			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title">
+				0 / 250 characters
+			</p>
 		</p>
 
 		<!-- Abstract -->
@@ -70,6 +73,9 @@ if (!is_array($old_organizers)) {
 				maxlength="5000"
 				class="tmv-input-full"
 			><?php echo esc_textarea($old_values['tmv_abstract'] ?? ''); ?></textarea>
+			<p class="tmv-character-counter" data-tmv-counter-for="tmv_abstract">
+				0 / 5000 characters
+			</p>
 		</p>
 
 		<!-- Speakers -->
@@ -429,6 +435,9 @@ if (!is_array($old_organizers)) {
 						rows="4"
 						maxlength="3000"
 					><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
+					<p class="tmv-character-counter" data-tmv-counter-for="tmv_venue_notes">
+						0 / 3000 characters
+					</p>
 				</div>
 			</div>
 		</div>
@@ -468,6 +477,9 @@ if (!is_array($old_organizers)) {
 					rows="6"
 					maxlength="3000"
 				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
+				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes">
+					0 / 3000 characters
+				</p>
 				<p style="line-height:1.1; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
 			</div>
 		</div>
@@ -629,6 +641,9 @@ if (!is_array($old_organizers)) {
 				rows="8"
 				maxlength="5000"
 			><?php echo esc_textarea($old_values['tmv_notes'] ?? ''); ?></textarea>
+			<p class="tmv-character-counter" data-tmv-counter-for="tmv_notes">
+				0 / 5000 characters
+			</p>
 		</p>
 
 		<p>
