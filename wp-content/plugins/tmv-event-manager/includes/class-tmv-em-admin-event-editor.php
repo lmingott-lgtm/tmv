@@ -75,7 +75,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		wp_enqueue_script(
 			'tmv-em-event-ui-shared',
-			TMV_EM_PLUGIN_URL . 'assets/js/tmv-event-ui-shared.js',
+			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/tmv-event-ui-shared.js'),
 			true
@@ -83,7 +83,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		wp_enqueue_script(
 			'tmv-em-admin-event-editor',
-			TMV_EM_PLUGIN_URL . 'assets/js/admin-event-editor.js',
+			TMV_EM_URL . 'assets/js/admin-event-editor.js',
 			['tmv-em-event-ui-shared'],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/admin-event-editor.js'),
 			true
