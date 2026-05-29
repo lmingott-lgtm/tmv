@@ -984,21 +984,21 @@ final class TMV_EM_Submission_Form {
 
 		wp_enqueue_style(
 			'tmv-em-shared',
-			TMV_EM_PATH . 'assets/css/tmv-em-shared.css',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/tmv-em-shared.css')
 		);
 
 		wp_enqueue_style(
 			'tmv-em-submission-form',
-			TMV_EM_PATH . 'assets/css/submission-form.css',
+			TMV_EM_URL . 'assets/css/submission-form.css',
 			['tmv-em-shared'],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/submission-form.css')
 		);
 
 		wp_enqueue_script(
 			'tmv-em-event-ui-shared',
-			TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js',
+			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/tmv-event-ui-shared.js'),
 			true
@@ -1006,7 +1006,7 @@ final class TMV_EM_Submission_Form {
 
 		wp_enqueue_script(
 			'tmv-em-submission-form',
-			TMV_EM_PATH . 'assets/js/submission-form.js',
+			TMV_EM_URL . 'assets/js/submission-form.js',
 			['tmv-em-event-ui-shared'],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/js/submission-form.js'),
 			true
