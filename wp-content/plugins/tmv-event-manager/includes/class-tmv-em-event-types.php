@@ -745,15 +745,23 @@ final class TMV_EM_Event_Types {
 			$post_id,
 			$post->post_status
 		);
-	
+		
 		if ($slug === '') {
 			$slug = 'event-' . $post_id;
 		}
-	
+		
+		$slug = wp_unique_post_slug(
+			$slug,
+			$post_id,
+			$post->post_status,
+			$post->post_type,
+			(int) $post->post_parent
+		);
+		
 		if ($post->post_name === $slug) {
 			return;
 		}
-	
+		
 		$wpdb->update(
 			$wpdb->posts,
 			[
@@ -769,7 +777,7 @@ final class TMV_EM_Event_Types {
 				'%d',
 			]
 		);
-	
+		
 		clean_post_cache($post_id);
 	}
 	
