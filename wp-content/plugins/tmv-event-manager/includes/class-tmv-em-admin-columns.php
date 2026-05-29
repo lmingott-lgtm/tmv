@@ -5,12 +5,6 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Columns {
-	private const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
-
-	private const FLAG_NEEDS_CORRECTION = 'needs_correction';
-	private const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
-	private const FLAG_CRITICAL_UPDATE = 'critical_update';
-	private const FLAG_RESTORED = 'restored';
 
 	// Register all hooks needed for the admin columns interface
 	public static function init(): void {
@@ -192,35 +186,28 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		$flag = (string) get_post_meta($post->ID, self::META_EDITORIAL_FLAG, true);
+		$flag = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 
-		if (!in_array($flag, [
-			self::FLAG_NEEDS_CORRECTION,
-			self::FLAG_CORRECTION_SUBMITTED,
-			self::FLAG_CRITICAL_UPDATE,
-			self::FLAG_RESTORED,
-		], true)) {
+		if (!TMV_EM_Event_Types::is_valid_editorial_flag($flag)) {
 			return;
 		}
 
-		delete_post_meta($post->ID, self::META_EDITORIAL_FLAG);
+		delete_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG);
 	}
 
 	// Return the editorial flag assigned to an event, if valid
 	private static function get_editorial_flag(int $post_id): string {
-		$flag = (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true);
-		$valid_flags = array_keys(self::get_editorial_flag_labels());
-
-		return in_array($flag, $valid_flags, true) ? $flag : '';
+		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
+		return TMV_EM_Event_Types::is_valid_editorial_flag($flag) ? $flag : '';
 	}
 
 	// Return labels for editorial flags shown in the Status column
 	private static function get_editorial_flag_labels(): array {
 		return [
-			self::FLAG_NEEDS_CORRECTION => 'Needs correction',
-			self::FLAG_CORRECTION_SUBMITTED => 'Correction submitted',
-			self::FLAG_CRITICAL_UPDATE  => 'Critical update',
-			self::FLAG_RESTORED         => 'Restored',
+			TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION => 'Needs correction',
+			TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED => 'Correction submitted',
+			TMV_EM_Event_Types::FLAG_CRITICAL_UPDATE  => 'Critical update',
+			TMV_EM_Event_Types::FLAG_RESTORED         => 'Restored',
 		];
 	}
 
