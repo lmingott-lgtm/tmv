@@ -8,13 +8,6 @@ final class TMV_EM_Submission_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
 	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
-		
-	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
-
-	const FLAG_NEEDS_CORRECTION = 'needs_correction';
-	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
-	const FLAG_CRITICAL_UPDATE = 'critical_update';
-	const FLAG_RESTORED = 'restored';
 
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
@@ -428,7 +421,7 @@ final class TMV_EM_Submission_Form {
 		}
 		
 		if ($is_edit_mode && $requires_review) {
-			update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_CRITICAL_UPDATE);
+			update_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_CRITICAL_UPDATE);
 		
 			do_action('tmv_em_critical_update', (int) $post_id);
 		
@@ -925,9 +918,9 @@ final class TMV_EM_Submission_Form {
 
 	/* Mark an event as resubmitted when the Contributor updates it after corrections were requested */
 	private static function maybe_mark_correction_submitted_after_contributor_update(int $post_id): void {
-		$flag = (string) get_post_meta($post_id, self::META_EDITORIAL_FLAG, true);
+		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 	
-		if ($flag !== self::FLAG_NEEDS_CORRECTION) {
+		if ($flag !== TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
 			return;
 		}
 	
@@ -945,7 +938,7 @@ final class TMV_EM_Submission_Form {
 			return;
 		}
 	
-		update_post_meta($post_id, self::META_EDITORIAL_FLAG, self::FLAG_CORRECTION_SUBMITTED);
+		update_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED);
 	
 		do_action('tmv_em_correction_submitted', (int) $post_id);
 	}
