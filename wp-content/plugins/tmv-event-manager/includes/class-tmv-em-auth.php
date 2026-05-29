@@ -4,13 +4,14 @@ if (!defined('ABSPATH')) {
 }
 
 class TMV_EM_Auth {
-
+	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REDIRECT_URL = '/event-submission-form/';
 
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
 		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_frontend_editors'));
 		add_action('admin_init', array(__CLASS__, 'block_frontend_editors_from_admin'));
+		add_action('init', array(__CLASS__, 'maybe_update_reviewer_role'), 20);
 	}
 
 	/* Create custom role "Reviewer" */
@@ -48,10 +49,7 @@ class TMV_EM_Auth {
 		}
 	}
 
-	/**
-	 * Users who can edit posts but cannot publish them
-	 * are treated as front-end submitters.
-	 */
+	/* Users who can edit posts but cannot publish them are treated as front-end submitters */
 	private static function is_frontend_submitter(\WP_User $user): bool {
 		return $user->exists()
 			&& user_can($user, 'edit_posts')
@@ -100,5 +98,18 @@ class TMV_EM_Auth {
 			wp_safe_redirect(home_url(self::REDIRECT_URL));
 			exit;
 		}
+	}
+
+	/* Update Reviewer role capabilities only when the stored role version changes. */
+	public static function maybe_update_reviewer_role(): void {
+		$stored_version = (string) get_option('tmv_em_reviewer_role_version', '');
+	
+		if ($stored_version === self::REVIEWER_ROLE_VERSION) {
+			return;
+		}
+	
+		self::register_reviewer_role();
+	
+		update_option('tmv_em_reviewer_role_version', self::REVIEWER_ROLE_VERSION);
 	}
 }
