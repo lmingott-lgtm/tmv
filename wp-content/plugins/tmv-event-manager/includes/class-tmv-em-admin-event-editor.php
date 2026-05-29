@@ -385,7 +385,6 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		$meta_map = [
 			'tmv_abstract_admin'       => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
-			'tmv_contact_email_admin' => [TMV_EM_Event_Types::META_CONTACT_EMAIL, 'sanitize_email'],
 			'tmv_notes_admin'         => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
 		];
 
@@ -398,6 +397,20 @@ final class TMV_EM_Admin_Event_Editor {
 			$value = call_user_func($sanitize_callback, $raw_value);
 			update_post_meta($post_id, $meta_key, $value);
 		}
+
+		$contact_email = isset($_POST['tmv_contact_email_admin'])
+			? sanitize_email(wp_unslash($_POST['tmv_contact_email_admin']))
+			: '';
+		
+		if ($contact_email !== '' && !is_email($contact_email)) {
+			$contact_email = '';
+		}
+		
+		update_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_CONTACT_EMAIL,
+			$contact_email
+		);
 
 		// Date and Time
 		$date_start = isset($_POST['tmv_date_start_admin'])
