@@ -399,12 +399,8 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$contact_email = isset($_POST['tmv_contact_email_admin'])
-			? sanitize_email(wp_unslash($_POST['tmv_contact_email_admin']))
+			? TMV_EM_Event_Types::sanitize_optional_email((string) wp_unslash($_POST['tmv_contact_email_admin']))
 			: '';
-		
-		if ($contact_email !== '' && !is_email($contact_email)) {
-			$contact_email = '';
-		}
 		
 		update_post_meta(
 			$post_id,
