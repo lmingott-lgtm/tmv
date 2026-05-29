@@ -1,6 +1,46 @@
 document.addEventListener('DOMContentLoaded', function () {
 
 	/* =============================
+ * CHARACTER COUNTERS
+ * ============================= */
+
+	const characterCounters = document.querySelectorAll('[data-tmv-counter-for]');
+	
+	function updateCharacterCounter(counter) {
+		const fieldId = counter.getAttribute('data-tmv-counter-for');
+		const field = document.getElementById(fieldId);
+	
+		if (!field) {
+			return;
+		}
+	
+		const maxLength = parseInt(field.getAttribute('maxlength'), 10);
+	
+		if (!maxLength) {
+			return;
+		}
+	
+		const currentLength = field.value.length;
+	
+		counter.textContent = currentLength + ' / ' + maxLength + ' characters';
+	}
+	
+	characterCounters.forEach(function (counter) {
+		const fieldId = counter.getAttribute('data-tmv-counter-for');
+		const field = document.getElementById(fieldId);
+	
+		if (!field) {
+			return;
+		}
+	
+		field.addEventListener('input', function () {
+			updateCharacterCounter(counter);
+		});
+	
+		updateCharacterCounter(counter);
+	});
+
+	/* =============================
 	 * FORMAT
 	 * ============================= */
 
