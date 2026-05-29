@@ -15,7 +15,7 @@ final class TMV_EM_Admin_Event_Editor {
 	// - saving submitted taxonomy/meta values
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
-		add_action('admin_ueue_scripts', [__CLASS__, 'ueue_admin_assets']);
+		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 
