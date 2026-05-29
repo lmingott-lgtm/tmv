@@ -640,12 +640,7 @@ final class TMV_EM_Event_Types {
 			$first_name = isset($person['first_name']) ? sanitize_text_field($person['first_name']) : '';
 			$last_name = isset($person['last_name']) ? sanitize_text_field($person['last_name']) : '';
 			$affiliation = isset($person['affiliation']) ? sanitize_text_field($person['affiliation']) : '';
-			$email = isset($person['email']) ? sanitize_email($person['email']) : '';
-
-			if ($email !== '' && !is_email($email)) {
-				$email = '';
-			}
-			
+			$email = isset($person['email']) ? self::sanitize_optional_email((string) $person['email']) : '';
 			$website = isset($person['website']) ? self::sanitize_public_url((string) $person['website']) : '';
 
 			if (
