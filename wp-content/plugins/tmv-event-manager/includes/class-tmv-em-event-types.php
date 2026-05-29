@@ -32,6 +32,13 @@ final class TMV_EM_Event_Types {
 	const META_ONLINE_URL = 'tmv_online_url';
 	const META_ONLINE_NOTES = 'tmv_online_notes';
 
+	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+
+	const FLAG_NEEDS_CORRECTION = 'needs_correction';
+	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
+	const FLAG_CRITICAL_UPDATE = 'critical_update';
+	const FLAG_RESTORED = 'restored';
+
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
@@ -807,5 +814,20 @@ final class TMV_EM_Event_Types {
 		}
 	
 		self::force_event_slug($post_id);
+	}
+
+	/* Return all valid editorial flag values. */
+	public static function get_editorial_flags(): array {
+		return [
+			self::FLAG_NEEDS_CORRECTION,
+			self::FLAG_CORRECTION_SUBMITTED,
+			self::FLAG_CRITICAL_UPDATE,
+			self::FLAG_RESTORED,
+		];
+	}
+	
+	/* Check whether an editorial flag value is valid. */
+	public static function is_valid_editorial_flag(string $flag): bool {
+		return in_array($flag, self::get_editorial_flags(), true);
 	}
 }
