@@ -47,14 +47,14 @@ final class TMV_EM_My_Events {
 	private static function enqueue_assets(): void {
 		wp_enqueue_style(
 			'tmv-em-shared',
-			TMV_EM_PLUGIN_URL . 'assets/css/tmv-em-shared.css',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/tmv-em-shared.css')
 		);
 		
 		wp_enqueue_style(
 			'tmv-em-my-events',
-			TMV_EM_PLUGIN_URL . 'assets/css/my-events.css',
+			TMV_EM_URL . 'assets/css/my-events.css',
 			['tmv-em-shared'],
 			filemtime(TMV_EM_PLUGIN_DIR . 'assets/css/my-events.css')
 		);
