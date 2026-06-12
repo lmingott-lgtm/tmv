@@ -69,7 +69,7 @@
 .tmv-public-event-form input[type="url"]::placeholder,
 .tmv-public-event-form select,
 .tmv-public-event-form select:focus,
-.tmv-public-event-form #tmv_format_input::placeholder {
+.tmv-public-event-form #tmv_event-type_input::placeholder {
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
 	font-style: italic;
@@ -218,15 +218,15 @@
 .tmv-organizer-block:last-child { margin-bottom: var(--tmv-space-s) !important; }
 .tmv-person-row { margin-bottom: var(--tmv-space-s); }
 
-/* -------- FORMAT BLOCK -------- */
+/* -------- eEVENT TYPE BLOCK -------- */
 .tmv-tag-input-wrapper { position: relative; }
 
 /* Chip collection */
-.tmv-format-chips { display: flex; flex-wrap: wrap; gap: var(--tmv-space-xs); margin-bottom: var(--tmv-space-s); margin-top: var(--tmv-space-xs); }
-.tmv-format-chips:empty { display: none; }
+.tmv-event-type-chips { display: flex; flex-wrap: wrap; gap: var(--tmv-space-xs); margin-bottom: var(--tmv-space-s); margin-top: var(--tmv-space-xs); }
+.tmv-event-type-chips:empty { display: none; }
 
 /* Individual chips */
-.tmv-format-chip {
+.tmv-event-type-chip {
 	align-items: center;
 	background-color: var(--tmv-color-primary-1);
 	border-radius: var(--tmv-radius-pill);
@@ -237,12 +237,12 @@
 	gap: var(--tmv-space-xs);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
-.tmv-format-chip button { background: transparent !important; color: white; font-size: 16px; line-height: 1; padding: 0; }
+.tmv-event-type-chip button { background: transparent !important; color: white; font-size: 16px; line-height: 1; padding: 0; }
 
 /* Suggestions and message */
-.tmv-format-suggestions { display: flex; flex-wrap: wrap; gap: var(--tmv-space-xs); margin-top: var(--tmv-space-s); }
-.tmv-format-suggestion,
-.tmv-format-message button {
+.tmv-event-type-suggestions { display: flex; flex-wrap: wrap; gap: var(--tmv-space-xs); margin-top: var(--tmv-space-s); }
+.tmv-event-type-suggestion,
+.tmv-event-type-message button {
 	background-color: var(--tmv-color-light-2);
 	border: 1px solid var(--tmv-color-primary-1) !important;
 	border-radius: var(--tmv-radius-pill);
@@ -253,9 +253,9 @@
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
-.tmv-format-suggestion:hover,
-.tmv-format-message button:hover { background-color: var(--tmv-color-primary-1); color: white !important; }
-.tmv-format-message { color: var(--tmv-color-dark-2); font-family: var(--tmv-font-family); font-size: 14px; }
+.tmv-event-type-suggestion:hover,
+.tmv-event-type-message button:hover { background-color: var(--tmv-color-primary-1); color: white !important; }
+.tmv-event-type-message { color: var(--tmv-color-dark-2); font-family: var(--tmv-font-family); font-size: 14px; }
 
 /* -------- DATE AND TIME -------- */
 
