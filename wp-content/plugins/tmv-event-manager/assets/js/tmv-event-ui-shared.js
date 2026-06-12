@@ -170,9 +170,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateAllDateTimeRules();
 	};
 
-	// Initialise shared modality-dependent Venue/Online field visibility.
-	api.initModalityToggle = function (config) {
-		const modalityInputs = document.querySelectorAll(config.inputSelector);
+	// Initialise shared format-dependent Venue/Online field visibility.
+	api.initFormatToggle = function (config) {
+		const formatInputs = document.querySelectorAll(config.inputSelector);
 		const venueFields = document.getElementById(config.venueFieldsId);
 		const onlineFields = document.getElementById(config.onlineFieldsId);
 		const venueRequiredField = config.venueRequiredFieldId
@@ -181,7 +181,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
 
-		function getSelectedModalitySlug() {
+		function getSelectedFormatSlug() {
 			const selected = document.querySelector(config.inputSelector + ':checked');
 
 			return selected ? (selected.getAttribute('data-slug') || '') : '';
@@ -195,11 +195,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 			element.classList.toggle(hiddenClass, !visible);
 		}
 
-		function toggleModalityDependentFields() {
-			const modality = getSelectedModalitySlug();
+		function toggleFormatDependentFields() {
+			const format = getSelectedFormatSlug();
 
-			const showVenue = modality === 'in-person' || modality === 'hybrid';
-			const showOnline = modality === 'online' || modality === 'hybrid';
+			const showVenue = format === 'in-person' || format === 'hybrid';
+			const showOnline = format === 'online' || format === 'hybrid';
 
 			setVisible(venueFields, showVenue);
 			setVisible(onlineFields, showOnline);
@@ -209,15 +209,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
-		modalityInputs.forEach(function (input) {
-			input.addEventListener('change', toggleModalityDependentFields);
+		formatInputs.forEach(function (input) {
+			input.addEventListener('change', toggleFormatDependentFields);
 		});
 
-		toggleModalityDependentFields();
+		toggleFormatDependentFields();
 
 		return {
-			getSelectedModalitySlug: getSelectedModalitySlug,
-			update: toggleModalityDependentFields
+			getSelectedFormatSlug: getSelectedFormatSlug,
+			update: toggleFormatDependentFields
 		};
 	};
 
