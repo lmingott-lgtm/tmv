@@ -18,11 +18,11 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	/* =============================
-	 * MODALITY
+	 * FORMAT
 	 * ============================= */
 
-	TMVEventUI.initModalityToggle({
-		inputSelector: 'input[name="tmv_tax_modality"]',
+	TMVEventUI.initFormatToggle({
+		inputSelector: 'input[name="tmv_tax_format"]',
 		venueFieldsId: 'tmv-admin-venue-fields',
 		onlineFieldsId: 'tmv-admin-online-fields',
 		hiddenClass: 'tmv-admin-hidden'
