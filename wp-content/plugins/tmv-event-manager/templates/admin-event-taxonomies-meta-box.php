@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) {
 	$is_required_taxonomy = in_array(
 		$taxonomy_data['taxonomy'],
 		[
-			TMV_EM_Event_Types::TAX_FORMAT,
+			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			TMV_EM_Event_Types::TAX_INSTITUTION,
-			TMV_EM_Event_Types::TAX_MODALITY,
+			TMV_EM_Event_Types::TAX_FORMAT,
 		],
 		true
 	);
@@ -39,7 +39,7 @@ if (!defined('ABSPATH')) {
 						value="<?php echo esc_attr($term->term_id); ?>"
 						<?php checked($checked, true); ?>
 						<?php if (
-							$taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_MODALITY ||
+							$taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_FORMAT ||
 							$taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_INSTITUTION
 						) : ?>
 							data-slug="<?php echo esc_attr($term->slug); ?>"
