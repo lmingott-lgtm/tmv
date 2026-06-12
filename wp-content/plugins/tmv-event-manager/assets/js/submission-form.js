@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	const eventTypeHiddenFields = document.getElementById('tmv_event_type_hidden_fields');
 	const eventTypeMessage = document.getElementById('tmv_event_type_message');
 
-	const selectedeventTypes = [];
+	const selectedEventTypes = [];
 
 	function normalizeEventType(text) {
 		return String(text || '').toLowerCase().trim();
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		renderSelectedEventTypes();
 	}
 
-	function renderEormatSuggestions() {
+	function renderFormatSuggestions() {
 		const currentValue = eventTypeInput.value;
 		const matches = getEventTypeSuggestions(currentValue);
 
@@ -422,6 +422,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * VENUE
 	 * ============================= */
 
+	const venueFields = document.getElementById('tmv_venue_fields');
 	const venueSelect = document.getElementById('tmv_venue_name');
 	const knownVenueFields = document.getElementById('tmv_known_venue_fields');
 	const otherVenueFields = document.getElementById('tmv_other_venue_fields');
@@ -621,7 +622,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			!isOtherVenue
 		);
 
-		const shouldRequireCustomVenue = isOtherVenue && !venueFields.classList.contains('tmv-hidden');
+		const shouldRequireCustomVenue = isOtherVenue && venueFields && !venueFields.classList.contains('tmv-hidden');
 		
 		customVenueName.required = shouldRequireCustomVenue;
 		customVenueName.disabled = !shouldRequireCustomVenue;
