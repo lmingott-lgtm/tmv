@@ -7,9 +7,9 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Event_Types {
 	const CPT = 'tmv_event';
 
-	const TAX_FORMAT = 'tmv_format';
+	const TAX_EVENT_TYPE = 'tmv_event_type';
 	const TAX_INSTITUTION = 'tmv_institution';
-	const TAX_MODALITY = 'tmv_modality';
+	const TAX_FORMAT = 'tmv_format';
 	const TAX_RESEARCH_AREA = 'tmv_research_area';
 
 	const META_ABSTRACT = 'tmv_abstract';
@@ -73,20 +73,20 @@ final class TMV_EM_Event_Types {
 			'menu_icon'    		 => 'dashicons-calendar-alt',
 		]);
 
-		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
+		register_taxonomy(self::TAX_EVENT_TYPE, [self::CPT], [
 			'labels' => [
-				'name'              => 'Formats',
-				'singular_name'     => 'Format',
-				'search_items'      => 'Search Formats',
-				'all_items'         => 'All Formats',
-				'edit_item'         => 'Edit Format',
-				'update_item'       => 'Update Format',
-				'add_new_item'      => 'Add New Format',
-				'new_item_name'     => 'New Format Name',
-				'menu_name'         => 'Formats',
+				'name'              => 'Event Types',
+				'singular_name'     => 'Event Type',
+				'search_items'      => 'Search Event Types',
+				'all_items'         => 'All Event Types',
+				'edit_item'         => 'Edit Event Type',
+				'update_item'       => 'Update Event Type',
+				'add_new_item'      => 'Add New Event Type',
+				'new_item_name'     => 'New Event Type Name',
+				'menu_name'         => 'Event Types',
 			],
 			'rewrite' => [
-				'slug' => 'format',
+				'slug' => 'event-type',
 			],
 			'public'           		=> true,
 			'show_in_rest'      	=> true,
@@ -119,20 +119,20 @@ final class TMV_EM_Event_Types {
 			'meta_box_cb'       	=> false,
 		]);
 		
-		register_taxonomy(self::TAX_MODALITY, [self::CPT], [
+		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
 			'labels' => [
-				'name'              => 'Modalities',
-				'singular_name'     => 'Modality',
-				'search_items'      => 'Search Modalities',
-				'all_items'         => 'All Modalities',
-				'edit_item'         => 'Edit Modality',
-				'update_item'       => 'Update Modality',
-				'add_new_item'      => 'Add New Modality',
-				'new_item_name'     => 'New Modality Name',
-				'menu_name'         => 'Modalities',
+				'name'              => 'Formats',
+				'singular_name'     => 'Format',
+				'search_items'      => 'Search Formats',
+				'all_items'         => 'All Formats',
+				'edit_item'         => 'Edit Format',
+				'update_item'       => 'Update Format',
+				'add_new_item'      => 'Add New Format',
+				'new_item_name'     => 'New Format Name',
+				'menu_name'         => 'Formats',
 			],
 			'rewrite' => [
-				'slug' => 'modality',
+				'slug' => 'format',
 			],
 			'public'            	=> true,
 			'show_in_rest'      	=> true,
@@ -293,7 +293,7 @@ final class TMV_EM_Event_Types {
 
 	/* Assign default terms to taxonomies */
 	public static function ensure_default_terms(): void {
-		$formats = [
+		$event_types = [
 			['name' => 'Colloquium', 'slug' => 'colloquium'],
 			['name' => 'Conference', 'slug' => 'conference'],
 			['name' => 'Course', 'slug' => 'course'],
@@ -326,9 +326,9 @@ final class TMV_EM_Event_Types {
 			['name' => 'Modelling and Applications', 'slug' => 'modelling'],
 		];
 
-		self::ensure_named_slug_terms(self::TAX_FORMAT, $formats);
+		self::ensure_named_slug_terms(self::TAX_EVENT_TYPE, $event_types);
 		self::ensure_named_slug_terms(self::TAX_INSTITUTION, $institutions);
-		self::ensure_named_slug_terms(self::TAX_MODALITY, $modalities);
+		self::ensure_named_slug_terms(self::TAX_FORMAT, $modalities);
 		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
 	}
 
