@@ -54,7 +54,7 @@ final class TMV_EM_Admin_Columns {
 			'tmv_submission_timestamp' 	=> 'Submitted on',
 			'tmv_datetime'       		=> 'Date and Time',
 			'tmv_institutions'         	=> 'Institutions',
-			'tmv_format'         		=> 'Format',
+			'tmv_event_types'         	=> 'Event Types',
 		];
 	}
 
@@ -148,9 +148,9 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		// Format
-		if ($column === 'tmv_format') {
-			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
+		// Event types
+		if ($column === 'tmv_event_types') {
+			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
 			if (empty($terms) || is_wp_error($terms)) {
 				echo '—';
@@ -243,7 +243,7 @@ final class TMV_EM_Admin_Columns {
 	
 		$selected_author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
 		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
-		$selected_format = isset($_GET['tmv_format']) ? sanitize_text_field(wp_unslash($_GET['tmv_format'])) : '';
+		$selected_event_type = isset($_GET['tmv_event_type']) ? sanitize_text_field(wp_unslash($_GET['tmv_event_type'])) : '';
 		$selected_status = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
 	
 		wp_dropdown_users([
@@ -284,11 +284,11 @@ final class TMV_EM_Admin_Columns {
 		]);
 
 		wp_dropdown_categories([
-			'show_option_all' => 'All formats',
-			'taxonomy'        => TMV_EM_Event_Types::TAX_FORMAT,
-			'name'            => 'tmv_format',
+			'show_option_all' => 'All event types',
+			'taxonomy'        => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+			'name'            => 'tmv_event_type',
 			'orderby'         => 'name',
-			'selected'        => $selected_format,
+			'selected'        => $selected_event_type,
 			'hierarchical'    => false,
 			'value_field'     => 'slug',
 			'hide_empty'      => false,
@@ -332,17 +332,17 @@ final class TMV_EM_Admin_Columns {
 			$query->set('tax_query', $tax_query);
 		}
 
-		$format = isset($_GET['tmv_format'])
-			? sanitize_text_field(wp_unslash($_GET['tmv_format']))
+		$event_type = isset($_GET['tmv_event_type'])
+			? sanitize_text_field(wp_unslash($_GET['tmv_event_type']))
 			: '';
 
-		if (!in_array($format, ['', '0'], true)) {
+		if (!in_array($event_type, ['', '0'], true)) {
 			$tax_query = (array) $query->get('tax_query');
 
 			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_FORMAT,
+				'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 				'field'    => 'slug',
-				'terms'    => $format,
+				'terms'    => $event_type,
 			];
 
 			$query->set('tax_query', $tax_query);
