@@ -131,12 +131,12 @@ final class TMV_EM_Admin_Event_Editor {
 	// Return the configuration used both for rendering and saving the non-hierarchical taxonomies shown in the editor
 	private static function get_taxonomy_configs(): array {
 		return [
-			TMV_EM_Event_Types::TAX_FORMAT => [
-				'label'    => 'Format',
+			TMV_EM_Event_Types::TAX_EVENT_TYPE => [
+				'label'    => 'Event types',
 				'multiple' => true,
 				'input'    => 'checkbox',
-				'name'     => 'tmv_tax_format[]',
-				'field'    => 'tmv_tax_format',
+				'name'     => 'tmv_tax_event_types[]',
+				'field'    => 'tmv_tax_event_types',
 			],
 			TMV_EM_Event_Types::TAX_INSTITUTION => [
 				'label'    => 'Institutions',
@@ -145,12 +145,12 @@ final class TMV_EM_Admin_Event_Editor {
 				'name'     => 'tmv_tax_institutions[]',
 				'field'    => 'tmv_tax_institutions',
 			],
-			TMV_EM_Event_Types::TAX_MODALITY => [
-				'label'    => 'Modality',
+			TMV_EM_Event_Types::TAX_FORMAT => [
+				'label'    => 'Format',
 				'multiple' => false,
 				'input'    => 'radio',
-				'name'     => 'tmv_tax_modality',
-				'field'    => 'tmv_tax_modality',
+				'name'     => 'tmv_tax_format',
+				'field'    => 'tmv_tax_format',
 			],
 			TMV_EM_Event_Types::TAX_RESEARCH_AREA => [
 				'label'    => 'Research Areas',
@@ -363,19 +363,19 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	}
 
-	// Return the slug of the Modality term currently submitted in the admin editor
-	private static function get_submitted_modality_slug(): string {
-		if (!isset($_POST['tmv_tax_modality'])) {
+	// Return the slug of the Format term currently submitted in the admin editor
+	private static function get_submitted_format_slug(): string {
+		if (!isset($_POST['tmv_tax_format'])) {
 			return '';
 		}
 	
-		$modality_id = absint(wp_unslash($_POST['tmv_tax_modality']));
+		$format_id = absint(wp_unslash($_POST['tmv_tax_format']));
 	
-		if ($modality_id <= 0) {
+		if ($format_id <= 0) {
 			return '';
 		}
 	
-		$term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
+		$term = get_term($format_id, TMV_EM_Event_Types::TAX_FORMAT);
 	
 		if (!$term instanceof WP_Term || is_wp_error($term)) {
 			return '';
@@ -386,10 +386,10 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Save scalar meta fields from the Event Details meta box
 	private static function save_meta_fields(int $post_id): void {
-		$modality_slug = self::get_submitted_modality_slug();
+		$format_slug = self::get_submitted_format_slug();
 	
-		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
-		$has_online_fields = in_array($modality_slug, ['online', 'hybrid'], true);
+		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
+		$has_online_fields = in_array($format_slug, ['online', 'hybrid'], true);
 	
 		$meta_map = [
 			'tmv_abstract_admin'       => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
@@ -686,14 +686,14 @@ final class TMV_EM_Admin_Event_Editor {
 			}
 		}
 	
-		$format_ids = [];
+		$event_type_ids = [];
 	
-		if (isset($_POST['tmv_tax_format']) && is_array($_POST['tmv_tax_format'])) {
-			$format_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_format'])));
+		if (isset($_POST['tmv_tax_event_type']) && is_array($_POST['tmv_tax_event_type'])) {
+			$event_type_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_event_type'])));
 		}
 	
-		if (empty($format_ids)) {
-			$missing[] = 'Format';
+		if (empty($event_type_ids)) {
+			$missing[] = 'Event type';
 		}
 	
 		$institution_ids = [];
@@ -706,24 +706,24 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Institution';
 		}
 	
-		$modality_id = isset($_POST['tmv_tax_modality'])
-			? absint(wp_unslash($_POST['tmv_tax_modality']))
+		$format_id = isset($_POST['tmv_tax_format'])
+			? absint(wp_unslash($_POST['tmv_tax_format']))
 			: 0;
 	
-		if ($modality_id <= 0) {
-			$missing[] = 'Modality';
+		if ($format_id <= 0) {
+			$missing[] = 'Format';
 			return array_values(array_unique($missing));
 		}
 	
-		$modality_term = get_term($modality_id, TMV_EM_Event_Types::TAX_MODALITY);
+		$format_term = get_term($format_id, TMV_EM_Event_Types::TAX_FORMAT);
 	
-		if (!$modality_term instanceof WP_Term || is_wp_error($modality_term)) {
-			$missing[] = 'Modality';
+		if (!$format_term instanceof WP_Term || is_wp_error($format_term)) {
+			$missing[] = 'Format';
 			return array_values(array_unique($missing));
 		}
 	
-		$modality_slug = $modality_term->slug;
-		$has_venue_fields = in_array($modality_slug, ['in-person', 'hybrid'], true);
+		$format_slug = $format_term->slug;
+		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
 	
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
 			[
@@ -849,14 +849,14 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Valid date/time range';
 		}
 	
-		$format_ids = wp_get_post_terms(
+		$event_type_ids = wp_get_post_terms(
 			$post_id,
-			TMV_EM_Event_Types::TAX_FORMAT,
+			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			['fields' => 'ids']
 		);
 	
-		if (is_wp_error($format_ids) || empty($format_ids)) {
-			$missing[] = 'Format';
+		if (is_wp_error($event_type_ids) || empty($event_type_ids)) {
+			$missing[] = 'Event type';
 		}
 	
 		$institution_ids = wp_get_post_terms(
@@ -869,17 +869,17 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Institution';
 		}
 	
-		$modality_terms = wp_get_post_terms(
+		$format_terms = wp_get_post_terms(
 			$post_id,
-			TMV_EM_Event_Types::TAX_MODALITY
+			TMV_EM_Event_Types::TAX_FORMAT
 		);
 	
-		if (is_wp_error($modality_terms) || empty($modality_terms)) {
-			$missing[] = 'Modality';
+		if (is_wp_error($format_terms) || empty($format_terms)) {
+			$missing[] = 'Format';
 			return $missing;
 		}
 	
-		$modality_slug = $modality_terms[0]->slug;
+		$format_slug = $format_terms[0]->slug;
 	
 		$venue_name = (string) get_post_meta(
 			$post_id,
@@ -888,7 +888,7 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	
 		if (
-			in_array($modality_slug, ['in-person', 'hybrid'], true) &&
+			in_array($format_slug, ['in-person', 'hybrid'], true) &&
 			$venue_name === ''
 		) {
 			$missing[] = 'Venue name';
