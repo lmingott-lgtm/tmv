@@ -688,8 +688,8 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		$event_type_ids = [];
 	
-		if (isset($_POST['tmv_tax_event_type']) && is_array($_POST['tmv_tax_event_type'])) {
-			$event_type_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_event_type'])));
+		if (isset($_POST['tmv_tax_event_types']) && is_array($_POST['tmv_tax_event_types'])) {
+			$event_type_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_event_types'])));
 		}
 	
 		if (empty($event_type_ids)) {
