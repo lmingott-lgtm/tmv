@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 
 $old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
 
-$old_format_values = $old_values['tmv_format'] ?? [];
-if (!is_array($old_format_values)) {
-	$old_format_values = $old_format_values !== '' ? [$old_format_values] : [];
+$old_event_type_values = $old_values['tmv_event_types'] ?? [];
+if (!is_array($old_event_type_values)) {
+	$old_event_type_values = $old_event_type_values !== '' ? [$old_event_type_values] : [];
 }
 
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
@@ -214,40 +214,40 @@ if (!is_array($old_organizers)) {
 				</fieldset>
 			</div>
 
-			<!-- Format -->
+			<!-- Event Types -->
 			<?php
-			$formats = get_terms([
-				'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
+			$event_types = get_terms([
+				'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 				'hide_empty' => false,
 			]);
 
-			$format_data = [];
+			$event_type_data = [];
 
-			if (!is_wp_error($formats)) {
-				foreach ($formats as $format) {
-					$format_data[] = [
-						'value' => $format->slug,
-						'label' => $format->name,
+			if (!is_wp_error($event_types)) {
+				foreach ($event_types as $event_type) {
+					$event_type_data[] = [
+						'value' => $event_type->slug,
+						'label' => $event_type->name,
 					];
 				}
 			}
 			?>
 
 			<div class="tmv-flex-col">
-				<label for="tmv_format_input"><strong>Format</strong>*</label><br>
+				<label for="tmv_event_type_input"><strong>Event Type</strong>*</label><br>
 				<div class="tmv-tag-input-wrapper">
-					<div id="tmv_format_chips" class="tmv-format-chips"></div>
-					<input type="text" id="tmv_format_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing a format (e.g. Conference, Lecture, Workshop)">
-					<div id="tmv_format_suggestions" class="tmv-format-suggestions"></div>
+					<div id="tmv_event_type_chips" class="tmv-event-type-chips"></div>
+					<input type="text" id="tmv_event_type_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing an event type (e.g. Conference, Lecture, Workshop)">
+					<div id="tmv_event_type_suggestions" class="tmv-event-type-suggestions"></div>
 				</div>
-				<div id="tmv_format_hidden_fields">
-					<?php foreach ($old_format_values as $old_format_value) : ?>
-						<input type="hidden" name="tmv_format[]" value="<?php echo esc_attr($old_format_value); ?>">
+				<div id="tmv_event_type_hidden_fields">
+					<?php foreach ($old_event_type_values as $old_event_type_value) : ?>
+						<input type="hidden" name="tmv_event_types[]" value="<?php echo esc_attr($old_event_type_value); ?>">
 					<?php endforeach; ?>
 				</div>
-				<p id="tmv_format_message" class="tmv-format-message"></p>
-				<script type="application/json" id="tmv_format_data">
-					<?php echo wp_json_encode($format_data); ?>
+				<p id="tmv_event_type_message" class="tmv-event-type-message"></p>
+				<script type="application/json" id="tmv_event_type_data">
+					<?php echo wp_json_encode($event_type_data); ?>
 				</script>
 			</div>
 		</div>
@@ -325,21 +325,21 @@ if (!is_array($old_organizers)) {
 			</fieldset>
 		</div>
 
-		<!-- Modality -->
+		<!-- Format -->
 		<fieldset class="tmv-field">
-			<legend class="tmv-legend-reset"><strong>Modality</strong>*</legend>
-			<?php foreach ($modalities as $modality) : ?>
+			<legend class="tmv-legend-reset"><strong>Format</strong>*</legend>
+			<?php foreach ($formats as $format) : ?>
 				<label class="tmv-label-block">
 					<input
 						type="radio"
-						name="tmv_modality"
-						id="tmv_modality_<?php echo esc_attr($modality->slug); ?>"
-						value="<?php echo esc_attr($modality->term_id); ?>"
-						data-slug="<?php echo esc_attr($modality->slug); ?>"
+						name="tmv_format"
+						id="tmv_format_<?php echo esc_attr($format->slug); ?>"
+						value="<?php echo esc_attr($format->term_id); ?>"
+						data-slug="<?php echo esc_attr($format->slug); ?>"
 						required
-						<?php checked((string) ($old_values['tmv_modality'] ?? ''), (string) $modality->term_id); ?>
+						<?php checked((string) ($old_values['tmv_format'] ?? ''), (string) $format->term_id); ?>
 					>
-					<?php echo esc_html($modality->name); ?>
+					<?php echo esc_html($format->name); ?>
 				</label>
 			<?php endforeach; ?>
 		</fieldset>
