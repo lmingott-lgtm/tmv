@@ -693,7 +693,7 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		$old_format_ids = self::normalize_term_id_list(
-			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_format)
+			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_FORMAT)
 		);
 	
 		$new_format_ids = self::normalize_term_id_list([(int) $new_values['format_id']]);
