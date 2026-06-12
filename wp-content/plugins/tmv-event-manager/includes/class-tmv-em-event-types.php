@@ -314,7 +314,7 @@ final class TMV_EM_Event_Types {
 			['name' => 'University of Trieste', 'slug' => 'units'],
 		];
 		
-		$modalities = [
+		$formats = [
 			['name' => 'In person',	'slug' => 'in-person'],
 			['name' => 'Hybrid', 'slug' => 'hybrid'],
 			['name' => 'Online', 'slug' => 'online'],
@@ -328,7 +328,7 @@ final class TMV_EM_Event_Types {
 
 		self::ensure_named_slug_terms(self::TAX_EVENT_TYPE, $event_types);
 		self::ensure_named_slug_terms(self::TAX_INSTITUTION, $institutions);
-		self::ensure_named_slug_terms(self::TAX_FORMAT, $modalities);
+		self::ensure_named_slug_terms(self::TAX_FORMAT, $formats);
 		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
 	}
 
