@@ -7,58 +7,58 @@ document.addEventListener('DOMContentLoaded', function () {
 	TMVEventUI.initCharacterCounters();
 
 	/* =============================
-	 * FORMAT
+	 * EVENT TYPE
 	 * ============================= */
 
-	const formatDataElement = document.getElementById('tmv_format_data');
+	const eventTypeDataElement = document.getElementById('tmv_event_type_data');
 
-	let formats = [];
+	let eventTypes = [];
 
-	if (formatDataElement) {
+	if (eventTypeDataElement) {
 		try {
-			formats = JSON.parse(formatDataElement.textContent);
+			eventTypes = JSON.parse(eventTypeDataElement.textContent);
 		} catch (error) {
-			formats = [];
+			eventTypes = [];
 		}
 	}
 
-	const formatInput = document.getElementById('tmv_format_input');
-	const formatChips = document.getElementById('tmv_format_chips');
-	const formatSuggestions = document.getElementById('tmv_format_suggestions');
-	const formatHiddenFields = document.getElementById('tmv_format_hidden_fields');
-	const formatMessage = document.getElementById('tmv_format_message');
+	const eventTypeInput = document.getElementById('tmv_event_type_input');
+	const eventTypeChips = document.getElementById('tmv_event_type_chips');
+	const eventTypeSuggestions = document.getElementById('tmv_event_type_suggestions');
+	const eventTypeHiddenFields = document.getElementById('tmv_event_type_hidden_fields');
+	const eventTypeMessage = document.getElementById('tmv_event_type_message');
 
-	const selectedFormats = [];
+	const selectedeventTypes = [];
 
-	function normalizeFormat(text) {
+	function normalizeEventType(text) {
 		return String(text || '').toLowerCase().trim();
 	}
 
-	function findExactFormatMatch(text) {
-		const normalized = normalizeFormat(text);
+	function findExactEventTypeMatch(text) {
+		const normalized = normalizeEventType(text);
 
-		return formats.find(function (format) {
-			return normalizeFormat(format.label) === normalized;
+		return eventTypes.find(function (eventType) {
+			return normalizeEventType(eventType.label) === normalized;
 		});
 	}
 
-	function findFormatByValue(value) {
-		return formats.find(function (format) {
-			return String(format.value) === String(value);
+	function findEventTypeByValue(value) {
+		return eventTypes.find(function (eventType) {
+			return String(eventType.value) === String(value);
 		});
 	}
 
-	function getFormatSuggestions(text) {
-		const normalized = normalizeFormat(text);
+	function getEventTypeSuggestions(text) {
+		const normalized = normalizeEventType(text);
 
 		if (!normalized) {
 			return [];
 		}
 
-		return formats.filter(function (format) {
+		return eventTypes.filter(function (eventType) {
 			return (
-				normalizeFormat(format.label).includes(normalized) &&
-				!selectedFormats.includes(format.value)
+				normalizeEventType(eventType.label).includes(normalized) &&
+				!selectedEventTypes.includes(eventType.value)
 			);
 		});
 	}
@@ -91,41 +91,41 @@ document.addEventListener('DOMContentLoaded', function () {
 		return matrix[b.length][a.length];
 	}
 
-	function getClosestFormatMatch(text) {
-		const normalized = normalizeFormat(text);
+	function getClosestEventTypeMatch(text) {
+		const normalized = normalizeEventType(text);
 
 		if (!normalized) {
 			return null;
 		}
 
-		const availableFormats = formats.filter(function (format) {
-			return !selectedFormats.includes(format.value);
+		const availableEventTypes = eventTypes.filter(function (eventType) {
+			return !selectedEventTypes.includes(eventType.value);
 		});
 
 		let bestMatch = null;
 		let bestDistance = Infinity;
 
-		availableFormats.forEach(function (format) {
+		availableEventTypes.forEach(function (eventType) {
 			const distance = levenshtein(
 				normalized,
-				normalizeFormat(format.label)
+				normalizeEventType(eventType.label)
 			);
 
 			if (distance < bestDistance) {
 				bestDistance = distance;
-				bestMatch = format;
+				bestMatch = eventType;
 			}
 		});
 
 		return bestDistance <= 5 ? bestMatch : null;
 	}
 
-	function renderClosestFormatMessage(closest) {
-		if (!formatMessage) {
+	function renderClosestEventTypeMessage(closest) {
+		if (!eventTypeMessage) {
 			return;
 		}
 
-		formatMessage.textContent = '';
+		eventTypeMessage.textContent = '';
 
 		const textBefore = document.createTextNode('No exact match. Did you mean ');
 		const button = document.createElement('button');
@@ -135,187 +135,187 @@ document.addEventListener('DOMContentLoaded', function () {
 		button.textContent = closest.label;
 
 		button.addEventListener('click', function () {
-			addFormat(closest);
+			addEventType(closest);
 		});
 
-		formatMessage.appendChild(textBefore);
-		formatMessage.appendChild(button);
-		formatMessage.appendChild(textAfter);
+		eventTypeMessage.appendChild(textBefore);
+		eventTypeMessage.appendChild(button);
+		eventTypeMessage.appendChild(textAfter);
 	}
 
-	function renderSelectedFormats() {
-		if (!formatChips || !formatHiddenFields) {
+	function renderSelectedEventTypes() {
+		if (!eventTypeChips || !eventTypeHiddenFields) {
 			return;
 		}
 
-		formatChips.innerHTML = '';
-		formatHiddenFields.innerHTML = '';
+		eventTypeChips.innerHTML = '';
+		eventTypeHiddenFields.innerHTML = '';
 
-		selectedFormats.forEach(function (value) {
-			const format = findFormatByValue(value);
+		selectedEventTypes.forEach(function (value) {
+			const eventType = findEventTypeByValue(value);
 
-			if (!format) {
+			if (!eventType) {
 				return;
 			}
 
 			const chip = document.createElement('span');
-			chip.className = 'tmv-format-chip';
+			chip.className = 'tmv-event-type-chip';
 
 			const chipLabel = document.createElement('span');
-			chipLabel.textContent = format.label;
+			chipLabel.textContent = eventType.label;
 
 			const removeButton = document.createElement('button');
 			removeButton.type = 'button';
-			removeButton.setAttribute('aria-label', 'Remove ' + format.label);
+			removeButton.setAttribute('aria-label', 'Remove ' + eventType.label);
 			removeButton.textContent = '×';
 
 			removeButton.addEventListener('click', function () {
-				removeFormat(value);
+				removeEventType(value);
 			});
 
 			chip.appendChild(chipLabel);
 			chip.appendChild(removeButton);
 
-			formatChips.appendChild(chip);
+			eventTypeChips.appendChild(chip);
 
 			const hiddenInput = document.createElement('input');
 
 			hiddenInput.type = 'hidden';
-			hiddenInput.name = 'tmv_format[]';
+			hiddenInput.name = 'tmv_event_types[]';
 			hiddenInput.value = value;
 
-			formatHiddenFields.appendChild(hiddenInput);
+			eventTypeHiddenFields.appendChild(hiddenInput);
 		});
 	}
 
-	function addFormat(format) {
-		if (!format || selectedFormats.includes(format.value)) {
+	function addEventType(eventType) {
+		if (!eventType || selectedEventTypes.includes(eventType.value)) {
 			return;
 		}
 
-		selectedFormats.push(format.value);
+		selectedEventTypes.push(eventType.value);
 
-		if (formatInput) {
-			formatInput.value = '';
+		if (eventTypeInput) {
+			eventTypeInput.value = '';
 		}
 
-		if (formatMessage) {
-			formatMessage.textContent = '';
+		if (eventTypeMessage) {
+			eventTypeMessage.textContent = '';
 		}
 
-		if (formatSuggestions) {
-			formatSuggestions.innerHTML = '';
+		if (eventTypeSuggestions) {
+			eventTypeSuggestions.innerHTML = '';
 		}
 
-		renderSelectedFormats();
+		renderSelectedEventTypes();
 	}
 
-	function removeFormat(value) {
-		const index = selectedFormats.indexOf(value);
+	function removeEventType(value) {
+		const index = selectedEventTypes.indexOf(value);
 
 		if (index !== -1) {
-			selectedFormats.splice(index, 1);
+			selectedEventTypes.splice(index, 1);
 		}
 
-		renderSelectedFormats();
+		renderSelectedEventTypes();
 	}
 
-	function renderFormatSuggestions() {
-		const currentValue = formatInput.value;
-		const matches = getFormatSuggestions(currentValue);
+	function renderEormatSuggestions() {
+		const currentValue = eventTypeInput.value;
+		const matches = getEventTypeSuggestions(currentValue);
 
-		formatSuggestions.innerHTML = '';
-		formatMessage.textContent = '';
+		eventTypeSuggestions.innerHTML = '';
+		eventTypeMessage.textContent = '';
 
-		matches.forEach(function (format) {
+		matches.forEach(function (eventType) {
 			const option = document.createElement('button');
 
 			option.type = 'button';
-			option.className = 'tmv-format-suggestion';
-			option.textContent = format.label;
+			option.className = 'tmv-event-type-suggestion';
+			option.textContent = eventType.label;
 
 			option.addEventListener('click', function () {
-				addFormat(format);
+				addEventType(eventType);
 			});
 
-			formatSuggestions.appendChild(option);
+			eventTypeSuggestions.appendChild(option);
 		});
 
 		if (
 			currentValue &&
 			matches.length === 0 &&
-			!findExactFormatMatch(currentValue)
+			!findExactEventTypeMatch(currentValue)
 		) {
-			const closest = getClosestFormatMatch(currentValue);
+			const closest = getClosestEventTypeMatch(currentValue);
 
 			if (closest) {
-				renderClosestFormatMessage(closest);
+				renderClosestEventTypeMessage(closest);
 			} else {
-				formatMessage.textContent = 'No matching predefined format found.';
+				eventTypeMessage.textContent = 'No matching predefined event type found.';
 			}
 		}
 	}
 
-	function restoreFormatsFromHiddenFields() {
-		if (!formatHiddenFields) {
+	function restoreEventTypesFromHiddenFields() {
+		if (!eventTypeHiddenFields) {
 			return;
 		}
 
-		const hiddenInputs = formatHiddenFields.querySelectorAll('input[name="tmv_format[]"]');
+		const hiddenInputs = eventTypeHiddenFields.querySelectorAll('input[name="tmv_event_types[]"]');
 
 		hiddenInputs.forEach(function (input) {
-			const format = findFormatByValue(input.value);
+			const eventType = findEventTypeByValue(input.value);
 
-			if (format && !selectedFormats.includes(format.value)) {
-				selectedFormats.push(format.value);
+			if (eventType && !selectedEventTypes.includes(eventType.value)) {
+				selectedEventTypes.push(eventType.value);
 			}
 		});
 
-		renderSelectedFormats();
+		renderSelectedEventTypes();
 	}
 
 	if (
-		formatInput &&
-		formatChips &&
-		formatSuggestions &&
-		formatHiddenFields &&
-		formatMessage
+		eventTypeInput &&
+		eventTypeChips &&
+		eventTypeSuggestions &&
+		eventTypeHiddenFields &&
+		eventTypeMessage
 	) {
-		restoreFormatsFromHiddenFields();
+		restoreEventTypesFromHiddenFields();
 
-		formatInput.addEventListener('input', renderFormatSuggestions);
+		eventTypeInput.addEventListener('input', renderEventTypeSuggestions);
 
-		formatInput.addEventListener('keydown', function (event) {
+		eventTypeInput.addEventListener('keydown', function (event) {
 			if (event.key !== 'Enter') {
 				return;
 			}
 
 			event.preventDefault();
 
-			const exactMatch = findExactFormatMatch(formatInput.value);
+			const exactMatch = findExactEventTypeMatch(eventTypeInput.value);
 
 			if (exactMatch) {
-				addFormat(exactMatch);
+				addEventType(exactMatch);
 				return;
 			}
 
-			const closest = getClosestFormatMatch(formatInput.value);
+			const closest = getClosestEventTypeMatch(eventTypeInput.value);
 
 			if (closest) {
-				renderClosestFormatMessage(closest);
+				renderClosestEventTypeMessage(closest);
 			}
 		});
 
-		const form = formatInput.closest('form');
+		const form = eventTypeInput.closest('form');
 
 		if (form) {
 			form.addEventListener('submit', function (event) {
-				const submittedFormats = formatHiddenFields.querySelectorAll('input[name="tmv_format[]"]');
+				const submittedEventTypes = eventTypeHiddenFields.querySelectorAll('input[name="tmv_event_types[]"]');
 				
-				if (selectedFormats.length === 0 && submittedFormats.length === 0) {
+				if (selectedEventTypes.length === 0 && submittedEventTypes.length === 0) {
 					event.preventDefault();
-					formatMessage.textContent = 'Please select at least one format.';
-					formatInput.focus();
+					eventTypeMessage.textContent = 'Please select at least one event type.';
+					eventTypeInput.focus();
 				}
 			});
 		}
@@ -380,11 +380,11 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	/* =============================
-	 * MODALITY
+	 * FORMAT
 	 * ============================= */
 
-	TMVEventUI.initModalityToggle({
-		inputSelector: 'input[name="tmv_modality"]',
+	TMVEventUI.initFormatToggle({
+		inputSelector: 'input[name="tmv_format"]',
 		venueFieldsId: 'tmv_venue_fields',
 		onlineFieldsId: 'tmv_online_fields',
 		venueRequiredFieldId: 'tmv_venue_name',
