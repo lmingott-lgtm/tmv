@@ -477,7 +477,7 @@ if (!is_array($old_organizers)) {
 					rows="6"
 					maxlength="3000"
 				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
-				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes" style="margin-top: -30px !important">
+				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes" style="margin-top:0!important">
 					0 / 3000 characters
 				</p>
 				<p style="line-height:1.1; margin-top:-20px !important; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
