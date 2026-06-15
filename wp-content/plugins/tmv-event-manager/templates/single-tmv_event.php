@@ -24,7 +24,7 @@ if (have_posts()) :
                     <?php
                     echo esc_html(
                         implode(
-                            ', ',
+                            '&#183;',
                             wp_list_pluck($institutions, 'name')
                         )
                     );
