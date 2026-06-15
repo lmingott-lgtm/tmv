@@ -63,14 +63,15 @@ final class TMV_EM_Event_Types {
 			],
 			'rewrite' => [
 				'slug' => 'events',
+				'with_front' => false,
 			],
+			'has_archive'		 => 'events',
+			'menu_icon'    		 => 'dashicons-calendar-alt',
 			'public'			 => true,
 			'publicly_queryable' => true,
 			'show_ui'			 => true,
 			'show_in_menu'		 => true,
-			'has_archive'		 => true,
 			'supports'     		 => ['title'],
-			'menu_icon'    		 => 'dashicons-calendar-alt',
 		]);
 
 		register_taxonomy(self::TAX_EVENT_TYPE, [self::CPT], [
