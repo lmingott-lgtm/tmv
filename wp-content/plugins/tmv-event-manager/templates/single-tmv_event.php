@@ -25,7 +25,7 @@ if (have_posts()) :
 
             <!-- Dates and times -->
             <div class="tmv-event-datetime">
-                <?php echo esc_html($date_start)?>
+                <?php echo wpautop(wp_kses_post($date_start)); ?>
             </div>
 
             <!-- Organizing Institutions -->
@@ -45,7 +45,7 @@ if (have_posts()) :
             <!-- Abstract -->
             <?php if (!empty($abstract)) : ?>
                 <div class="tmv-event-abstract">
-                    <?php echo wpautop(wp_kses_post($abstract)); ?>
+                    <?php echo   ?>
                 </div>
             <?php endif; ?>
         
