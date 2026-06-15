@@ -36,6 +36,12 @@
 	font-family: var(--tmv-font-family);
 }
 
+.tmv-public-event-form .tmv-label-compact {
+	display: block;
+	line-height: 1.15 !important;
+	margin-bottom: 0.25rem;
+}
+
 /* Fieldset */
 .tmv-public-event-form fieldset {
 	border: none;
