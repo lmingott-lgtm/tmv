@@ -60,6 +60,7 @@
 .tmv-public-event-form textarea:focus {
 	color: var(--tmv-color-dark-1) !important;
 	font-family: var(--tmv-font-family);
+	line-height: 1.1;
 }
 
 /* Placeholder text */
