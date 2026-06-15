@@ -446,7 +446,7 @@ if (!is_array($old_organizers)) {
 		<div id="tmv_online_fields" class="tmv-hidden">
 			<div class="tmv-flex-row tmv-field">
 				<div class="tmv-flex-col">
-					<label for="tmv_online_platform"><strong>Videoconference platform</strong></label><br>
+					<label for="tmv_online_platform" class="tmv-label-compact"><strong>Videoconference platform</strong></label><br>
 					<input
 						type="text"
 						id="tmv_online_platform"
@@ -469,7 +469,7 @@ if (!is_array($old_organizers)) {
 			</div>
 
 			<div class="tmv-field-large">
-				<label for="tmv_online_notes"><strong>Notes about the videoconference</strong></label><br>
+				<label for="tmv_online_notes" class="tmv-label-compact"><strong>Notes about the videoconference</strong></label><br>
 				<textarea
 					id="tmv_online_notes"
 					class="tmv-input-full"
@@ -633,7 +633,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Notes -->
 		<p class="tmv-field">
-			<label for="tmv_notes"><strong>General notes about the event</strong></label><br>
+			<label for="tmv_notes" class="tmv-label-compact"><strong>General notes about the event</strong></label><br>
 			<textarea
 				id="tmv_notes"
 				class="tmv-input-full"
