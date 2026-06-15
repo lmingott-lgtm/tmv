@@ -22,15 +22,17 @@ if (have_posts()) :
             <h1><?php the_title(); ?></h1>
 
             <!-- Dates and times -->
-            <div class="tmv-event-datetime">
-                <?php if (!empty($datetime_start) && !is_wp_error($datetime_start)) :
+            <?php if (!empty($datetime_start) && !is_wp_error($datetime_start)) : ?>
+                <div class="tmv-event-datetime">
+                    <?php
                     echo wpautop(wp_kses_post($datetime_start));
                     if (!empty($datetime_end) && !is_wp_error($datetime_end)) :
                         echo esc_html('-');
                         echo wpautop(wp_kses_post($datetime_end));
-                    endif;
-                endif; ?>
-            </div>
+                    endif; ?>
+                </div>
+            <?php endif; ?>
+            
 
             <!-- Organizing Institutions -->
             <?php if (!empty($institutions) && !is_wp_error($institutions)) : ?>
