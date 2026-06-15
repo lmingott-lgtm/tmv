@@ -480,7 +480,7 @@ if (!is_array($old_organizers)) {
 				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes" style="margin-top:0!important">
 					0 / 3000 characters
 				</p>
-				<p style="line-height:1.1; margin-top:-20px !important; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
+				<p style="line-height:1.1; margin-top:-36px!important; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
 			</div>
 		</div>
 
