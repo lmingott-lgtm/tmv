@@ -726,78 +726,56 @@ final class TMV_EM_Event_Types {
 		return 'event';
 	}
 	
-	/* Generate a clean slug for an event from its title */
+	/* Generate the canonical ID-based slug for an event */
 	public static function generate_event_slug(string $title, int $post_id = 0, string $post_status = 'pending'): string {
-		$slug = self::clean_event_slug($title, $post_id);
+	    if ($post_id > 0) {
+	        return 'event-' . $post_id;
+	    }
 	
-		if ($slug === '') {
-			$slug = $post_id > 0 ? 'event-' . $post_id : 'event';
-		}
-	
-		return $slug;
+	    return 'event';
 	}
 
-	/* Force a clean event slug after the event has already been saved */
+	/* Force the canonical ID-based event slug after the event has already been saved */
 	public static function force_event_slug(int $post_id, ?string $title = null): void {
-		global $wpdb;
+	    global $wpdb;
 	
-		$post = get_post($post_id);
+	    $post = get_post($post_id);
 	
-		if (!$post || $post->post_type !== self::CPT) {
-			return;
-		}
+	    if (!$post || $post->post_type !== self::CPT) {
+	        return;
+	    }
 	
-		if ($post->post_status === 'auto-draft') {
-			return;
-		}
+	    if ($post->post_status === 'auto-draft') {
+	        return;
+	    }
 	
-		if ($title === null) {
-			$title = (string) get_post_field('post_title', $post_id, 'raw');
-		}
+	    $slug = self::generate_event_slug(
+	        '',
+	        $post_id,
+	        $post->post_status
+	    );
 	
-		if (trim($title) === '') {
-			$title = 'Event ' . $post_id;
-		}
+	    if ($post->post_name === $slug) {
+	        return;
+	    }
 	
-		$slug = self::generate_event_slug(
-			$title,
-			$post_id,
-			$post->post_status
-		);
-		
-		if ($slug === '') {
-			$slug = 'event-' . $post_id;
-		}
-		
-		$slug = wp_unique_post_slug(
-			$slug,
-			$post_id,
-			$post->post_status,
-			$post->post_type,
-			(int) $post->post_parent
-		);
-		
-		if ($post->post_name === $slug) {
-			return;
-		}
-		
-		$wpdb->update(
-			$wpdb->posts,
-			[
-				'post_name' => $slug,
-			],
-			[
-				'ID' => $post_id,
-			],
-			[
-				'%s',
-			],
-			[
-				'%d',
-			]
-		);
-		
-		clean_post_cache($post_id);
+	    $wpdb->update(
+	        $wpdb->posts,
+	        [
+	            'post_name' => $slug,
+	        ],
+	        [
+	            'ID' => $post_id,
+	        ],
+	        [
+	            '%s',
+	        ],
+	        [
+	            '%d',
+	        ]
+	    );
+	
+	    clean_post_cache($post_id);
 	}
 	
 	/* Keep event slugs clean whenever an event post is saved */
