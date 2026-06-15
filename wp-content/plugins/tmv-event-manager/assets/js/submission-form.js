@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		renderSelectedEventTypes();
 	}
 
-	function renderFormatSuggestions() {
+	function renderEventTypeSuggestions() {
 		const currentValue = eventTypeInput.value;
 		const matches = getEventTypeSuggestions(currentValue);
 
