@@ -9,7 +9,7 @@ if (have_posts()) :
         $contact_email = get_post_meta(get_the_ID(), 'tmv_contact_email', true);
         $notes = get_post_meta(get_the_ID(), 'tmv_notes', true);
 
-        $institutions = get_post_meta(get_the_ID(), 'tmv_institutions', true);
+        $institutions = get_post_meta(get_the_ID(), 'tmv_institutions[]', true);
         $event_types = get_post_meta(get_the_ID(), 'tmv_event_types', true);
         
         ?>
