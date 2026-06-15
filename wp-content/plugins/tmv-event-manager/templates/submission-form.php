@@ -237,7 +237,7 @@ if (!is_array($old_organizers)) {
 				<label for="tmv_event_type_input"><strong>Event Type</strong>*</label><br>
 				<div class="tmv-tag-input-wrapper">
 					<div id="tmv_event_type_chips" class="tmv-event-type-chips"></div>
-					<input type="text" id="tmv_event_type_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing an event type (e.g. Conference, Lecture, Workshop)">
+					<input type="text" id="tmv_event_type_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing an event type (e.g. Conference, Course, Lecture)">
 					<div id="tmv_event_type_suggestions" class="tmv-event-type-suggestions"></div>
 				</div>
 				<div id="tmv_event_type_hidden_fields">
@@ -480,7 +480,7 @@ if (!is_array($old_organizers)) {
 				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes">
 					0 / 3000 characters
 				</p>
-				<p style="line-height:1.1; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
+				<p style="line-height:1.1; margin-top:0; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
 			</div>
 		</div>
 
