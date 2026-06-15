@@ -435,7 +435,7 @@ if (!is_array($old_organizers)) {
 						rows="4"
 						maxlength="3000"
 					><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
-					<p class="tmv-character-counter" data-tmv-counter-for="tmv_venue_notes">
+					<p class="tmv-character-counter" data-tmv-counter-for="tmv_venue_notes" style="margin-top:0!important; text-align:right!important;">
 						0 / 3000 characters
 					</p>
 				</div>
