@@ -10,6 +10,11 @@ if (have_posts()) :
         $notes = get_post_meta(get_the_ID(), 'tmv_notes', true);
 
         $institutions = get_the_terms(get_the_ID(), 'tmv_institution');
+
+        $date_start = get_post_meta(get_the_ID(), 'tmv_date_start', true);
+        $date_end   = get_post_meta(get_the_ID(), 'tmv_date_end', true);
+        $time_start = get_post_meta(get_the_ID(), 'tmv_time_start', true);
+        $time_end   = get_post_meta(get_the_ID(), 'tmv_time_end', true);
         
         ?>
 
@@ -18,13 +23,18 @@ if (have_posts()) :
             <!-- Title -->
             <h1><?php the_title(); ?></h1>
 
+            <!-- Dates and times -->
+            <div class="tmv-event-datetime">
+                <?php echo esc_html($date_start)?>
+            </div>
+
             <!-- Organizing Institutions -->
             <?php if (!empty($institutions) && !is_wp_error($institutions)) : ?>
                 <div class="tmv-event-institutions">
                     <?php
                     echo esc_html(
                         implode(
-                            '&#183;',
+                            ' &#183; ',
                             wp_list_pluck($institutions, 'name')
                         )
                     );
