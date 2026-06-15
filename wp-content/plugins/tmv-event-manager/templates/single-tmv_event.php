@@ -10,6 +10,9 @@ if (have_posts()) :
 
         <main class="tmv-single-event">
             <h1><?php the_title(); ?></h1>
+            <pre>
+            <?php print_r(get_post_meta(get_the_ID())); ?>
+            </pre>
 
             <?php if (!empty($abstract)) : ?>
                 <div class="tmv-event-abstract">
