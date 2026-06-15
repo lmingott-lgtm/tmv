@@ -13,7 +13,7 @@ if (have_posts()) :
             <pre>
             <?php print_r(get_post_meta(get_the_ID())); ?>
             </pre>
-
+            <p>Abstract raw: <?php echo esc_html($abstract); ?></p>
             <?php if (!empty($abstract)) : ?>
                 <div class="tmv-event-abstract">
                     <?php echo wpautop(wp_kses_post($abstract)); ?>
