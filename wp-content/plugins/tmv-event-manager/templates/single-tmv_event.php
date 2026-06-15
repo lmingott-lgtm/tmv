@@ -1,6 +1,8 @@
 <?php
 get_header();
 
+echo '<div style="background:red;color:white;padding:20px;font-size:24px;">TEMPLATE TMV CARICATO</div>';
+
 if (have_posts()) :
     while (have_posts()) :
         the_post();
