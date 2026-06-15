@@ -9,21 +9,36 @@ if (have_posts()) :
         $contact_email = get_post_meta(get_the_ID(), 'tmv_contact_email', true);
         $notes = get_post_meta(get_the_ID(), 'tmv_notes', true);
 
-        $institutions = get_post_meta(get_the_ID(), 'tmv_institutions[]', true);
-        $event_types = get_post_meta(get_the_ID(), 'tmv_event_types', true);
+        $institutions = get_the_terms(get_the_ID(), 'tmv_institutions');
         
         ?>
 
         <main class="tmv-single-event">
+
+            <!-- Title -->
             <h1><?php the_title(); ?></h1>
-            <div>
-                <?php echo wpautop(wp_kses_post($institutions)); ?>
-            </div>
+
+            <!-- Organizing Institutions -->
+            <?php if (!empty($institutions) && !is_wp_error($institutions)) : ?>
+                <div class="tmv-event-institutions">
+                    <?php
+                    echo esc_html(
+                        implode(
+                            ', ',
+                            wp_list_pluck($institutions, 'name')
+                        )
+                    );
+                    ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- Abstract -->
             <?php if (!empty($abstract)) : ?>
                 <div class="tmv-event-abstract">
                     <?php echo wpautop(wp_kses_post($abstract)); ?>
                 </div>
             <?php endif; ?>
+        
         </main>
 
         <?php
