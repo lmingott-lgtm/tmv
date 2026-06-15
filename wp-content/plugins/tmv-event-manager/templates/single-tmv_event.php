@@ -45,7 +45,7 @@ if (have_posts()) :
             <!-- Abstract -->
             <?php if (!empty($abstract)) : ?>
                 <div class="tmv-event-abstract">
-                    <?php echo   ?>
+                    <?php echo wpautop(wp_kses_post($abstract)); ?>
                 </div>
             <?php endif; ?>
         
