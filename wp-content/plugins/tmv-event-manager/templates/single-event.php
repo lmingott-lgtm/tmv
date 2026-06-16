@@ -256,8 +256,8 @@ if (have_posts()) :
                             </span>
                         <?php endif; ?>
 
-                        <?php if ($has_time) {
-                            echo esc_html('from ' . $time_start);
+                        <?php if ($has_time) { ?>
+                            <br><?php echo esc_html('from ' . $time_start);
                             if (!empty($time_end) && $time_end !== $time_start) {
                                 echo esc_html(' to ' . $time_end);
                             }
