@@ -260,6 +260,21 @@ if (have_posts()) :
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
+
+                    <!-- Speakers -->
+                    <?php if (!empty($speakers) : ?>
+                        <h2>Speakers</h2>
+                        <div class="tmv-speakers">
+                        <?php foreach ($speakers as $speaker) : ?>
+                            <div class="tmv-speaker">
+                                <?php echo esc_html(trim(
+                                    ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
+                                )); ?>
+                            </div>
+                        <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                            
                     
                 </div>
             </div>
