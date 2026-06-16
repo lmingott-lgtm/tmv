@@ -316,6 +316,27 @@ if (have_posts()) :
                         
                     </div>
 
+                    <!-- Notes, contact e-mail -->
+                    <?php if(!empty($contact_email) || !empty($notes)) : ?>
+                        <div class="tmv-se-wrapper">
+                            <div class="tmv-se-wrapper-header">
+                                Further info
+                            </div>   
+                            <?php if(!empty($notes)) : ?>
+                                <span class="tmv-se-wrapper-notes">
+                                    <?php echo esc_html($notes); ?>
+                                </span>
+                            <?php endif; ?>
+                            <?php if(!empty($contact_email)) : ?>
+                                <a class="tmv-se-wrapper-link"
+                                    href="mailto:<?php echo esc_attr($contact_email); ?>"
+                                    rel="noopener noreferrer">
+                                    <?php echo esc_html($contact_email); ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
 
 
 
