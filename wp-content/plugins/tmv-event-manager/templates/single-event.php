@@ -73,64 +73,151 @@ if (have_posts()) :
                 <section style="margin:2rem 0;padding:1rem;background:#f5f5f5;border:1px solid #ccc;">
                     <h2>TMV Debug</h2>
                 
-                    <pre style="white-space:pre-wrap;font-size:13px;">
-                <?php
-                echo esc_html(print_r([
-                    'event_id' => get_the_ID(),
-                    'title'    => get_the_title(),
+                    <ul style="line-height:1.6;margin:0;padding-left:1.2rem;">
+                        <li><strong>Event ID:</strong> <?php echo esc_html(get_the_ID()); ?></li>
+                        <li><strong>Title:</strong> <?php echo esc_html(get_the_title()); ?></li>
                 
-                    'event_types' => tmv_debug_terms($event_types),
+                        <li>
+                            <strong>Event types:</strong>
+                            <?php
+                            echo !empty($event_types) && !is_wp_error($event_types)
+                                ? esc_html(implode(', ', wp_list_pluck($event_types, 'name')))
+                                : '—';
+                            ?>
+                        </li>
                 
-                    'datetime' => [
-                        'datetime_start_raw' => $datetime_start_raw,
-                        'datetime_end_raw'   => $datetime_end_raw,
-                        'date_start'         => $date_start,
-                        'time_start'         => $time_start,
-                        'date_end'           => $date_end,
-                        'time_end'           => $time_end,
-                        'is_multi_day'       => $is_multi_day ? 'true' : 'false',
-                        'has_time'           => $has_time ? 'true' : 'false',
-                    ],
+                        <li>
+                            <strong>Date:</strong>
+                            <?php
+                            echo esc_html($date_start ?: '—');
                 
-                    'format' => [
-                        'terms'             => tmv_debug_terms($format_terms),
-                        'slugs'             => $format_slugs,
-                        'has_venue_fields'  => $has_venue_fields ? 'true' : 'false',
-                        'has_online_fields' => $has_online_fields ? 'true' : 'false',
-                    ],
+                            if (!empty($date_end) && $is_multi_day) {
+                                echo ' – ' . esc_html($date_end);
+                            }
+                            ?>
+                        </li>
                 
-                    'venue' => [
-                        'venue_name'     => $venue_name,
-                        'venue_building' => $venue_building,
-                        'venue_room'     => $venue_room,
-                        'venue_address'  => $venue_address,
-                        'venue_notes'    => $venue_notes,
-                    ],
+                        <li>
+                            <strong>Time:</strong>
+                            <?php
+                            if ($has_time) {
+                                echo esc_html($time_start ?: '—');
                 
-                    'online' => [
-                        'online_platform' => $online_platform,
-                        'online_url'      => $online_url,
-                    ],
+                                if (!empty($time_end) && $time_end !== $time_start) {
+                                    echo ' – ' . esc_html($time_end);
+                                }
+                            } else {
+                                echo '—';
+                            }
+                            ?>
+                        </li>
                 
-                    'additional_info' => [
-                        'contact_email' => $contact_email,
-                        'notes'         => $notes,
-                    ],
+                        <li>
+                            <strong>Format:</strong>
+                            <?php
+                            echo !empty($format_terms) && !is_wp_error($format_terms)
+                                ? esc_html(implode(', ', wp_list_pluck($format_terms, 'name')))
+                                : '—';
+                            ?>
+                        </li>
                 
-                    'content' => [
-                        'abstract'       => $abstract,
-                        'research_areas' => tmv_debug_terms($research_areas),
-                    ],
+                        <li><strong>Has venue fields:</strong> <?php echo $has_venue_fields ? 'yes' : 'no'; ?></li>
+                        <li><strong>Has online fields:</strong> <?php echo $has_online_fields ? 'yes' : 'no'; ?></li>
                 
-                    'people' => [
-                        'speakers'   => $speakers,
-                        'organizers' => $organizers,
-                    ],
+                        <li><strong>Venue name:</strong> <?php echo esc_html($venue_name ?: '—'); ?></li>
+                        <li><strong>Venue building:</strong> <?php echo esc_html($venue_building ?: '—'); ?></li>
+                        <li><strong>Venue room:</strong> <?php echo esc_html($venue_room ?: '—'); ?></li>
+                        <li><strong>Venue address:</strong> <?php echo esc_html($venue_address ?: '—'); ?></li>
+                        <li><strong>Venue notes:</strong> <?php echo esc_html($venue_notes ?: '—'); ?></li>
                 
-                    'institutions' => tmv_debug_terms($institutions),
-                ], true));
-                ?>
-                    </pre>
+                        <li><strong>Online platform:</strong> <?php echo esc_html($online_platform ?: '—'); ?></li>
+                        <li><strong>Online URL:</strong> <?php echo esc_html($online_url ?: '—'); ?></li>
+                
+                        <li><strong>Contact email:</strong> <?php echo esc_html($contact_email ?: '—'); ?></li>
+                        <li><strong>Notes:</strong> <?php echo esc_html($notes ?: '—'); ?></li>
+                
+                        <li><strong>Abstract:</strong> <?php echo esc_html($abstract ?: '—'); ?></li>
+                
+                        <li>
+                            <strong>Research areas:</strong>
+                            <?php
+                            echo !empty($research_areas) && !is_wp_error($research_areas)
+                                ? esc_html(implode(', ', wp_list_pluck($research_areas, 'name')))
+                                : '—';
+                            ?>
+                        </li>
+                
+                        <li>
+                            <strong>Institutions:</strong>
+                            <?php
+                            echo !empty($institutions) && !is_wp_error($institutions)
+                                ? esc_html(implode(', ', wp_list_pluck($institutions, 'name')))
+                                : '—';
+                            ?>
+                        </li>
+                
+                        <li>
+                            <strong>Speakers:</strong>
+                            <?php if (!empty($speakers) && is_array($speakers)) : ?>
+                                <ul>
+                                    <?php foreach ($speakers as $speaker) : ?>
+                                        <li>
+                                            <?php
+                                            echo esc_html(trim(
+                                                ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
+                                            ));
+                
+                                            if (!empty($speaker['affiliation'])) {
+                                                echo ' — ' . esc_html($speaker['affiliation']);
+                                            }
+                
+                                            if (!empty($speaker['email'])) {
+                                                echo ' — ' . esc_html($speaker['email']);
+                                            }
+                
+                                            if (!empty($speaker['website'])) {
+                                                echo ' — ' . esc_html($speaker['website']);
+                                            }
+                                            ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else : ?>
+                                —
+                            <?php endif; ?>
+                        </li>
+                
+                        <li>
+                            <strong>Organizers:</strong>
+                            <?php if (!empty($organizers) && is_array($organizers)) : ?>
+                                <ul>
+                                    <?php foreach ($organizers as $organizer) : ?>
+                                        <li>
+                                            <?php
+                                            echo esc_html(trim(
+                                                ($organizer['first_name'] ?? '') . ' ' . ($organizer['last_name'] ?? '')
+                                            ));
+                
+                                            if (!empty($organizer['affiliation'])) {
+                                                echo ' — ' . esc_html($organizer['affiliation']);
+                                            }
+                
+                                            if (!empty($organizer['email'])) {
+                                                echo ' — ' . esc_html($organizer['email']);
+                                            }
+                
+                                            if (!empty($organizer['website'])) {
+                                                echo ' — ' . esc_html($organizer['website']);
+                                            }
+                                            ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else : ?>
+                                —
+                            <?php endif; ?>
+                        </li>
+                    </ul>
                 </section>
 
             <!-- Title -->
