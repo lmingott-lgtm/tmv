@@ -267,12 +267,15 @@ if (have_posts()) :
                         <div class="tmv-speakers">
                         <?php foreach ($speakers as $speaker) : ?>
                             <div class="tmv-speaker">
-                                <?php echo esc_html(trim(
-                                    ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
-                                ));
-                                if (!empty($speaker['affiliation'])) { ?>
-                                    <br><?php echo esc_html($speaker['affiliation']);
-                                } ?>
+                                <span class="tmv-speaker-name">
+                                    <?php echo esc_html(trim(
+                                        ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
+                                    )); ?>
+                                </span>
+                                <?php if (!empty($speaker['affiliation'])) : ?>
+                                    <br>
+                                    <?php echo esc_html($speaker['affiliation']); ?>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                         </div>
