@@ -230,7 +230,7 @@ if (have_posts()) :
             <h1><?php the_title(); ?></h1>
 
             <!-- Event Types -->
-            <div class="tmv-single-event-types">
+            <div class="tmv-event-types">
                 <?php
                 echo !empty($event_types) && !is_wp_error($event_types)
                     ? esc_html(implode(' ⋅ ', wp_list_pluck($event_types, 'name')))
