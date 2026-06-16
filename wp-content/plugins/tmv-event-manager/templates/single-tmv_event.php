@@ -56,9 +56,21 @@ if (have_posts()) :
                         <span>
                             <?php echo esc_html($date_end); ?>
                         </span>
+                    <?php endif;
+            
+                    if (!empty($time_start) && !empty($time_end)) : ?>
+                        <br><span>
+                            <?php echo esc_html($time_start); ?>
+                        </span>
+                        <span>–</span>
+                        <span>
+                            <?php echo esc_html($time_end); ?>
+                        </span>
                     <?php endif; ?>
+
                 </div>
             <?php endif; ?>
+            
             
 
             <!-- Organizing Institutions -->
