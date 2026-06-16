@@ -21,10 +21,14 @@ if (have_posts()) :
         $is_multi_day = !empty($date_end) && $date_end !== $date_start;
         $has_time = !empty($time_start) && !($time_start === '00:00' && $time_end === '23:59');
 
-        $format = get_the_terms(get_the_ID(), 'tmv_format');
-
-        $has_venue_fields = $format === 'in-person' || $format === 'hybrid';
-        $has_online_fields = $format === 'online' || $format === 'hybrid';
+        $format_terms = get_the_terms(get_the_ID(), 'tmv_format');
+        $format_slugs = !empty($format_terms) && !is_wp_error($format_terms)
+            ? wp_list_pluck($format_terms, 'slug')
+            : [];
+        $format = $format_terms;
+        
+        $has_venue_fields = in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
+        $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
 
         $venue_name = get_post_meta(get_the_ID(), 'tmv_venue_name', true);
         $venue_building = get_post_meta(get_the_ID(), 'tmv_venue_building', true);
@@ -51,49 +55,83 @@ if (have_posts()) :
 
         <main class="tmv-single-event">
 
-            <section style="margin:2rem 0;padding:1rem;background:#f5f5f5;border:1px solid #ccc;">
-                <h2>TMV Debug</h2>
-            
-                <pre style="white-space:pre-wrap;font-size:13px;">
             <?php
-            echo esc_html(print_r([
-                'event_types' => $event_types,
-            
-                'datetime_start_raw' => $datetime_start_raw,
-                'datetime_end_raw'   => $datetime_end_raw,
-                'date_start'         => $date_start,
-                'time_start'         => $time_start,
-                'date_end'           => $date_end,
-                'time_end'           => $time_end,
-                'is_multi_day'       => $is_multi_day,
-                'has_time'           => $has_time,
-            
-                'format'            => $format,
-                'has_venue_fields'  => $has_venue_fields,
-                'has_online_fields' => $has_online_fields,
-            
-                'venue_name'     => $venue_name,
-                'venue_building' => $venue_building,
-                'venue_room'     => $venue_room,
-                'venue_address'  => $venue_address,
-                'venue_notes'    => $venue_notes,
-            
-                'online_platform' => $online_platform,
-                'online_url'      => $online_url,
-            
-                'contact_email' => $contact_email,
-                'notes'         => $notes,
-            
-                'abstract'       => $abstract,
-                'research_areas' => $research_areas,
-                'speakers'       => $speakers,
-            
-                'institutions' => $institutions,
-                'organizers'   => $organizers,
-            ], true));
-            ?>
-                </pre>
-            </section>
+                function tmv_debug_terms($terms): array {
+                    if (empty($terms) || is_wp_error($terms)) {
+                        return [];
+                    }
+                
+                    return array_map(function ($term) {
+                        return [
+                            'name' => $term->name,
+                            'slug' => $term->slug,
+                        ];
+                    }, $terms);
+                }
+                ?>
+
+                <section style="margin:2rem 0;padding:1rem;background:#f5f5f5;border:1px solid #ccc;">
+                    <h2>TMV Debug</h2>
+                
+                    <pre style="white-space:pre-wrap;font-size:13px;">
+                <?php
+                echo esc_html(print_r([
+                    'event_id' => get_the_ID(),
+                    'title'    => get_the_title(),
+                
+                    'event_types' => tmv_debug_terms($event_types),
+                
+                    'datetime' => [
+                        'datetime_start_raw' => $datetime_start_raw,
+                        'datetime_end_raw'   => $datetime_end_raw,
+                        'date_start'         => $date_start,
+                        'time_start'         => $time_start,
+                        'date_end'           => $date_end,
+                        'time_end'           => $time_end,
+                        'is_multi_day'       => $is_multi_day ? 'true' : 'false',
+                        'has_time'           => $has_time ? 'true' : 'false',
+                    ],
+                
+                    'format' => [
+                        'terms'             => tmv_debug_terms($format_terms),
+                        'slugs'             => $format_slugs,
+                        'has_venue_fields'  => $has_venue_fields ? 'true' : 'false',
+                        'has_online_fields' => $has_online_fields ? 'true' : 'false',
+                    ],
+                
+                    'venue' => [
+                        'venue_name'     => $venue_name,
+                        'venue_building' => $venue_building,
+                        'venue_room'     => $venue_room,
+                        'venue_address'  => $venue_address,
+                        'venue_notes'    => $venue_notes,
+                    ],
+                
+                    'online' => [
+                        'online_platform' => $online_platform,
+                        'online_url'      => $online_url,
+                    ],
+                
+                    'additional_info' => [
+                        'contact_email' => $contact_email,
+                        'notes'         => $notes,
+                    ],
+                
+                    'content' => [
+                        'abstract'       => $abstract,
+                        'research_areas' => tmv_debug_terms($research_areas),
+                    ],
+                
+                    'people' => [
+                        'speakers'   => $speakers,
+                        'organizers' => $organizers,
+                    ],
+                
+                    'institutions' => tmv_debug_terms($institutions),
+                ], true));
+                ?>
+                    </pre>
+                </section>
 
             <!-- Title -->
             <h1><?php the_title(); ?></h1>
