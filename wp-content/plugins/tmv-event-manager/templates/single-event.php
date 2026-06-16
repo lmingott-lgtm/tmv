@@ -248,7 +248,7 @@ if (have_posts()) :
                 <div class="tmv-left-column">
 
                     <!-- Dates and times -->
-                    <div class="tmv-datetime">
+                    <div class="tmv-datetime tmv-se-left-space">
                         <span class="tmv-date-start">
                             <?php echo esc_html($date_start); ?>
                         </span>
@@ -267,7 +267,7 @@ if (have_posts()) :
                     </div>
 
                     <!-- Format, venue, online -->
-                    <div class="tmv-se-wrapper">
+                    <div class="tmv-se-wrapper tmv-se-left-space">
                         <div class="tmv-se-wrapper-header">
                             <?php echo esc_html($format . ' event'); ?>
                         </div>
@@ -318,7 +318,7 @@ if (have_posts()) :
 
                     <!-- Notes, contact e-mail -->
                     <?php if(!empty($contact_email) || !empty($notes)) : ?>
-                        <div class="tmv-se-wrapper">
+                        <div class="tmv-se-wrapper tmv-se-left-space">
                             <div class="tmv-se-wrapper-header">
                                 Further info
                             </div>   
