@@ -323,16 +323,20 @@ if (have_posts()) :
                                 Further info
                             </div>   
                             <?php if(!empty($notes)) : ?>
-                                <span class="tmv-se-wrapper-notes">
-                                    <?php echo esc_html($notes); ?>
-                                </span>
+                                <div class="tmv-se-wrapper-fields">
+                                    <span class="tmv-se-wrapper-notes">
+                                        <?php echo esc_html($notes); ?>
+                                    </span>
+                                </div>
                             <?php endif; ?>
                             <?php if(!empty($contact_email)) : ?>
-                                <a class="tmv-se-wrapper-link"
-                                    href="mailto:<?php echo esc_attr($contact_email); ?>"
-                                    rel="noopener noreferrer">
-                                    <?php echo esc_html($contact_email); ?>
-                                </a>
+                                <div class="tmv-se-wrapper-fields">
+                                    <a class="tmv-se-wrapper-link"
+                                        href="mailto:<?php echo esc_attr($contact_email); ?>"
+                                        rel="noopener noreferrer">
+                                        <?php echo esc_html($contact_email); ?>
+                                    </a>
+                                </div>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
