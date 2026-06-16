@@ -27,7 +27,7 @@ class TMV_EM_Public_Templates {
     }
 
     /* Format dates and times sepaarately */
-    function tmv_format_local_datetime(string $datetime_raw): array {
+    public static function tmv_format_local_datetime(string $datetime_raw): array {
         if (empty($datetime_raw)) {
             return [
                 'date' => '',
