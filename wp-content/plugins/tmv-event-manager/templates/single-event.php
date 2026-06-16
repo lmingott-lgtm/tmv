@@ -271,21 +271,43 @@ if (have_posts()) :
                         <div class="tmv-se-wrapper-header">
                             <?php echo esc_html($format . ' event'); ?>
                         </div>
-                        <span class="tmv-se-wrapper-bold">
-                            <?php echo esc_html($venue_name_display); ?>
-                        </span><br>
-                        <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
-                            <span class="tmv-se-wrapper-label">Building: </span>
-                            <?php echo esc_html($venue_building); ?><br>
-                            <span class="tmv-se-wrapper-label">Room: </span>
-                            <?php echo esc_html($venue_room);
-                        endif;
-                        if(!empty($venue_address) && !empty($venue_notes)) :
-                            echo esc_html($venue_address); ?><br>
-                            <span class="tmv-se-wrapper-notes">
-                                <?php echo esc_html($venue_notes); ?>
-                            </span>
+
+                        <!-- Venue info -->
+                        <?php if(!empty($venue_name_display) : ?>
+                            <span class="tmv-se-wrapper-bold">
+                                <?php echo esc_html($venue_name_display); ?>
+                            </span><br>
+                            <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
+                                <span class="tmv-se-wrapper-label">Building: </span>
+                                <?php echo esc_html($venue_building); ?><br>
+                                <span class="tmv-se-wrapper-label">Room: </span>
+                                <?php echo esc_html($venue_room);
+                            endif;
+                            if(!empty($venue_address) && !empty($venue_notes)) :
+                                echo esc_html($venue_address); ?><br>
+                                <span class="tmv-se-wrapper-notes">
+                                    <?php echo esc_html($venue_notes); ?>
+                                </span>
+                            <?php endif;
+                        endif; ?>
+        
+                        <!-- Venue info -->
+                        <?php if(!empty($online_platform) : ?>
+                            <span class="tmv-se-wrapper-bold">
+                                <?php echo esc_html($online_platform); ?>
+                            </span><br>
                         <?php endif; ?>
+                        <?php if(!empty($online_url) : ?>
+                            <a class="tmv-se-wrapper-link"
+                                href="<?php echo esc_url($online_url); ?>"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                <?php echo esc_html($online_url); ?>
+                            </a>
+                        <?php endif; ?>
+
+
+                        
                     </div>
 
 
