@@ -31,6 +31,7 @@ if (have_posts()) :
         $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
 
         $venue_name = get_post_meta(get_the_ID(), 'tmv_venue_name', true);
+        $venue_name_display = TMV_EM_Event_Types::get_venue_label($venue_name);
         $venue_building = get_post_meta(get_the_ID(), 'tmv_venue_building', true);
         $venue_room = get_post_meta(get_the_ID(), 'tmv_venue_room', true);
         $venue_address = get_post_meta(get_the_ID(), 'tmv_venue_address', true);
@@ -124,7 +125,7 @@ if (have_posts()) :
                         <li><strong>Has venue fields:</strong> <?php echo $has_venue_fields ? 'yes' : 'no'; ?></li>
                         <li><strong>Has online fields:</strong> <?php echo $has_online_fields ? 'yes' : 'no'; ?></li>
                 
-                        <li><strong>Venue name:</strong> <?php echo esc_html($venue_name ?: '—'); ?></li>
+                        <li><strong>Venue name:</strong> <?php echo esc_html($venue_name_display ?: '—'); ?></li>
                         <li><strong>Venue building:</strong> <?php echo esc_html($venue_building ?: '—'); ?></li>
                         <li><strong>Venue room:</strong> <?php echo esc_html($venue_room ?: '—'); ?></li>
                         <li><strong>Venue address:</strong> <?php echo esc_html($venue_address ?: '—'); ?></li>
