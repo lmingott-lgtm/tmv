@@ -244,9 +244,23 @@ if (have_posts()) :
                     Left column
                 </div>
                 <div class="tmv-right-column">
+
+                    <!-- Abstract -->
                     <div class="tmv-abstract">
                         <?php echo esc_html($abstract ?: '—'); ?>
                     </div>
+
+                    <!-- Research Areas -->
+                    <div class="tmv-research-areas">
+                        <?php if (!empty($research_areas) && !is_wp_error($research_areas)) : ?>
+                            <?php foreach ($research_areas as $research_area) : ?>
+                                <span class="tmv-research-area">
+                                    <?php echo esc_html($research_area->name); ?>
+                                </span>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                    
                 </div>
             </div>
 
