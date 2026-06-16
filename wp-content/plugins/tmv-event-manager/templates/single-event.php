@@ -262,7 +262,7 @@ if (have_posts()) :
                     </div>
 
                     <!-- Speakers -->
-                    <?php if (!empty($speakers) : ?>
+                    <?php if (!empty($speakers)) : ?>
                         <h2>Speakers</h2>
                         <div class="tmv-speakers">
                         <?php foreach ($speakers as $speaker) : ?>
