@@ -244,7 +244,7 @@ if (have_posts()) :
                     Left column
                 </div>
                 <div class="tmv-right-column">
-                    Right column
+                    <?php echo esc_html($abstract ?: '—'); ?>
                 </div>
             </div>
 
