@@ -274,10 +274,13 @@ if (have_posts()) :
                         <span class="tmv-se-wrapper-bold">
                             <?php echo esc_html($venue_name_display); ?>
                         </span><br>
-                        <?php if(!empty($venue_building) && !empty($venue_room)) :
-                            echo esc_html($venue_building . ' ⋅ ' . $venue_room); ?>
-                        <?php endif; ?>
-                        <?php if(!empty($venue_address) && !empty($venue_notes)) :
+                        <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
+                            <span class="tmv-se-wrapper-label">Building: </span>
+                            <?php echo esc_html($venue_building); ?><br>
+                            <span class="tmv-se-wrapper-label">Room: </span>
+                            <?php echo esc_html($venue_room);
+                        endif;
+                        if(!empty($venue_address) && !empty($venue_notes)) :
                             echo esc_html($venue_address); ?><br>
                             <span class="tmv-se-wrapper-notes">
                                 <?php echo esc_html($venue_notes); ?>
