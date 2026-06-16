@@ -20,6 +20,9 @@ if (have_posts()) :
         $time_start = $datetime_start['time'];
         $date_end   = $datetime_end['date'];
         $time_end   = $datetime_end['time'];
+
+        $is_multi_day = !empty($date_end) && $date_end !== $date_start;
+        $has_time = !empty($time_start) && !empty($time_end) && !($time_start === '00:00' && $time_end === '23:59');
         
         ?>
 
@@ -35,14 +38,14 @@ if (have_posts()) :
                         <?php echo esc_html($date_start); ?>
                     </span>
             
-                    <?php if (!empty($date_end)) : ?>
+                    <?php if ($is_multi_day) : ?>
                         <span>–</span>
                         <span>
                             <?php echo esc_html($date_end); ?>
                         </span>
                     <?php endif;
             
-                    if (!empty($time_start) && !empty($time_end)) : ?>
+                    if ($has_time) : ?>
                         <br><span>
                             <?php echo esc_html($time_start); ?>
                         </span>
