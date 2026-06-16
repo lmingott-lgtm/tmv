@@ -341,11 +341,6 @@ if (have_posts()) :
                         </div>
                     <?php endif; ?>
 
-
-
-
-
-                    
                 </div>
 
                 <!-- Right column -->
@@ -387,8 +382,42 @@ if (have_posts()) :
                         </div>
                     <?php endif; ?>
                             
-                    
                 </div>
+                
+            </div>
+
+            <!-- Organizer block -->
+            <div class="tmv-organizer-block">
+
+                <!-- Organizing institutions -->
+                <div class="tmv-institutions">
+                    <h4>Organized by</h4>
+                    <?php
+                    echo !empty($institutions) && !is_wp_error($institutions)
+                        ? esc_html(implode(' ⋅ ', wp_list_pluck($institutions, 'name')))
+                        : '—';
+                    ?>
+                </div>
+
+                <!-- Organizers -->
+                <?php if (!empty($speakers)) : ?>
+                    <div class="tmv-organizers">
+                        <?php foreach ($organizers as $organizer) : ?>
+                            <div class="tmv-se-wrapper tmv-se-wrapper--small">
+                                <span class="tmv-se-wrapper-bold">
+                                    <?php echo esc_html(trim(
+                                        ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
+                                    )); ?>
+                                </span>
+                                <?php if (!empty($speaker['affiliation'])) : ?>
+                                    <br>
+                                    <?php echo esc_html($speaker['affiliation']); ?>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                
             </div>
 
         
