@@ -391,7 +391,7 @@ if (have_posts()) :
 
                 <!-- Organizing institutions -->
                 <div class="tmv-institutions">
-                    <h4>Organized by</h4>
+                    <h3>Organized by</h3>
                     <?php
                     echo !empty($institutions) && !is_wp_error($institutions)
                         ? esc_html(implode(' ⋅ ', wp_list_pluck($institutions, 'name')))
