@@ -9,6 +9,7 @@ class TMV_EM_Public_Templates {
     /* Register hooks */
     public static function register(): void {
         add_filter('single_template', [__CLASS__, 'load_single_event_template']);
+        add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
     }
 
     /* Load the custom single template for TMV events */
@@ -24,6 +25,11 @@ class TMV_EM_Public_Templates {
         }
 
         return $template;
+    }
+
+    /* Load icons with Dashicons */
+    public static function enqueue_assets(): void {
+        wp_enqueue_style('dashicons');
     }
 
     /* Format dates and times sepaarately */
