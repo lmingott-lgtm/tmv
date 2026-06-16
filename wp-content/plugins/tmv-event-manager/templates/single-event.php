@@ -240,9 +240,30 @@ if (have_posts()) :
 
             <!-- Two columns -->
             <div class="tmv-columns">
+
+                <!-- Left column -->
                 <div class="tmv-left-column">
-                    Left column
+
+                    <!-- Dates and times -->
+                    <div class="tmv-datetime">
+                        <span class = "tmv-date-start">
+                            <?php echo esc_html($date_start); ?>
+                        </span>
+                        <?php if (!empty($date_end) && $is_multi_day) { ?>
+                            <span class = "tmv-date-end">
+                                <?php echo ' to ' . esc_html($date_end); ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+
+
+
+
+
+                    
                 </div>
+
+                <!-- Right column -->
                 <div class="tmv-right-column">
 
                     <!-- Abstract -->
