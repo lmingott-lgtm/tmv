@@ -25,4 +25,34 @@ class TMV_EM_Public_Templates {
 
         return $template;
     }
+
+    /* Format dates and times sepaarately */
+    function tmv_format_local_datetime(string $datetime_raw): array {
+        if (empty($datetime_raw)) {
+            return [
+                'date' => '',
+                'time' => '',
+            ];
+        }
+    
+        $utc_timezone = new DateTimeZone('UTC');
+        $site_timezone = wp_timezone();
+    
+        $datetime = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_raw, $utc_timezone);
+    
+        if (!$datetime instanceof DateTime) {
+            return [
+                'date' => '',
+                'time' => '',
+            ];
+        }
+    
+        $datetime->setTimezone($site_timezone);
+    
+        return [
+            'date' => $datetime->format('d/m/Y'),
+            'time' => $datetime->format('H:i'),
+        ];
+    }
+    
 }
