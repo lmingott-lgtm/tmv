@@ -28,11 +28,6 @@ if (have_posts()) :
             <!-- Title -->
             <h1><?php the_title(); ?></h1>
 
-            <pre>
-            datetime_start raw:
-            <?php echo esc_html(get_post_meta(get_the_ID(), 'tmv_datetime_start', true)); ?>
-            </pre>
-
             <!-- Dates and times -->
             <?php if (!empty($date_start)) : ?>
                 <div class="tmv-event-datetime">
