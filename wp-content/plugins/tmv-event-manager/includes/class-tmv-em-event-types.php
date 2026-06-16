@@ -400,7 +400,7 @@ final class TMV_EM_Event_Types {
 			'sissa' => [
 				'label' => 'SISSA – International School for Advanced Studies',
 				'buildings' => [
-					'SISSA Main Building – A' => [
+					'Main Building – A' => [
 						'003',
 						'004',
 						'005',
