@@ -34,6 +34,7 @@ if (have_posts()) :
             <!-- Dates and times -->
             <?php if (!empty($date_start)) : ?>
                 <div class="tmv-event-datetime">
+                    <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
                     <span>
                         <?php echo esc_html($date_start); ?>
                     </span>
@@ -46,7 +47,8 @@ if (have_posts()) :
                     <?php endif;
             
                     if ($has_time) : ?>
-                        <br><span>
+                        <br><span class="dashicons dashicons-clock" aria-hidden="true"></span>
+                        <span>
                             <?php echo esc_html($time_start); ?>
                         </span>
                         <span>–</span>
