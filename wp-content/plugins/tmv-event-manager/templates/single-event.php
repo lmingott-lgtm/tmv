@@ -249,7 +249,6 @@ if (have_posts()) :
                         <span class="tmv-date-start">
                             <?php echo esc_html($date_start); ?>
                         </span>
-                    
                         <?php if (!empty($date_end) && $is_multi_day) : ?>
                             <span class="tmv-date-end">
                                 <?php echo esc_html(' to ' . $date_end); ?>
@@ -262,7 +261,25 @@ if (have_posts()) :
                                 echo esc_html(' to ' . $time_end);
                             }
                         } ?>
-                        
+                    </div>
+
+                    <!-- Format, venue, online -->
+                    <div class="tmv-se-wrapper">
+                        <div class="tmv-se-wrapper-header">
+                            <?php echo esc_html($format . ' event'); ?>
+                        </div>
+                        <span class="tmv-se-wrapper-bold">
+                            <?php echo esc_html($venue_name_display); ?>
+                        </span><br>
+                        <?php if(!empty($venue_building) && !empty($venue_room)) :
+                            echo esc_html($venue_building . ' ⋅ ' . $venue_room); ?>
+                        <?php endif; ?>
+                        <?php if(!empty($venue_address) && !empty($venue_notes)) :
+                            echo esc_html($venue_address); ?><br>
+                            <span class="tmv-se-wrapper-notes">
+                                <?php echo esc_html($venue_notes); ?>
+                            </span>
+                        <?php endif; ?>
                     </div>
 
 
@@ -296,8 +313,8 @@ if (have_posts()) :
                         <h2>Speakers</h2>
                         <div class="tmv-speakers">
                         <?php foreach ($speakers as $speaker) : ?>
-                            <div class="tmv-speaker">
-                                <span class="tmv-speaker-name">
+                            <div class="tmv-se-wrapper">
+                                <span class="tmv-se-wrapper-bold">
                                     <?php echo esc_html(trim(
                                         ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
                                     )); ?>
