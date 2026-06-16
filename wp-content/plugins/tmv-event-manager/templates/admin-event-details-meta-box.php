@@ -311,7 +311,7 @@ if (!defined('ABSPATH')) {
 		</p>
 	
 		<p class="tmv-admin-field">
-			<label for="tmv_online_notes_admin">Online notes</label>
+			<label for="tmv_online_notes_admin">Notes about the videoconference</label>
 			<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" class="tmv-admin-input"><?php echo esc_textarea($details['online_notes']); ?></textarea>
 		</p>
 	</div>
