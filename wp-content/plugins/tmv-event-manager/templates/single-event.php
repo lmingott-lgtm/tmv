@@ -246,12 +246,13 @@ if (have_posts()) :
 
                     <!-- Dates and times -->
                     <div class="tmv-datetime">
-                        <span class = "tmv-date-start">
+                        <span class="tmv-date-start">
                             <?php echo esc_html($date_start); ?>
                         </span>
-                        <?php if (!empty($date_end) && $is_multi_day) { ?>
-                            <span class = "tmv-date-end">
-                                <?php echo ' to ' . esc_html($date_end); ?>
+                    
+                        <?php if (!empty($date_end) && $is_multi_day) : ?>
+                            <span class="tmv-date-end">
+                                <?php echo esc_html(' to ' . $date_end); ?>
                             </span>
                         <?php endif; ?>
                     </div>
