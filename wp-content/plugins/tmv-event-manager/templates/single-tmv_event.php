@@ -11,8 +11,31 @@ if (have_posts()) :
 
         $institutions = get_the_terms(get_the_ID(), 'tmv_institution');
 
-        $datetime_start = get_post_meta(get_the_ID(), 'tmv_datetime_start', true);
-        $datetime_end   = get_post_meta(get_the_ID(), 'tmv_datetime_end', true);
+        $datetime_start_raw = get_post_meta(get_the_ID(), 'tmv_datetime_start', true);
+        $datetime_end_raw = get_post_meta(get_the_ID(), 'tmv_datetime_end', true);
+        $date_start = '';
+        $time_start = '';
+        $date_end   = '';
+        $time_end   = '';
+
+        /* Format date and time separately */
+        if (!empty($datetime_start_raw)) {
+            $datetime_start = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_start_raw);
+        
+            if ($datetime_start instanceof DateTime) {
+                $date_start = $datetime_start->format('d/m/Y');
+                $time_start = $datetime_start->format('H:i');
+            }
+        }
+        
+        if (!empty($datetime_end_raw)) {
+            $datetime_end = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_end_raw);
+        
+            if ($datetime_end instanceof DateTime) {
+                $date_end = $datetime_end->format('d/m/Y');
+                $time_end = $datetime_end->format('H:i');
+            }
+        }
         
         ?>
 
@@ -22,14 +45,18 @@ if (have_posts()) :
             <h1><?php the_title(); ?></h1>
 
             <!-- Dates and times -->
-            <?php if (!empty($datetime_start) && !is_wp_error($datetime_start)) : ?>
+            <?php if (!empty($date_start)) : ?>
                 <div class="tmv-event-datetime">
-                    <?php
-                    echo wpautop(wp_kses_post($datetime_start));
-                    if (!empty($datetime_end) && !is_wp_error($datetime_end)) :
-                        echo esc_html('-');
-                        echo wpautop(wp_kses_post($datetime_end));
-                    endif; ?>
+                    <span>
+                        <?php echo esc_html($date_start); ?>
+                    </span>
+            
+                    <?php if (!empty($date_end)) : ?>
+                        <span>–</span>
+                        <span>
+                            <?php echo esc_html($date_end); ?>
+                        </span>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
             
