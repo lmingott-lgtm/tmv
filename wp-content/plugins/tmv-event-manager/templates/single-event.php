@@ -25,7 +25,10 @@ if (have_posts()) :
         $format_slugs = !empty($format_terms) && !is_wp_error($format_terms)
             ? wp_list_pluck($format_terms, 'slug')
             : [];
-        $format = $format_terms;
+        $format = '';    
+        if (!empty($format_terms) && !is_wp_error($format_terms)) {
+            $format = $format_terms[0]->name ?? '';
+        }
         
         $has_venue_fields = in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
         $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
