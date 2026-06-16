@@ -286,7 +286,7 @@ if (have_posts()) :
                             if(!empty($venue_address)) :
                                 echo esc_html($venue_address); ?>
                             <?php endif;
-                            if(!empty($venue_notes)) :
+                            if(!empty($venue_notes)) : ?>
                                 <br><span class="tmv-se-wrapper-notes">
                                     <?php echo esc_html($venue_notes); ?>
                                 </span>
