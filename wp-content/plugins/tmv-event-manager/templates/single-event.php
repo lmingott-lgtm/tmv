@@ -255,6 +255,14 @@ if (have_posts()) :
                                 <?php echo esc_html(' to ' . $date_end); ?>
                             </span>
                         <?php endif; ?>
+
+                        <?php if ($has_time) {
+                            echo esc_html('from ' . $time_start);
+                            if (!empty($time_end) && $time_end !== $time_start) {
+                                echo esc_html(' to ' . $time_end);
+                            }
+                        } ?>
+                        
                     </div>
 
 
