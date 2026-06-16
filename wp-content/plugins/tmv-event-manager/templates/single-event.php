@@ -238,6 +238,16 @@ if (have_posts()) :
                 ?>
             </div>
 
+            <!-- Two columns -->
+            <div class="tmv-columns">
+                <div class="tmv-left-column">
+                    Left column
+                </div>
+                <div class="tmv-right-column">
+                    Right column
+                </div>
+            </div>
+
         
         </main>
 
