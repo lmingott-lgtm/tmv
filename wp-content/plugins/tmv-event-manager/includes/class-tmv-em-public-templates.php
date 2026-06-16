@@ -17,7 +17,7 @@ class TMV_EM_Public_Templates {
             return $template;
         }
 
-        $plugin_template = TMV_EM_PATH . 'templates/single-tmv_event.php';
+        $plugin_template = TMV_EM_PATH . 'templates/single-event.php';
 
         if (file_exists($plugin_template)) {
             return $plugin_template;
