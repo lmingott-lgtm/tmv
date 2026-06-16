@@ -22,7 +22,7 @@ if (have_posts()) :
         $time_end   = $datetime_end['time'];
 
         $is_multi_day = !empty($date_end) && $date_end !== $date_start;
-        $has_time = !empty($time_start) && !empty($time_end) && !($time_start === '00:00' && $time_end === '23:59');
+        $has_time = !empty($time_start) && !($time_start === '00:00' && $time_end === '23:59');
         
         ?>
 
@@ -34,29 +34,33 @@ if (have_posts()) :
             <!-- Dates and times -->
             <?php if (!empty($date_start)) : ?>
                 <div class="tmv-event-datetime">
-                    <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
-                    <span>
-                        <?php echo esc_html($date_start); ?>
-                    </span>
             
-                    <?php if ($is_multi_day) : ?>
-                        <span>–</span>
-                        <span>
-                            <?php echo esc_html($date_end); ?>
-                        </span>
-                    <?php endif;
+                    <div class="tmv-event-datetime-row">
+                        <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
             
-                    if ($has_time) : ?>
-                        <br><span class="dashicons dashicons-clock" aria-hidden="true"></span>
                         <span>
-                            <?php echo esc_html($time_start); ?>
+                            <?php echo esc_html($date_start); ?>
+            
+                            <?php if ($is_multi_day) : ?>
+                                <?php echo ' – ' . esc_html($date_end); ?>
+                            <?php endif; ?>
                         </span>
-                        <span>–</span>
-                        <span>
-                            <?php echo esc_html($time_end); ?>
-                        </span>
+                    </div>
+            
+                    <?php if ($has_time) : ?>
+                        <div class="tmv-event-datetime-row">
+                            <span class="dashicons dashicons-clock" aria-hidden="true"></span>
+            
+                            <span>
+                                <?php echo esc_html($time_start); ?>
+            
+                                <?php if (!empty($time_end) && $time_end !== $time_start) : ?>
+                                    <?php echo ' – ' . esc_html($time_end); ?>
+                                <?php endif; ?>
+                            </span>
+                        </div>
                     <?php endif; ?>
-
+            
                 </div>
             <?php endif; ?>
             
