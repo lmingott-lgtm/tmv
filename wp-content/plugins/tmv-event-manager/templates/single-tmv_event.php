@@ -13,29 +13,13 @@ if (have_posts()) :
 
         $datetime_start_raw = get_post_meta(get_the_ID(), 'tmv_datetime_start', true);
         $datetime_end_raw = get_post_meta(get_the_ID(), 'tmv_datetime_end', true);
-        $date_start = '';
-        $time_start = '';
-        $date_end   = '';
-        $time_end   = '';
-
-        /* Format date and time separately */
-        if (!empty($datetime_start_raw)) {
-            $datetime_start = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_start_raw);
+        $datetime_start = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_start_raw);
+        $datetime_end = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_end_raw);
         
-            if ($datetime_start instanceof DateTime) {
-                $date_start = $datetime_start->format('d/m/Y');
-                $time_start = $datetime_start->format('H:i');
-            }
-        }
-        
-        if (!empty($datetime_end_raw)) {
-            $datetime_end = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_end_raw);
-        
-            if ($datetime_end instanceof DateTime) {
-                $date_end = $datetime_end->format('d/m/Y');
-                $time_end = $datetime_end->format('H:i');
-            }
-        }
+        $date_start = $datetime_start['date'];
+        $time_start = $datetime_start['time'];
+        $date_end   = $datetime_end['date'];
+        $time_end   = $datetime_end['time'];
         
         ?>
 
