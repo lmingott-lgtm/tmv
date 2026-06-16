@@ -455,6 +455,23 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
+	/* Get the public display label for a venue value */
+	public static function get_venue_label(string $venue_name): string {
+		$venue_name = trim($venue_name);
+	
+		if ($venue_name === '') {
+			return '';
+		}
+	
+		$venue_data = self::get_venue_data();
+	
+		if (isset($venue_data[$venue_name]['label'])) {
+			return $venue_data[$venue_name]['label'];
+		}
+	
+		return $venue_name;
+	}
+
 	/* Validate venue fields */
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
 		$errors = [];
