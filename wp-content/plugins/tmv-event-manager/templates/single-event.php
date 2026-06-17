@@ -34,10 +34,7 @@ if (have_posts()) :
 
         $tmv_se_is_empty_person = function ($person) {
             return empty($person['first_name'])
-                && empty($person['last_name'])
-                && empty($person['affiliation'])
-                && empty($person['email'])
-                && empty($person['website']);
+                || empty($person['last_name']);
         };
 
         $tmv_se_render_person_links = function ($person, $person_name) use ($tmv_se_normalize_url) {
@@ -55,7 +52,7 @@ if (have_posts()) :
 
             <div class="tmv-se-person-links">
                 <?php if (!empty($email)) : ?>
-                    <a class="tmv-se-person-link"
+                    <a class="tmv-se-icon-link"
                         href="mailto:<?php echo esc_attr($email); ?>"
                         aria-label="<?php echo esc_attr(sprintf(
                             __('Send an email to %s', 'tmv-event-manager'),
@@ -70,7 +67,7 @@ if (have_posts()) :
                 <?php endif; ?>
 
                 <?php if (!empty($website)) : ?>
-                    <a class="tmv-se-person-link"
+                    <a class="tmv-se-icon-link"
                         href="<?php echo esc_url($website); ?>"
                         target="_blank"
                         rel="noopener noreferrer"
