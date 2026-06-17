@@ -80,7 +80,7 @@ if (have_posts()) :
         
             <div class="tmv-se-person-links">
                 <?php if (!empty($email)) : ?>
-                    <a class="tmv-se-person-link"
+                    <a class="tmv-se-icon-link"
                         href="mailto:<?php echo esc_attr($email); ?>"
                         aria-label="<?php echo esc_attr('Email ' . $person_name); ?>"
                         title="<?php echo esc_attr('Email ' . $person_name); ?>">
@@ -89,7 +89,7 @@ if (have_posts()) :
                 <?php endif; ?>
         
                 <?php if (!empty($website)) : ?>
-                    <a class="tmv-se-person-link"
+                    <a class="tmv-se-icon-link"
                         href="<?php echo esc_url($website); ?>"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -186,10 +186,9 @@ if (have_posts()) :
                                 <?php endif; ?>
                                 <?php if(!empty($online_url)) : ?>
                                     <div class="tmv-se-videoconference-link">
-                                        <span class="tmv-se-videoconference-label">
+                                        <span class="tmv-se-wrapper-label">
                                             Link to the videoconference
                                         </span>
-                                
                                         <a class="tmv-se-icon-link"
                                             href="<?php echo esc_url($online_url); ?>"
                                             target="_blank"
