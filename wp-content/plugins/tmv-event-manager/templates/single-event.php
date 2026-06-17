@@ -183,7 +183,7 @@ if (have_posts()) :
                                 Notes about the event
                             </div>
 
-                            <div class="tmv-se-wrapper-fields tmv-se-wrapper-notes">
+                            <div class="tmv-se-wrapper-notes">
                                 <?php echo wp_kses_post(wpautop($notes)); ?>
                             </div>
                         </div>
