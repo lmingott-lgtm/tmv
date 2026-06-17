@@ -14,7 +14,7 @@ class TMV_EM_Public_Templates {
 
 	/* Register shortcodes */
 	public static function register_shortcodes() {
-	    add_shortcode('tmv_events_calendar', array(__CLASS__, 'render_events_calendar'));
+	    add_shortcode('tmv_public_calendar', array(__CLASS__, 'render_events_calendar'));
 	}
 
     /* Load the custom single template for TMV events */
