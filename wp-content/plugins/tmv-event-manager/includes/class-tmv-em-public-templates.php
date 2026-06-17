@@ -34,13 +34,23 @@ class TMV_EM_Public_Templates {
         }
     
         wp_enqueue_style('dashicons');
-    
-        wp_enqueue_style(
-            'tmv-single-event',
-            TMV_EM_URL . 'assets/single-event.css',
-            array('dashicons'),
-            TMV_EM_VERSION
-        );
+
+		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$css_file        = TMV_EM_PATH . 'assets/css/single-event.css';
+	
+		wp_enqueue_style(
+			'tmv-em-shared',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
+			[],
+			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
+		);
+	
+		wp_enqueue_style(
+			'tmv-em-submission-form',
+			TMV_EM_URL . 'assets/css/submission-form.css',
+			['tmv-em-shared'],
+			file_exists($css_file) ? filemtime($css_file) : false
+		);
     }
 
     /* Format dates and times sepaarately */
