@@ -79,8 +79,8 @@ class TMV_EM_SE_REST_API {
 			'title'       => get_the_title($event_id),
 			'url'         => get_permalink($event_id),
 
-			'created'  => get_post_time('c', true, $event_id),
-			'modified' => get_post_modified_time('c', true, $event_id),
+			'published_at' => get_post_time('c', true, $event_id),
+			'updated_at'  => get_post_modified_time('c', true, $event_id),
 
 			'start'       => self::format_datetime($start),
 			'end'         => self::format_datetime($end),
