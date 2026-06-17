@@ -216,7 +216,7 @@ if (have_posts()) :
                     <?php if (!empty($research_areas)) : ?>
                         <div class="tmv-se-badge-wrapper">
                             <?php foreach ($research_areas as $research_area) : ?>
-                                <span class="tmv-se-badge--area">
+                                <span class="tmv-se-badge tmv-se-badge--area">
                                     <?php echo esc_html($research_area); ?>
                                 </span>
                             <?php endforeach; ?>
