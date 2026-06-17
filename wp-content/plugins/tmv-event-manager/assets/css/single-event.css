@@ -221,6 +221,14 @@
 		width: 100%;
 	}
 
+	.tmv-se-column-right {
+		order: 1;
+	}
+
+	.tmv-se-column-left {
+		order: 2;
+	}
+
 	.tmv-se-card {
 		width: 100%;
 	}
