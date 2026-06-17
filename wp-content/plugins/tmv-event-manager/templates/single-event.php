@@ -57,9 +57,16 @@ if (have_posts()) :
 
         $speakers = get_post_meta($event_id, 'tmv_speakers', true);
         $speakers = is_array($speakers) ? $speakers : array();
+        $speakers = array_values(array_filter($speakers, function ($speaker) {
+            return !TMV_EM_Public_Templates::is_empty_person($speaker);
+        }));
 
         $organizers = get_post_meta($event_id, 'tmv_organizers', true);
         $organizers = is_array($organizers) ? $organizers : array();
+        $organizers = array_values(array_filter($organizers, function ($organizer) {
+            return !TMV_EM_Public_Templates::is_empty_person($organizer);
+        }));
+
         ?>
 
         <main class="tmv-se-wrapper">
@@ -115,24 +122,23 @@ if (have_posts()) :
                                 <?php echo esc_html($venue_name_display); ?>
                             </div>
                             <?php if (!empty($venue_building)) : ?>
-                                <div class="tmv-se-wrapper-label">Building</div>
+                                <div class="tmv-se-card-label">Building</div>
                                 <div><?php echo esc_html($venue_building); ?></div>
                             <?php endif; ?>
 
                             <?php if (!empty($venue_room)) : ?>
-                                <div class="tmv-se-wrapper-label">Room</div>
+                                <div class="tmv-se-card-label">Room</div>
                                 <div><?php echo esc_html($venue_room); ?></div>
                             <?php endif; ?>
 
                             <?php if (!empty($venue_address)) : ?>
-                                <div class="tmv-se-wrapper-label">Address</div>
+                                <div class="tmv-se-card-label">Address</div>
                                 <div><?php echo esc_html($venue_address); ?></div>
                             <?php endif; ?>
 
                             <?php if (!empty($venue_notes)) : ?>
                                 <div class="tmv-small"><?php echo wp_kses_post(wpautop($venue_notes)); ?></div>
                             <?php endif; ?>
-                            </div>
                         </div>
                     <?php endif; ?>
 
@@ -172,7 +178,7 @@ if (have_posts()) :
                     <!-- Notes -->
                     <?php if (!empty($notes)) : ?>
                         <div class="tmv-se-card tmv-se-card--pad">
-                            <div class="tmv-se-wrapper-header">
+                            <div class="tmv-se-card-header">
                                 Notes about the event
                             </div>
                             <div class="tmv-small">
@@ -221,7 +227,7 @@ if (have_posts()) :
                     <?php if (!empty($speakers)) : ?>
                         <h2>Speakers</h2>
 
-                        <div class="tmv-speakers">
+                        <div class="tmv-se-speakers">
                             <?php foreach ($speakers as $speaker) : ?>
                                 <?php
                                 if (TMV_EM_Public_Templates::is_empty_person($speaker)) {
@@ -269,7 +275,7 @@ if (have_posts()) :
 
                 <!-- Organizers -->
                 <?php if (!empty($organizers)) : ?>
-                    <div class="tmv-organizers">
+                    <div class="tmv-se-organizers">
                         <?php foreach ($organizers as $organizer) : ?>
                             <?php
                             if (TMV_EM_Public_Templates::is_empty_person($organizer)) {
