@@ -218,7 +218,7 @@ if (have_posts()) :
                             <?php if(!empty($contact_email)) : ?>
                                 <div class="tmv-se-contact-email">
                                     <span class="tmv-se-contact-email-label">
-                                        For further information:
+                                        For further information
                                     </span>
                             
                                     <a class="tmv-se-icon-link"
