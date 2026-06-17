@@ -12,6 +12,11 @@ class TMV_EM_Public_Templates {
         add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
     }
 
+	/* Register shortcodes */
+	public static function register_shortcodes() {
+	    add_shortcode('tmv_events_calendar', array(__CLASS__, 'render_events_calendar'));
+	}
+
     /* Load the custom single template for TMV events */
     public static function load_single_event_template(string $template): string {
         if (!is_singular(TMV_EM_Event_Types::CPT)) {
@@ -26,6 +31,19 @@ class TMV_EM_Public_Templates {
 
         return $template;
     }
+
+	/* Render public event calendar */
+	public static function render_events_calendar() {
+	    ob_start();
+	
+	    $template = TMV_EM_PATH . 'templates/public-calendar.php';
+	
+	    if (file_exists($template)) {
+	        include $template;
+	    }
+	
+	    return ob_get_clean();
+	}
 
     /* Load style and icons (Dashicons) */
     public static function enqueue_assets(): void {
@@ -53,7 +71,7 @@ class TMV_EM_Public_Templates {
 		);
     }
 
-    /* Format dates and times sepaarately */
+    /* Format dates and times separately */
     public static function tmv_format_local_datetime(string $datetime_raw): array {
         if (empty($datetime_raw)) {
             return [
