@@ -270,7 +270,9 @@ if (have_posts()) :
                 <!-- Organizing institutions -->
                 <div>
                     <h3>Organized by</h3>
-                    <?php echo !empty($institutions) ? esc_html(implode(' ⋅ ', $institutions)) : '—'; ?>
+                    <span class="tmv-regular">
+                        <?php echo !empty($institutions) ? esc_html(implode(' ⋅ ', $institutions)) : '—'; ?>
+                    </span>
                 </div>
 
                 <!-- Organizers -->
