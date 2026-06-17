@@ -60,5 +60,99 @@ class TMV_EM_Public_Templates {
             'time' => $datetime->format('H:i'),
         ];
     }
+
+    /* Get taxonomy term fields safely */
+    public static function get_terms_field(int $post_id, string $taxonomy, string $field = 'name'): array {
+        $terms = get_the_terms($post_id, $taxonomy);
+    
+        if (empty($terms) || is_wp_error($terms)) {
+            return array();
+        }
+    
+        return wp_list_pluck($terms, $field);
+    }
+    
+    /* Normalize URLs for front-end links */
+    public static function normalize_url(string $url): string {
+        $url = trim($url);
+    
+        if ($url === '') {
+            return '';
+        }
+    
+        if (!preg_match('#^https?://#i', $url)) {
+            $url = 'https://' . $url;
+        }
+    
+        return $url;
+    }
+    
+    /* Check if a speaker/organizer entry is empty */
+    public static function is_empty_person($person): bool {
+        if (!is_array($person)) {
+            return true;
+        }
+    
+        return empty($person['first_name'])
+            || empty($person['last_name']);
+    }
+    
+    /* Build a display name for speakers/organizers */
+    public static function get_person_name(array $person): string {
+        return trim(
+            ($person['first_name'] ?? '') . ' ' . ($person['last_name'] ?? '')
+        );
+    }
+    
+    /* Render speaker/organizer icon links */
+    public static function render_person_links(array $person, string $person_name = ''): void {
+        $email = !empty($person['email']) ? sanitize_email($person['email']) : '';
+        $website = !empty($person['website']) ? self::normalize_url((string) $person['website']) : '';
+    
+        $person_label = !empty($person_name)
+            ? $person_name
+            : __('this person', 'tmv-event-manager');
+    
+        if (empty($email) && empty($website)) {
+            return;
+        }
+        ?>
+    
+        <div class="tmv-se-person-links">
+            <?php if (!empty($email)) : ?>
+                <a class="tmv-se-icon-link"
+                    href="mailto:<?php echo esc_attr($email); ?>"
+                    aria-label="<?php echo esc_attr(sprintf(
+                        __('Send an email to %s', 'tmv-event-manager'),
+                        $person_label
+                    )); ?>"
+                    title="<?php echo esc_attr(sprintf(
+                        __('Send an email to %s', 'tmv-event-manager'),
+                        $person_label
+                    )); ?>">
+                    <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
+                </a>
+            <?php endif; ?>
+    
+            <?php if (!empty($website)) : ?>
+                <a class="tmv-se-icon-link"
+                    href="<?php echo esc_url($website); ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="<?php echo esc_attr(sprintf(
+                        __('Open personal website of %s', 'tmv-event-manager'),
+                        $person_label
+                    )); ?>"
+                    title="<?php echo esc_attr(sprintf(
+                        __('Open personal website of %s', 'tmv-event-manager'),
+                        $person_label
+                    )); ?>">
+                    <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
+                </a>
+            <?php endif; ?>
+        </div>
+    
+        <?php
+    }
     
 }
