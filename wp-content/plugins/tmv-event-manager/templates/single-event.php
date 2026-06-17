@@ -54,6 +54,54 @@ if (have_posts()) :
         /* Bottom */
         $institutions = get_the_terms(get_the_ID(), 'tmv_institution');
         $organizers = get_post_meta(get_the_ID(), 'tmv_organizers', true);
+
+        $tmv_se_normalize_url = function ($url) {
+            $url = trim((string) $url);
+        
+            if ($url === '') {
+                return '';
+            }
+        
+            if (!preg_match('#^https?://#i', $url)) {
+                $url = 'https://' . $url;
+            }
+        
+            return $url;
+        };
+        
+        $tmv_se_render_person_links = function ($person, $person_name) use ($tmv_se_normalize_url) {
+            $email = !empty($person['email']) ? sanitize_email($person['email']) : '';
+            $website = !empty($person['website']) ? $tmv_se_normalize_url($person['website']) : '';
+        
+            if (empty($email) && empty($website)) {
+                return;
+            }
+            ?>
+        
+            <div class="tmv-se-person-links">
+                <?php if (!empty($email)) : ?>
+                    <a class="tmv-se-person-link"
+                        href="mailto:<?php echo esc_attr($email); ?>"
+                        aria-label="<?php echo esc_attr('Email ' . $person_name); ?>"
+                        title="<?php echo esc_attr('Email ' . $person_name); ?>">
+                        ✉
+                    </a>
+                <?php endif; ?>
+        
+                <?php if (!empty($website)) : ?>
+                    <a class="tmv-se-person-link"
+                        href="<?php echo esc_url($website); ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="<?php echo esc_attr('Website of ' . $person_name); ?>"
+                        title="<?php echo esc_attr('Website of ' . $person_name); ?>">
+                        ↗
+                    </a>
+                <?php endif; ?>
+            </div>
+        
+            <?php
+        };
         
         ?>
 
@@ -197,16 +245,22 @@ if (have_posts()) :
                         <h2>Speakers</h2>
                         <div class="tmv-speakers">
                         <?php foreach ($speakers as $speaker) : ?>
-                            <div class="tmv-se-wrapper">
-                                <span class="tmv-se-wrapper-bold">
-                                    <?php echo esc_html(trim(
-                                        ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
-                                    )); ?>
-                                </span>
-                                <?php if (!empty($speaker['affiliation'])) : ?>
-                                    <br>
-                                    <?php echo esc_html($speaker['affiliation']); ?>
-                                <?php endif; ?>
+                            <?php $speaker_name = trim(
+                                ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
+                            ); ?>
+                            <div class="tmv-se-wrapper tmv-se-person">
+                                <div class="tmv-se-person-content">
+                                    <span class="tmv-se-wrapper-bold">
+                                        <?php echo esc_html($speaker_name); ?>
+                                    </span>
+                            
+                                    <?php if (!empty($speaker['affiliation'])) : ?>
+                                        <br>
+                                        <?php echo esc_html($speaker['affiliation']); ?>
+                                    <?php endif; ?>
+                                </div>
+                            
+                                <?php $tmv_se_render_person_links($speaker, $speaker_name); ?>
                             </div>
                         <?php endforeach; ?>
                         </div>
@@ -230,19 +284,28 @@ if (have_posts()) :
                 </div>
 
                 <!-- Organizers -->
-                <?php if (!empty($speakers)) : ?>
+                <?php if (!empty($organizers)) : ?>
                     <div class="tmv-organizers">
                         <?php foreach ($organizers as $organizer) : ?>
-                            <div class="tmv-se-wrapper tmv-se-wrapper--small">
-                                <span class="tmv-se-wrapper-bold">
-                                    <?php echo esc_html(trim(
-                                        ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
-                                    )); ?>
-                                </span>
-                                <?php if (!empty($speaker['affiliation'])) : ?>
-                                    <br>
-                                    <?php echo esc_html($speaker['affiliation']); ?>
-                                <?php endif; ?>
+                            <?php
+                            $organizer_name = trim(
+                                ($organizer['first_name'] ?? '') . ' ' . ($organizer['last_name'] ?? '')
+                            );
+                            ?>
+                
+                            <div class="tmv-se-wrapper tmv-se-wrapper--small tmv-se-person">
+                                <div class="tmv-se-person-content">
+                                    <span class="tmv-se-wrapper-bold">
+                                        <?php echo esc_html($organizer_name); ?>
+                                    </span>
+                
+                                    <?php if (!empty($organizer['affiliation'])) : ?>
+                                        <br>
+                                        <?php echo esc_html($organizer['affiliation']); ?>
+                                    <?php endif; ?>
+                                </div>
+                
+                                <?php $tmv_se_render_person_links($organizer, $organizer_name); ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
