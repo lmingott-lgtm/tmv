@@ -191,8 +191,11 @@ if (have_posts()) :
                                         <?php echo !empty($online_platform) ? esc_html('on ' . $online_platform) : esc_html__('here', 'tmv-event-manager'); ?>
                                     </a>
                                 <?php elseif(!empty($online_platform)) : ?>
+                                   <span>
+                                        The event will be available on
+                                    </span>
                                     <span class="tmv-se-wrapper-bold">
-                                        <?php echo esc_html('on ' . $online_platform); ?>
+                                        <?php echo esc_html($online_platform); ?>
                                     </span>
                                 <?php endif; ?>
                             </div>
