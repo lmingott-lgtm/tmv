@@ -99,9 +99,7 @@ if (have_posts()) :
                                 </span>
                             <?php endif; ?>
                         </div>
-
                         <?php if ($has_time) : ?>
-                            <br>
                             <?php
                             echo esc_html('from ' . $time_start);
 
