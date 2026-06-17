@@ -202,33 +202,30 @@ if (have_posts()) :
                         </div>
                     <?php endif; ?>
 
-                    <!-- Notes, contact e-mail -->
-                    <?php if(!empty($contact_email) || !empty($notes)) : ?>
+                    <!-- Notes -->
+                    <?php if(!empty($notes)) : ?>
                         <div class="tmv-se-wrapper tmv-se-left-space">
                             <div class="tmv-se-wrapper-header">
-                                Contact and notes
+                                Notes about the event
                             </div>   
-                            <?php if(!empty($notes)) : ?>
-                                <div class="tmv-se-wrapper-fields">
-                                    <span class="tmv-se-wrapper-notes">
-                                        <?php echo esc_html($notes); ?>
-                                    </span>
-                                </div>
-                            <?php endif; ?>
-                            <?php if(!empty($contact_email)) : ?>
-                                <div class="tmv-se-contact-email">
-                                    <span class="tmv-se-contact-email-label">
-                                        For further information
-                                    </span>
-                            
-                                    <a class="tmv-se-icon-link"
-                                        href="mailto:<?php echo esc_attr($contact_email); ?>"
-                                        aria-label="<?php echo esc_attr('Send an email to ' . $contact_email); ?>"
-                                        title="<?php echo esc_attr('Send an email to ' . $contact_email); ?>">
-                                        <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
-                                    </a>
-                                </div>
-                            <?php endif; ?>
+                            <div class="tmv-se-wrapper-fields">
+                                <span class="tmv-se-wrapper-notes">
+                                    <?php echo esc_html($notes); ?>
+                                </span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Contact e-mail -->
+                    <?php if(!empty($contact_email)) : ?>
+                        <div class="tmv-se-contact-email tmv-se-left-space">
+                            <span>For further information</span>
+                            <a class="tmv-se-icon-link"
+                                href="mailto:<?php echo esc_attr($contact_email); ?>"
+                                aria-label="<?php echo esc_attr('Send an email to ' . $contact_email); ?>"
+                                title="<?php echo esc_attr('Send an email to ' . $contact_email); ?>">
+                                <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
+                            </a>
                         </div>
                     <?php endif; ?>
 
