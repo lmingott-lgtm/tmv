@@ -180,14 +180,18 @@ if (have_posts()) :
                             </div>
                             <div class="tmv-se-wrapper-fields">
                                 <?php if(!empty($online_platform)) : ?>
+                                    <span>
+                                        The event will be available on 
+                                    </span>
                                     <span class="tmv-se-wrapper-bold">
                                         <?php echo esc_html($online_platform); ?>
-                                    </span><br>
+                                    </span>
+                                    <span>.</span>
                                 <?php endif; ?>
                                 <?php if(!empty($online_url)) : ?>
                                     <div class="tmv-se-videoconference-link">
-                                        <span class="tmv-se-wrapper-label">
-                                            Link to the videoconference
+                                        <span>
+                                            Access here:
                                         </span>
                                         <a class="tmv-se-icon-link"
                                             href="<?php echo esc_url($online_url); ?>"
