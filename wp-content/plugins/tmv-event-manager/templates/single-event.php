@@ -291,7 +291,7 @@ if (have_posts()) :
                             <?php if (empty($speaker['first_name']) || empty($speaker['last_name'])) {
                                 continue;
                             }
-                            <?php $speaker_name = trim(
+                            $speaker_name = trim(
                                 ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
                             ); ?>
                             <div class="tmv-se-wrapper tmv-se-person">
