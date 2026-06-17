@@ -176,8 +176,8 @@ if (have_posts()) :
         
                         <!-- Online info -->
                         <?php if(!empty($online_platform) || !empty($online_url)) : ?>
-                            <h5>Videoconference info</h5>
                             <div class="tmv-se-wrapper-fields">
+                                <h5>Videoconference info</h5>
                                 <?php if(!empty($online_platform)) : ?>
                                     <span class="tmv-se-wrapper-bold">
                                         <?php echo esc_html($online_platform); ?>
