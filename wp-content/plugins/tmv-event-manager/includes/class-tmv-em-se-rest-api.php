@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-class TMV_EM_REST_API {
+class TMV_EM_SE_REST_API {
 
 	/* Register hooks */
 	public static function init() {
