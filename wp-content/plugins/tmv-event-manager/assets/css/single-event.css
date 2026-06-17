@@ -102,11 +102,11 @@
 	background-color: var(--tmv-color-light-1);
 	border-radius: var(--tmv-radius-s);
 	font-weight: 300;
-	margin-bottom: var(--tmv-space-m);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 .tmv-se-card--pad {
+	margin-bottom: var(--tmv-space-m);
 	padding-bottom: var(--tmv-space-m);
 }
 
