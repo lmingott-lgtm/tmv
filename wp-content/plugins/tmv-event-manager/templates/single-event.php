@@ -277,7 +277,7 @@ if (have_posts()) :
                         <?php if (!empty($research_areas) && !is_wp_error($research_areas)) : ?>
                             <?php foreach ($research_areas as $research_area) : ?>
                                 <span class="tmv-research-area">
-                                    <?php echo esc_html($research_area->name); ?>
+                                    <?php echo esc_html($research_area); ?>
                                 </span>
                             <?php endforeach; ?>
                         <?php endif; ?>
