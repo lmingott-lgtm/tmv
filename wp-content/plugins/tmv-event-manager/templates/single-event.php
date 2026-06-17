@@ -206,7 +206,7 @@ if (have_posts()) :
                     <?php if(!empty($contact_email) || !empty($notes)) : ?>
                         <div class="tmv-se-wrapper tmv-se-left-space">
                             <div class="tmv-se-wrapper-header">
-                                Further info
+                                Contact and notes
                             </div>   
                             <?php if(!empty($notes)) : ?>
                                 <div class="tmv-se-wrapper-fields">
@@ -218,7 +218,7 @@ if (have_posts()) :
                             <?php if(!empty($contact_email)) : ?>
                                 <div class="tmv-se-contact-email">
                                     <span class="tmv-se-contact-email-label">
-                                        Contact email
+                                        For further information:
                                     </span>
                             
                                     <a class="tmv-se-icon-link"
