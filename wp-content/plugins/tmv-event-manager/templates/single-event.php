@@ -178,7 +178,7 @@ if (have_posts()) :
 
                     <!-- Notes -->
                     <?php if (!empty($notes)) : ?>
-                        <div class="tmv-se-wrapper tmv-se-left-space">
+                        <div class="tmv-se-wrapper">
                             <div class="tmv-se-wrapper-header">
                                 Notes about the event
                             </div>
