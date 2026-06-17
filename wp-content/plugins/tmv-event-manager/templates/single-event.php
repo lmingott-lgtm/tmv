@@ -84,7 +84,7 @@ if (have_posts()) :
                         href="mailto:<?php echo esc_attr($email); ?>"
                         aria-label="<?php echo esc_attr('Email ' . $person_name); ?>"
                         title="<?php echo esc_attr('Email ' . $person_name); ?>">
-                        ✉
+                        <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
                     </a>
                 <?php endif; ?>
         
@@ -95,7 +95,7 @@ if (have_posts()) :
                         rel="noopener noreferrer"
                         aria-label="<?php echo esc_attr('Website of ' . $person_name); ?>"
                         title="<?php echo esc_attr('Website of ' . $person_name); ?>">
-                        ↗
+                        <span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
                     </a>
                 <?php endif; ?>
             </div>
