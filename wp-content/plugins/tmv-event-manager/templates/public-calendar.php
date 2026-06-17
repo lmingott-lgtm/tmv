@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<div class="tmv-events-calendar">
+<div class="tmv-public-calendar">
     <div id="tmv-calendar"></div>
 
     <div id="tmv-event-modal" class="tmv-modal">
