@@ -153,7 +153,7 @@ if (have_posts()) :
                         <!-- Venue fields -->
                         <?php if(!empty($venue_name_display)) : ?>
                             <div class="tmv-se-wrapper-fields">
-                                <h6>Venue</h6>
+                                <h5>Venue</h5>
                                 <span class="tmv-se-wrapper-bold">
                                     <?php echo esc_html($venue_name_display); ?>
                                 </span><br>
@@ -176,7 +176,7 @@ if (have_posts()) :
         
                         <!-- Online info -->
                         <?php if(!empty($online_platform) || !empty($online_url)) : ?>
-                            <h6>Videoconference info</h6>
+                            <h5>Videoconference info</h5>
                             <div class="tmv-se-wrapper-fields">
                                 <?php if(!empty($online_platform)) : ?>
                                     <span class="tmv-se-wrapper-bold">
