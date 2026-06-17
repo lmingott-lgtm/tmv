@@ -16,6 +16,7 @@ final class TMV_EM_Plugin {
 		TMV_EM_My_Events::init();
 		TMV_EM_Notifications::init();
 		TMV_EM_Public_Templates::register();
+		TMV_EM_SE_REST_API::init();
 	}
 
 	public static function activate(): void {
