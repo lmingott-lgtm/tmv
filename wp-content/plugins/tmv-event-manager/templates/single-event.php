@@ -216,11 +216,16 @@ if (have_posts()) :
                                 </div>
                             <?php endif; ?>
                             <?php if(!empty($contact_email)) : ?>
-                                <div class="tmv-se-wrapper-fields">
-                                    <a class="tmv-se-wrapper-link"
+                                <div class="tmv-se-contact-email">
+                                    <span class="tmv-se-contact-email-label">
+                                        Contact email
+                                    </span>
+                            
+                                    <a class="tmv-se-icon-link"
                                         href="mailto:<?php echo esc_attr($contact_email); ?>"
-                                        rel="noopener noreferrer">
-                                        <?php echo esc_html($contact_email); ?>
+                                        aria-label="<?php echo esc_attr('Send an email to ' . $contact_email); ?>"
+                                        title="<?php echo esc_attr('Send an email to ' . $contact_email); ?>">
+                                        <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
                                     </a>
                                 </div>
                             <?php endif; ?>
