@@ -185,12 +185,20 @@ if (have_posts()) :
                                     </span><br>
                                 <?php endif; ?>
                                 <?php if(!empty($online_url)) : ?>
-                                    <a class="tmv-se-wrapper-link"
-                                        href="<?php echo esc_url($online_url); ?>"
-                                        target="_blank"
-                                        rel="noopener noreferrer">
-                                        <?php echo esc_html($online_url); ?>
-                                    </a>
+                                    <div class="tmv-se-videoconference-link">
+                                        <span class="tmv-se-videoconference-label">
+                                            Link to the videoconference
+                                        </span>
+                                
+                                        <a class="tmv-se-icon-link"
+                                            href="<?php echo esc_url($online_url); ?>"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label="Open videoconference link"
+                                            title="Open videoconference link">
+                                            <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
+                                        </a>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                         </div>
