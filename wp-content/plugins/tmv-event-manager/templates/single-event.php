@@ -175,7 +175,7 @@ if (have_posts()) :
 
                     <!-- Notes -->
                     <?php if (!empty($notes)) : ?>
-                        <div class="tmv-se-card tmv-se-card--pad">
+                        <div class="tmv-se-card">
                             <div class="tmv-se-card-header">
                                 Notes about the event
                             </div>
