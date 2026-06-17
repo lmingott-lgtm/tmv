@@ -153,13 +153,14 @@ if (have_posts()) :
                         <!-- Venue fields -->
                         <?php if(!empty($venue_name_display)) : ?>
                             <div class="tmv-se-wrapper-fields">
+                                <h5>Venue</h5>
                                 <span class="tmv-se-wrapper-bold">
                                     <?php echo esc_html($venue_name_display); ?>
                                 </span><br>
                                 <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
-                                    <span class="tmv-se-wrapper-label">Building: </span>
+                                    <h6>Building</h6>
                                     <?php echo esc_html($venue_building); ?><br>
-                                    <span class="tmv-se-wrapper-label">Room: </span>
+                                    <h6>Room</h6>
                                     <?php echo esc_html($venue_room);
                                 endif;
                                 if(!empty($venue_address)) :
