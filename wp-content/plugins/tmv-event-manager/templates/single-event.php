@@ -179,6 +179,22 @@ if (have_posts()) :
                                 Videoconference info
                             </div>
                             <div class="tmv-se-wrapper-fields">
+                                <?php if(!empty($online_url)) : ?>
+                                    <a class="tmv-se-wrapper-link tmv-se-wrapper-bold"
+                                        href="<?php echo esc_url($online_url); ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="Open videoconference link">
+                                        <?php echo !empty($online_platform) ? esc_html($online_platform) : esc_html__('Videoconference link', 'tmv-event-manager'); ?>
+                                    </a>
+                                <?php elseif(!empty($online_platform)) : ?>
+                                    <span class="tmv-se-wrapper-bold">
+                                        <?php echo esc_html($online_platform); ?>
+                                    </span>
+                                <?php endif; ?>
+
+
+                                
                                 <?php if(!empty($online_platform)) : ?>
                                     <span>
                                         The event will be available on 
