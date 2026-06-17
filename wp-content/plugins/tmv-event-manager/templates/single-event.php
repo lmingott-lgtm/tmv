@@ -180,44 +180,20 @@ if (have_posts()) :
                             </div>
                             <div class="tmv-se-wrapper-fields">
                                 <?php if(!empty($online_url)) : ?>
+                                    <span>
+                                        The event will be available 
+                                    </span>
                                     <a class="tmv-se-wrapper-link tmv-se-wrapper-bold"
                                         href="<?php echo esc_url($online_url); ?>"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label="Open videoconference link">
-                                        <?php echo !empty($online_platform) ? esc_html($online_platform) : esc_html__('Videoconference link', 'tmv-event-manager'); ?>
+                                        <?php echo !empty($online_platform) ? esc_html('on' . $online_platform) : esc_html__('here', 'tmv-event-manager'); ?>
                                     </a>
                                 <?php elseif(!empty($online_platform)) : ?>
                                     <span class="tmv-se-wrapper-bold">
-                                        <?php echo esc_html($online_platform); ?>
+                                        <?php echo esc_html('on' . $online_platform); ?>
                                     </span>
-                                <?php endif; ?>
-
-
-                                
-                                <?php if(!empty($online_platform)) : ?>
-                                    <span>
-                                        The event will be available on 
-                                    </span>
-                                    <span class="tmv-se-wrapper-bold">
-                                        <?php echo esc_html($online_platform); ?>
-                                    </span>
-                                    <span>.</span>
-                                <?php endif; ?>
-                                <?php if(!empty($online_url)) : ?>
-                                    <div class="tmv-se-videoconference-link">
-                                        <span>
-                                            Access here:
-                                        </span>
-                                        <a class="tmv-se-icon-link"
-                                            href="<?php echo esc_url($online_url); ?>"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label="Open videoconference link"
-                                            title="Open videoconference link">
-                                            <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
-                                        </a>
-                                    </div>
                                 <?php endif; ?>
                             </div>
                         </div>
