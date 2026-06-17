@@ -179,7 +179,7 @@ if (have_posts()) :
                             <div class="tmv-se-card-header">
                                 Notes about the event
                             </div>
-                            <div class="tmv-small" style="margin-bottom:0!important">
+                            <div class="tmv-small">
                                 <?php echo wp_kses_post(wpautop($notes)); ?>
                             </div>
                         </div>
