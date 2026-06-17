@@ -7,6 +7,7 @@
 	font-family: var(--tmv-font-family);
 	font-weight: 300;
 	margin: var(--tmv-space-xl) var(--tmv-space-l);
+	width: 100%;
 }
 
 .tmv-se-columns {
