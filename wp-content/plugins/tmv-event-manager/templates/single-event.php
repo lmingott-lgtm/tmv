@@ -175,11 +175,11 @@ if (have_posts()) :
 
                     <!-- Notes -->
                     <?php if (!empty($notes)) : ?>
-                        <div class="tmv-se-card">
+                        <div class="tmv-se-card tmv-se-card--pad">
                             <div class="tmv-se-card-header">
                                 Notes about the event
                             </div>
-                            <div class="tmv-small">
+                            <div class="tmv-small" style="margin-bottom:0!important">
                                 <?php echo wp_kses_post(wpautop($notes)); ?>
                             </div>
                         </div>
