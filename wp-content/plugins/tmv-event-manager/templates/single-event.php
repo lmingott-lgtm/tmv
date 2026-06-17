@@ -4,12 +4,25 @@ get_header();
 if (have_posts()) :
     while (have_posts()) :
         the_post();
+        $event_id = get_the_ID();
 
-        $event_types = get_the_terms(get_the_ID(), 'tmv_event_type');
+        /* Helper for taxonomies */
+        $tmv_se_get_terms_field = function ($event_id, $taxonomy, $field = 'name') {
+            $terms = get_the_terms($event_id, $taxonomy);
+        
+            if (empty($terms) || is_wp_error($terms)) {
+                return array();
+            }
+        
+            return wp_list_pluck($terms, $field);
+        };
+
+        /* Top */
+        $event_types = $get_terms_field($event_id, 'tmv_event_type');
 
         /* Left column */
-        $datetime_start_raw = get_post_meta(get_the_ID(), 'tmv_datetime_start', true);
-        $datetime_end_raw = get_post_meta(get_the_ID(), 'tmv_datetime_end', true);
+        $datetime_start_raw = get_post_meta($event_id, 'tmv_datetime_start', true);
+        $datetime_end_raw = get_post_meta($event_id, 'tmv_datetime_end', true);
         $datetime_start = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_start_raw);
         $datetime_end = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_end_raw);
         
@@ -21,40 +34,36 @@ if (have_posts()) :
         $is_multi_day = !empty($date_end) && $date_end !== $date_start;
         $has_time = !empty($time_start) && !($time_start === '00:00' && $time_end === '23:59');
 
-        $format_terms = get_the_terms(get_the_ID(), 'tmv_format');
-        $format_slugs = !empty($format_terms) && !is_wp_error($format_terms)
-            ? wp_list_pluck($format_terms, 'slug')
-            : [];
-        $format = '';    
-        if (!empty($format_terms) && !is_wp_error($format_terms)) {
-            $format = $format_terms[0]->name ?? '';
-        }
+        $format_names = $tmv_se_get_terms_field($event_id, 'tmv_format');
+        $format_slugs = $tmv_se_get_terms_field($event_id, 'tmv_format', 'slug');
+        $format = $format_names[0] ?? '';
         
         $has_venue_fields = in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
         $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
 
-        $venue_name = get_post_meta(get_the_ID(), 'tmv_venue_name', true);
-        $venue_name_display = TMV_EM_Event_Types::get_venue_label($venue_name);
-        $venue_building = get_post_meta(get_the_ID(), 'tmv_venue_building', true);
-        $venue_room = get_post_meta(get_the_ID(), 'tmv_venue_room', true);
-        $venue_address = get_post_meta(get_the_ID(), 'tmv_venue_address', true);
-        $venue_notes = get_post_meta(get_the_ID(), 'tmv_venue_notes', true);
+        $venue_name = get_post_meta($event_id, 'tmv_venue_name', true);
+        $venue_name_display = !empty($venue_name) ? TMV_EM_Event_Types::get_venue_label($venue_name) : '';
+        $venue_building = get_post_meta($event_id, 'tmv_venue_building', true);
+        $venue_room = get_post_meta($event_id, 'tmv_venue_room', true);
+        $venue_address = get_post_meta($event_id, 'tmv_venue_address', true);
+        $venue_notes = get_post_meta($event_id, 'tmv_venue_notes', true);
 
-        $online_platform = get_post_meta(get_the_ID(), 'tmv_online_platform', true);
-        $online_url = get_post_meta(get_the_ID(), 'tmv_online_url', true);
+        $online_platform = get_post_meta($event_id, 'tmv_online_platform', true);
+        $online_url = get_post_meta($event_id, 'tmv_online_url', true);
 
-        $contact_email = get_post_meta(get_the_ID(), 'tmv_contact_email', true);
-        $notes = get_post_meta(get_the_ID(), 'tmv_notes', true);
+        $contact_email = get_post_meta($event_id, 'tmv_contact_email', true);
+        $notes = get_post_meta($event_id, 'tmv_notes', true);
 
         /* Right column */
-        $abstract = get_post_meta(get_the_ID(), 'tmv_abstract', true);
-        $research_areas = get_the_terms(get_the_ID(), 'tmv_research_area');
-        $speakers = get_post_meta(get_the_ID(), 'tmv_speakers', true);
+        $abstract = get_post_meta($event_id, 'tmv_abstract', true);
+        $research_areas = $tmv_se_get_terms_field($event_id, 'tmv_research_area');
+        $speakers = get_post_meta($event_id, 'tmv_speakers', true);
 
         /* Bottom */
-        $institutions = get_the_terms(get_the_ID(), 'tmv_institution');
-        $organizers = get_post_meta(get_the_ID(), 'tmv_organizers', true);
+        $institutions = $tmv_se_get_terms_field($event_id, 'tmv_institution');
+        $organizers = get_post_meta($event_id, 'tmv_organizers', true);
 
+        /* Helper for URL normalization */
         $tmv_se_normalize_url = function ($url) {
             $url = trim((string) $url);
         
@@ -68,10 +77,15 @@ if (have_posts()) :
         
             return $url;
         };
-        
+
+        /* Helper for person links rendering */
         $tmv_se_render_person_links = function ($person, $person_name) use ($tmv_se_normalize_url) {
             $email = !empty($person['email']) ? sanitize_email($person['email']) : '';
             $website = !empty($person['website']) ? $tmv_se_normalize_url($person['website']) : '';
+        
+            $person_label = !empty($person_name)
+                ? $person_name
+                : __('this person', 'tmv-event-manager');
         
             if (empty($email) && empty($website)) {
                 return;
@@ -80,21 +94,33 @@ if (have_posts()) :
         
             <div class="tmv-se-person-links">
                 <?php if (!empty($email)) : ?>
-                    <a class="tmv-se-icon-link"
+                    <a class="tmv-se-person-link"
                         href="mailto:<?php echo esc_attr($email); ?>"
-                        aria-label="<?php echo esc_attr('Email ' . $person_name); ?>"
-                        title="<?php echo esc_attr('Email ' . $person_name); ?>">
+                        aria-label="<?php echo esc_attr(sprintf(
+                            __('Send an email to %s', 'tmv-event-manager'),
+                            $person_label
+                        )); ?>"
+                        title="<?php echo esc_attr(sprintf(
+                            __('Send an email to %s', 'tmv-event-manager'),
+                            $person_label
+                        )); ?>">
                         <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
                     </a>
                 <?php endif; ?>
         
                 <?php if (!empty($website)) : ?>
-                    <a class="tmv-se-icon-link"
+                    <a class="tmv-se-person-link"
                         href="<?php echo esc_url($website); ?>"
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label="<?php echo esc_attr('Website of ' . $person_name); ?>"
-                        title="<?php echo esc_attr('Website of ' . $person_name); ?>">
+                        aria-label="<?php echo esc_attr(sprintf(
+                            __('Open personal website of %s', 'tmv-event-manager'),
+                            $person_label
+                        )); ?>"
+                        title="<?php echo esc_attr(sprintf(
+                            __('Open personal website of %s', 'tmv-event-manager'),
+                            $person_label
+                        )); ?>">
                         <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
                     </a>
                 <?php endif; ?>
@@ -145,7 +171,7 @@ if (have_posts()) :
                     </div>
 
                     <!-- Venue fields -->
-                    <?php if(!empty($venue_name_display)) : ?>
+                    <?php if ($has_venue_fields && !empty($venue_name_display)) : ?>
                         <div class="tmv-se-wrapper tmv-se-left-space">
                             <div class="tmv-se-wrapper-header">
                                 Venue info
@@ -154,16 +180,20 @@ if (have_posts()) :
                                 <span class="tmv-se-wrapper-bold">
                                     <?php echo esc_html($venue_name_display); ?>
                                 </span><br>
-                                <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
+                                <?php if(!empty($venue_building)) : ?>
                                     <div class="tmv-se-wrapper-label">Building</div>
                                     <?php echo esc_html($venue_building); ?>
+                                <?php endif; ?>
+                                
+                                <?php if(!empty($venue_room)) : ?>
                                     <div class="tmv-se-wrapper-label">Room</div>
-                                    <?php echo esc_html($venue_room);
-                                endif;
-                                if(!empty($venue_address)) :
-                                    echo esc_html($venue_address); ?>
-                                <?php endif;
-                                if(!empty($venue_notes)) : ?>
+                                    <?php echo esc_html($venue_room); ?>
+                                <?php endif; ?>
+                                <?php if(!empty($venue_address)) : ?>
+                                    <div class="tmv-se-wrapper-label">Room</div>
+                                    <?php echo esc_html($venue_address); ?>
+                                <?php endif; ?>
+                                <?php if(!empty($venue_notes)) : ?>
                                     <br><span class="tmv-se-wrapper-notes">
                                         <?php echo esc_html($venue_notes); ?>
                                     </span>
@@ -173,7 +203,8 @@ if (have_posts()) :
                     <?php endif; ?>
                     
                     <!-- Online info -->
-                    <?php if(!empty($online_platform) || !empty($online_url)) : ?>
+                    <?php $online_url_display = $tmv_se_normalize_url($online_url); ?>
+                    <?php if ($has_online_fields && (!empty($online_platform) || !empty($online_url))) : ?>
                         <div class="tmv-se-wrapper tmv-se-left-space">
                             <div class="tmv-se-wrapper-header">
                                 Videoconference info
@@ -184,10 +215,9 @@ if (have_posts()) :
                                         The event will be available 
                                     </span>
                                     <a class="tmv-se-wrapper-link tmv-se-wrapper-bold"
-                                        href="<?php echo esc_url($online_url); ?>"
+                                        href="<?php echo esc_url($online_url_display); ?>"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        aria-label="Open videoconference link">
                                         <?php echo !empty($online_platform) ? esc_html('on ' . $online_platform) : esc_html__('here', 'tmv-event-manager'); ?>
                                     </a>
                                 <?php elseif(!empty($online_platform)) : ?>
@@ -210,7 +240,7 @@ if (have_posts()) :
                             </div>   
                             <div class="tmv-se-wrapper-fields">
                                 <span class="tmv-se-wrapper-notes">
-                                    <?php echo esc_html($notes); ?>
+                                    <?php echo wp_kses_post(wpautop($notes)); ?>
                                 </span>
                             </div>
                         </div>
@@ -218,12 +248,15 @@ if (have_posts()) :
 
                     <!-- Contact e-mail -->
                     <?php if(!empty($contact_email)) : ?>
-                        <div class="tmv-se-contact-email tmv-se-left-space">
-                            <span>For further information</span>
+                        <div class="tmv-se-contact-email">
+                            <span class="tmv-se-contact-email-label">
+                                <?php esc_html_e('Contact email', 'tmv-event-manager'); ?>
+                            </span>
+                    
                             <a class="tmv-se-icon-link"
                                 href="mailto:<?php echo esc_attr($contact_email); ?>"
-                                aria-label="<?php echo esc_attr('Send an email to ' . $contact_email); ?>"
-                                title="<?php echo esc_attr('Send an email to ' . $contact_email); ?>">
+                                aria-label="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager'); ?>"
+                                title="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager'); ?>">
                                 <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
                             </a>
                         </div>
@@ -236,7 +269,7 @@ if (have_posts()) :
 
                     <!-- Abstract -->
                     <div class="tmv-abstract">
-                        <?php echo esc_html($abstract ?: '—'); ?>
+                        <?php echo !empty($abstract) ? wp_kses_post(wpautop($abstract)) : ''; ?>
                     </div>
 
                     <!-- Research Areas -->
@@ -255,6 +288,9 @@ if (have_posts()) :
                         <h2>Speakers</h2>
                         <div class="tmv-speakers">
                         <?php foreach ($speakers as $speaker) : ?>
+                            <?php if (empty($speaker['first_name']) || empty($speaker['last_name'])) {
+                                continue;
+                            }
                             <?php $speaker_name = trim(
                                 ($speaker['first_name'] ?? '') . ' ' . ($speaker['last_name'] ?? '')
                             ); ?>
@@ -297,6 +333,9 @@ if (have_posts()) :
                 <?php if (!empty($organizers)) : ?>
                     <div class="tmv-organizers">
                         <?php foreach ($organizers as $organizer) : ?>
+                            <?php if (empty($organizer['first_name']) || empty($organizer['last_name'])) {
+                                continue;
+                            }
                             <?php
                             $organizer_name = trim(
                                 ($organizer['first_name'] ?? '') . ' ' . ($organizer['last_name'] ?? '')
