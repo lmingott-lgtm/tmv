@@ -34,42 +34,6 @@ class TMV_EM_Public_Templates {
 
 	/* Render public event calendar */
 	public static function render_events_calendar() {
-	    ob_start();
-	
-	    $template = TMV_EM_PATH . 'templates/public-calendar.php';
-	
-	    if (file_exists($template)) {
-	        include $template;
-	    }
-	
-	    return ob_get_clean();
-	}
-
-    /* Load style and icons (Dashicons) */
-    public static function enqueue_assets(): void {
-        if (!is_singular(TMV_EM_Event_Types::CPT)) {
-            return;
-        }
-    
-        wp_enqueue_style('dashicons');
-
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file        = TMV_EM_PATH . 'assets/css/single-event.css';
-	
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
-		);
-	
-		wp_enqueue_style(
-		    'tmv-em-single-event',
-		    TMV_EM_URL . 'assets/css/single-event.css',
-		    ['tmv-em-shared'],
-		    file_exists($css_file) ? filemtime($css_file) : false
-		);
-
 		wp_enqueue_style(
 	        'tmv-fullcalendar',
 	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css',
@@ -107,6 +71,42 @@ class TMV_EM_Public_Templates {
 	        '1.0.0',
 	        true
 	    );
+		
+	    ob_start();
+	
+	    $template = TMV_EM_PATH . 'templates/public-calendar.php';
+	
+	    if (file_exists($template)) {
+	        include $template;
+	    }
+	
+	    return ob_get_clean();
+	}
+
+    /* Load style and icons (Dashicons) */
+    public static function enqueue_assets(): void {
+        if (!is_singular(TMV_EM_Event_Types::CPT)) {
+            return;
+        }
+    
+        wp_enqueue_style('dashicons');
+
+		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$css_file        = TMV_EM_PATH . 'assets/css/single-event.css';
+	
+		wp_enqueue_style(
+			'tmv-em-shared',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
+			[],
+			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
+		);
+	
+		wp_enqueue_style(
+		    'tmv-em-single-event',
+		    TMV_EM_URL . 'assets/css/single-event.css',
+		    ['tmv-em-shared'],
+		    file_exists($css_file) ? filemtime($css_file) : false
+		);
     }
 
     /* Format dates and times separately */
