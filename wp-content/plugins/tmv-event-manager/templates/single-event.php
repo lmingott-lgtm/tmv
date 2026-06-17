@@ -144,6 +144,35 @@ if (have_posts()) :
                         } ?>
                     </div>
 
+                    <!-- Venue fields -->
+                    <?php if(!empty($venue_name_display)) : ?>
+                        <div class="tmv-se-wrapper tmv-se-left-space">
+                            <div class="tmv-se-wrapper-header">
+                                Venue info
+                            </div>
+                            <div class="tmv-se-wrapper-fields">
+                                <span class="tmv-se-wrapper-bold">
+                                    <?php echo esc_html($venue_name_display); ?>
+                                </span><br>
+                                <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
+                                    <div class="tmv-se-wrapper-label">Building</div>
+                                    <?php echo esc_html($venue_building); ?>
+                                    <div class="tmv-se-wrapper-label">Room</div>
+                                    <?php echo esc_html($venue_room);
+                                endif;
+                                if(!empty($venue_address)) :
+                                    echo esc_html($venue_address); ?>
+                                <?php endif;
+                                if(!empty($venue_notes)) : ?>
+                                    <br><span class="tmv-se-wrapper-notes">
+                                        <?php echo esc_html($venue_notes); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    
+
                     <!-- Format, venue, online -->
                     <div class="tmv-se-wrapper tmv-se-left-space">
                         <div class="tmv-se-wrapper-header">
