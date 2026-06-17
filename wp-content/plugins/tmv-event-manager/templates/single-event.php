@@ -95,7 +95,7 @@ if (have_posts()) :
                         rel="noopener noreferrer"
                         aria-label="<?php echo esc_attr('Website of ' . $person_name); ?>"
                         title="<?php echo esc_attr('Website of ' . $person_name); ?>">
-                        <span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
+                        <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
                     </a>
                 <?php endif; ?>
             </div>
