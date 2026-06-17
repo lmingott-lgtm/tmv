@@ -189,7 +189,7 @@ if (have_posts()) :
 
                     <!-- Contact e-mail -->
                     <?php if (!empty($contact_email)) : ?>
-                        <div class="tmv-se-card">
+                        <div class="tmv-se-card tmv-se-card--contact">
                             <span class="tmv-bold">
                                 <?php esc_html_e('Contact email', 'tmv-event-manager'); ?>
                             </span>
