@@ -70,6 +70,20 @@ class TMV_EM_Public_Templates {
 		    file_exists($css_file) ? filemtime($css_file) : false
 		);
 
+		wp_enqueue_style(
+	        'tmv-fullcalendar',
+	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css',
+	        array(),
+	        '6.1.19'
+	    );
+
+	    wp_enqueue_style(
+	        'tmv-public-calendar',
+	        TMV_EM_URL . 'assets/css/public-calendar.css',
+	        array('tmv-fullcalendar'),
+	        '1.0.0'
+	    );
+
 		wp_enqueue_script(
 	        'tmv-fullcalendar',
 	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js',
@@ -88,7 +102,7 @@ class TMV_EM_Public_Templates {
 
 	    wp_enqueue_script(
 	        'tmv-public-calendar',
-	        TMV_EM_URL . 'assets/public-calendar.js',
+	        TMV_EM_URL . 'assets/js/public-calendar.js',
 	        array('tmv-fullcalendar', 'tmv-fullcalendar-locales'),
 	        '1.0.0',
 	        true
