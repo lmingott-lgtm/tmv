@@ -136,6 +136,17 @@
 	width: fit-content;
 }
 
+.tmv-se-card--contact {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-xs);
+	width: 100%;
+}
+
+.tmv-se-card--contact .tmv-se-icon-link {
+	margin-left: auto;
+}
+
 /* Date and time block */
 .tmv-se-datetime {
 	border-bottom: 2px solid var(--tmv-color-dark-2);
