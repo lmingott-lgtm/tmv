@@ -8,6 +8,7 @@ final class TMV_EM_Plugin {
 	public static function init(): void {
 		add_action('init', [TMV_EM_Event_Types::class, 'register']);
 		add_action('init', [TMV_EM_Event_Types::class, 'register_meta']);
+		add_action('init', array('TMV_EM_Public_Templates', 'register_shortcodes'));
 
 		TMV_EM_Auth::init();
 		TMV_EM_Submission_Form::init();
