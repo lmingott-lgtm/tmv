@@ -46,10 +46,10 @@ class TMV_EM_Public_Templates {
 		);
 	
 		wp_enqueue_style(
-			'tmv-em-submission-form',
-			TMV_EM_URL . 'assets/css/submission-form.css',
-			['tmv-em-shared'],
-			file_exists($css_file) ? filemtime($css_file) : false
+		    'tmv-em-single-event',
+		    TMV_EM_URL . 'assets/css/single-event.css',
+		    ['tmv-em-shared'],
+		    file_exists($css_file) ? filemtime($css_file) : false
 		);
     }
 
