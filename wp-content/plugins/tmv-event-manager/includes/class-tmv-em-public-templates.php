@@ -69,6 +69,30 @@ class TMV_EM_Public_Templates {
 		    ['tmv-em-shared'],
 		    file_exists($css_file) ? filemtime($css_file) : false
 		);
+
+		wp_enqueue_script(
+	        'tmv-fullcalendar',
+	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js',
+	        array(),
+	        '6.1.19',
+	        true
+	    );
+
+	    wp_enqueue_script(
+	        'tmv-fullcalendar-locales',
+	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js',
+	        array('tmv-fullcalendar'),
+	        '6.1.19',
+	        true
+	    );
+
+	    wp_enqueue_script(
+	        'tmv-public-calendar',
+	        TMV_EM_URL . 'assets/public-calendar.js',
+	        array('tmv-fullcalendar', 'tmv-fullcalendar-locales'),
+	        '1.0.0',
+	        true
+	    );
     }
 
     /* Format dates and times separately */
