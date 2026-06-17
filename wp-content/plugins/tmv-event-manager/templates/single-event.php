@@ -188,11 +188,11 @@ if (have_posts()) :
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label="Open videoconference link">
-                                        <?php echo !empty($online_platform) ? esc_html('on' . $online_platform) : esc_html__('here', 'tmv-event-manager'); ?>
+                                        <?php echo !empty($online_platform) ? esc_html('on ' . $online_platform) : esc_html__('here', 'tmv-event-manager'); ?>
                                     </a>
                                 <?php elseif(!empty($online_platform)) : ?>
                                     <span class="tmv-se-wrapper-bold">
-                                        <?php echo esc_html('on' . $online_platform); ?>
+                                        <?php echo esc_html('on ' . $online_platform); ?>
                                     </span>
                                 <?php endif; ?>
                             </div>
