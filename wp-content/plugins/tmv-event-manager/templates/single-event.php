@@ -158,9 +158,9 @@ if (have_posts()) :
                                     <?php echo esc_html($venue_name_display); ?>
                                 </span><br>
                                 <?php if(!empty($venue_building) && !empty($venue_room)) : ?>
-                                    <h6>Building</h6>
-                                    <?php echo esc_html($venue_building); ?><br>
-                                    <h6>Room</h6>
+                                    <div class="tmv-se-wrapper-label">Building</div>
+                                    <?php echo esc_html($venue_building); ?>
+                                    <div class="tmv-se-wrapper-label">Room</div>
                                     <?php echo esc_html($venue_room);
                                 endif;
                                 if(!empty($venue_address)) :
