@@ -336,7 +336,6 @@ if (have_posts()) :
                             <?php if (empty($organizer['first_name']) || empty($organizer['last_name'])) {
                                 continue;
                             }
-                            <?php
                             $organizer_name = trim(
                                 ($organizer['first_name'] ?? '') . ' ' . ($organizer['last_name'] ?? '')
                             );
