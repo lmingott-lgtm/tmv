@@ -27,9 +27,20 @@ class TMV_EM_Public_Templates {
         return $template;
     }
 
-    /* Load icons with Dashicons */
+    /* Load style and icons (Dashicons) */
     public static function enqueue_assets(): void {
+        if (!is_singular(TMV_EM_Event_Types::CPT)) {
+            return;
+        }
+    
         wp_enqueue_style('dashicons');
+    
+        wp_enqueue_style(
+            'tmv-single-event',
+            TMV_EM_URL . 'assets/single-event.css',
+            array('dashicons'),
+            TMV_EM_VERSION
+        );
     }
 
     /* Format dates and times sepaarately */
