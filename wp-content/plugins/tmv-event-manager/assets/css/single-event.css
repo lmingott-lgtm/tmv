@@ -5,13 +5,13 @@
 /* Wrapper and columns */
 .tmv-se-wrapper {
 	font-family: var(--tmv-font-family);
-  font-weight: 300;
-  margin: var(--tmv-space-xl) var(--tmv-space-l);
+	font-weight: 300;
+	margin: var(--tmv-space-xl) var(--tmv-space-l);
 }
 
 .tmv-se-columns {
 	color: var(--tmv-color-dark-1);
-  display: flex;
+	display: flex;
 	gap: var(--tmv-space-l);
 	margin: var(--tmv-space-xl) 0;
 }
@@ -76,15 +76,15 @@
 }
 
 .tmv-se-badge {
-  align-items: center;
-  color: white;
-  width: fit-content;
+	align-items: center;
+	color: white;
+	display: inline-flex;
+	width: fit-content;
 }
 
 .tmv-se-badge--area {
-  background-color: var(--tmv-color-primary-1);
-  border-radius: var(--tmv-radius-s);
-	display: inline-flex;
+	background-color: var(--tmv-color-primary-1);
+	border-radius: var(--tmv-radius-s);
 	font-size: 0.9em;
 	font-weight: 400;	
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
@@ -102,26 +102,26 @@
 	background-color: var(--tmv-color-light-1);
 	border-radius: var(--tmv-radius-s);
 	font-weight: 300;
-  margin-bottom: var(--tmv-space-m);
+	margin-bottom: var(--tmv-space-m);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 .tmv-se-card--pad {
-  padding-bottom: var(--tmv-space-m);
+	padding-bottom: var(--tmv-space-m);
 }
 
 .tmv-se-card-header,
 .tmv-se-card-label {
-  background-color: var(--tmv-color-light-2);
+	background-color: var(--tmv-color-light-2);
 	border-radius: var(--tmv-radius-xs);
 	color: var(--tmv-color-dark-2);
-  text-transform: uppercase;
+	text-transform: uppercase;
 }
 
 .tmv-se-card-header {
 	font-size: 0.9em;
 	font-weight: 500;
-  margin-bottom: var(--tmv-space-m);
+	margin-bottom: var(--tmv-space-m);
 	margin-top: var(--tmv-space-xs);
 	padding: var(--tmv-space-xs);
 	text-align: center;
@@ -139,13 +139,13 @@
 /* Date and time block */
 .tmv-se-datetime {
 	border-bottom: 2px solid var(--tmv-color-dark-2);
-  font-weight: 400;
-  margin-bottom: var(--tmv-space-m);
+	font-weight: 400;
+	margin-bottom: var(--tmv-space-m);
 	padding-bottom: var(--tmv-space-s);
 }
 
 .tmv-se-date {
-  color: var(--tmv-color-dark-2);
+	color: var(--tmv-color-dark-2);
 	font-size: 1.4em;
 	font-weight: 600;
 }
@@ -171,7 +171,7 @@
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: var(--tmv-space-m);
-  margin-top: var(--tmv-space-m);
+	margin-top: var(--tmv-space-m);
 }
 
 .tmv-se-person {
@@ -183,4 +183,43 @@
 .tmv-se-person-content {
 	flex: 1;
 	min-width: 0;
+}
+
+/* ---- RESPONSIVE DESIGN ---- */
+
+/* Tablet */
+@media (max-width: 1024px) {
+	.tmv-se-speakers {
+		grid-template-columns: 1fr;
+	}
+	.tmv-se-organizers {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+	.tmv-se-columns {
+		flex-direction: column;
+		gap: var(--tmv-space-l);
+	}
+
+	.tmv-se-column-left,
+	.tmv-se-column-right {
+		flex: none;
+		width: 100%;
+	}
+
+	.tmv-se-card {
+		width: 100%;
+	}
+
+	.tmv-se-speakers {
+		grid-template-columns: 1fr;
+		gap: var(--tmv-space-m);
+	}
+
+	.tmv-se-organizers {
+		grid-template-columns: 1fr;
+	}
 }
