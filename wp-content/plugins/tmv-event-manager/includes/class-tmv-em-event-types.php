@@ -65,7 +65,7 @@ final class TMV_EM_Event_Types {
 				'slug' => 'events',
 				'with_front' => false,
 			],
-			'has_archive'		 => 'events',
+			'has_archive'		 => false,
 			'menu_icon'    		 => 'dashicons-calendar-alt',
 			'public'			 => true,
 			'publicly_queryable' => true,
