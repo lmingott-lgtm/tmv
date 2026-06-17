@@ -75,8 +75,12 @@ class TMV_EM_SE_REST_API {
 
 		return array(
 			'id'          => $event_id,
+			'slug'        => $post->post_name,
 			'title'       => get_the_title($event_id),
 			'url'         => get_permalink($event_id),
+
+			'created'  => get_post_time('c', true, $event_id),
+			'modified' => get_post_modified_time('c', true, $event_id),
 
 			'start'       => self::format_datetime($start),
 			'end'         => self::format_datetime($end),
@@ -97,8 +101,6 @@ class TMV_EM_SE_REST_API {
 
             'contact_email' => sanitize_email(self::get_meta($event_id, 'tmv_contact_email')),
             'notes'         => wp_kses_post(self::get_meta($event_id, 'tmv_notes')),
-
-			'modified'   => get_post_modified_time('c', true, $event_id),
 		);
 	}
 
