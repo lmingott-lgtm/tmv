@@ -18,7 +18,7 @@ if (have_posts()) :
         };
 
         /* Top */
-        $event_types = $get_terms_field($event_id, 'tmv_event_type');
+        $event_types = $tmv_se_get_terms_field($event_id, 'tmv_event_type');
 
         /* Left column */
         $datetime_start_raw = get_post_meta($event_id, 'tmv_datetime_start', true);
