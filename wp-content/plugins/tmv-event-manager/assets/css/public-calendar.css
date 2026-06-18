@@ -379,4 +379,5 @@
 
 #tmv-event-modal .tmv-modal-close:hover {
 	background: var(--tmv-color-notice-error);
+	color: white;
 }
