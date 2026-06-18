@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ${startDate ? `
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-datetime">${startDate}${endDate ? ' to ' + endDate : ''}
-                    ${startTime ? <br> + 'from ' + startTime}${endTime ? ' to ' + endTime : ''}</div>
+                    ${startTime ? '<br>' + 'from ' + startTime : ''}${endTime ? ' to ' + endTime : ''}</div>
                 </div>
             ` : ''}
 
