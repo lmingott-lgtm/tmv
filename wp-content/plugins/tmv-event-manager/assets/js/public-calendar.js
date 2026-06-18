@@ -24,7 +24,9 @@ document.addEventListener('DOMContentLoaded', function() {
             right: 'dayGridMonth,timeGridWeek,listMonth'
         },
 
-        events: [],
+        events: typeof tmvPublicCalendar !== 'undefined'
+            ? tmvPublicCalendar.eventsEndpoint
+            : [],
 
         eventContent: function(arg) {
             const props = arg.event.extendedProps || {};
