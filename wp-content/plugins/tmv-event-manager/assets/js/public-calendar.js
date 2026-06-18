@@ -8,6 +8,12 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    dayHeaderFormat: {
+    	weekday: 'short',
+    	day: '2-digit',
+    	month: '2-digit'
+    },
+
     function getTermNames(terms) {
         if (!Array.isArray(terms)) {
             return '';
@@ -90,8 +96,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ${startDate ? `
                 <div class="tmv-modal-section">
-                    <div class="tmv-modal-time">${startDate}${endDate ? 'to ' + endDate : ''}</div>
-                    <div class="tmv-modal-time">${'from '}${startTime}${endTime ? 'to ' + endTime : ''}</div>
+                    <div class="tmv-modal-time">${startDate}${endDate ? ' to ' + endDate : ''}</div>
+                    <div class="tmv-modal-time">${'from '}${startTime}${endTime ? ' to ' + endTime : ''}</div>
                 </div>
             ` : ''}
 
