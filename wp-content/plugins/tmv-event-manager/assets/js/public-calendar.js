@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         height: 'auto',
         contentHeight: 'auto',
         expandRows: false,
+        dayMaxEventRows: false,
 
         headerToolbar: {
             left: 'prev,next today',
