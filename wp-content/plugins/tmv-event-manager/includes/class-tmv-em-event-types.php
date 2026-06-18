@@ -398,7 +398,8 @@ final class TMV_EM_Event_Types {
 	public static function get_venue_data(): array {
 		return [
 			'sissa' => [
-				'label' => 'SISSA',
+				'label' => 'SISSA – International School for Advanced Studies',
+				'short_label' => 'SISSA',
 				'buildings' => [
 					'Main Building – A' => [
 						'003',
@@ -416,7 +417,8 @@ final class TMV_EM_Event_Types {
 			],
 	
 			'ictp' => [
-				'label' => 'ICTP',
+				'label' => 'ICTP – International Centre for Theoretical Physics',
+				'short_label' => 'ICTP',
 				'buildings' => [
 					'Leonardo Building' => [
 						'Budinich Lecture Hall',
@@ -438,6 +440,7 @@ final class TMV_EM_Event_Types {
 	
 			'units' => [
 				'label' => 'University of Trieste',
+				'short_label' => 'University of Trieste',
 				'buildings' => [
 					'H2' => [
 						'2A',
