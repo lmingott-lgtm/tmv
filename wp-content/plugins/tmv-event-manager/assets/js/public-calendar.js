@@ -36,32 +36,27 @@ document.addEventListener('DOMContentLoaded', function() {
         return parts.join(', ');
     }
 
-    function formatEventDate(event) {
-        if (!event.start) {
+    function formatDateOnly(date) {
+        if (!date) {
             return '';
         }
-
-        if (event.allDay) {
-            return event.start.toLocaleDateString('en-GB', {
-                dateStyle: 'full'
-            });
-        }
-
-        return event.start.toLocaleString('en-GB', {
-            dateStyle: 'full',
-            timeStyle: 'short',
-            hour12: false
+    
+        return date.toLocaleDateString('en-GB', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
         });
     }
-
-    function formatEventEndDate(event) {
-        if (!event.end || event.allDay) {
+    
+    function formatTimeOnly(date) {
+        if (!date) {
             return '';
         }
-
-        return event.end.toLocaleString('en-GB', {
-            dateStyle: 'full',
-            timeStyle: 'short',
+    
+        return date.toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
             hour12: false
         });
     }
@@ -78,8 +73,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const venue = getVenueText(props.venue);
         const researchAreas = getTermNames(props.research_areas);
 
-        const start = formatEventDate(event);
-        const end = formatEventEndDate(event);
+        const startDate = formatDateOnly(event.start);
+        const startTime = event.allDay ? '' : formatTimeOnly(event.start);
+        
+        const endDate = event.end ? formatDateOnly(event.end) : '';
+        const endTime = event.end && !event.allDay ? formatTimeOnly(event.end) : '';
 
         modalBodyEl.innerHTML = `
             <h2>${event.title}</h2>
@@ -90,9 +88,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             ` : ''}
 
-            ${start ? `
+            ${startDate ? `
                 <div class="tmv-modal-section">
-                    <div class="tmv-modal-datetime">${start}${end ? '<br>' + end : ''}</div>
+                    <div class="tmv-modal-time">${startDate}${endDate ? 'to ' + endDate : ''}</div>
+                    <div class="tmv-modal-time">${'from '}${startTime}${endTime ? 'to ' + endTime : ''}</div>
                 </div>
             ` : ''}
 
