@@ -73,11 +73,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const props = event.extendedProps || {};
 
-        const institutions = getTermNames(props.institutions);
         const eventTypes = getTermNames(props.event_types);
         const format = getTermNames(props.format);
-        const researchAreas = getTermNames(props.research_areas);
         const venue = getVenueText(props.venue);
+        const researchAreas = getTermNames(props.research_areas);
 
         const start = formatEventDate(event);
         const end = formatEventEndDate(event);
@@ -85,45 +84,28 @@ document.addEventListener('DOMContentLoaded', function() {
         modalBodyEl.innerHTML = `
             <h2>${event.title}</h2>
 
-            ${institutions ? `
-                <div class="tmv-modal-section">
-                    <strong>Institution</strong>
-                    <p>${institutions}</p>
-                </div>
-            ` : ''}
-
             ${eventTypes ? `
                 <div class="tmv-modal-section">
-                    <strong>Event type</strong>
-                    <p>${eventTypes}</p>
+                    <div class="tmv-modal-badge-type">${eventTypes || ''}</div>
                 </div>
             ` : ''}
 
             ${start ? `
                 <div class="tmv-modal-section">
-                    <strong>Date and time</strong>
-                    <p>${start}${end ? '<br>' + end : ''}</p>
+                    <div class="tmv-modal-datetime">${start}${end ? '<br>' + end : ''}</div>
                 </div>
             ` : ''}
 
             ${format || venue ? `
                 <div class="tmv-modal-section">
-                    <strong>Format and venue</strong>
-                    <p>${format || ''}${format && venue ? ' · ' : ''}${venue || ''}</p>
+                    <div class="tmv-modal-badge-format">${format || ''}</div>
+                    <p>${venue ? '<br>' + venue : ''}</p>
                 </div>
             ` : ''}
 
             ${researchAreas ? `
                 <div class="tmv-modal-section">
-                    <strong>Research areas</strong>
-                    <p>${researchAreas}</p>
-                </div>
-            ` : ''}
-
-            ${props.abstract ? `
-                <div class="tmv-modal-section">
-                    <strong>Abstract</strong>
-                    <p>${props.abstract}</p>
+                    <div class="tmv-modal-badge-area">${researchAreas}</div>
                 </div>
             ` : ''}
 
