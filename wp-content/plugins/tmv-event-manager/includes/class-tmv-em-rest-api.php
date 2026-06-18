@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-class TMV_EM_SE_REST_API {
+class TMV_EM_REST_API {
 
 	/* Register hooks */
 	public static function init() {
@@ -13,6 +13,16 @@ class TMV_EM_SE_REST_API {
 
 	/* Register REST routes */
 	public static function register_routes() {
+		register_rest_route(
+			'v1',
+			'/events',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array(__CLASS__, 'get_events'),
+				'permission_callback' => '__return_true',
+			)
+		);
+
 		register_rest_route(
 			'v1',
 			'/events/(?P<id>\d+)',
@@ -31,6 +41,60 @@ class TMV_EM_SE_REST_API {
 				),
 			)
 		);
+	}
+
+	/* Return published events as FullCalendar-compatible JSON */
+	public static function get_events($request) {
+		$query = new WP_Query(array(
+			'post_type'      => 'tmv_event',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'meta_key'       => 'tmv_datetime_start',
+			'orderby'        => 'meta_value',
+			'order'          => 'ASC',
+			'meta_query'     => array(
+				array(
+					'key'     => 'tmv_datetime_start',
+					'compare' => 'EXISTS',
+				),
+			),
+		));
+
+		$events = array();
+
+		foreach ($query->posts as $post) {
+			$data = self::prepare_event_data($post);
+
+			$events[] = array(
+				'id'     => $data['id'],
+				'title'  => $data['title'],
+				'start'  => $data['start'],
+				'end'    => $data['end'],
+				'allDay' => $data['allDay'],
+				'url'    => $data['url'],
+
+				'extendedProps' => array(
+					'slug'           => $data['slug'],
+					'published_at'   => $data['published_at'],
+					'updated_at'     => $data['updated_at'],
+					'abstract'       => $data['abstract'],
+					'institutions'   => $data['institutions'],
+					'event_types'    => $data['event_types'],
+					'format'         => $data['format'],
+					'research_areas' => $data['research_areas'],
+					'speakers'       => $data['speakers'],
+					'organizers'     => $data['organizers'],
+					'venue'          => $data['venue'],
+					'online'         => $data['online'],
+					'contact_email'  => $data['contact_email'],
+					'notes'          => $data['notes'],
+				),
+			);
+		}
+
+		wp_reset_postdata();
+
+		return rest_ensure_response($events);
 	}
 
 	/* Return one published event as JSON */
@@ -74,17 +138,17 @@ class TMV_EM_SE_REST_API {
 		}
 
 		return array(
-			'id'          => $event_id,
-			'slug'        => $post->post_name,
-			'title'       => get_the_title($event_id),
-			'url'         => get_permalink($event_id),
+			'id'    => $event_id,
+			'slug'  => $post->post_name,
+			'title' => get_the_title($event_id),
+			'url'   => get_permalink($event_id),
 
 			'published_at' => get_post_time('c', true, $event_id),
-			'updated_at'  => get_post_modified_time('c', true, $event_id),
+			'updated_at'   => get_post_modified_time('c', true, $event_id),
 
-			'start'       => self::format_datetime($start),
-			'end'         => self::format_datetime($end),
-			'allDay'      => self::is_all_day_event($start, $end),
+			'start'  => self::format_datetime($start),
+			'end'    => self::format_datetime($end),
+			'allDay' => self::is_all_day_event($start, $end),
 
 			'abstract' => wp_kses_post($abstract),
 
@@ -96,11 +160,11 @@ class TMV_EM_SE_REST_API {
 			'speakers'   => self::get_people($event_id, 'tmv_speakers'),
 			'organizers' => self::get_people($event_id, 'tmv_organizers'),
 
-			'venue'      => self::get_venue_data($event_id),
-			'online'     => self::get_online_data($event_id),
+			'venue'  => self::get_venue_data($event_id),
+			'online' => self::get_online_data($event_id),
 
-            'contact_email' => sanitize_email(self::get_meta($event_id, 'tmv_contact_email')),
-            'notes'         => wp_kses_post(self::get_meta($event_id, 'tmv_notes')),
+			'contact_email' => sanitize_email(self::get_meta($event_id, 'tmv_contact_email')),
+			'notes'         => wp_kses_post(self::get_meta($event_id, 'tmv_notes')),
 		);
 	}
 
@@ -165,8 +229,8 @@ class TMV_EM_SE_REST_API {
 			return false;
 		}
 
-		$first_name  = self::get_array_value($person, 'first_name');
-		$last_name   = self::get_array_value($person, 'last_name');
+		$first_name = self::get_array_value($person, 'first_name');
+		$last_name  = self::get_array_value($person, 'last_name');
 
 		return '' !== $first_name || '' !== $last_name;
 	}
@@ -191,7 +255,7 @@ class TMV_EM_SE_REST_API {
 		);
 	}
 
-	/* Format datetime as ISO 8601, when possible */
+	/* Format UTC datetime as local ISO-like datetime */
 	private static function format_datetime($value) {
 		if ('' === $value) {
 			return null;
@@ -200,21 +264,22 @@ class TMV_EM_SE_REST_API {
 		$timestamp = strtotime($value);
 
 		if (!$timestamp) {
-			return $value;
+			return null;
 		}
 
-		return wp_date('c', $timestamp);
+		return get_date_from_gmt($value, 'Y-m-d\TH:i:s');
 	}
 
 	/* Detect all-day events */
 	private static function is_all_day_event($start, $end) {
-		$combined = trim($start . ' ' . $end);
-
-		if ('' === $combined) {
+		if ('' === $start) {
 			return false;
 		}
 
-		return !preg_match('/\d{1,2}:\d{2}/', $combined);
+		$start_time = gmdate('H:i:s', strtotime($start));
+		$end_time   = '' !== $end ? gmdate('H:i:s', strtotime($end)) : '';
+
+		return '00:00:00' === $start_time && in_array($end_time, array('23:59:00', '23:59:59', ''), true);
 	}
 
 	/* Safely read array value */
