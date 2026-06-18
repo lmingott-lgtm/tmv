@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
-        locale: 'it',
+        locale: 'en',
         firstDay: 1,
         
         height: 'auto',
@@ -54,14 +54,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const props = event.extendedProps || {};
 
             const start = event.start
-                ? event.start.toLocaleString('it-IT', {
+                ? event.start.toLocaleString('en-EN', {
                     dateStyle: 'full',
                     timeStyle: 'short'
                 })
                 : '';
 
             const end = event.end
-                ? event.end.toLocaleString('it-IT', {
+                ? event.end.toLocaleString('en-EN', {
                     dateStyle: 'full',
                     timeStyle: 'short'
                 })
