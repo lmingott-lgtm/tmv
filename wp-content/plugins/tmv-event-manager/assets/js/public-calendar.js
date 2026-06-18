@@ -125,10 +125,25 @@ document.addEventListener('DOMContentLoaded', function() {
         locale: 'en',
         firstDay: 1,
 
-        dayHeaderFormat: {
-        	weekday: 'short',
-        	day: '2-digit',
-        	month: '2-digit'
+        dayHeaderContent: function(arg) {
+            const weekday = arg.date.toLocaleDateString('en-GB', {
+                weekday: 'short'
+            });
+        
+            if (arg.view.type === 'dayGridMonth') {
+                return {
+                    html: weekday
+                };
+            }
+        
+            const date = arg.date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit'
+            });
+        
+            return {
+                html: `${weekday} ${date}`
+            };
         },
 
         eventTimeFormat: {
