@@ -398,7 +398,7 @@ final class TMV_EM_Event_Types {
 	public static function get_venue_data(): array {
 		return [
 			'sissa' => [
-				'label' => 'SISSA – International School for Advanced Studies',
+				'label' => 'SISSA',
 				'buildings' => [
 					'Main Building – A' => [
 						'003',
@@ -416,7 +416,7 @@ final class TMV_EM_Event_Types {
 			],
 	
 			'ictp' => [
-				'label' => 'ICTP – International Centre for Theoretical Physics',
+				'label' => 'ICTP',
 				'buildings' => [
 					'Leonardo Building' => [
 						'Budinich Lecture Hall',
