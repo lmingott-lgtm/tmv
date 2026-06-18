@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ${format || venue ? `
                 <div class="tmv-modal-section">
-                    <div class="tmv-modal-badge-format">${format + 'event' || ''}</div>
+                    <div class="tmv-modal-badge-format">${format + ' event' || ''}</div>
                     <p>${venue ? venue : ''}</p>
                 </div>
             ` : ''}
