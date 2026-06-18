@@ -89,14 +89,13 @@ document.addEventListener('DOMContentLoaded', function() {
         
                     const affiliation = speaker.affiliation || '';
         
-                    if (!name && !affiliation) {
+                    if (!name) {
                         return '';
                     }
         
                     return `
                         <div class="tmv-modal-person">
-                            ${name ? `<div class="tmv-modal-person-name">${name}</div>` : ''}
-                            ${affiliation ? `<div class="tmv-modal-person-affiliation">${affiliation}</div>` : ''}
+                            <p>${name}${affiliation ? ' (' + affiliation + ')': ''}</p>                            
                         </div>
                     `;
                 })
@@ -129,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ${speakers ? `
                 <div class="tmv-modal-section">
-                    <strong>Speakers</strong>
+                    <h3>Speakers</h3>
                     <div class="tmv-modal-people">
                         ${speakers}
                     </div>
