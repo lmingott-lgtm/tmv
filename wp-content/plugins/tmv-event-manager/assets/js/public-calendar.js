@@ -21,6 +21,21 @@ document.addEventListener('DOMContentLoaded', function() {
             .join(', ');
     }
 
+    function getResearchAreaBadges(terms) {
+        if (!Array.isArray(terms)) {
+            return '';
+        }
+    
+        return terms
+            .map(function(term) {
+                return term && term.name
+                    ? `<span class="tmv-modal-badge-area">${term.name}</span>`
+                    : '';
+            })
+            .filter(Boolean)
+            .join('');
+    }
+
     function getVenueText(venue) {
         if (!venue || typeof venue !== 'object') {
             return '';
@@ -71,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const eventTypes = getTermNames(props.event_types);
         const format = getTermNames(props.format);
         const venue = getVenueText(props.venue);
-        const researchAreas = getTermNames(props.research_areas);
+        const researchAreaBadges = getResearchAreaBadges(props.research_areas);
 
         const startDate = formatDateOnly(event.start);
         const startTime = event.allDay ? '' : formatTimeOnly(event.start);
@@ -135,9 +150,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             ` : ''}
 
-            ${researchAreas ? `
+            ${researchAreaBadges ? `
                 <div class="tmv-modal-section">
-                    <div class="tmv-modal-badge-area">${researchAreas}</div>
+                    <div class="tmv-modal-badges">
+                        ${researchAreaBadges}
+                    </div>
                 </div>
             ` : ''}
 
