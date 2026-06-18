@@ -12,6 +12,18 @@ document.addEventListener('DOMContentLoaded', function() {
         initialView: 'dayGridMonth',
         locale: 'en',
         firstDay: 1,
+
+        eventTimeFormat: {
+        	hour: '2-digit',
+        	minute: '2-digit',
+        	hour12: false
+        },
+        
+        slotLabelFormat: {
+        	hour: '2-digit',
+        	minute: '2-digit',
+        	hour12: false
+        },
         
         height: 'auto',
         contentHeight: 'auto',
