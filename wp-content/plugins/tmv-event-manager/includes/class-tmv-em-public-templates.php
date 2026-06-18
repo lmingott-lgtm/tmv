@@ -41,12 +41,17 @@ class TMV_EM_Public_Templates {
 	        '6.1.19'
 	    );
 
-	    wp_enqueue_style(
-	        'tmv-public-calendar',
-	        TMV_EM_URL . 'assets/css/public-calendar.css',
-	        array('tmv-fullcalendar'),
-	        '1.0.0'
-	    );
+		wp_enqueue_style(
+			'tmv-em-shared',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
+			[],
+		);
+	
+		wp_enqueue_style(
+			'tmv-public-calendar',
+			TMV_EM_URL . 'assets/css/public-calendar.css',
+			['tmv-em-shared'],
+		);
 
 		wp_enqueue_script(
 	        'tmv-fullcalendar',
