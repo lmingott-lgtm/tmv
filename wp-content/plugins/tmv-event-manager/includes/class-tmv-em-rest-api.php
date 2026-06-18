@@ -130,6 +130,7 @@ class TMV_EM_REST_API {
 
 		$start = self::get_meta($event_id, 'tmv_datetime_start');
 		$end   = self::get_meta($event_id, 'tmv_datetime_end');
+		$all_day = self::is_all_day_event($start, $end);
 
 		$abstract = self::get_meta($event_id, 'tmv_abstract');
 
@@ -146,9 +147,9 @@ class TMV_EM_REST_API {
 			'published_at' => get_post_time('c', true, $event_id),
 			'updated_at'   => get_post_modified_time('c', true, $event_id),
 
-			'start'  => self::format_datetime($start),
-			'end'    => self::format_datetime($end),
-			'allDay' => self::is_all_day_event($start, $end),
+			'start'  => $all_day ? self::format_all_day_start($start) : self::format_datetime($start),
+		    'end'    => $all_day ? self::format_all_day_end($end ?: $start) : self::format_datetime($end),
+		    'allDay' => $all_day,
 
 			'abstract' => wp_kses_post($abstract),
 
@@ -272,14 +273,41 @@ class TMV_EM_REST_API {
 
 	/* Detect all-day events */
 	private static function is_all_day_event($start, $end) {
-		if ('' === $start) {
-			return false;
-		}
+	    if ('' === $start) {
+	        return false;
+	    }
+	
+	    $local_start_time = get_date_from_gmt($start, 'H:i:s');
+	    $local_end_time   = '' !== $end ? get_date_from_gmt($end, 'H:i:s') : '';
+	
+	    return '00:00:00' === $local_start_time
+	        && in_array($local_end_time, array('23:59:00', '23:59:59', ''), true);
+	}
 
-		$start_time = gmdate('H:i:s', strtotime($start));
-		$end_time   = '' !== $end ? gmdate('H:i:s', strtotime($end)) : '';
-
-		return '00:00:00' === $start_time && in_array($end_time, array('23:59:00', '23:59:59', ''), true);
+	/* Format all-day event start as local date */
+	private static function format_all_day_start($value) {
+	    if ('' === $value) {
+	        return null;
+	    }
+	
+	    return get_date_from_gmt($value, 'Y-m-d');
+	}
+	
+	/* Format all-day event end as exclusive local date */
+	private static function format_all_day_end($value) {
+	    if ('' === $value) {
+	        return null;
+	    }
+	
+	    $local_date = get_date_from_gmt($value, 'Y-m-d');
+	
+	    $timestamp = strtotime($local_date . ' +1 day');
+	
+	    if (!$timestamp) {
+	        return $local_date;
+	    }
+	
+	    return date('Y-m-d', $timestamp);
 	}
 
 	/* Safely read array value */
