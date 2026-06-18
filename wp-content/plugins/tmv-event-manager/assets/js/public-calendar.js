@@ -79,6 +79,31 @@ document.addEventListener('DOMContentLoaded', function() {
         const endDate = event.end ? formatDateOnly(event.end) : '';
         const endTime = event.end && !event.allDay ? formatTimeOnly(event.end) : '';
 
+        const speakers = Array.isArray(props.speakers)
+            ? props.speakers
+                .map(function(speaker) {
+                    const name = [
+                        speaker.first_name || '',
+                        speaker.last_name || ''
+                    ].filter(Boolean).join(' ');
+        
+                    const affiliation = speaker.affiliation || '';
+        
+                    if (!name && !affiliation) {
+                        return '';
+                    }
+        
+                    return `
+                        <div class="tmv-modal-person">
+                            ${name ? `<div class="tmv-modal-person-name">${name}</div>` : ''}
+                            ${affiliation ? `<div class="tmv-modal-person-affiliation">${affiliation}</div>` : ''}
+                        </div>
+                    `;
+                })
+                .filter(Boolean)
+                .join('')
+            : '';
+
         modalBodyEl.innerHTML = `
             <h2>${event.title}</h2>
 
@@ -99,6 +124,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-badge-format">${format + ' event' || ''}</div>
                     <p>${venue ? venue : ''}</p>
+                </div>
+            ` : ''}
+
+            ${speakers ? `
+                <div class="tmv-modal-section">
+                    <strong>Speakers</strong>
+                    <div class="tmv-modal-people">
+                        ${speakers}
+                    </div>
                 </div>
             ` : ''}
 
