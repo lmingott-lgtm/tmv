@@ -12,7 +12,10 @@ document.addEventListener('DOMContentLoaded', function() {
         initialView: 'dayGridMonth',
         locale: 'it',
         firstDay: 1,
+        
         height: 'auto',
+        contentHeight: 'auto',
+        expandRows: false,
 
         headerToolbar: {
             left: 'prev,next today',
