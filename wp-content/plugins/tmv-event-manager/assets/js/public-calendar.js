@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const institutions = getTermNames(props.institutions);
         const eventTypes = getTermNames(props.event_types);
-        const formats = getTermNames(props.format);
+        const format = getTermNames(props.format);
         const researchAreas = getTermNames(props.research_areas);
         const venue = getVenueText(props.venue);
 
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ${formats || venue ? `
                 <div class="tmv-modal-section">
                     <strong>Format and venue</strong>
-                    <p>${formats || ''}${formats && venue ? ' · ' : ''}${venue || ''}</p>
+                    <p>${format || ''}${format && venue ? ' · ' : ''}${venue || ''}</p>
                 </div>
             ` : ''}
 
@@ -173,15 +173,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
         eventContent: function(arg) {
             const props = arg.event.extendedProps || {};
-            const institutions = getTermNames(props.institutions);
             const eventTypes = getTermNames(props.event_types);
+            const format = getTermNames(props.format);
+            const venue = getVenueText(props.venue);
 
             return {
                 html: `
                     <div class="tmv-calendar-event">
                         <div class="tmv-calendar-event-title">${arg.event.title}</div>
                         <div class="tmv-calendar-event-meta">
-                            ${institutions || ''}${institutions && eventTypes ? ' · ' : ''}${eventTypes || ''}
+                            ${eventTypes || ''}${eventTypes && format ? ' · ' : ''}${format || ''}${format && venue ? ' · ' : ''}${venue || ''}
                         </div>
                     </div>
                 `
