@@ -239,7 +239,8 @@ class TMV_EM_REST_API {
 	/* Return venue data */
 	private static function get_venue_data($post_id) {
 		return array(
-			'name'     => self::get_meta($post_id, 'tmv_venue_name'),
+			'slug'     => $venue_slug,
+			'name'     => TMV_EM_Event_Types::get_venue_label($venue_slug),
 			'building' => self::get_meta($post_id, 'tmv_venue_building'),
 			'room'     => self::get_meta($post_id, 'tmv_venue_room'),
 			'address'  => self::get_meta($post_id, 'tmv_venue_address'),
