@@ -8,12 +8,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    dayHeaderFormat: {
-    	weekday: 'short',
-    	day: '2-digit',
-    	month: '2-digit'
-    },
-
     function getTermNames(terms) {
         if (!Array.isArray(terms)) {
             return '';
@@ -130,6 +124,12 @@ document.addEventListener('DOMContentLoaded', function() {
         initialView: 'dayGridMonth',
         locale: 'en',
         firstDay: 1,
+
+        dayHeaderFormat: {
+        	weekday: 'short',
+        	day: '2-digit',
+        	month: '2-digit'
+        },
 
         eventTimeFormat: {
             hour: '2-digit',
