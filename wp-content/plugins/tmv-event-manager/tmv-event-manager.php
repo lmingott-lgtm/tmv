@@ -23,7 +23,7 @@ require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-notifications.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-public-templates.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-se-rest-api.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-rest-api.php';
 
 
 TMV_EM_Plugin::init();
