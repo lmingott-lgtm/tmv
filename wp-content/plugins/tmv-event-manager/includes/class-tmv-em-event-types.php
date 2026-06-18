@@ -459,7 +459,7 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Get the public display label for a venue value */
-	public static function get_venue_label(string $venue_name): string {
+	public static function get_venue_label(string $venue_name, bool $short = false): string {
 		$venue_name = trim($venue_name);
 	
 		if ($venue_name === '') {
@@ -468,7 +468,15 @@ final class TMV_EM_Event_Types {
 	
 		$venue_data = self::get_venue_data();
 	
-		if (isset($venue_data[$venue_name]['label'])) {
+		if (!isset($venue_data[$venue_name]) || !is_array($venue_data[$venue_name])) {
+			return $venue_name;
+		}
+	
+		if ($short && !empty($venue_data[$venue_name]['short_label'])) {
+			return $venue_data[$venue_name]['short_label'];
+		}
+	
+		if (!empty($venue_data[$venue_name]['label'])) {
 			return $venue_data[$venue_name]['label'];
 		}
 	
