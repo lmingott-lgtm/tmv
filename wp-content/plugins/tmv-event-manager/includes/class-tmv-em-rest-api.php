@@ -242,7 +242,7 @@ class TMV_EM_REST_API {
 		
 		return array(
 			'slug'     => $venue_slug,
-			'name'     => TMV_EM_Event_Types::get_venue_label($venue_slug),
+			'name'     => TMV_EM_Event_Types::get_venue_label($venue_slug, true),
 			'building' => self::get_meta($post_id, 'tmv_venue_building'),
 			'room'     => self::get_meta($post_id, 'tmv_venue_room'),
 			'address'  => self::get_meta($post_id, 'tmv_venue_address'),
