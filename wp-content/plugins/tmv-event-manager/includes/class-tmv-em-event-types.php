@@ -580,32 +580,6 @@ final class TMV_EM_Event_Types {
 
 	/* DA ELIMINARE */
 	/* ------------ */
-	public static function convert_datetime_local_to_utc_mysql(
-		string $input
-	): string {
-		return TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$input
-		);
-	}
-
-
-	public static function sanitize_datetime_utc(
-		$value
-	): string {
-		return TMV_EM_Event_Datetime::sanitize_utc_mysql(
-			$value
-		);
-	}
-
-	public static function convert_utc_mysql_to_trieste_display(
-		string $input,
-		string $format = 'Y-m-d H:i'
-	): string {
-		return TMV_EM_Event_Datetime::utc_to_local(
-			$input,
-			$format
-		);
-	}
 
 	public static function convert_utc_mysql_to_trieste_datetime_local(
 		string $input
