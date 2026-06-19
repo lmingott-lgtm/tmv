@@ -497,23 +497,22 @@ final class TMV_EM_Submission_Form {
 			return [];
 		}
 	
-		$datetime_start = self::split_utc_datetime_for_form(
-			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true)
+		$datetime_start = TMV_EM_Event_Datetime::split_datetime(
+			$datetime_start_raw
+		);
+		
+		$datetime_end = TMV_EM_Event_Datetime::split_datetime(
+			$datetime_end_raw
 		);
 	
-		$datetime_end = self::split_utc_datetime_for_form(
-			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true)
+		$is_multi_day = TMV_EM_Event_Datetime::is_multi_day(
+			$datetime_start_raw,
+			$datetime_end_raw
 		);
-	
-		$is_multi_day = (
-			$datetime_start['date'] !== '' &&
-			$datetime_end['date'] !== '' &&
-			$datetime_start['date'] !== $datetime_end['date']
-		);
-	
-		$has_time = !(
-			$datetime_start['time'] === '00:00' &&
-			$datetime_end['time'] === '23:59'
+		
+		$has_time = TMV_EM_Event_Datetime::has_time(
+			$datetime_start_raw,
+			$datetime_end_raw
 		);
 
 		$stored_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
@@ -555,31 +554,6 @@ final class TMV_EM_Submission_Form {
 			'tmv_speakers'          => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_SPEAKERS),
 			'tmv_organizers'        => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
 		];
-	}
-	
-	/* Convert a stored UTC datetime into date and time values for HTML inputs */
-	private static function split_utc_datetime_for_form(string $datetime): array {
-		if ($datetime === '') {
-			return [
-				'date' => '',
-				'time' => '',
-			];
-		}
-	
-		try {
-			$date = new DateTimeImmutable($datetime, new DateTimeZone('UTC'));
-			$date = $date->setTimezone(wp_timezone());
-	
-			return [
-				'date' => $date->format('Y-m-d'),
-				'time' => $date->format('H:i'),
-			];
-		} catch (Exception $e) {
-			return [
-				'date' => '',
-				'time' => '',
-			];
-		}
 	}
 	
 	/* Return assigned taxonomy term IDs for a post */
@@ -648,11 +622,11 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 	
-		$old_datetime_start = self::split_utc_datetime_for_form(
+		$old_datetime_start = TMV_EM_Event_Datetime::for_form(
 			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true)
 		);
 		
-		$old_datetime_end = self::split_utc_datetime_for_form(
+		$old_datetime_end = TMV_EM_Event_Datetime::for_form(
 			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true)
 		);
 		
