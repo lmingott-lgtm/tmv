@@ -46,15 +46,15 @@ class TMV_EM_REST_API {
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
 		$query = new WP_Query(array(
-			'post_type'      => 'tmv_event',
+			'post_type'      => 'meta_key' => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
-			'meta_key'       => 'tmv_datetime_start',
+			'meta_key' 		 => TMV_EM_Event_Types::META_DATETIME_START,
 			'orderby'        => 'meta_value',
 			'order'          => 'ASC',
 			'meta_query' => array(
 			    array(
-			        'key'     => 'tmv_datetime_start',
+			        'key'     => TMV_EM_Event_Types::META_DATETIME_START,
 			        'value'   => '',
 			        'compare' => '!=',
 			    ),
@@ -119,11 +119,22 @@ class TMV_EM_REST_API {
 	private static function prepare_event_data($post) {
 		$event_id = $post->ID;
 
-		$start = self::get_meta($event_id, 'tmv_datetime_start');
-		$end   = self::get_meta($event_id, 'tmv_datetime_end');
+		$start = self::get_meta(
+		    $event_id,
+		    TMV_EM_Event_Types::META_DATETIME_START
+		);
+		
+		$end = self::get_meta(
+		    $event_id,
+		    TMV_EM_Event_Types::META_DATETIME_END
+		);
+
 		$all_day = self::is_all_day_event($start, $end);
 
-		$abstract = self::get_meta($event_id, 'tmv_abstract');
+		$abstract = self::get_meta(
+		    $event_id,
+		    TMV_EM_Event_Types::META_ABSTRACT
+		);
 
 		if ('' === $abstract) {
 			$abstract = $post->post_content;
@@ -144,19 +155,52 @@ class TMV_EM_REST_API {
 
 			'abstract' => wp_kses_post($abstract),
 
-			'institutions'   => self::get_terms_data($event_id, 'tmv_institution'),
-			'event_types'    => self::get_terms_data($event_id, 'tmv_event_type'),
-			'format'         => self::get_terms_data($event_id, 'tmv_format'),
-			'research_areas' => self::get_terms_data($event_id, 'tmv_research_area'),
+			'institutions' => self::get_terms_data(
+			    $event_id,
+			    TMV_EM_Event_Types::TAX_INSTITUTION
+			),
+			
+			'event_types' => self::get_terms_data(
+			    $event_id,
+			    TMV_EM_Event_Types::TAX_EVENT_TYPE
+			),
+			
+			'format' => self::get_terms_data(
+			    $event_id,
+			    TMV_EM_Event_Types::TAX_FORMAT
+			),
+			
+			'research_areas' => self::get_terms_data(
+			    $event_id,
+			    TMV_EM_Event_Types::TAX_RESEARCH_AREA
+			),
 
-			'speakers'   => self::get_people($event_id, 'tmv_speakers'),
-			'organizers' => self::get_people($event_id, 'tmv_organizers'),
+			'speakers' => self::get_people(
+			    $event_id,
+			    TMV_EM_Event_Types::META_SPEAKERS
+			),
+			
+			'organizers' => self::get_people(
+			    $event_id,
+			    TMV_EM_Event_Types::META_ORGANIZERS
+			),
 
 			'venue'  => self::get_venue_data($event_id),
 			'online' => self::get_online_data($event_id),
 
-			'contact_email' => sanitize_email(self::get_meta($event_id, 'tmv_contact_email')),
-			'notes'         => wp_kses_post(self::get_meta($event_id, 'tmv_notes')),
+			'contact_email' => sanitize_email(
+			    self::get_meta(
+			        $event_id,
+			        TMV_EM_Event_Types::META_CONTACT_EMAIL
+			    )
+			),
+			
+			'notes' => wp_kses_post(
+			    self::get_meta(
+			        $event_id,
+			        TMV_EM_Event_Types::META_NOTES
+			    )
+			),
 		);
 	}
 
@@ -229,24 +273,58 @@ class TMV_EM_REST_API {
 
 	/* Return venue data */
 	private static function get_venue_data($post_id) {
-		$venue_slug = self::get_meta($post_id, 'tmv_venue_name');
+		$venue_slug = self::get_meta(
+		    $post_id,
+		    TMV_EM_Event_Types::META_VENUE_NAME
+		);
 		
 		return array(
 			'slug'     => $venue_slug,
 			'name'     => TMV_EM_Event_Types::get_venue_label($venue_slug, true),
-			'building' => self::get_meta($post_id, 'tmv_venue_building'),
-			'room'     => self::get_meta($post_id, 'tmv_venue_room'),
-			'address'  => self::get_meta($post_id, 'tmv_venue_address'),
-			'notes'    => wp_kses_post(self::get_meta($post_id, 'tmv_venue_notes')),
+			
+			'building' => self::get_meta(
+			    $post_id,
+			    TMV_EM_Event_Types::META_VENUE_BUILDING
+			),
+			
+			'room' => self::get_meta(
+			    $post_id,
+			    TMV_EM_Event_Types::META_VENUE_ROOM
+			),
+			
+			'address' => self::get_meta(
+			    $post_id,
+			    TMV_EM_Event_Types::META_VENUE_ADDRESS
+			),
+
+			'notes' => self::get_meta(
+			    $post_id,
+			    TMV_EM_Event_Types::META_VENUE_NOTES
+			),
 		);
 	}
 
 	/* Return online access data */
 	private static function get_online_data($post_id) {
 		return array(
-			'platform' => self::get_meta($post_id, 'tmv_online_platform'),
-			'url'      => esc_url_raw(self::get_meta($post_id, 'tmv_online_url')),
-			'notes'    => wp_kses_post(self::get_meta($post_id, 'tmv_online_notes')),
+			'platform' => self::get_meta(
+			    $post_id,
+			    TMV_EM_Event_Types::META_ONLINE_PLATFORM
+			),
+			
+			'url' => esc_url_raw(
+			    self::get_meta(
+			        $post_id,
+			        TMV_EM_Event_Types::META_ONLINE_URL
+			    )
+			),
+			
+			'notes' => wp_kses_post(
+			    self::get_meta(
+			        $post_id,
+			        TMV_EM_Event_Types::META_ONLINE_NOTES
+			    )
+			),
 		);
 	}
 
