@@ -46,7 +46,7 @@ class TMV_EM_REST_API {
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
 		$query = new WP_Query(array(
-			'post_type'      => 'meta_key' => TMV_EM_Event_Types::CPT,
+			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'meta_key' 		 => TMV_EM_Event_Types::META_DATETIME_START,
