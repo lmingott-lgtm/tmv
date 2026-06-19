@@ -197,27 +197,27 @@ final class TMV_EM_Event_Types {
 		self::register_protected_meta(
 			self::META_SPEAKERS,
 			'array',
-			[__CLASS__, 'sanitize_people_group'],
+			[TMV_EM_Event_Data::class, 'sanitize_people_group'],
 			false
 		);
 		
 		self::register_protected_meta(
 			self::META_ORGANIZERS,
 			'array',
-			[__CLASS__, 'sanitize_people_group'],
+			[TMV_EM_Event_Data::class, 'sanitize_people_group'],
 			false
 		);
 		
 		self::register_protected_meta(
 			self::META_DATETIME_START,
 			'string',
-			[__CLASS__, 'sanitize_datetime_utc']
+			[TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']
 		);
-
+		
 		self::register_protected_meta(
 			self::META_DATETIME_END,
 			'string',
-			[__CLASS__, 'sanitize_datetime_utc']
+			[TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']
 		);
 
 		self::register_protected_meta(
