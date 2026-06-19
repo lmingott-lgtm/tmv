@@ -75,6 +75,14 @@ final class TMV_EM_Event_Datetime {
 		];
 	}
 
+	/* Return date and time formatted for submission form display */
+	public static function for_form(string $input): array {
+		return [
+			'date' => self::utc_to_local($input, 'Y-m-d'),
+			'time' => self::utc_to_local($input, 'H:i'),
+		];
+	}
+
 	/* Determine whether the event is all-day */
 	public static function is_all_day(
 		string $start,
