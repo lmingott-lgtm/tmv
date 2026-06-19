@@ -246,7 +246,7 @@ class TMV_EM_REST_API {
 			'building' => self::get_meta($post_id, 'tmv_venue_building'),
 			'room'     => self::get_meta($post_id, 'tmv_venue_room'),
 			'address'  => self::get_meta($post_id, 'tmv_venue_address'),
-			'url'      => esc_url_raw(self::get_meta($post_id, 'tmv_venue_url')),
+			'notes'    => wp_kses_post(self::get_meta($post_id, 'tmv_venue_notes')),
 		);
 	}
 
