@@ -3,12 +3,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 (function (api) {
 	'use strict';
 
-	// Return the day after a YYYY-MM-DD date string.
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-	    return '';
-	}
-	
+	// Return the day after a YYYY-MM-DD date string.	
 	api.getNextDate = function (dateString) {
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+		    return '';
+		}
+		
 		const parts = dateString.split('-');
 
 		const year = parseInt(parts[0], 10);
