@@ -11,10 +11,6 @@ if (have_posts()) :
         $event_types = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_event_type');
         $institutions = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_institution');
         $research_areas = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_research_area');
-        
-        $format_names = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_format');
-        $format_slugs = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_format', 'slug');
-        $format = $format_names[0] ?? '';
 
         $has_venue_fields = in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
         $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
@@ -72,12 +68,14 @@ if (have_posts()) :
         <main class="tmv-se-wrapper">
 
             <!-- Title -->
-            <h1><?php the_title(); ?></h1>
+            <h1><?php echo esc_html(get_the_title()); ?></h1>
 
             <!-- Event Types -->
-            <div class="tmv-se-badge tmv-se-badge--type">
-                <?php echo !empty($event_types) ? esc_html(implode(' ⋅ ', $event_types)) : '—'; ?>
-            </div>
+            <?php if (!empty($event_types)) : ?>
+                <div class="tmv-se-badge tmv-se-badge--type">
+                    <?php echo esc_html(implode(' ⋅ ', $event_types)); ?>
+                </div>
+            <?php endif; ?>
 
             <!-- Two columns -->
             <div class="tmv-se-columns">
@@ -227,13 +225,7 @@ if (have_posts()) :
 
                         <div class="tmv-se-speakers">
                             <?php foreach ($speakers as $speaker) : ?>
-                                <?php
-                                if (TMV_EM_Public_Templates::is_empty_person($speaker)) {
-                                    continue;
-                                }
-                                
-                                $speaker_name = TMV_EM_Public_Templates::get_person_name($speaker);
-                                ?>
+                                <?php $speaker_name = TMV_EM_Public_Templates::get_person_name($speaker); ?>
 
                                 <div class="tmv-se-card tmv-se-person">
                                     <div class="tmv-se-person-content">
@@ -269,7 +261,7 @@ if (have_posts()) :
                 <div>
                     <h3>Organized by</h3>
                     <span class="tmv-regular">
-                        <?php echo !empty($institutions) ? esc_html(implode(' ⋅ ', $institutions)) : '—'; ?>
+                        <?php echo !empty($institutions) ? esc_html(implode(' ⋅ ', $institutions)) : ''; ?>
                     </span>
                 </div>
 
