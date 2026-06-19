@@ -8,6 +8,21 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Escape HTML text safely
+    function escapeHtml(value) {
+        return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+    
+    function escapeAttr(value) {
+        return escapeHtml(value);
+    }
+
+    // Get single terms from an array
     function getTermNames(terms) {
         if (!Array.isArray(terms)) {
             return '';
@@ -21,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .join(', ');
     }
 
+    // Create badges for Research Areas
     function getResearchAreaBadges(terms) {
         if (!Array.isArray(terms)) {
             return '';
@@ -29,13 +45,14 @@ document.addEventListener('DOMContentLoaded', function() {
         return terms
             .map(function(term) {
                 return term && term.name
-                    ? `<span class="tmv-modal-badge-area">${term.name}</span>`
+                    ? `<span class="tmv-modal-badge-area">${escapeHtml(term.name)}</span>`
                     : '';
             })
             .filter(Boolean)
             .join('');
     }
 
+    // Create text string with Venue, Building, Room, Address
     function getVenueText(venue) {
         if (!venue || typeof venue !== 'object') {
             return '';
@@ -51,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return parts.join(', ');
     }
 
+    // Format dates as WEEKDAY, DD MONTH
     function formatDateOnly(date) {
         if (!date) {
             return '';
@@ -63,7 +81,8 @@ document.addEventListener('DOMContentLoaded', function() {
             year: 'numeric'
         });
     }
-    
+
+    // Format times as HH:MM (24-hour format)
     function formatTimeOnly(date) {
         if (!date) {
             return '';
@@ -76,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Open pop-up window when clicking on an event
     function openTmvEventModal(event) {
         if (!modalEl || !modalBodyEl) {
             return;
@@ -110,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
                     return `
                         <div class="tmv-modal-person">
-                            <p>${name}${affiliation ? ' (' + affiliation + ')': ''}</p>                            
+                            <p>${escapeHtml(name)}${affiliation ? ' (' + escapeHtml(affiliation) + ')' : ''}</p>                            
                         </div>
                     `;
                 })
@@ -119,11 +139,11 @@ document.addEventListener('DOMContentLoaded', function() {
             : '';
 
         modalBodyEl.innerHTML = `
-            <h2>${event.title}</h2>
+            <h2>${escapeHtml(event.title)}</h2>
 
             ${eventTypes ? `
                 <div class="tmv-modal-section">
-                    <div class="tmv-modal-badge-type">${eventTypes || ''}</div>
+                    <div class="tmv-modal-badge-type">${escapeHtml(eventTypes) || ''}</div>
                 </div>
             ` : ''}
 
@@ -137,8 +157,8 @@ document.addEventListener('DOMContentLoaded', function() {
             ${format || venue ? `
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-format-line">
-                        ${format ? `<span class="tmv-modal-badge-format">${format} event</span>` : ''}
-                        ${venue ? `<span class="tmv-modal-venue">${venue}</span>` : ''}
+                        ${format ? `<span class="tmv-modal-badge-format">${escapeHtml(format)} event</span>` : ''}
+                        ${venue ? `<span class="tmv-modal-venue">${escapeHtml(venue)}</span>` : ''}
                     </div>
                 </div>
             ` : ''}
@@ -162,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ${event.url ? `
                 <div class="tmv-modal-actions">
-                    <a href="${event.url}" class="tmv-modal-button">
+                    <a href="${escapeAttr(event.url)}" class="tmv-modal-button">
                         Go to event page
                     </a>
                 </div>
@@ -172,6 +192,7 @@ document.addEventListener('DOMContentLoaded', function() {
         modalEl.classList.add('is-open');
     }
 
+    // Create event calendar with FullCalendar
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
         locale: 'en',
@@ -234,9 +255,9 @@ document.addEventListener('DOMContentLoaded', function() {
             return {
                 html: `
                     <div class="tmv-calendar-event">
-                        <div class="tmv-calendar-event-title">${arg.event.title}</div>
+                        <div class="tmv-calendar-event-title">${escapeHtml(arg.event.title)}</div>
                         <div class="tmv-calendar-event-meta">
-                            ${eventTypes || ''}${eventTypes && format ? ' · ' : ''}${format || ''}${format && venue ? ' · ' : ''}${venue || ''}
+                            ${escapeHtml(eventTypes) || ''}${eventTypes && format ? ' · ' : ''}${escapeHtml(format) || ''}${format && venue ? ' · ' : ''}${escapeHtml(venue) || ''}
                         </div>
                     </div>
                 `
