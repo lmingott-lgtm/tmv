@@ -185,15 +185,24 @@ final class TMV_EM_Admin_Event_Editor {
 		$end_date = $end_local !== '' ? substr($end_local, 0, 10) : '';
 		$end_time = $end_local !== '' ? substr($end_local, 11, 5) : '';
 			
-		$is_multi_day = $start_date !== '' && $end_date !== '' && $end_date !== $start_date;
-		$has_time = !in_array($start_time, ['', '00:00'], true) || !in_array($end_time, ['', '23:59'], true);
-
-		$speakers = self::normalize_people_group(
-			get_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, true)
+		$is_multi_day = TMV_EM_Event_Datetime::is_multi_day(
+			$datetime_start,
+			$datetime_end
 		);
 		
-		$organizers = self::normalize_people_group(
-			get_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, true)
+		$has_time = TMV_EM_Event_Datetime::has_time(
+			$datetime_start,
+			$datetime_end
+		);
+
+		$speakers = TMV_EM_Event_Data::get_people(
+			$post_id,
+			TMV_EM_Event_Types::META_SPEAKERS
+		);
+		
+		$organizers = TMV_EM_Event_Data::get_people(
+			$post_id,
+			TMV_EM_Event_Types::META_ORGANIZERS
 		);
 
 		$venue_name = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
@@ -238,17 +247,6 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	// Normalize a repeatable people group so templates always receive a clean array of person entries
-	private static function normalize_people_group($people): array {
-		if (!is_array($people)) {
-			return [];
-		}
-
-		return array_values(array_filter($people, function ($person) {
-			return is_array($person);
-		}));
-	}
-
 	// Build the fixed-size data structure used to render Speaker/Organizer fields
 	public static function get_people_group_rows(array $people, int $max_items = 5): array {
 		$rows = [];
@@ -264,13 +262,7 @@ final class TMV_EM_Admin_Event_Editor {
 			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
 			$website     = isset($person['website']) ? trim((string) $person['website']) : '';
 	
-			if (
-				$first_name === '' &&
-				$last_name === '' &&
-				$affiliation === '' &&
-				$email === '' &&
-				$website === ''
-			) {
+			if (TMV_EM_Event_Data::is_empty_person($person)) {
 				continue;
 			}
 	
