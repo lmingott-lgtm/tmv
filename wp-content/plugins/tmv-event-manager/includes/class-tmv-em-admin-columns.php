@@ -116,11 +116,11 @@ final class TMV_EM_Admin_Columns {
 			}
 			
 			$display_start = $value_start !== ''
-				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value_start))
+				? esc_html(TMV_EM_Event_Datetime::utc_to_local($value_start))
 				: '—';
 			
 			$display_end = $value_end !== ''
-				? esc_html(TMV_EM_Event_Types::convert_utc_mysql_to_trieste_display($value_end))
+				? esc_html(TMV_EM_Event_Datetime::utc_to_local($value_end))
 				: '—';
 
 			if ($display_start !== '' && $display_end !== '') {
