@@ -1,248 +1,246 @@
 <?php
 
 if (!defined('ABSPATH')) {
-    exit;
+	exit;
 }
 
-class TMV_EM_Public_Templates {
+class TMV_EM_REST_API {
 
-    /* Register hooks */
-    public static function register(): void {
-        add_filter('single_template', [__CLASS__, 'load_single_event_template']);
-        add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
-    }
-
-	/* Register shortcodes */
-	public static function register_shortcodes() {
-	    add_shortcode('tmv_public_calendar', array(__CLASS__, 'render_events_calendar'));
+	/* Register hooks */
+	public static function init() {
+		add_action(
+			'rest_api_init',
+			[__CLASS__, 'register_routes']
+		);
 	}
 
-    /* Load the custom single template for TMV events */
-    public static function load_single_event_template(string $template): string {
-        if (!is_singular(TMV_EM_Event_Types::CPT)) {
-            return $template;
-        }
+	/* Register REST routes */
+	public static function register_routes() {
+		register_rest_route(
+			'v1',
+			'/events',
+			[
+				'methods' => WP_REST_Server::READABLE,
 
-        $plugin_template = TMV_EM_PATH . 'templates/single-event.php';
+				'callback' => [
+					__CLASS__,
+					'get_events',
+				],
 
-        if (file_exists($plugin_template)) {
-            return $plugin_template;
-        }
-
-        return $template;
-    }
-
-	/* Render public event calendar */
-	public static function render_events_calendar() {
-		wp_enqueue_style(
-	        'tmv-fullcalendar',
-	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css',
-	        array(),
-	        '6.1.19'
-	    );
-
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-		);
-	
-		wp_enqueue_style(
-			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/css/public-calendar.css',
-			['tmv-em-shared'],
+				'permission_callback' => '__return_true',
+			]
 		);
 
-		wp_enqueue_script(
-	        'tmv-fullcalendar',
-	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js',
-	        array(),
-	        '6.1.19',
-	        true
-	    );
+		register_rest_route(
+			'v1',
+			'/events/(?P<id>\d+)',
+			[
+				'methods' => WP_REST_Server::READABLE,
 
-	    wp_enqueue_script(
-	        'tmv-fullcalendar-locales',
-	        'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js',
-	        array('tmv-fullcalendar'),
-	        '6.1.19',
-	        true
-	    );
+				'callback' => [
+					__CLASS__,
+					'get_single_event',
+				],
 
-	    wp_enqueue_script(
-	        'tmv-public-calendar',
-	        TMV_EM_URL . 'assets/js/public-calendar.js',
-	        array('tmv-fullcalendar', 'tmv-fullcalendar-locales'),
-	        '1.0.0',
-	        true
-	    );
+				'permission_callback' => '__return_true',
 
-		wp_localize_script(
-		    'tmv-public-calendar',
-		    'tmvPublicCalendar',
-		    array(
-		        'eventsEndpoint' => esc_url_raw(rest_url('v1/events')),
-		    )
+				'args' => [
+					'id' => [
+						'required' => true,
+
+						'sanitize_callback' => 'absint',
+
+						'validate_callback' => static function (
+							$param
+						): bool {
+							return absint($param) > 0;
+						},
+					],
+				],
+			]
 		);
-		
-	    ob_start();
-	
-	    $template = TMV_EM_PATH . 'templates/public-calendar.php';
-	
-	    if (file_exists($template)) {
-	        include $template;
-	    }
-	
-	    return ob_get_clean();
 	}
 
-    /* Load style and icons (Dashicons) */
-    public static function enqueue_assets(): void {
-        if (!is_singular(TMV_EM_Event_Types::CPT)) {
-            return;
-        }
-    
-        wp_enqueue_style('dashicons');
+	/* Return published events as FullCalendar-compatible JSON */
+	public static function get_events($request) {
+		$query = new WP_Query([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
 
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file        = TMV_EM_PATH . 'assets/css/single-event.css';
-	
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
+			'meta_key' => TMV_EM_Event_Types::META_DATETIME_START,
+
+			'orderby' => 'meta_value',
+			'order'   => 'ASC',
+
+			'meta_query' => [
+				[
+					'key' => TMV_EM_Event_Types::META_DATETIME_START,
+
+					'value' => '',
+
+					'compare' => '!=',
+				],
+			],
+		]);
+
+		$events = [];
+
+		foreach ($query->posts as $post) {
+			$data = self::prepare_event_data(
+				(int) $post->ID
+			);
+
+			if (empty($data)) {
+				continue;
+			}
+
+			$events[] = [
+				'id'     => $data['id'],
+				'title'  => $data['title'],
+				'start'  => $data['start'],
+				'end'    => $data['end'],
+				'allDay' => $data['allDay'],
+				'url'    => $data['url'],
+
+				'extendedProps' => [
+					'slug' => $data['slug'],
+
+					'event_types' => $data['event_types'],
+
+					'format' => $data['format'],
+
+					'research_areas' => $data['research_areas'],
+
+					'speakers' => $data['speakers'],
+
+					'venue' => $data['venue'],
+				],
+			];
+		}
+
+		return rest_ensure_response($events);
+	}
+
+	/* Return one published event as JSON */
+	public static function get_single_event($request) {
+		$event_id = absint($request['id']);
+		$post     = get_post($event_id);
+
+		if (
+			!$post
+			|| 'tmv_event' !== $post->post_type
+		) {
+			return new WP_Error(
+				'tmv_event_not_found',
+				__('Event not found.', 'tmv-event-manager'),
+				[
+					'status' => 404,
+				]
+			);
+		}
+
+		if ('publish' !== $post->post_status) {
+			return new WP_Error(
+				'tmv_event_not_public',
+				__('Event not available.', 'tmv-event-manager'),
+				[
+					'status' => 404,
+				]
+			);
+		}
+
+		return rest_ensure_response(
+			self::prepare_event_data($event_id)
 		);
-	
-		wp_enqueue_style(
-		    'tmv-em-single-event',
-		    TMV_EM_URL . 'assets/css/single-event.css',
-		    ['tmv-em-shared'],
-		    file_exists($css_file) ? filemtime($css_file) : false
+	}
+
+	/* Serialize normalized event data for the public API */
+	private static function prepare_event_data(
+		int $event_id
+	): array {
+		$event = TMV_EM_Event_Data::get($event_id);
+
+		if (empty($event)) {
+			return [];
+		}
+
+		$start = $event['datetime']['start'];
+		$end   = $event['datetime']['end'];
+
+		$all_day = TMV_EM_Event_Datetime::is_all_day(
+			$start,
+			$end
 		);
-    }
 
-    /* Format dates and times separately */
-    public static function tmv_format_local_datetime(string $datetime_raw): array {
-        if (empty($datetime_raw)) {
-            return [
-                'date' => '',
-                'time' => '',
-            ];
-        }
-    
-        $utc_timezone = new DateTimeZone('UTC');
-        $site_timezone = wp_timezone();
-    
-        $datetime = DateTime::createFromFormat('Y-m-d H:i:s', $datetime_raw, $utc_timezone);
-    
-        if (!$datetime instanceof DateTime) {
-            return [
-                'date' => '',
-                'time' => '',
-            ];
-        }
-    
-        $datetime->setTimezone($site_timezone);
-    
-        return [
-            'date' => $datetime->format('d/m/Y'),
-            'time' => $datetime->format('H:i'),
-        ];
-    }
+		return [
+			'id'           => $event['id'],
+			'slug'         => $event['slug'],
+			'title'        => $event['title'],
+			'url'          => $event['url'],
+			'published_at' => $event['published_at'],
+			'updated_at'   => $event['updated_at'],
 
-    /* Get taxonomy term fields safely */
-    public static function get_terms_field(int $post_id, string $taxonomy, string $field = 'name'): array {
-        $terms = get_the_terms($post_id, $taxonomy);
-    
-        if (empty($terms) || is_wp_error($terms)) {
-            return array();
-        }
-    
-        return wp_list_pluck($terms, $field);
-    }
-    
-    /* Normalize URLs for front-end links */
-    public static function normalize_url(string $url): string {
-        $url = trim($url);
-    
-        if ($url === '') {
-            return '';
-        }
-    
-        if (!preg_match('#^https?://#i', $url)) {
-            $url = 'https://' . $url;
-        }
-    
-        return $url;
-    }
-    
-    /* Check if a speaker/organizer entry is empty */
-    public static function is_empty_person($person): bool {
-        if (!is_array($person)) {
-            return true;
-        }
-    
-        return empty($person['first_name'])
-            || empty($person['last_name']);
-    }
-    
-    /* Build a display name for speakers/organizers */
-    public static function get_person_name(array $person): string {
-        return trim(
-            ($person['first_name'] ?? '') . ' ' . ($person['last_name'] ?? '')
-        );
-    }
-    
-    /* Render speaker/organizer icon links */
-    public static function render_person_links(array $person, string $person_name = ''): void {
-        $email = !empty($person['email']) ? sanitize_email($person['email']) : '';
-        $website = !empty($person['website']) ? self::normalize_url((string) $person['website']) : '';
-    
-        $person_label = !empty($person_name)
-            ? $person_name
-            : __('this person', 'tmv-event-manager');
-    
-        if (empty($email) && empty($website)) {
-            return;
-        }
-        ?>
-    
-        <div class="tmv-se-person-links">
-            <?php if (!empty($email)) : ?>
-                <a class="tmv-se-icon-link"
-                    href="mailto:<?php echo esc_attr($email); ?>"
-                    aria-label="<?php echo esc_attr(sprintf(
-                        __('Send an email to %s', 'tmv-event-manager'),
-                        $person_label
-                    )); ?>"
-                    title="<?php echo esc_attr(sprintf(
-                        __('Send an email to %s', 'tmv-event-manager'),
-                        $person_label
-                    )); ?>">
-                    <span class="dashicons dashicons-email-alt" aria-hidden="true"></span>
-                </a>
-            <?php endif; ?>
-    
-            <?php if (!empty($website)) : ?>
-                <a class="tmv-se-icon-link"
-                    href="<?php echo esc_url($website); ?>"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="<?php echo esc_attr(sprintf(
-                        __('Open personal website of %s', 'tmv-event-manager'),
-                        $person_label
-                    )); ?>"
-                    title="<?php echo esc_attr(sprintf(
-                        __('Open personal website of %s', 'tmv-event-manager'),
-                        $person_label
-                    )); ?>">
-                    <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
-                </a>
-            <?php endif; ?>
-        </div>
-    
-        <?php
-    }
-    
+			'start' => TMV_EM_Event_Datetime::for_calendar_start(
+				$start,
+				$all_day
+			),
+
+			'end' => TMV_EM_Event_Datetime::for_calendar_end(
+				$end ?: $start,
+				$all_day
+			),
+
+			'allDay' => $all_day,
+
+			'abstract' => wp_kses_post(
+				$event['abstract']
+			),
+
+			'institutions' => $event['institutions'],
+
+			'event_types' => $event['event_types'],
+
+			'format' => $event['format'],
+
+			'research_areas' => $event['research_areas'],
+
+			'speakers' => $event['speakers'],
+
+			'organizers' => $event['organizers'],
+
+			'venue' => self::serialize_venue(
+				$event['venue']
+			),
+
+			'online' => [
+				'platform' => $event['online']['platform'],
+				'url'      => $event['online']['url'],
+
+				'notes' => wp_kses_post(
+					$event['online']['notes']
+				),
+			],
+
+			'contact_email' => $event['contact_email'],
+
+			'notes' => wp_kses_post(
+				$event['notes']
+			),
+		];
+	}
+
+	/* Preserve the existing public venue response structure */
+	private static function serialize_venue(
+		array $venue
+	): array {
+		return [
+			'slug'     => $venue['slug'],
+			'name'     => $venue['name'],
+			'building' => $venue['building'],
+			'room'     => $venue['room'],
+			'address'  => $venue['address'],
+			'notes'    => $venue['notes'],
+		];
+	}
 }
