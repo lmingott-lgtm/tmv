@@ -116,12 +116,12 @@ final class TMV_EM_Admin_Columns {
 			}
 			
 			$display_start = $value_start !== ''
-				? esc_html(TMV_EM_Event_Datetime::utc_to_local($value_start))
-				: '—';
+				? TMV_EM_Event_Datetime::utc_to_local($value_start)
+				: '';
 			
 			$display_end = $value_end !== ''
-				? esc_html(TMV_EM_Event_Datetime::utc_to_local($value_end))
-				: '—';
+				? TMV_EM_Event_Datetime::utc_to_local($value_end)
+				: '';
 
 			if ($display_start !== '' && $display_end !== '') {
 				echo 'Start: ' . esc_html($display_start) . '<br>End: ' . esc_html($display_end);
