@@ -83,6 +83,24 @@ final class TMV_EM_Event_Datetime {
 		];
 	}
 
+	/* Get separate date parts */
+	public static function get_date_parts(
+		string $input
+	): ?array {
+		$full = self::utc_to_local($input, 'd/m/Y');
+	
+		if ($full === '') {
+			return null;
+		}
+	
+		return [
+			'day'   => self::utc_to_local($input, 'd'),
+			'month' => self::utc_to_local($input, 'm'),
+			'year'  => self::utc_to_local($input, 'Y'),
+			'full'  => $full,
+		];
+	}
+
 	/* Determine whether the event is all-day */
 	public static function is_all_day(
 		string $start,
