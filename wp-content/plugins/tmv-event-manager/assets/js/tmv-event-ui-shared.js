@@ -4,6 +4,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 	'use strict';
 
 	// Return the day after a YYYY-MM-DD date string.
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+	    return '';
+	}
+	
 	api.getNextDate = function (dateString) {
 		const parts = dateString.split('-');
 
@@ -23,6 +27,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	// Return the time immediately after a HH:MM time string.
 	api.addOneMinute = function (timeString) {
+		if (!/^\d{2}:\d{2}$/.test(timeString)) {
+		    return '';
+		}
+		
 		const parts = timeString.split(':');
 
 		const hours = parseInt(parts[0], 10);
@@ -259,10 +267,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		function updateAddButtonState() {
+			if (!config.maxItems) {
+			    return;
+			}
+			
 			addButton.style.display = getCount() >= config.maxItems ? 'none' : '';
 		}
 
 		function addBlock() {
+			if (!config.maxItems) {
+			    return;
+			}
+			
 			if (getCount() >= config.maxItems) {
 				return;
 			}
@@ -284,8 +300,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 
 		container.addEventListener('click', function (event) {
-			if (!event.target.matches(config.removeSelector)) {
-				return;
+			const removeButton = event.target.closest(config.removeSelector);
+
+			if (!removeButton) {
+			    return;
 			}
 
 			event.preventDefault();
