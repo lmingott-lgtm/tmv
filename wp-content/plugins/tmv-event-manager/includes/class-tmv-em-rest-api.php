@@ -52,11 +52,12 @@ class TMV_EM_REST_API {
 			'meta_key'       => 'tmv_datetime_start',
 			'orderby'        => 'meta_value',
 			'order'          => 'ASC',
-			'meta_query'     => array(
-				array(
-					'key'     => 'tmv_datetime_start',
-					'compare' => 'EXISTS',
-				),
+			'meta_query' => array(
+			    array(
+			        'key'     => 'tmv_datetime_start',
+			        'value'   => '',
+			        'compare' => '!=',
+			    ),
 			),
 		));
 
@@ -75,24 +76,14 @@ class TMV_EM_REST_API {
 
 				'extendedProps' => array(
 					'slug'           => $data['slug'],
-					'published_at'   => $data['published_at'],
-					'updated_at'     => $data['updated_at'],
-					'abstract'       => $data['abstract'],
-					'institutions'   => $data['institutions'],
 					'event_types'    => $data['event_types'],
 					'format'         => $data['format'],
 					'research_areas' => $data['research_areas'],
 					'speakers'       => $data['speakers'],
-					'organizers'     => $data['organizers'],
 					'venue'          => $data['venue'],
-					'online'         => $data['online'],
-					'contact_email'  => $data['contact_email'],
-					'notes'          => $data['notes'],
 				),
 			);
 		}
-
-		wp_reset_postdata();
 
 		return rest_ensure_response($events);
 	}
