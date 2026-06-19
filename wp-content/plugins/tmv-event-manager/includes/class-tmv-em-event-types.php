@@ -730,29 +730,6 @@ final class TMV_EM_Event_Types {
 	
 		return self::is_valid_public_url($url) ? $url : '';
 	}
-
-	/* Remove trash-related suffixes from a slug-like string */
-	public static function clean_event_slug(string $value, int $post_id = 0): string {
-		$value = trim($value);
-	
-		// Remove one or more WordPress trash suffixes, even if repeated.
-		$value = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $value);
-		$value = trim((string) $value, '-_ ');
-	
-		$slug = sanitize_title($value);
-		$slug = preg_replace('/(__trashed(?:-\d+)?)+$/', '', $slug);
-		$slug = trim((string) $slug, '-_');
-	
-		if ($slug !== '') {
-			return $slug;
-		}
-	
-		if ($post_id > 0) {
-			return 'event-' . $post_id;
-		}
-	
-		return 'event';
-	}
 	
 	/* Generate the canonical ID-based slug for an event */
 	public static function generate_event_slug(string $title, int $post_id = 0, string $post_status = 'pending'): string {
