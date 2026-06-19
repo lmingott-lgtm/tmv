@@ -460,8 +460,8 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 		
-		$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysq($datetime_start_local);
-		$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysq($datetime_end_local);
+		$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_local);
+		$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_local);
 		
 		if (
 			$datetime_start_utc === '' ||
@@ -674,8 +674,8 @@ final class TMV_EM_Admin_Event_Editor {
 		if ($datetime_start_local === '' || $datetime_end_local === '') {
 			$missing[] = 'Valid date/time range';
 		} else {
-			$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysq($datetime_start_local);
-			$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysq($datetime_end_local);
+			$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_local);
+			$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_local);
 	
 			if (
 				$datetime_start_utc === '' ||
