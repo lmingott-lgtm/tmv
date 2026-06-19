@@ -1,5 +1,5 @@
 /* =============================
- * SINGLE EVENT PAGE
+ * PUBLIC EVENT CALENDAR
  * ============================ */
 
 /* GENERAL SETTINGS */
@@ -128,16 +128,13 @@
 	border: none;
 	border-radius: var(--tmv-radius-xs);
 	margin: 4px 1px 2px 1px;
+	overflow: hidden;
 	padding: 0;
 	text-align: center;
 }
 
 #tmv-calendar .fc-daygrid-event:hover {
 	background-color: var(--tmv-color-primary-2);
-}
-
-#tmv-calendar .fc-daygrid-event {
-	overflow: hidden;
 }
 
 #tmv-calendar .fc-daygrid-event .fc-event-main,
@@ -326,13 +323,8 @@
 	border-radius: var(--tmv-radius-xs);
 	color: var(--tmv-color-dark-1);
 	font-weight: 500;
-	margin-bottom: var(--tmv-space-xs);
 	padding: 2px var(--tmv-space-s);
 	width: fit-content;
-}
-
-#tmv-event-modal .tmv-modal-venue {
-	margin-bottom: 4px;
 }
 
 #tmv-event-modal .tmv-modal-badge-area {
