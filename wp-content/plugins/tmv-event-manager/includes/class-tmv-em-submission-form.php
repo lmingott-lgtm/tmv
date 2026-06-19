@@ -316,8 +316,8 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('missing_field', true);
 		}
 
-		$datetime_start_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_start_input);
-		$datetime_end_utc = TMV_EM_Event_Types::convert_datetime_local_to_utc_mysql($datetime_end_input);
+		$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_input);
+		$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_input);
 
 		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
 			self::redirect_with_status('missing_field', true);
