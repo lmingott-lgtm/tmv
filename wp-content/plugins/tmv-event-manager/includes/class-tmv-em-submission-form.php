@@ -288,11 +288,11 @@ final class TMV_EM_Submission_Form {
 
 		/* Speakers and Organizers */
 		$speakers = isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])
-			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_speakers']))
+			? TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_speakers']))
 			: [];
 
 		$organizers = isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])
-			? TMV_EM_Event_Types::sanitize_people_group(wp_unslash($_POST['tmv_organizers']))
+			? TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_organizers']))
 			: [];
 
 		if (
@@ -881,13 +881,13 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		if (isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])) {
-			$old_values['tmv_speakers'] = TMV_EM_Event_Types::sanitize_people_group(
+			$old_values['tmv_speakers'] = TMV_EM_Event_Data::sanitize_people_group(
 				wp_unslash($_POST['tmv_speakers'])
 			);
 		}
 	
 		if (isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])) {
-			$old_values['tmv_organizers'] = TMV_EM_Event_Types::sanitize_people_group(
+			$old_values['tmv_organizers'] = TMV_EM_Event_Data::sanitize_people_group(
 				wp_unslash($_POST['tmv_organizers'])
 			);
 		}
