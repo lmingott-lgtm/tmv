@@ -176,8 +176,8 @@ final class TMV_EM_Admin_Event_Editor {
 			true
 		);
 		
-		$start_local = $datetime_start !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_start) : '';
-		$end_local = $datetime_end !== '' ? TMV_EM_Event_Types::convert_utc_mysql_to_trieste_datetime_local($datetime_end) : '';
+		$start_local = $datetime_start !== '' ? TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_start) : '';
+		$end_local = $datetime_end !== '' ? TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_end) : '';
 			
 		$start_date = $start_local !== '' ? substr($start_local, 0, 10) : '';
 		$start_time = $start_local !== '' ? substr($start_local, 11, 5) : '';
