@@ -8,16 +8,47 @@ if (have_posts()) :
         $event_id = get_the_ID();
 
         /* Taxonomies */
-        $event_types = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_event_type');
-        $institutions = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_institution');
-        $research_areas = TMV_EM_Public_Templates::get_terms_field($event_id, 'tmv_research_area');
+        $event_types = TMV_EM_Public_Templates::get_terms_field(
+            $event_id,
+            TMV_EM_Event_Types::TAX_EVENT_TYPE
+        );
+        
+        $institutions = TMV_EM_Public_Templates::get_terms_field(
+            $event_id,
+            TMV_EM_Event_Types::TAX_INSTITUTION
+        );
+        
+        $research_areas = TMV_EM_Public_Templates::get_terms_field(
+            $event_id,
+            TMV_EM_Event_Types::TAX_RESEARCH_AREA
+        );
+        
+        $format_names = TMV_EM_Public_Templates::get_terms_field(
+            $event_id,
+            TMV_EM_Event_Types::TAX_FORMAT
+        );
+        
+        $format_slugs = TMV_EM_Public_Templates::get_terms_field(
+            $event_id,
+            TMV_EM_Event_Types::TAX_FORMAT,
+            'slug'
+        );
 
         $has_venue_fields = in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
         $has_online_fields = in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true);
 
         /* Date and time */
-        $datetime_start_raw = get_post_meta($event_id, 'tmv_datetime_start', true);
-        $datetime_end_raw = get_post_meta($event_id, 'tmv_datetime_end', true);
+        $datetime_start_raw = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_DATETIME_START,
+            true
+        );
+        
+        $datetime_end_raw = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_DATETIME_END,
+            true
+        );
 
         $datetime_start = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_start_raw);
         $datetime_end = TMV_EM_Public_Templates::tmv_format_local_datetime($datetime_end_raw);
@@ -31,33 +62,93 @@ if (have_posts()) :
         $has_time = !empty($time_start) && !($time_start === '00:00' && $time_end === '23:59');
 
         /* Venue */
-        $venue_name = get_post_meta($event_id, 'tmv_venue_name', true);
+        $venue_name = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_VENUE_NAME,
+            true
+        );
+
         $venue_name_display = !empty($venue_name)
             ? TMV_EM_Event_Types::get_venue_label($venue_name)
             : '';
+        
+        $venue_building = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_VENUE_BUILDING,
+            true
+        );
+        
+        $venue_room = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_VENUE_ROOM,
+            true
+        );
+        
+        $venue_address = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_VENUE_ADDRESS,
+            true
+        );
 
-        $venue_building = get_post_meta($event_id, 'tmv_venue_building', true);
-        $venue_room = get_post_meta($event_id, 'tmv_venue_room', true);
-        $venue_address = get_post_meta($event_id, 'tmv_venue_address', true);
-        $venue_notes = get_post_meta($event_id, 'tmv_venue_notes', true);
+        $venue_notes = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_VENUE_NOTES,
+            true
+        );
 
         /* Online */
-        $online_platform = get_post_meta($event_id, 'tmv_online_platform', true);
-        $online_url = get_post_meta($event_id, 'tmv_online_url', true);
+        $online_platform = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_ONLINE_PLATFORM,
+            true
+        );
+        
+        $online_url = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_ONLINE_URL,
+            true
+        );
+        
         $online_url_display = TMV_EM_Public_Templates::normalize_url((string) $online_url);
 
         /* Content */
-        $abstract = get_post_meta($event_id, 'tmv_abstract', true);
-        $notes = get_post_meta($event_id, 'tmv_notes', true);
-        $contact_email = sanitize_email(get_post_meta($event_id, 'tmv_contact_email', true));
+        $abstract = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_ABSTRACT,
+            true
+        );
+        
+        $notes = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_NOTES,
+            true
+        );
+        
+        $contact_email = sanitize_email(
+            get_post_meta(
+                $event_id,
+                TMV_EM_Event_Types::META_CONTACT_EMAIL,
+                true
+            )
+        );
 
-        $speakers = get_post_meta($event_id, 'tmv_speakers', true);
+        $speakers = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_SPEAKERS,
+            true
+        );
+
         $speakers = is_array($speakers) ? $speakers : array();
         $speakers = array_values(array_filter($speakers, function ($speaker) {
             return !TMV_EM_Public_Templates::is_empty_person($speaker);
         }));
 
-        $organizers = get_post_meta($event_id, 'tmv_organizers', true);
+        $organizers = get_post_meta(
+            $event_id,
+            TMV_EM_Event_Types::META_ORGANIZERS,
+            true
+        );
+        
         $organizers = is_array($organizers) ? $organizers : array();
         $organizers = array_values(array_filter($organizers, function ($organizer) {
             return !TMV_EM_Public_Templates::is_empty_person($organizer);
