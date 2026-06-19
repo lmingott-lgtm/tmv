@@ -578,27 +578,6 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* DA ELIMINARE */
-	/* ------------ */
-
-	public static function convert_utc_mysql_to_trieste_datetime_local(
-		string $input
-	): string {
-		return TMV_EM_Event_Datetime::utc_to_datetime_local(
-			$input
-		);
-	}
-
-	public static function sanitize_people_group(
-		mixed $people
-	): array {
-		return TMV_EM_Event_Data::sanitize_people_group(
-			$people
-		);
-	}
-
-	/* ------------ */
-
 	/* Validate public HTTP/HTTPS URLs */
 	public static function is_valid_public_url(string $url): bool {
 		$url = trim($url);
