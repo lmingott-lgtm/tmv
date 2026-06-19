@@ -563,8 +563,8 @@ final class TMV_EM_Admin_Event_Editor {
 			? wp_unslash($_POST['tmv_organizers_admin'])
 			: [];
 	
-		$speakers = TMV_EM_Event_Types::sanitize_people_group($raw_speakers);
-		$organizers = TMV_EM_Event_Types::sanitize_people_group($raw_organizers);
+		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers);
+		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
 	
 		update_post_meta(
 			$post_id,
