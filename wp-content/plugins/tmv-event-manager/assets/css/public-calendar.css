@@ -111,7 +111,7 @@
 }
 
 #tmv-calendar .fc-day-today {
-	background-color: rgba(242,106,141,0.25);	
+	background-color: var(--tmv-color-accent-soft);	
 }
 
 /* FullCalendar days and numbers */
@@ -227,7 +227,7 @@
 }
 
 #tmv-calendar .fc-list-event:hover td {
-	background-color: rgba(242,106,141,0.25);
+	background-color: var(--tmv-color-accent-soft);
 }
 
 #tmv-calendar .fc-list-empty {
