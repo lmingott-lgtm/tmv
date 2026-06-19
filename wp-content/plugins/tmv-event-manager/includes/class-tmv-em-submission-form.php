@@ -497,11 +497,11 @@ final class TMV_EM_Submission_Form {
 			return [];
 		}
 	
-		$datetime_start = TMV_EM_Event_Datetime::split_datetime(
+		$datetime_start = TMV_EM_Event_Datetime::for_form(
 			$datetime_start_raw
 		);
 		
-		$datetime_end = TMV_EM_Event_Datetime::split_datetime(
+		$datetime_end = TMV_EM_Event_Datetime::for_form(
 			$datetime_end_raw
 		);
 	
