@@ -207,8 +207,12 @@ final class TMV_EM_My_Events {
 			return '—';
 		}
 	
-		$start_date = self::get_utc_datetime_parts($start);
-		$end_date = $end !== '' ? self::get_utc_datetime_parts($end) : null;
+		$start_date =
+			TMV_EM_Event_Datetime::get_date_parts($start);
+		
+		$end_date = $end !== ''
+			? TMV_EM_Event_Datetime::get_date_parts($end)
+			: null;
 	
 		if (!$start_date) {
 			return '—';
@@ -220,24 +224,7 @@ final class TMV_EM_My_Events {
 	
 		return self::format_date_range($start_date, $end_date);
 	}
-	
-	/* Convert a UTC datetime string to date parts in the site timezone */
-	private static function get_utc_datetime_parts(string $datetime): ?array {
-		try {
-			$date = new DateTimeImmutable($datetime, new DateTimeZone('UTC'));
-			$date = $date->setTimezone(wp_timezone());
-	
-			return [
-				'day'   => $date->format('d'),
-				'month' => $date->format('m'),
-				'year'  => $date->format('Y'),
-				'full'  => $date->format('d/m/Y'),
-			];
-		} catch (Exception $e) {
-			return null;
-		}
-	}
-	
+		
 	/* Format a date range compactly */
 	private static function format_date_range(array $start, array $end): string {
 		$separator = '<span class="tmv-date-range-separator">–</span>';
