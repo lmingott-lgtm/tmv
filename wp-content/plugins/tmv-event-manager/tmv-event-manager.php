@@ -14,18 +14,24 @@ define('TMV_EM_FILE', __FILE__);
 define('TMV_EM_PATH', plugin_dir_path(__FILE__));
 define('TMV_EM_URL', plugin_dir_url(__FILE__));
 
-require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-columns.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-auth.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-event-data.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-datetime.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-types.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-notifications.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-plugin.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-public-templates.php';
-require_once TMV_EM_PATH . 'includes/class-tmv-em-rest-api.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-event-data.php';
+
+require_once TMV_EM_PATH . 'includes/class-tmv-em-auth.php';
+
+require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-columns.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-admin-event-editor.php';
+
 require_once TMV_EM_PATH . 'includes/class-tmv-em-submission-form.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
+
+require_once TMV_EM_PATH . 'includes/class-tmv-em-notifications.php';
+
+require_once TMV_EM_PATH . 'includes/class-tmv-em-rest-api.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-public-templates.php';
+
+require_once TMV_EM_PATH . 'includes/class-tmv-em-plugin.php';
 
 TMV_EM_Plugin::init();
 
