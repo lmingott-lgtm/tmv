@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Create event calendar with FullCalendar
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
-        locale: 'en',
+        locale: 'en-gb',
         firstDay: 1,
 
         dayHeaderContent: function(arg) {
