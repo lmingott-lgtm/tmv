@@ -578,128 +578,52 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Convert local date and time to UTC */
-	public static function convert_datetime_local_to_utc_mysql(string $input): string {
-		$input = trim($input);
-
-		if ($input === '') {
-			return '';
-		}
-
-		try {
-			$trieste_tz = new DateTimeZone('Europe/Rome');
-			$utc_tz = new DateTimeZone('UTC');
-
-			$dt = new DateTime($input, $trieste_tz);
-			$dt->setTimezone($utc_tz);
-
-			return $dt->format('Y-m-d H:i:s');
-		} catch (Exception $e) {
-			return '';
-		}
+	/* DA ELIMINARE */
+	/* ------------ */
+	public static function convert_datetime_local_to_utc_mysql(
+		string $input
+	): string {
+		return TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$input
+		);
 	}
 
-	/* Sanitize UTC date and time */
-	public static function sanitize_datetime_utc($value): string {
-		$value = is_string($value) ? trim($value) : '';
 
-		if ($value === '') {
-			return '';
-		}
-
-		try {
-			$utc_tz = new DateTimeZone('UTC');
-			$dt = new DateTime($value, $utc_tz);
-			$dt->setTimezone($utc_tz);
-
-			return $dt->format('Y-m-d H:i:s');
-		} catch (Exception $e) {
-			return '';
-		}
+	public static function sanitize_datetime_utc(
+		$value
+	): string {
+		return TMV_EM_Event_Datetime::sanitize_utc_mysql(
+			$value
+		);
 	}
 
-	/* Convert UTC date and time to local (display only) */
-	public static function convert_utc_mysql_to_trieste_display(string $input, string $format = 'Y-m-d H:i'): string {
-		$input = trim($input);
-
-		if ($input === '') {
-			return '';
-		}
-
-		try {
-			$utc_tz = new DateTimeZone('UTC');
-			$trieste_tz = new DateTimeZone('Europe/Rome');
-
-			$dt = new DateTime($input, $utc_tz);
-			$dt->setTimezone($trieste_tz);
-
-			return $dt->format($format);
-		} catch (Exception $e) {
-			return '';
-		}
+	public static function convert_utc_mysql_to_trieste_display(
+		string $input,
+		string $format = 'Y-m-d H:i'
+	): string {
+		return TMV_EM_Event_Datetime::utc_to_local(
+			$input,
+			$format
+		);
 	}
 
-	/* Convert UTC date and time to local */
-	public static function convert_utc_mysql_to_trieste_datetime_local(string $input): string {
-		$input = trim($input);
-
-		if ($input === '') {
-			return '';
-		}
-
-		try {
-			$utc_tz = new DateTimeZone('UTC');
-			$trieste_tz = new DateTimeZone('Europe/Rome');
-
-			$dt = new DateTime($input, $utc_tz);
-			$dt->setTimezone($trieste_tz);
-
-			return $dt->format('Y-m-d\TH:i');
-		} catch (Exception $e) {
-			return '';
-		}
+	public static function convert_utc_mysql_to_trieste_datetime_local(
+		string $input
+	): string {
+		return TMV_EM_Event_Datetime::utc_to_datetime_local(
+			$input
+		);
 	}
 
-	/* Sanitize speakers and organizers data */
-	public static function sanitize_people_group(mixed $people): array {
-		if (!is_array($people)) {
-			return [];
-		}
-
-		$sanitized = [];
-
-		foreach ($people as $person) {
-			if (!is_array($person)) {
-				continue;
-			}
-
-			$first_name = isset($person['first_name']) ? sanitize_text_field($person['first_name']) : '';
-			$last_name = isset($person['last_name']) ? sanitize_text_field($person['last_name']) : '';
-			$affiliation = isset($person['affiliation']) ? sanitize_text_field($person['affiliation']) : '';
-			$email = isset($person['email']) ? self::sanitize_optional_email((string) $person['email']) : '';
-			$website = isset($person['website']) ? self::sanitize_public_url((string) $person['website']) : '';
-
-			if (
-				$first_name === '' &&
-				$last_name === '' &&
-				$affiliation === '' &&
-				$email === '' &&
-				$website === ''
-			) {
-				continue;
-			}
-
-			$sanitized[] = [
-				'first_name' => $first_name,
-				'last_name' => $last_name,
-				'affiliation' => $affiliation,
-				'email' => $email,
-				'website' => $website,
-			];
-		}
-
-		return $sanitized;
+	public static function sanitize_people_group(
+		mixed $people
+	): array {
+		return TMV_EM_Event_Data::sanitize_people_group(
+			$people
+		);
 	}
+
+	/* ------------ */
 
 	/* Validate public HTTP/HTTPS URLs */
 	public static function is_valid_public_url(string $url): bool {
