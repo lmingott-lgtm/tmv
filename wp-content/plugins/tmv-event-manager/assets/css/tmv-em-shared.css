@@ -37,9 +37,142 @@
 	--tmv-space-s: 10px;
 	--tmv-space-m: 20px;
 	--tmv-space-l: 40px;
+	--tmv-space-xl: 60px;
 }
 
-/* Shared notices */
+
+/* -------- GLOBAL SITE CUSTOMIZATION -------- */
+
+/* Body */
+body {
+	background-color: white;
+}
+
+/* Header and menu */
+.site-header,
+.header,
+.menu {
+	background-color: var(--tmv-color-primary-1);
+}
+
+/* Header and menu text */
+.main-title a,
+.main-navigation .main-nav ul li a {
+	color: white;
+	transition: 0.2s ease;
+}
+
+.main-title a:hover,
+.main-navigation .main-nav ul:hover li:hover a:hover {
+	color: var(--tmv-color-light-2);
+}
+
+.main-navigation .main-nav ul li.current-menu-item > a {
+	background-color: var(--tmv-color-primary-2);
+	border-radius: var(--tmv-radius-s);
+	color: white;
+	font-weight: 600;
+}
+
+.main-navigation .main-nav ul li.current-menu-item > a:hover {
+	color: white !important;
+}
+
+/* Buttons */
+.wp-block-button__link {
+	background-color: var(--tmv-color-accent-1) !important;
+	border-radius: var(--tmv-radius-s);
+	color: white !important;
+	cursor: pointer;
+	display: inline-block;
+	font-family: var(--tmv-font-family);
+	font-weight: 600;
+	transition: 0.2s ease;
+}
+
+.wp-block-button__link:hover {
+	background-color: var(--tmv-color-accent-2) !important;
+	transform: translateY(-2px);
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	color: var(--tmv-color-dark-2);
+	font-family: var(--tmv-font-family);
+}
+
+h1 {
+	font-weight: 700;
+}
+
+h2,
+h3 {
+	font-weight: 600;
+}
+
+h4,
+h5,
+h6 {
+	font-weight: 500;
+}
+
+/* Paragraphs, footer */
+p,
+footer,
+li {
+	color: var(--tmv-color-dark-1);
+	font-family: var(--tmv-font-family);
+}
+
+/* Lists */
+.wp-block-list {
+	margin: var(--tmv-space-m);
+}
+
+/* Hyperlinks */
+a {
+	color: var(--tmv-color-primary-1);
+	font-family: var(--tmv-font-family);
+}
+
+a:hover {
+	color: var(--tmv-color-primary-2);
+}
+
+/* Separators */
+hr {
+	color: var(--tmv-color-light-2);
+	justify-self: center;
+	width: 100%;
+}
+
+
+/* -------- SHARED CSS CLASSES -------- */
+
+/* Hidden fields */
+.tmv-hidden {
+	display: none !important;
+}
+
+/* Font utility classes */
+.tmv-bold {
+	font-weight: 500;
+}
+
+.tmv-regular {
+	font-weight: 400;
+}
+
+.tmv-small {
+	font-size: 0.9em;
+}
+
+/* Notices */
 .tmv-form-notice {
 	background-color: white;
 	border-radius: var(--tmv-radius-s);
@@ -64,12 +197,7 @@
 	color: var(--tmv-color-notice-warning);
 }
 
-/* Shared utility */
-.tmv-hidden {
-	display: none !important;
-}
-
-/* Shared character counter */
+/* Character counter */
 .tmv-character-counter {
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
