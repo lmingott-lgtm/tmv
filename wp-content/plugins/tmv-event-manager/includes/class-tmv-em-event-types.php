@@ -732,12 +732,8 @@ final class TMV_EM_Event_Types {
 	}
 	
 	/* Generate the canonical ID-based slug for an event */
-	public static function generate_event_slug(string $title, int $post_id = 0, string $post_status = 'pending'): string {
-	    if ($post_id > 0) {
-	        return 'event-' . $post_id;
-	    }
-	
-	    return 'event';
+	public static function generate_event_slug(int $post_id = 0): string {
+	    return $post_id > 0 ? 'event-' . $post_id : 'event';
 	}
 
 	/* Force the canonical ID-based event slug after the event has already been saved */
@@ -754,11 +750,7 @@ final class TMV_EM_Event_Types {
 	        return;
 	    }
 	
-	    $slug = self::generate_event_slug(
-	        '',
-	        $post_id,
-	        $post->post_status
-	    );
+	    $slug = self::generate_event_slug($post_id);
 	
 	    if ($post->post_name === $slug) {
 	        return;
