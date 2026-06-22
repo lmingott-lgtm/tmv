@@ -15,7 +15,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const urlParams = new URLSearchParams(window.location.search);
     const requestedView = urlParams.get('view');
-    const initialView = viewMap[requestedView] || 'dayGridMonth';
+
+    const isMobile = window.matchMedia('(max-width: 640px)').matches;
+
+    const initialView = requestedView
+    	? viewMap[requestedView]
+    	: (isMobile ? 'listMonth' : 'dayGridMonth');
 
     // Escape HTML text safely
     function escapeHtml(value) {
