@@ -843,29 +843,30 @@ document.addEventListener('DOMContentLoaded', function() {
                     : [],
 
             eventContent: function(arg) {
-                const props =
-                    arg.event.extendedProps || {};
-
+                const props = arg.event.extendedProps || {};
+            
                 const eventTypes = getTermNames(
                     props.event_types
                 );
-
+            
                 const format = getTermNames(
                     props.format
                 );
-
+            
                 const venue = getVenueText(
                     props.venue
                 );
-
-                const isDayView = arg.view.type === 'timeGridDay';
-
-                const metaParts = [
-                    eventTypes,
-                    format,
-                    venue
-                ].filter(Boolean);
-
+            
+                const isListView = arg.view.type.startsWith('list');
+            
+                const metaParts = isListView
+                    ? [
+                        eventTypes,
+                        format,
+                        venue
+                    ].filter(Boolean)
+                    : [];
+            
                 return {
                     html: `
                         <div class="tmv-calendar-event">
