@@ -14,7 +14,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const viewMap = {
         month: 'dayGridMonth',
-        week: 'timeGridWeek',
+        week: mobileMediaQuery.matches
+            ? 'timeGridDay'
+            : 'timeGridWeek',
         list: 'listMonth'
     };
 
@@ -154,18 +156,16 @@ document.addEventListener('DOMContentLoaded', function() {
             url.searchParams.delete('view');
         } else {
             switch (viewType) {
-                case 'dayGridMonth':
-                    url.searchParams.set('view', 'month');
-                    break;
-
                 case 'timeGridWeek':
+                case 'timeGridDay':
                     url.searchParams.set('view', 'week');
                     break;
-
+            
                 case 'listMonth':
                     url.searchParams.set('view', 'list');
                     break;
-
+            
+                case 'dayGridMonth':
                 default:
                     url.searchParams.delete('view');
                     break;
@@ -749,7 +749,17 @@ document.addEventListener('DOMContentLoaded', function() {
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
-                right: 'dayGridMonth,timeGridWeek,listMonth'
+                right: mobileMediaQuery.matches
+                    ? 'dayGridMonth,timeGridDay,listMonth'
+                    : 'dayGridMonth,timeGridWeek,listMonth'
+            },
+
+            buttonText: {
+                today: 'Today',
+                month: 'Month',
+                week: 'Week',
+                day: 'Day',
+                list: 'List'
             },
 
             datesSet: function(info) {
@@ -939,6 +949,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 [
                     '.fc-dayGridMonth-button',
                     '.fc-timeGridWeek-button',
+                    '.fc-timeGridDay-button',
                     '.fc-listMonth-button'
                 ].join(', ')
             );
@@ -957,42 +968,34 @@ document.addEventListener('DOMContentLoaded', function() {
      * the mobile breakpoint, but only if the user has not explicitly
      * selected a view.
      */
-    mobileMediaQuery.addEventListener(
-        'change',
-        function(event) {
-            if (isAutomaticView) {
-                calendar.changeView(
-                    event.matches
-                        ? 'listMonth'
-                        : 'dayGridMonth'
-                );
-            } else {
-                calendar.rerenderEvents();
-            }
-    
-            scheduleMobileMonthDots();
-        }
+    mobileMediaQuery.addEventListener('change', function(event) {
+    const currentView = calendar.view.type;
+
+    if (event.matches && currentView === 'timeGridWeek') {
+        calendar.changeView('timeGridDay');
+        return;
+    }
+
+    if (!event.matches && currentView === 'timeGridDay') {
+        calendar.changeView('timeGridWeek');
+        return;
+    }
+
+    if (!isAutomaticView) {
+        calendar.setOption('headerToolbar', {
+            left: 'prev,next today',
+            center: 'title',
+            right: event.matches
+                ? 'dayGridMonth,timeGridDay,listMonth'
+                : 'dayGridMonth,timeGridWeek,listMonth'
+        });
+
+        return;
+    }
+
+    calendar.changeView(
+        event.matches
+            ? 'listMonth'
+            : 'dayGridMonth'
     );
-
-    // Close modal with close button
-    if (modalCloseEl && modalEl) {
-        modalCloseEl.addEventListener(
-            'click',
-            function() {
-                modalEl.classList.remove('is-open');
-            }
-        );
-    }
-
-    // Close modal by clicking outside its content
-    if (modalEl) {
-        modalEl.addEventListener(
-            'click',
-            function(event) {
-                if (event.target === modalEl) {
-                    modalEl.classList.remove('is-open');
-                }
-            }
-        );
-    }
 });
