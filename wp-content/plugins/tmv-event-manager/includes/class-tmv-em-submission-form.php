@@ -287,13 +287,23 @@ final class TMV_EM_Submission_Form {
 		}
 
 		/* Speakers and Organizers */
-		$speakers = isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])
-			? TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_speakers']))
+		$raw_speakers = isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])
+			? wp_unslash($_POST['tmv_speakers'])
 			: [];
-
-		$organizers = isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])
-			? TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_organizers']))
+		
+		$raw_organizers = isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])
+			? wp_unslash($_POST['tmv_organizers'])
 			: [];
+		
+		if (
+			!TMV_EM_Event_Data::validate_people_group($raw_speakers) ||
+			!TMV_EM_Event_Data::validate_people_group($raw_organizers)
+		) {
+			self::redirect_with_status('missing_field', true);
+		}
+		
+		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers);
+		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
 
 		if (
 			$title === '' ||
