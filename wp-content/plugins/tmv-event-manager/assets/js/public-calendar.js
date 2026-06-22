@@ -8,8 +8,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-
+    const mobileMediaQuery = window.matchMedia('(max-width: 767px)');
+    
     const viewMap = {
         month: 'dayGridMonth',
         week: 'timeGridWeek',
@@ -19,9 +19,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     const requestedView = urlParams.get('view');
     
-    const initialView = requestedView && viewMap[requestedView]
-        ? viewMap[requestedView]
-        : (isMobile ? 'listMonth' : 'dayGridMonth');
+    function getDefaultView() {
+        return mobileMediaQuery.matches
+            ? 'listMonth'
+            : 'dayGridMonth';
+    }
+    
+    const initialView = viewMap[requestedView] || getDefaultView();
 
     // Escape HTML text safely
     function escapeHtml(value) {
@@ -560,6 +564,23 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     calendar.render();
+
+    mobileMediaQuery.addEventListener('change', function(event) {
+        const currentViewParam = new URLSearchParams(
+            window.location.search
+        ).get('view');
+    
+        // Change view automatically only when the URL does not contain an explicitly selected view
+        if (currentViewParam) {
+            return;
+        }
+    
+        calendar.changeView(
+            event.matches
+                ? 'listMonth'
+                : 'dayGridMonth'
+        );
+    });
 
     // Close modal with close button
     if (modalCloseEl && modalEl) {
