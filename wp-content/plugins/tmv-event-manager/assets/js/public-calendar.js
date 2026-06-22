@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                     eventData.element.style.setProperty(
                         'left',
-                        `${offset}px`,
+                        `${offset}%`,
                         'important'
                     );
                 
