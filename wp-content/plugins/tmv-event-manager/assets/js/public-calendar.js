@@ -8,6 +8,23 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    const viewMap = {
+    	month: 'dayGridMonth',
+    	week: 'timeGridWeek',
+    	list: 'listMonth',
+    };
+    
+    const viewParamMap = {
+    	dayGridMonth: 'month',
+    	timeGridWeek: 'week',
+    	listMonth: 'list',
+    };
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedView = urlParams.get('view');
+    
+    const initialView = viewMap[requestedView] || 'dayGridMonth';
+
     // Escape HTML text safely
     function escapeHtml(value) {
         return String(value || '')
@@ -194,9 +211,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Create event calendar with FullCalendar
     const calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
+        initialView: initialView,
         locale: 'en-gb',
         firstDay: 1,
+
+    	headerToolbar: {
+    		left: 'prev,next today',
+    		center: 'title',
+    		right: 'dayGridMonth,timeGridWeek,listMonth',
+    	},
+    
+    	datesSet(info) {
+    		const viewParam = viewParamMap[info.view.type];
+    
+    		if (!viewParam) {
+    			return;
+    		}
+    
+    		const url = new URL(window.location.href);
+    		url.searchParams.set('view', viewParam);
+    
+    		window.history.replaceState({}, '', url);
+    	},
 
         dayHeaderContent: function(arg) {
             const weekday = arg.date.toLocaleDateString('en-GB', {
