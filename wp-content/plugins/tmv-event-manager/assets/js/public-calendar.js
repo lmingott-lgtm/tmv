@@ -225,19 +225,19 @@ document.addEventListener('DOMContentLoaded', function() {
                         `${offset}%`,
                         'important'
                     );
-                
+    
                     eventData.element.style.setProperty(
                         'right',
                         '0',
                         'important'
                     );
-                
+    
                     eventData.element.style.setProperty(
                         'width',
-                        'auto',
+                        `${100 - offset}%`,
                         'important'
                     );
-                
+    
                     eventData.element.style.setProperty(
                         'z-index',
                         String(index + 1),
