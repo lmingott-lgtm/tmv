@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION = '1.0.0';
-	const REDIRECT_URL = '/event-submission-form/';
+	const REDIRECT_URL = '/submit-event/';
 
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
