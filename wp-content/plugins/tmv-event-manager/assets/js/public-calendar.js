@@ -148,13 +148,10 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     
         harnesses.forEach(function(harness) {
-            harness.style.removeProperty('inset');
             harness.style.removeProperty('left');
             harness.style.removeProperty('right');
             harness.style.removeProperty('width');
             harness.style.removeProperty('z-index');
-            harness.style.removeProperty('inset-inline-start');
-            harness.style.removeProperty('inset-inline-end');
         });
     
         const eventsByDay = {};
@@ -220,23 +217,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
     
                 group.forEach(function(eventData, index) {
-                    const offset = Math.min(index * 10, 60);
-    
+                    const step = 10;
+                    const offset = Math.min(index * step, 60);
+                
                     eventData.element.style.setProperty(
-                        'inset-inline-start',
+                        'left',
                         `${offset}%`,
                         'important'
                     );
-                    
+                
                     eventData.element.style.setProperty(
-                        'inset-inline-end',
+                        'right',
                         '0',
                         'important'
                     );
-                    
+                
                     eventData.element.style.setProperty(
                         'width',
                         'auto',
+                        'important'
+                    );
+                
+                    eventData.element.style.setProperty(
+                        'z-index',
+                        String(index + 1),
                         'important'
                     );
                 });
