@@ -475,6 +475,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         <h3 class="tmv-modal-day-event-title">
                             ${escapeHtml(event.title)}
                         </h3>
+
+                        ${eventTypes ? `
+                            <div class="tmv-modal-section">
+                                <div class="tmv-modal-badge-type">
+                                    ${escapeHtml(eventTypes)}
+                                </div>
+                            </div>
+                        ` : ''}
     
                         ${metaParts.length ? `
                             <div class="tmv-modal-day-event-meta">
