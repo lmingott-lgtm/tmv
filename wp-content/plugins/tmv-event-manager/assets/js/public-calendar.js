@@ -148,8 +148,14 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     
         harnesses.forEach(function(harness) {
-            harness.style.removeProperty('left');
-            harness.style.removeProperty('right');
+            harness.style.removeProperty('inset-inline-start');
+            harness.style.removeProperty('inset-inline-end');
+            
+            harness.style.removeProperty('margin-left');
+            harness.style.removeProperty('margin-right');
+            harness.style.removeProperty('margin-inline-start');
+            harness.style.removeProperty('margin-inline-end');
+            
             harness.style.removeProperty('width');
             harness.style.removeProperty('z-index');
         });
@@ -217,28 +223,53 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
     
                 group.forEach(function(eventData, index) {
-                    const step = 10;
-                    const offset = Math.min(index * step, 60);
+                    const step = 20;
+                    const offset = index * step;
+                    const harness = eventData.element;
                 
-                    eventData.element.style.setProperty(
-                        'left',
+                    harness.style.setProperty(
+                        'inset-inline-start',
                         `${offset}px`,
                         'important'
                     );
                 
-                    eventData.element.style.setProperty(
-                        'right',
+                    harness.style.setProperty(
+                        'inset-inline-end',
                         '0',
                         'important'
                     );
                 
-                    eventData.element.style.setProperty(
+                    harness.style.setProperty(
+                        'margin-left',
+                        '0',
+                        'important'
+                    );
+                
+                    harness.style.setProperty(
+                        'margin-right',
+                        '0',
+                        'important'
+                    );
+                
+                    harness.style.setProperty(
+                        'margin-inline-start',
+                        '0',
+                        'important'
+                    );
+                
+                    harness.style.setProperty(
+                        'margin-inline-end',
+                        '0',
+                        'important'
+                    );
+                
+                    harness.style.setProperty(
                         'width',
                         'auto',
                         'important'
                     );
                 
-                    eventData.element.style.setProperty(
+                    harness.style.setProperty(
                         'z-index',
                         String(index + 1),
                         'important'
