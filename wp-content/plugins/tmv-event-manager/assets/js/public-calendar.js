@@ -133,9 +133,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Apply cascading widths to overlapping events in TimeGrid views
     function applyCascadingEventWidths() {
-        const calendarView = calendarEl.querySelector(
-            '.fc-timegrid'
-        );
+        const calendarView = calendarEl.querySelector('.fc-timegrid');
     
         if (!calendarView) {
             return;
@@ -147,19 +145,33 @@ document.addEventListener('DOMContentLoaded', function() {
             )
         );
     
+        /*
+         * Restore the original horizontal positioning assigned by FullCalendar.
+         * The original values are saved only once for each rendered element.
+         */
         harnesses.forEach(function(harness) {
-            harness.style.removeProperty('left');
-            harness.style.removeProperty('right');
-            harness.style.removeProperty('width');
-            harness.style.removeProperty('z-index');
+            if (!harness.dataset.tmvOriginalPositionSaved) {
+                harness.dataset.tmvOriginalLeft = harness.style.left || '';
+                harness.dataset.tmvOriginalRight = harness.style.right || '';
+                harness.dataset.tmvOriginalWidth = harness.style.width || '';
+                harness.dataset.tmvOriginalZIndex = harness.style.zIndex || '';
+                harness.dataset.tmvOriginalPositionSaved = 'true';
+            }
+    
+            harness.style.left = harness.dataset.tmvOriginalLeft;
+            harness.style.right = harness.dataset.tmvOriginalRight;
+            harness.style.width = harness.dataset.tmvOriginalWidth;
+            harness.style.zIndex = harness.dataset.tmvOriginalZIndex;
         });
     
         const eventsByDay = {};
     
         harnesses.forEach(function(harness) {
             const day = harness.dataset.tmvDay;
+            const start = Number(harness.dataset.tmvStart);
+            const end = Number(harness.dataset.tmvEnd);
     
-            if (!day) {
+            if (!day || !Number.isFinite(start) || !Number.isFinite(end)) {
                 return;
             }
     
@@ -169,8 +181,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
             eventsByDay[day].push({
                 element: harness,
-                start: Number(harness.dataset.tmvStart),
-                end: Number(harness.dataset.tmvEnd)
+                start: start,
+                end: end
             });
         });
     
@@ -185,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
             const overlapGroups = [];
             let currentGroup = [];
-            let currentGroupEnd = null;
+            let currentGroupEnd = 0;
     
             dayEvents.forEach(function(eventData) {
                 if (
@@ -193,10 +205,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     eventData.start < currentGroupEnd
                 ) {
                     currentGroup.push(eventData);
-    
-                    currentGroupEnd = currentGroupEnd === null
-                        ? eventData.end
-                        : Math.max(currentGroupEnd, eventData.end);
+                    currentGroupEnd = Math.max(
+                        currentGroupEnd,
+                        eventData.end
+                    );
     
                     return;
                 }
@@ -217,9 +229,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
     
                 group.forEach(function(eventData, index) {
-                    const step = 20;
-                    const offset = index * step;
-                
+                    /*
+                     * 8% per event:
+                     * 100%, 92%, 84%, 76%...
+                     *
+                     * The maximum offset prevents very narrow events.
+                     */
+                    const offset = Math.min(index * 8, 40);
+    
                     eventData.element.style.setProperty(
                         'left',
                         `${offset}%`,
@@ -234,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
                     eventData.element.style.setProperty(
                         'width',
-                        `${100 - offset}%`,
+                        'auto',
                         'important'
                     );
     
@@ -414,7 +431,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         viewDidMount: function(info) {
             updateViewUrl(info.view.type);
-            scheduleCascadingEventWidths();
         },
 
         dayHeaderContent: function(arg) {
