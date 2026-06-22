@@ -884,12 +884,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 };
             },
 
-            eventClick: function(info) {
-                info.jsEvent.preventDefault();
-                openTmvEventModal(info.event);
-            },
-
             eventDidMount: function(info) {
+                info.el.addEventListener(
+                    'click',
+                    function(event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        event.stopImmediatePropagation();
+            
+                        openTmvEventModal(info.event);
+                    },
+                    true
+                );
+                
                 if (isMobileMonthView(info.view.type)) {
                     const dayGridHarness = info.el.closest(
                         '.fc-daygrid-event-harness'
@@ -930,20 +937,6 @@ document.addEventListener('DOMContentLoaded', function() {
             
                     scheduleCascadingEventWidths();
                 }
-            
-                if (!info.view.type.startsWith('list')) {
-                    return;
-                }
-            
-                info.el.style.cursor = 'pointer';
-            
-                info.el.addEventListener(
-                    'click',
-                    function(event) {
-                        event.preventDefault();
-                        openTmvEventModal(info.event);
-                    }
-                );
             },
         }
     );
