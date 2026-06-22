@@ -153,6 +153,8 @@ document.addEventListener('DOMContentLoaded', function() {
             harness.style.removeProperty('right');
             harness.style.removeProperty('width');
             harness.style.removeProperty('z-index');
+            harness.style.removeProperty('inset-inline-start');
+            harness.style.removeProperty('inset-inline-end');
         });
     
         const eventsByDay = {};
@@ -221,20 +223,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     const offset = Math.min(index * 10, 60);
     
                     eventData.element.style.setProperty(
-                        'inset',
-                        `auto 0 auto ${offset}%`,
+                        'inset-inline-start',
+                        `${offset}%`,
+                        'important'
+                    );
+                    
+                    eventData.element.style.setProperty(
+                        'inset-inline-end',
+                        '0',
                         'important'
                     );
                     
                     eventData.element.style.setProperty(
                         'width',
                         'auto',
-                        'important'
-                    );
-    
-                    eventData.element.style.setProperty(
-                        'z-index',
-                        String(index + 1),
                         'important'
                     );
                 });
