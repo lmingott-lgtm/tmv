@@ -46,9 +46,15 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     let isAutomaticView = !viewMap[requestedView];
 
+    /*
+     * Element focused before opening the modal.
+     * It is focused again when the modal is closed.
+     */
+    let previouslyFocusedElement = null;
+
     // Escape HTML text safely
     function escapeHtml(value) {
-        return String(value || '')
+        return String(value ?? '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -59,6 +65,34 @@ document.addEventListener('DOMContentLoaded', function() {
     // Escape HTML attributes safely
     function escapeAttr(value) {
         return escapeHtml(value);
+    }
+
+    /*
+     * Accept only HTTP and HTTPS URLs.
+     * Relative URLs are resolved against the current site.
+     */
+    function getSafeUrl(value) {
+        if (!value) {
+            return '';
+        }
+
+        try {
+            const url = new URL(
+                value,
+                window.location.origin
+            );
+
+            if (
+                url.protocol !== 'http:' &&
+                url.protocol !== 'https:'
+            ) {
+                return '';
+            }
+
+            return url.href;
+        } catch (error) {
+            return '';
+        }
     }
 
     // Get term names from an array
@@ -115,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Format dates as WEEKDAY, DD MONTH YYYY
     function formatDateOnly(date) {
-        if (!date) {
+        if (!(date instanceof Date)) {
             return '';
         }
 
@@ -129,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Format times as HH:MM
     function formatTimeOnly(date) {
-        if (!date) {
+        if (!(date instanceof Date)) {
             return '';
         }
 
@@ -138,6 +172,26 @@ document.addEventListener('DOMContentLoaded', function() {
             minute: '2-digit',
             hour12: false
         });
+    }
+
+    /*
+     * FullCalendar stores the end date of all-day events as exclusive.
+     * Subtract one day before displaying it to the user.
+     */
+    function getDisplayEndDate(event) {
+        if (!event.end) {
+            return null;
+        }
+
+        const displayEndDate = new Date(event.end);
+
+        if (event.allDay) {
+            displayEndDate.setDate(
+                displayEndDate.getDate() - 1
+            );
+        }
+
+        return displayEndDate;
     }
 
     /*
@@ -160,12 +214,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 case 'timeGridDay':
                     url.searchParams.set('view', 'week');
                     break;
-            
+
                 case 'listMonth':
                     url.searchParams.set('view', 'list');
                     break;
-            
+
                 case 'dayGridMonth':
+                    url.searchParams.set('view', 'month');
+                    break;
+
                 default:
                     url.searchParams.delete('view');
                     break;
@@ -196,6 +253,45 @@ document.addEventListener('DOMContentLoaded', function() {
         ).padStart(2, '0');
 
         return `${year}-${month}-${day}`;
+    }
+
+    // Open the shared event modal
+    function openTmvModal() {
+        if (!modalEl) {
+            return;
+        }
+
+        previouslyFocusedElement =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+
+        modalEl.classList.add('is-open');
+        modalEl.setAttribute('aria-hidden', 'false');
+
+        document.body.classList.add('tmv-modal-open');
+
+        if (modalCloseEl) {
+            modalCloseEl.focus();
+        }
+    }
+
+    // Close the shared event modal
+    function closeTmvModal() {
+        if (!modalEl) {
+            return;
+        }
+
+        modalEl.classList.remove('is-open');
+        modalEl.setAttribute('aria-hidden', 'true');
+
+        document.body.classList.remove('tmv-modal-open');
+
+        if (previouslyFocusedElement) {
+            previouslyFocusedElement.focus();
+        }
+
+        previouslyFocusedElement = null;
     }
 
     /*
@@ -330,10 +426,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 group.forEach(function(eventData, index) {
-                    const offset = Math.min(
-                        index * 8,
-                        40
-                    );
+                    const cascadeLevel = index % 6;
+                    const offset = cascadeLevel * 8;
 
                     eventData.element.style.setProperty(
                         'left',
@@ -355,7 +449,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     eventData.element.style.setProperty(
                         'z-index',
-                        String(index + 1),
+                        String(cascadeLevel + 1),
                         'important'
                     );
                 });
@@ -378,25 +472,25 @@ document.addEventListener('DOMContentLoaded', function() {
             viewType === 'dayGridMonth'
         );
     }
-    
+
     // Return all calendar events occurring during a given day
     function getEventsForDay(date) {
         const dayStart = new Date(date);
         dayStart.setHours(0, 0, 0, 0);
-    
+
         const dayEnd = new Date(dayStart);
         dayEnd.setDate(dayEnd.getDate() + 1);
-    
+
         return calendar.getEvents()
             .filter(function(event) {
                 if (!event.start) {
                     return false;
                 }
-    
+
                 const eventStart = event.start;
-    
+
                 let eventEnd;
-    
+
                 if (event.end) {
                     eventEnd = event.end;
                 } else if (event.allDay) {
@@ -407,7 +501,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         eventStart.getTime() + 1
                     );
                 }
-    
+
                 return (
                     eventStart < dayEnd &&
                     eventEnd > dayStart
@@ -417,49 +511,52 @@ document.addEventListener('DOMContentLoaded', function() {
                 return a.start - b.start;
             });
     }
-    
+
     // Open a modal containing all events of one day
     function openTmvDayModal(date, events) {
-        if (!modalEl || !modalBodyEl || !events.length) {
+        if (
+            !modalEl ||
+            !modalBodyEl ||
+            !events.length
+        ) {
             return;
         }
-    
-        const formattedDate = date.toLocaleDateString(
-            'en-GB',
-            {
-                weekday: 'long',
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric'
-            }
-        );
-    
+
+        const formattedDate = formatDateOnly(date);
+
         const eventsHtml = events
             .map(function(event) {
                 const props = event.extendedProps || {};
-    
+
                 const eventTypes = getTermNames(
                     props.event_types
                 );
-    
+
                 const format = getTermNames(
                     props.format
                 );
-    
+
                 const venue = getVenueText(
                     props.venue
                 );
-    
+
+                const eventUrl = getSafeUrl(
+                    event.url
+                );
+
                 let timeLabel = 'All day';
-    
+
                 if (!event.allDay && event.start) {
-                    timeLabel = formatTimeOnly(event.start);
-    
+                    timeLabel = formatTimeOnly(
+                        event.start
+                    );
+
                     if (event.end) {
-                        timeLabel += `–${formatTimeOnly(event.end)}`;
+                        timeLabel +=
+                            `–${formatTimeOnly(event.end)}`;
                     }
                 }
-    
+
                 return `
                     <article class="tmv-modal-day-event">
                         <div class="tmv-modal-section">
@@ -467,7 +564,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 ${escapeHtml(timeLabel)}
                             </div>
                         </div>
-    
+
                         <div class="tmv-modal-section">
                             <h3 class="tmv-modal-day-event-title">
                                 ${escapeHtml(event.title)}
@@ -481,127 +578,133 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                             </div>
                         ` : ''}
-    
+
                         ${format || venue ? `
                             <div class="tmv-modal-section">
                                 ${format ? `
-                                    <div class="tmv-modal-badge-format">
+                                    <div class="tmv-modal-day-event-format">
                                         ${escapeHtml(format)} event
                                     </div>
                                 ` : ''}
-            
+
                                 ${venue ? `
                                     <div class="tmv-modal-venue">
                                         ${escapeHtml(venue)}
                                     </div>
                                 ` : ''}
-                                
                             </div>
                         ` : ''}
 
-                        ${event.url ? `
+                        ${eventUrl ? `
                             <div class="tmv-modal-day-event-actions">
                                 <a
-                                    href="${escapeAttr(event.url)}"
+                                    href="${escapeAttr(eventUrl)}"
                                     class="tmv-modal-button"
                                 >
                                     Go to event page
                                 </a>
                             </div>
                         ` : ''}
-            
                     </article>
                 `;
             })
             .join('');
-    
+
         modalBodyEl.innerHTML = `
             <h2>${escapeHtml(formattedDate)}</h2>
-    
+
             <div class="tmv-modal-day-events">
                 ${eventsHtml}
             </div>
         `;
-    
-        modalEl.classList.add('is-open');
+
+        openTmvModal();
     }
-    
+
     // Add one event dot to every occupied day in mobile Month View
     function updateMobileMonthDots() {
         const currentView = calendar.view;
-    
+
         if (
             !currentView ||
             !isMobileMonthView(currentView.type)
         ) {
             return;
         }
-    
+
         const dayCells = calendarEl.querySelectorAll(
             '.fc-dayGridMonth-view .fc-daygrid-day[data-date]'
         );
-    
+
         dayCells.forEach(function(dayCell) {
             const oldDot = dayCell.querySelector(
                 '.tmv-mobile-month-event-dot'
             );
-    
+
             if (oldDot) {
                 oldDot.remove();
             }
-    
+
             const dateValue = dayCell.dataset.date;
-    
+
             if (!dateValue) {
                 return;
             }
-    
+
             /*
              * Adding T00:00:00 prevents YYYY-MM-DD from being
              * interpreted as UTC in some browsers.
              */
-            const date = new Date(`${dateValue}T00:00:00`);
+            const date = new Date(
+                `${dateValue}T00:00:00`
+            );
+
             const dayEvents = getEventsForDay(date);
-    
+
             if (!dayEvents.length) {
                 return;
             }
-    
+
             const eventsContainer = dayCell.querySelector(
                 '.fc-daygrid-day-events'
             );
-    
+
             if (!eventsContainer) {
                 return;
             }
-    
-            const dotButton = document.createElement('button');
-    
+
+            const dotButton = document.createElement(
+                'button'
+            );
+
             dotButton.type = 'button';
             dotButton.className =
                 'tmv-mobile-month-event-dot';
-    
+
             dotButton.setAttribute(
                 'aria-label',
                 dayEvents.length === 1
                     ? `Open 1 event on ${dateValue}`
                     : `Open ${dayEvents.length} events on ${dateValue}`
             );
-    
+
             dotButton.addEventListener(
                 'click',
                 function(event) {
                     event.preventDefault();
                     event.stopPropagation();
-    
-                    openTmvDayModal(date, dayEvents);
+
+                    openTmvDayModal(
+                        date,
+                        dayEvents
+                    );
                 }
             );
-    
+
             eventsContainer.appendChild(dotButton);
         });
     }
-    
+
     function scheduleMobileMonthDots() {
         window.requestAnimationFrame(function() {
             window.requestAnimationFrame(function() {
@@ -630,9 +733,10 @@ document.addEventListener('DOMContentLoaded', function() {
             props.venue
         );
 
-        const researchAreaBadges = getResearchAreaBadges(
-            props.research_areas
-        );
+        const researchAreaBadges =
+            getResearchAreaBadges(
+                props.research_areas
+            );
 
         const startDate = formatDateOnly(
             event.start
@@ -642,13 +746,27 @@ document.addEventListener('DOMContentLoaded', function() {
             ? ''
             : formatTimeOnly(event.start);
 
-        const endDate = event.end
-            ? formatDateOnly(event.end)
+        const displayEndDate =
+            getDisplayEndDate(event);
+
+        const endDate = displayEndDate
+            ? formatDateOnly(displayEndDate)
             : '';
 
-        const endTime = event.end && !event.allDay
-            ? formatTimeOnly(event.end)
-            : '';
+        const showEndDate = Boolean(
+            displayEndDate &&
+            getLocalDateKey(event.start) !==
+                getLocalDateKey(displayEndDate)
+        );
+
+        const endTime =
+            event.end && !event.allDay
+                ? formatTimeOnly(event.end)
+                : '';
+
+        const eventUrl = getSafeUrl(
+            event.url
+        );
 
         const speakers = Array.isArray(props.speakers)
             ? props.speakers
@@ -698,15 +816,17 @@ document.addEventListener('DOMContentLoaded', function() {
             ${startDate ? `
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-datetime">
-                        ${startDate}
-                        ${endDate
-                            ? ' to ' + endDate
+                        ${escapeHtml(startDate)}
+                        ${showEndDate
+                            ? ' to ' + escapeHtml(endDate)
                             : ''}
                         ${startTime
-                            ? '<br>from ' + startTime
+                            ? '<br>from ' +
+                                escapeHtml(startTime)
                             : ''}
                         ${endTime
-                            ? ' to ' + endTime
+                            ? ' to ' +
+                                escapeHtml(endTime)
                             : ''}
                     </div>
                 </div>
@@ -748,10 +868,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             ` : ''}
 
-            ${event.url ? `
+            ${eventUrl ? `
                 <div class="tmv-modal-actions">
                     <a
-                        href="${escapeAttr(event.url)}"
+                        href="${escapeAttr(eventUrl)}"
                         class="tmv-modal-button"
                     >
                         Go to event page
@@ -760,7 +880,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ` : ''}
         `;
 
-        modalEl.classList.add('is-open');
+        openTmvModal();
     }
 
     // Create FullCalendar
@@ -796,41 +916,52 @@ document.addEventListener('DOMContentLoaded', function() {
             eventsSet: function() {
                 scheduleMobileMonthDots();
             },
-            
+
             dayHeaderContent: function(arg) {
                 if (
                     mobileMediaQuery.matches &&
                     arg.view.type === 'dayGridMonth'
                 ) {
                     return {
-                        html: arg.date.toLocaleDateString('en-GB', {
-                            weekday: 'narrow'
-                        })
+                        html: arg.date.toLocaleDateString(
+                            'en-GB',
+                            {
+                                weekday: 'narrow'
+                            }
+                        )
                     };
                 }
-            
-                const weekday = arg.date.toLocaleDateString('en-GB', {
-                    weekday: 'short'
-                });
-            
+
+                const weekday =
+                    arg.date.toLocaleDateString(
+                        'en-GB',
+                        {
+                            weekday: 'short'
+                        }
+                    );
+
                 if (arg.view.type === 'dayGridMonth') {
                     return {
                         html: weekday
                     };
                 }
-            
-                const date = arg.date.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: '2-digit'
-                });
-            
+
+                const date =
+                    arg.date.toLocaleDateString(
+                        'en-GB',
+                        {
+                            day: '2-digit',
+                            month: '2-digit'
+                        }
+                    );
+
                 return {
                     html: `
                         <span class="tmv-calendar-weekday">
-                            ${weekday}
+                            ${escapeHtml(weekday)}
                         </span>
                         <span class="tmv-calendar-header-date">
-                            ${date}
+                            ${escapeHtml(date)}
                         </span>
                     `
                 };
@@ -849,12 +980,12 @@ document.addEventListener('DOMContentLoaded', function() {
             },
 
             views: {
-            	timeGridDay: {
-            		slotLabelFormat: {
-            			hour: '2-digit',
-            			hour12: false
-            		}
-            	}
+                timeGridDay: {
+                    slotLabelFormat: {
+                        hour: '2-digit',
+                        hour12: false
+                    }
+                }
             },
 
             height: 'auto',
@@ -862,28 +993,35 @@ document.addEventListener('DOMContentLoaded', function() {
             expandRows: false,
             dayMaxEventRows: false,
 
+            defaultTimedEventDuration: '01:00:00',
+            forceEventDuration: true,
+            slotEventOverlap: true,
+            eventMaxStack: 6,
+
             events:
                 typeof tmvPublicCalendar !== 'undefined'
                     ? tmvPublicCalendar.eventsEndpoint
                     : [],
 
             eventContent: function(arg) {
-                const props = arg.event.extendedProps || {};
-            
+                const props =
+                    arg.event.extendedProps || {};
+
                 const eventTypes = getTermNames(
                     props.event_types
                 );
-            
+
                 const format = getTermNames(
                     props.format
                 );
-            
+
                 const venue = getVenueText(
                     props.venue
                 );
-            
-                const isListView = arg.view.type.startsWith('list');
-            
+
+                const isListView =
+                    arg.view.type.startsWith('list');
+
                 const metaParts = isListView
                     ? [
                         eventTypes,
@@ -891,17 +1029,19 @@ document.addEventListener('DOMContentLoaded', function() {
                         venue
                     ].filter(Boolean)
                     : [];
-            
+
                 return {
                     html: `
                         <div class="tmv-calendar-event">
                             <div class="tmv-calendar-event-title">
                                 ${escapeHtml(arg.event.title)}
                             </div>
-            
+
                             ${metaParts.length ? `
                                 <div class="tmv-calendar-event-meta">
-                                    ${escapeHtml(metaParts.join(' · '))}
+                                    ${escapeHtml(
+                                        metaParts.join(' · ')
+                                    )}
                                 </div>
                             ` : ''}
                         </div>
@@ -909,60 +1049,59 @@ document.addEventListener('DOMContentLoaded', function() {
                 };
             },
 
+            eventClick: function(info) {
+                info.jsEvent.preventDefault();
+
+                openTmvEventModal(info.event);
+            },
+
             eventDidMount: function(info) {
-                info.el.addEventListener(
-                    'click',
-                    function(event) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        event.stopImmediatePropagation();
-            
-                        openTmvEventModal(info.event);
-                    },
-                    true
-                );
-                
-                if (isMobileMonthView(info.view.type)) {
-                    const dayGridHarness = info.el.closest(
-                        '.fc-daygrid-event-harness'
-                    );
-            
+                if (
+                    isMobileMonthView(info.view.type)
+                ) {
+                    const dayGridHarness =
+                        info.el.closest(
+                            '.fc-daygrid-event-harness'
+                        );
+
                     if (dayGridHarness) {
-                        dayGridHarness.style.display = 'none';
+                        dayGridHarness.style.display =
+                            'none';
                     }
-            
+
                     scheduleMobileMonthDots();
                     return;
                 }
-            
+
                 const harness = info.el.closest(
                     '.fc-timegrid-event-harness'
                 );
-            
+
                 if (harness && info.event.start) {
                     const fallbackEnd = new Date(
                         info.event.start.getTime() +
                         60 * 60 * 1000
                     );
-            
-                    harness.dataset.tmvDay = getLocalDateKey(
-                        info.event.start
-                    );
-            
+
+                    harness.dataset.tmvDay =
+                        getLocalDateKey(
+                            info.event.start
+                        );
+
                     harness.dataset.tmvStart = String(
                         info.event.start.getTime()
                     );
-            
+
                     harness.dataset.tmvEnd = String(
                         (
                             info.event.end ||
                             fallbackEnd
                         ).getTime()
                     );
-            
+
                     scheduleCascadingEventWidths();
                 }
-            },
+            }
         }
     );
 
@@ -1043,9 +1182,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (modalCloseEl && modalEl) {
         modalCloseEl.addEventListener(
             'click',
-            function() {
-                modalEl.classList.remove('is-open');
-            }
+            closeTmvModal
         );
     }
 
@@ -1055,9 +1192,23 @@ document.addEventListener('DOMContentLoaded', function() {
             'click',
             function(event) {
                 if (event.target === modalEl) {
-                    modalEl.classList.remove('is-open');
+                    closeTmvModal();
                 }
             }
         );
     }
+
+    // Close modal by pressing Escape
+    document.addEventListener(
+        'keydown',
+        function(event) {
+            if (
+                event.key === 'Escape' &&
+                modalEl &&
+                modalEl.classList.contains('is-open')
+            ) {
+                closeTmvModal();
+            }
+        }
+    );
 });
