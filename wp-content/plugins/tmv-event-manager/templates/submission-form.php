@@ -94,23 +94,25 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"><strong>First name</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"><strong>First name*</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"
 									class="tmv-input-full"
 									type="text"
 									name="tmv_speakers[<?php echo esc_attr($index); ?>][first_name]"
 									value="<?php echo esc_attr($speaker['first_name'] ?? ''); ?>"
+									required
 								>
 							</div>
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"><strong>Last name</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"><strong>Last name*</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"
 									class="tmv-input-full"
 									type="text"
 									name="tmv_speakers[<?php echo esc_attr($index); ?>][last_name]"
 									value="<?php echo esc_attr($speaker['last_name'] ?? ''); ?>"
+									required
 								>
 							</div>
 						</div>
@@ -165,12 +167,28 @@ if (!is_array($old_organizers)) {
 
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___first_name"><strong>First name</strong></label>
-						<input id="tmv_speaker___INDEX___first_name" class="tmv-input-full" type="text" name="tmv_speakers[__INDEX__][first_name]">
+						<label for="tmv_speaker___INDEX___first_name">
+							<strong>First name*</strong>
+						</label>
+						<input
+							id="tmv_speaker___INDEX___first_name"
+							class="tmv-input-full"
+							type="text"
+							name="tmv_speakers[__INDEX__][first_name]"
+							required
+						>
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___last_name"><strong>Last name</strong></label>
-						<input id="tmv_speaker___INDEX___last_name" class="tmv-input-full" type="text" name="tmv_speakers[__INDEX__][last_name]">
+						<label for="tmv_speaker___INDEX___last_name">
+							<strong>Last name*</strong>
+						</label>
+						<input
+							id="tmv_speaker___INDEX___last_name"
+							class="tmv-input-full"
+							type="text"
+							name="tmv_speakers[__INDEX__][last_name]"
+							required
+						>
 					</div>
 				</div>
 
@@ -500,23 +518,25 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"><strong>First name</strong></label>
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"><strong>First name*</strong></label>
 								<input
 									id="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"
 									class="tmv-input-full"
 									type="text"
 									name="tmv_organizers[<?php echo esc_attr($index); ?>][first_name]"
 									value="<?php echo esc_attr($organizer['first_name'] ?? ''); ?>"
+									required
 								>
 							</div>
 							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"><strong>Last name</strong></label>
+								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"><strong>Last name*</strong></label>
 								<input
 									id="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"
 									class="tmv-input-full"
 									type="text"
 									name="tmv_organizers[<?php echo esc_attr($index); ?>][last_name]"
 									value="<?php echo esc_attr($organizer['last_name'] ?? ''); ?>"
+									required
 								>
 							</div>
 						</div>
@@ -571,12 +591,28 @@ if (!is_array($old_organizers)) {
 
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___first_name"><strong>First name</strong></label>
-						<input id="tmv_organizer___INDEX___first_name" class="tmv-input-full" type="text" name="tmv_organizers[__INDEX__][first_name]">
+						<label for="tmv_organizer___INDEX___first_name">
+							<strong>First name*</strong>
+						</label>
+						<input
+							id="tmv_organizer___INDEX___first_name"
+							class="tmv-input-full"
+							type="text"
+							name="tmv_organizers[__INDEX__][first_name]"
+							required
+						>
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___last_name"><strong>Last name</strong></label>
-						<input id="tmv_organizer___INDEX___last_name" class="tmv-input-full" type="text" name="tmv_organizers[__INDEX__][last_name]">
+						<label for="tmv_organizer___INDEX___last_name">
+							<strong>Last name*</strong>
+						</label>
+						<input
+							id="tmv_organizer___INDEX___last_name"
+							class="tmv-input-full"
+							type="text"
+							name="tmv_organizers[__INDEX__][last_name]"
+							required
+						>
 					</div>
 				</div>
 
