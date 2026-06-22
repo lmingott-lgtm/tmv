@@ -490,18 +490,18 @@ document.addEventListener('DOMContentLoaded', function() {
     
                         ${format || venue ? `
                             <div class="tmv-modal-section">
-                                    ${format ? `
-                                        <div class="tmv-modal-badge-format">
-                                            ${escapeHtml(format)} event
-                                        </div>
-                                    ` : ''}
+                                ${format ? `
+                                    <div class="tmv-modal-badge-format">
+                                        ${escapeHtml(format)} event
+                                    </div>
+                                ` : ''}
             
-                                    ${venue ? `
-                                        <div class="tmv-modal-venue">
-                                            ${escapeHtml(venue)}
-                                        </div>
-                                    ` : ''}
-                                </div>
+                                ${venue ? `
+                                    <div class="tmv-modal-venue">
+                                        ${escapeHtml(venue)}
+                                    </div>
+                                ` : ''}
+                                
                             </div>
                         ` : ''}
 
