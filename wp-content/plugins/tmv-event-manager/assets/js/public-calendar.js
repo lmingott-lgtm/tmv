@@ -542,31 +542,34 @@ document.addEventListener('DOMContentLoaded', function() {
                 updateViewUrl(info.view.type);
                 scheduleCascadingEventWidths();
             },
-
+            
             dayHeaderContent: function(arg) {
-                const weekday =
-                    arg.date.toLocaleDateString(
-                        'en-GB',
-                        {
-                            weekday: 'short'
-                        }
-                    );
-
+                if (
+                    mobileMediaQuery.matches &&
+                    arg.view.type === 'dayGridMonth'
+                ) {
+                    return {
+                        html: arg.date.toLocaleDateString('en-GB', {
+                            weekday: 'narrow'
+                        })
+                    };
+                }
+            
+                const weekday = arg.date.toLocaleDateString('en-GB', {
+                    weekday: 'short'
+                });
+            
                 if (arg.view.type === 'dayGridMonth') {
                     return {
                         html: weekday
                     };
                 }
-
-                const date =
-                    arg.date.toLocaleDateString(
-                        'en-GB',
-                        {
-                            day: '2-digit',
-                            month: '2-digit'
-                        }
-                    );
-
+            
+                const date = arg.date.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: '2-digit'
+                });
+            
                 return {
                     html: `
                         <span class="tmv-calendar-weekday">
