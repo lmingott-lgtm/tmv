@@ -131,6 +131,142 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     }
 
+    // Apply cascading widths to overlapping events in TimeGrid views
+    function applyCascadingEventWidths() {
+        const calendarView = calendarEl.querySelector(
+            '.fc-timegrid'
+        );
+    
+        if (!calendarView) {
+            return;
+        }
+    
+        const harnesses = Array.from(
+            calendarView.querySelectorAll(
+                '.fc-timegrid-event-harness[data-tmv-start]'
+            )
+        );
+    
+        harnesses.forEach(function(harness) {
+            harness.style.removeProperty('left');
+            harness.style.removeProperty('right');
+            harness.style.removeProperty('width');
+            harness.style.removeProperty('z-index');
+        });
+    
+        const eventsByDay = {};
+    
+        harnesses.forEach(function(harness) {
+            const day = harness.dataset.tmvDay;
+    
+            if (!day) {
+                return;
+            }
+    
+            if (!eventsByDay[day]) {
+                eventsByDay[day] = [];
+            }
+    
+            eventsByDay[day].push({
+                element: harness,
+                start: Number(harness.dataset.tmvStart),
+                end: Number(harness.dataset.tmvEnd)
+            });
+        });
+    
+        Object.values(eventsByDay).forEach(function(dayEvents) {
+            dayEvents.sort(function(a, b) {
+                if (a.start !== b.start) {
+                    return a.start - b.start;
+                }
+    
+                return a.end - b.end;
+            });
+    
+            const overlapGroups = [];
+            let currentGroup = [];
+            let currentGroupEnd = null;
+    
+            dayEvents.forEach(function(eventData) {
+                if (
+                    currentGroup.length === 0 ||
+                    eventData.start < currentGroupEnd
+                ) {
+                    currentGroup.push(eventData);
+    
+                    currentGroupEnd = currentGroupEnd === null
+                        ? eventData.end
+                        : Math.max(currentGroupEnd, eventData.end);
+    
+                    return;
+                }
+    
+                overlapGroups.push(currentGroup);
+    
+                currentGroup = [eventData];
+                currentGroupEnd = eventData.end;
+            });
+    
+            if (currentGroup.length) {
+                overlapGroups.push(currentGroup);
+            }
+    
+            overlapGroups.forEach(function(group) {
+                if (group.length < 2) {
+                    return;
+                }
+    
+                group.forEach(function(eventData, index) {
+                    const offset = Math.min(index * 10, 60);
+    
+                    eventData.element.style.setProperty(
+                        'left',
+                        `${offset}%`,
+                        'important'
+                    );
+    
+                    eventData.element.style.setProperty(
+                        'right',
+                        '0',
+                        'important'
+                    );
+    
+                    eventData.element.style.setProperty(
+                        'width',
+                        `${100 - offset}%`,
+                        'important'
+                    );
+    
+                    eventData.element.style.setProperty(
+                        'z-index',
+                        String(index + 1),
+                        'important'
+                    );
+                });
+            });
+        });
+    }
+    
+    function scheduleCascadingEventWidths() {
+        window.requestAnimationFrame(function() {
+            window.requestAnimationFrame(
+                applyCascadingEventWidths
+            );
+        });
+    }
+    
+    function getLocalDateKey(date) {
+        if (!(date instanceof Date)) {
+            return '';
+        }
+    
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+    
+        return `${year}-${month}-${day}`;
+    }
+
     // Open modal when clicking an event
     function openTmvEventModal(event) {
         if (!modalEl || !modalBodyEl) {
@@ -277,6 +413,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         viewDidMount: function(info) {
             updateViewUrl(info.view.type);
+            scheduleCascadingEventWidths();
         },
 
         dayHeaderContent: function(arg) {
@@ -357,17 +494,46 @@ document.addEventListener('DOMContentLoaded', function() {
         },
 
         eventDidMount: function(info) {
+            const harness = info.el.closest(
+                '.fc-timegrid-event-harness'
+            );
+        
+            if (harness && info.event.start) {
+                const fallbackEnd = new Date(
+                    info.event.start.getTime() + 60 * 60 * 1000
+                );
+        
+                harness.dataset.tmvDay = getLocalDateKey(
+                    info.event.start
+                );
+        
+                harness.dataset.tmvStart = String(
+                    info.event.start.getTime()
+                );
+        
+                harness.dataset.tmvEnd = String(
+                    (info.event.end || fallbackEnd).getTime()
+                );
+        
+                scheduleCascadingEventWidths();
+            }
+        
             if (!info.view.type.startsWith('list')) {
                 return;
             }
-
+        
             info.el.style.cursor = 'pointer';
-
+        
             info.el.addEventListener('click', function(event) {
                 event.preventDefault();
                 openTmvEventModal(info.event);
             });
-        }
+        },
+
+        datesSet: function(info) {
+            updateViewUrl(info.view.type);
+            scheduleCascadingEventWidths();
+        },
     });
 
     calendar.render();
