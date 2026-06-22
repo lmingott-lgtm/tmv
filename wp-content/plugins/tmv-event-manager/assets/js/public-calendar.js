@@ -1049,13 +1049,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 };
             },
 
-            eventClick: function(info) {
-                info.jsEvent.preventDefault();
-
-                openTmvEventModal(info.event);
-            },
-
             eventDidMount: function(info) {
+                info.el.addEventListener(
+                    'click',
+                    function(event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        event.stopImmediatePropagation();
+            
+                        openTmvEventModal(info.event);
+                    },
+                    true
+                );
+            
                 if (
                     isMobileMonthView(info.view.type)
                 ) {
@@ -1063,42 +1069,42 @@ document.addEventListener('DOMContentLoaded', function() {
                         info.el.closest(
                             '.fc-daygrid-event-harness'
                         );
-
+            
                     if (dayGridHarness) {
                         dayGridHarness.style.display =
                             'none';
                     }
-
+            
                     scheduleMobileMonthDots();
                     return;
                 }
-
+            
                 const harness = info.el.closest(
                     '.fc-timegrid-event-harness'
                 );
-
+            
                 if (harness && info.event.start) {
                     const fallbackEnd = new Date(
                         info.event.start.getTime() +
                         60 * 60 * 1000
                     );
-
+            
                     harness.dataset.tmvDay =
                         getLocalDateKey(
                             info.event.start
                         );
-
+            
                     harness.dataset.tmvStart = String(
                         info.event.start.getTime()
                     );
-
+            
                     harness.dataset.tmvEnd = String(
                         (
                             info.event.end ||
                             fallbackEnd
                         ).getTime()
                     );
-
+            
                     scheduleCascadingEventWidths();
                 }
             }
