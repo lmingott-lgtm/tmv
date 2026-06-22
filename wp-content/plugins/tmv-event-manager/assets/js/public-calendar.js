@@ -823,6 +823,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 hour12: false
             },
 
+            views: {
+            	timeGridDay: {
+            		slotLabelFormat: {
+            			hour: '2-digit',
+            			hour12: false
+            		}
+            	}
+            },
+
             height: 'auto',
             contentHeight: 'auto',
             expandRows: false,
