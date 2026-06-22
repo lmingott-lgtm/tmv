@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ` : ''}
 
                         ${event.url ? `
-                            <div class="tmv-modal-actions">
+                            <div class="tmv-modal-day-event-actions">
                                 <a
                                     href="${escapeAttr(event.url)}"
                                     class="tmv-modal-button"
