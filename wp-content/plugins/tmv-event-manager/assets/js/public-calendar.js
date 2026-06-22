@@ -460,12 +460,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
     
-                const metaParts = [
-                    eventTypes,
-                    format,
-                    venue
-                ].filter(Boolean);
-    
                 return `
                     <article class="tmv-modal-day-event">
                         <div class="tmv-modal-section">
