@@ -858,6 +858,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     props.venue
                 );
 
+                const isDayView = arg.view.type === 'timeGridDay';
+
                 const metaParts = [
                     eventTypes,
                     format,
@@ -870,12 +872,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="tmv-calendar-event-title">
                                 ${escapeHtml(arg.event.title)}
                             </div>
-
+            
                             ${metaParts.length ? `
                                 <div class="tmv-calendar-event-meta">
-                                    ${escapeHtml(
-                                        metaParts.join(' · ')
-                                    )}
+                                    ${escapeHtml(metaParts.join(' · '))}
                                 </div>
                             ` : ''}
                         </div>
