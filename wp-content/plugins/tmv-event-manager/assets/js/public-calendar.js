@@ -473,11 +473,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
     
                         <h3 class="tmv-modal-day-event-title">
-                            ${event.url ? `
-                                <a href="${escapeAttr(event.url)}">
-                                    ${escapeHtml(event.title)}
-                                </a>
-                            ` : escapeHtml(event.title)}
+                            ${escapeHtml(event.title)}
                         </h3>
     
                         ${metaParts.length ? `
