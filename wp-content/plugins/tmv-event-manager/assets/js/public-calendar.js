@@ -504,6 +504,18 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                             </div>
                         ` : ''}
+
+                        ${event.url ? `
+                            <div class="tmv-modal-actions">
+                                <a
+                                    href="${escapeAttr(event.url)}"
+                                    class="tmv-modal-button"
+                                >
+                                    Go to event page
+                                </a>
+                            </div>
+                        ` : ''}
+            
                     </article>
                 `;
             })
