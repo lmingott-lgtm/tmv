@@ -468,13 +468,17 @@ document.addEventListener('DOMContentLoaded', function() {
     
                 return `
                     <article class="tmv-modal-day-event">
-                        <div class="tmv-modal-day-event-time">
-                            ${escapeHtml(timeLabel)}
+                        <div class="tmv-modal-section">
+                            <div class="tmv-modal-day-event-time">
+                                ${escapeHtml(timeLabel)}
+                            </div>
                         </div>
     
-                        <h3 class="tmv-modal-day-event-title">
-                            ${escapeHtml(event.title)}
-                        </h3>
+                        <div class="tmv-modal-section">
+                            <h3 class="tmv-modal-day-event-title">
+                                ${escapeHtml(event.title)}
+                            </h3>
+                        </div>
 
                         ${eventTypes ? `
                             <div class="tmv-modal-section">
@@ -484,9 +488,20 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                         ` : ''}
     
-                        ${metaParts.length ? `
-                            <div class="tmv-modal-day-event-meta">
-                                ${escapeHtml(metaParts.join(' · '))}
+                        ${format || venue ? `
+                            <div class="tmv-modal-section">
+                                    ${format ? `
+                                        <div class="tmv-modal-badge-format">
+                                            ${escapeHtml(format)} event
+                                        </div>
+                                    ` : ''}
+            
+                                    ${venue ? `
+                                        <div class="tmv-modal-venue">
+                                            ${escapeHtml(venue)}
+                                        </div>
+                                    ` : ''}
+                                </div>
                             </div>
                         ` : ''}
                     </article>
