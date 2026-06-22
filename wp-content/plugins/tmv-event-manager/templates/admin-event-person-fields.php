@@ -18,25 +18,27 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 
 			<!-- First name -->
 			<p class="tmv-admin-field tmv-admin-flex-col">
-				<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_first_name">First name</label>
+				<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_first_name">First name*</label>
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_first_name"
 					name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][first_name]"
 					value="<?php echo esc_attr($person['first_name'] ?? ''); ?>"
 					class="tmv-admin-input"
+					required
 				>
 			</p>
 
 			<!-- Last name -->
 			<p class="tmv-admin-field tmv-admin-flex-col">
-				<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_last_name">Last name</label>
+				<label for="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_last_name">Last name*</label>
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type); ?>_<?php echo esc_attr($index); ?>_last_name"
 					name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][last_name]"
 					value="<?php echo esc_attr($person['last_name'] ?? ''); ?>"
 					class="tmv-admin-input"
+					required
 				>
 			</p>
 			
