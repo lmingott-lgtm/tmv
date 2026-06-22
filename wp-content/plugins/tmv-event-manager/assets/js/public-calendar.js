@@ -8,19 +8,20 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+
     const viewMap = {
+        month: 'dayGridMonth',
         week: 'timeGridWeek',
         list: 'listMonth'
     };
-
+    
     const urlParams = new URLSearchParams(window.location.search);
     const requestedView = urlParams.get('view');
-
-    const isMobile = window.matchMedia('(max-width: 640px)').matches;
-
-    const initialView = requestedView
-    	? viewMap[requestedView]
-    	: (isMobile ? 'listMonth' : 'dayGridMonth');
+    
+    const initialView = requestedView && viewMap[requestedView]
+        ? viewMap[requestedView]
+        : (isMobile ? 'listMonth' : 'dayGridMonth');
 
     // Escape HTML text safely
     function escapeHtml(value) {
