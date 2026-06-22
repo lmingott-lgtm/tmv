@@ -299,6 +299,35 @@ final class TMV_EM_Event_Data {
 		return true;
 	}
 
+	/* Check whether every submitted person has both first and last name */
+	public static function validate_people_group(
+		mixed $people
+	): bool {
+		if (!is_array($people)) {
+			return true;
+		}
+	
+		foreach ($people as $person) {
+			if (!is_array($person)) {
+				return false;
+			}
+	
+			$first_name = trim(
+				(string) ($person['first_name'] ?? '')
+			);
+	
+			$last_name = trim(
+				(string) ($person['last_name'] ?? '')
+			);
+	
+			if ($first_name === '' || $last_name === '') {
+				return false;
+			}
+		}
+	
+		return true;
+	}
+
 	/* Build the public display name of a person */
 	public static function get_person_name(
 		array $person
