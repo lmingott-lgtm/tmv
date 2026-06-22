@@ -964,38 +964,72 @@ document.addEventListener('DOMContentLoaded', function() {
     calendar.render();
 
     /*
-     * Automatically switch between Month and List when crossing
-     * the mobile breakpoint, but only if the user has not explicitly
-     * selected a view.
+     * Update the toolbar and convert Week/Day when crossing
+     * the mobile breakpoint.
      */
-    mobileMediaQuery.addEventListener('change', function(event) {
-    const currentView = calendar.view.type;
+    mobileMediaQuery.addEventListener(
+        'change',
+        function(event) {
+            const currentView = calendar.view.type;
 
-    if (event.matches && currentView === 'timeGridWeek') {
-        calendar.changeView('timeGridDay');
-        return;
-    }
+            calendar.setOption('headerToolbar', {
+                left: 'prev,next today',
+                center: 'title',
+                right: event.matches
+                    ? 'dayGridMonth,timeGridDay,listMonth'
+                    : 'dayGridMonth,timeGridWeek,listMonth'
+            });
 
-    if (!event.matches && currentView === 'timeGridDay') {
-        calendar.changeView('timeGridWeek');
-        return;
-    }
+            if (
+                event.matches &&
+                currentView === 'timeGridWeek'
+            ) {
+                calendar.changeView('timeGridDay');
+                return;
+            }
 
-    if (!isAutomaticView) {
-        calendar.setOption('headerToolbar', {
-            left: 'prev,next today',
-            center: 'title',
-            right: event.matches
-                ? 'dayGridMonth,timeGridDay,listMonth'
-                : 'dayGridMonth,timeGridWeek,listMonth'
-        });
+            if (
+                !event.matches &&
+                currentView === 'timeGridDay'
+            ) {
+                calendar.changeView('timeGridWeek');
+                return;
+            }
 
-        return;
-    }
+            if (isAutomaticView) {
+                calendar.changeView(
+                    event.matches
+                        ? 'listMonth'
+                        : 'dayGridMonth'
+                );
 
-    calendar.changeView(
-        event.matches
-            ? 'listMonth'
-            : 'dayGridMonth'
+                return;
+            }
+
+            calendar.rerenderEvents();
+            scheduleMobileMonthDots();
+        }
     );
+
+    // Close modal with close button
+    if (modalCloseEl && modalEl) {
+        modalCloseEl.addEventListener(
+            'click',
+            function() {
+                modalEl.classList.remove('is-open');
+            }
+        );
+    }
+
+    // Close modal by clicking outside its content
+    if (modalEl) {
+        modalEl.addEventListener(
+            'click',
+            function(event) {
+                if (event.target === modalEl) {
+                    modalEl.classList.remove('is-open');
+                }
+            }
+        );
+    }
 });
