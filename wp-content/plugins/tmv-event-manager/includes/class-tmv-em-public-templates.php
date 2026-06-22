@@ -47,25 +47,40 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
+		$shared_css_file = TMV_EM_PATH
+			. 'assets/css/tmv-em-shared.css';
+	
+		$calendar_css_file = TMV_EM_PATH
+			. 'assets/css/public-calendar.css';
+	
+		$calendar_js_file = TMV_EM_PATH
+			. 'assets/js/public-calendar.js';
+	
 		wp_enqueue_style(
 			'tmv-fullcalendar',
 			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css',
 			[],
 			'6.1.19'
 		);
-
+	
 		wp_enqueue_style(
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[]
+			[],
+			file_exists($shared_css_file)
+				? (string) filemtime($shared_css_file)
+				: null
 		);
-
+	
 		wp_enqueue_style(
 			'tmv-public-calendar',
 			TMV_EM_URL . 'assets/css/public-calendar.css',
-			['tmv-em-shared']
+			['tmv-em-shared'],
+			file_exists($calendar_css_file)
+				? (string) filemtime($calendar_css_file)
+				: null
 		);
-
+	
 		wp_enqueue_script(
 			'tmv-fullcalendar',
 			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js',
@@ -73,7 +88,7 @@ class TMV_EM_Public_Templates {
 			'6.1.19',
 			true
 		);
-
+	
 		wp_enqueue_script(
 			'tmv-fullcalendar-locales',
 			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js',
@@ -81,7 +96,7 @@ class TMV_EM_Public_Templates {
 			'6.1.19',
 			true
 		);
-
+	
 		wp_enqueue_script(
 			'tmv-public-calendar',
 			TMV_EM_URL . 'assets/js/public-calendar.js',
@@ -89,10 +104,12 @@ class TMV_EM_Public_Templates {
 				'tmv-fullcalendar',
 				'tmv-fullcalendar-locales',
 			],
-			'1.0.0',
+			file_exists($calendar_js_file)
+				? (string) filemtime($calendar_js_file)
+				: null,
 			true
 		);
-
+	
 		wp_localize_script(
 			'tmv-public-calendar',
 			'tmvPublicCalendar',
@@ -102,19 +119,19 @@ class TMV_EM_Public_Templates {
 				),
 			]
 		);
-
+	
 		ob_start();
-
+	
 		$template = TMV_EM_PATH
 			. 'templates/public-calendar.php';
-
+	
 		if (file_exists($template)) {
 			include $template;
 		}
-
+	
 		return (string) ob_get_clean();
 	}
-
+	
 	/* Load styles and Dashicons on single event pages */
 	public static function enqueue_assets(): void {
 		if (!is_singular(TMV_EM_Event_Types::CPT)) {
