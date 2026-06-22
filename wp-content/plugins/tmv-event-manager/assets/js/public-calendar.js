@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const mobileMediaQuery = window.matchMedia(
-        '(max-width: 767px)'
+        '(max-width: 640px)'
     );
 
     const viewMap = {
