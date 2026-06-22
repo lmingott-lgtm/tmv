@@ -885,6 +885,22 @@ final class TMV_EM_Admin_Event_Editor {
 		) {
 			$missing[] = 'Venue name';
 		}
+
+		$raw_speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
+			? wp_unslash($_POST['tmv_speakers_admin'])
+			: [];
+		
+		$raw_organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
+			? wp_unslash($_POST['tmv_organizers_admin'])
+			: [];
+		
+		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers)) {
+			$missing[] = 'First and last name for every speaker';
+		}
+		
+		if (!TMV_EM_Event_Data::validate_people_group($raw_organizers)) {
+			$missing[] = 'First and last name for every organizer';
+		}
 	
 		return $missing;
 	}
