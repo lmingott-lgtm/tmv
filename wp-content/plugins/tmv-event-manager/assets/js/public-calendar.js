@@ -148,6 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     
         harnesses.forEach(function(harness) {
+            harness.style.removeProperty('inset');
             harness.style.removeProperty('left');
             harness.style.removeProperty('right');
             harness.style.removeProperty('width');
@@ -220,20 +221,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     const offset = Math.min(index * 10, 60);
     
                     eventData.element.style.setProperty(
-                        'left',
-                        `${offset}%`,
+                        'inset',
+                        `auto 0 auto ${offset}%`,
                         'important'
                     );
-    
-                    eventData.element.style.setProperty(
-                        'right',
-                        '0',
-                        'important'
-                    );
-    
+                    
                     eventData.element.style.setProperty(
                         'width',
-                        `${100 - offset}%`,
+                        'auto',
                         'important'
                     );
     
