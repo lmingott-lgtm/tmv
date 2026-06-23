@@ -45,6 +45,24 @@ document.addEventListener('DOMContentLoaded', function() {
             .join(',');
     }
 
+    // Return the selected Research Area slugs
+    function getSelectedResearchAreas() {
+        if (!filtersForm) {
+            return '';
+        }
+    
+        return Array.from(
+            filtersForm.querySelectorAll(
+                'input[name="research_area[]"]:checked'
+            )
+        )
+            .map(function(input) {
+                return input.value;
+            })
+            .filter(Boolean)
+            .join(',');
+    }
+
     const mobileMediaQuery = window.matchMedia(
         '(max-width: 640px)'
     );
@@ -1046,7 +1064,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                     getSelectedInstitutions(),
                         
                                 format:
-                                    getSelectedFormats()
+                                    getSelectedFormats(),
+
+                                researchArea:
+                                    getSelectedResearchAreas(),
                             };
                         }
                     }
