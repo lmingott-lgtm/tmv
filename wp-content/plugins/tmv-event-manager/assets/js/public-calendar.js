@@ -63,6 +63,24 @@ document.addEventListener('DOMContentLoaded', function() {
             .join(',');
     }
 
+    // Return the selected Event Type slugs
+    function getSelectedEventTypes() {
+        if (!filtersForm) {
+            return '';
+        }
+    
+        return Array.from(
+            filtersForm.querySelectorAll(
+                'input[name="event_type[]"]:checked'
+            )
+        )
+            .map(function(input) {
+                return input.value;
+            })
+            .filter(Boolean)
+            .join(',');
+    }
+
     const mobileMediaQuery = window.matchMedia(
         '(max-width: 640px)'
     );
@@ -1068,6 +1086,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
                                 research_area:
                                     getSelectedResearchAreas(),
+
+                                event_type:
+                                    getSelectedEventTypes(),
                             };
                         }
                     }
