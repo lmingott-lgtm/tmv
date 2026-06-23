@@ -5,16 +5,45 @@ if (!defined('ABSPATH')) {
 ?>
 
 <div class="tmv-public-calendar">
+
+    <!-- Calendar -->
+    <div id="tmv-calendar"></div>
+
+    <!-- Pop-up modal -->
+    <div id="tmv-event-modal" class="tmv-modal">
+        <div class="tmv-modal-content">
+            <button id="tmv-event-modal-close" class="tmv-modal-close" type="button">&times;</button>
+            <div id="tmv-event-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Filters -->
     <?php
+    $event_types = get_terms([
+    	'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+    	'hide_empty' => true,
+    ]);
+
     $institutions = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
+    	'hide_empty' => true,
+    ]);
+
+    $formats = get_terms([
+    	'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
+    	'hide_empty' => true,
+    ]);
+
+    $research_areas = get_terms([
+    	'taxonomy'   => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
     	'hide_empty' => true,
     ]);
     ?>
     
     <?php if (!is_wp_error($institutions) && !empty($institutions)) : ?>
     	<form id="tmv-calendar-filters" class="tmv-calendar-filters">
-    
+
+            <!-- Institution -->
     		<fieldset class="tmv-calendar-filter">
     			<legend class="tmv-calendar-filter-title">
     				Institution
@@ -42,20 +71,42 @@ if (!defined('ABSPATH')) {
     				<?php endforeach; ?>
     			</div>
     		</fieldset>
+
+            <!-- Format -->
+    		<fieldset class="tmv-calendar-filter">
+    			<legend class="tmv-calendar-filter-title">
+    				Format
+    			</legend>
     
-    		<button type="submit" class="tmv-button">
+    			<div class="tmv-calendar-filter-options">
+    				<?php foreach ($formats as $format) : ?>
+    					<label class="tmv-calendar-filter-option">
+    						<input
+    							type="radio"
+    							name="format[]"
+    							value="<?php echo esc_attr($format->slug); ?>"
+    						>
+    
+    						<span>
+    							<?php echo esc_html($format->slug, true); ?>
+    						</span>
+    					</label>
+    				<?php endforeach; ?>
+    			</div>
+    		</fieldset>
+    
+    		<button type="submit">
     			Apply filters
     		</button>
     
     	</form>
     <?php endif; ?>
-    
-    <div id="tmv-calendar"></div>
 
-    <div id="tmv-event-modal" class="tmv-modal">
-        <div class="tmv-modal-content">
-            <button id="tmv-event-modal-close" class="tmv-modal-close" type="button">&times;</button>
-            <div id="tmv-event-modal-body"></div>
-        </div>
-    </div>
+
+
+
+
+
+
+    
 </div>
