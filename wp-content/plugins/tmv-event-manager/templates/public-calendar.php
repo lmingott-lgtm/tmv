@@ -45,57 +45,61 @@ if (!defined('ABSPATH')) {
 
             <h3>Filter by</h3>
 
-            <!-- Institution -->
-    		<fieldset class="tmv-calendar-filter">
-    			<legend class="tmv-calendar-filter-title">
-    				Institution
-    			</legend>
-    
-    			<div class="tmv-calendar-filter-options">
-    				<?php foreach ($institutions as $institution) : ?>
-    					<label class="tmv-calendar-filter-option">
-    						<input
-    							type="checkbox"
-    							name="institution[]"
-    							value="<?php echo esc_attr($institution->slug); ?>"
-    						>
-    
-    						<span>
-    							<?php
-                                echo esc_html(
-                                	TMV_EM_Event_Types::get_venue_label(
-                                		$institution->slug, true
-                                	)
-                                );
-                                ?>
-    						</span>
-    					</label>
-    				<?php endforeach; ?>
-    			</div>
-    		</fieldset>
+            <div class="tmv-calendar-filter-wrapper">
 
-            <!-- Format -->
-    		<fieldset class="tmv-calendar-filter">
-    			<legend class="tmv-calendar-filter-title">
-    				Format
-    			</legend>
+                <!-- Institution -->
+        		<fieldset class="tmv-calendar-filter">
+        			<legend class="tmv-calendar-filter-title">
+        				Institution
+        			</legend>
+        
+        			<div class="tmv-calendar-filter-options">
+        				<?php foreach ($institutions as $institution) : ?>
+        					<label class="tmv-calendar-filter-option">
+        						<input
+        							type="checkbox"
+        							name="institution[]"
+        							value="<?php echo esc_attr($institution->slug); ?>"
+        						>
+        
+        						<span>
+        							<?php
+                                    echo esc_html(
+                                    	TMV_EM_Event_Types::get_venue_label(
+                                    		$institution->slug, true
+                                    	)
+                                    );
+                                    ?>
+        						</span>
+        					</label>
+        				<?php endforeach; ?>
+        			</div>
+        		</fieldset>
     
-    			<div class="tmv-calendar-filter-options">
-    				<?php foreach ($formats as $format) : ?>
-    					<label class="tmv-calendar-filter-option">
-    						<input
-    							type="checkbox"
-    							name="format[]"
-    							value="<?php echo esc_attr($format->slug); ?>"
-    						>
-    
-    						<span>
-    							<?php echo esc_html($format->name); ?>
-    						</span>
-    					</label>
-    				<?php endforeach; ?>
-    			</div>
-    		</fieldset>
+                <!-- Format -->
+        		<fieldset class="tmv-calendar-filter">
+        			<legend class="tmv-calendar-filter-title">
+        				Format
+        			</legend>
+        
+        			<div class="tmv-calendar-filter-options">
+        				<?php foreach ($formats as $format) : ?>
+        					<label class="tmv-calendar-filter-option">
+        						<input
+        							type="checkbox"
+        							name="format[]"
+        							value="<?php echo esc_attr($format->slug); ?>"
+        						>
+        
+        						<span>
+        							<?php echo esc_html($format->name); ?>
+        						</span>
+        					</label>
+        				<?php endforeach; ?>
+        			</div>
+        		</fieldset>
+
+            </div>
     
     		<button type="submit">
     			Apply filters
