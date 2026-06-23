@@ -61,7 +61,6 @@ if (!defined('ABSPATH')) {
         							name="institution[]"
         							value="<?php echo esc_attr($institution->slug); ?>"
         						>
-        
         						<span>
         							<?php
                                     echo esc_html(
@@ -90,9 +89,30 @@ if (!defined('ABSPATH')) {
         							name="format[]"
         							value="<?php echo esc_attr($format->slug); ?>"
         						>
-        
         						<span>
         							<?php echo esc_html($format->name); ?>
+        						</span>
+        					</label>
+        				<?php endforeach; ?>
+        			</div>
+        		</fieldset>
+
+                <!-- Research Area -->
+        		<fieldset class="tmv-calendar-filter">
+        			<legend class="tmv-calendar-filter-title">
+        				Research Area
+        			</legend>
+        
+        			<div class="tmv-calendar-filter-options">
+        				<?php foreach ($research_areas as $research_area) : ?>
+        					<label class="tmv-calendar-filter-option">
+        						<input
+        							type="checkbox"
+        							name="fresearch_area[]"
+        							value="<?php echo esc_attr($research_area->slug); ?>"
+        						>
+        						<span>
+        							<?php echo esc_html($research_area->name); ?>
         						</span>
         					</label>
         				<?php endforeach; ?>
