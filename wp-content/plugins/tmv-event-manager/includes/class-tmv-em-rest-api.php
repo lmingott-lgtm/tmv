@@ -47,6 +47,14 @@ class TMV_EM_REST_API {
 							'validate_datetime_parameter',
 						],
 					],
+
+					'institution' => [
+						'required'          => false,
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
 				],
 			]
 		);
@@ -84,8 +92,13 @@ class TMV_EM_REST_API {
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
 		$range = self::get_requested_range($request);
+
+		$institution_slugs = self::get_slug_list_parameter(
+			$request,
+			'institution'
+		);
 	
-		$query = new WP_Query([
+		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
@@ -157,7 +170,20 @@ class TMV_EM_REST_API {
 					],
 				],
 			],
-		]);
+		];
+
+		if (!empty($institution_slugs)) {
+			$query_args['tax_query'] = [
+				[
+					'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
+					'field'    => 'slug',
+					'terms'    => $institution_slugs,
+					'operator' => 'IN',
+				],
+			];
+		}
+		
+		$query = new WP_Query($query_args);
 	
 		$events = [];
 	
@@ -361,6 +387,48 @@ class TMV_EM_REST_API {
 			'start' => $start,
 			'end'   => $end,
 		];
+	}
+
+	/* Sanitize a comma-separated list of term slugs */
+	public static function sanitize_slug_list(
+		mixed $value
+	): string {
+		if (!is_string($value)) {
+			return '';
+		}
+	
+		$slugs = array_filter(
+			array_map(
+				'sanitize_title',
+				explode(',', $value)
+			)
+		);
+	
+		return implode(
+			',',
+			array_unique($slugs)
+		);
+	}
+	
+	/* Return a REST parameter as an array of term slugs */
+	private static function get_slug_list_parameter(
+		WP_REST_Request $request,
+		string $parameter
+	): array {
+		$value = $request->get_param($parameter);
+	
+		if (!is_string($value) || trim($value) === '') {
+			return [];
+		}
+	
+		return array_values(
+			array_filter(
+				array_map(
+					'sanitize_title',
+					explode(',', $value)
+				)
+			)
+		);
 	}
 
 	/* Validate an optional datetime parameter */
