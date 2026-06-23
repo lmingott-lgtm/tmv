@@ -139,6 +139,10 @@ final class TMV_EM_Admin_Columns {
 		if ($column === 'tmv_institutions') {
 			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION);
 
+			foreach ($terms as $term) {
+				$term = TMV_EM_Event_Types::get_venue_label($term, true);
+			}
+
 			if (empty($terms) || is_wp_error($terms)) {
 				echo '—';
 				return;
