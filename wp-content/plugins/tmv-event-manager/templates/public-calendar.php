@@ -19,11 +19,6 @@ if (!defined('ABSPATH')) {
 
     <!-- Filters -->
     <?php
-    $event_types = get_terms([
-    	'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-    	'hide_empty' => false,
-    ]);
-
     $institutions = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
     	'hide_empty' => false,
@@ -36,6 +31,11 @@ if (!defined('ABSPATH')) {
 
     $research_areas = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+    	'hide_empty' => false,
+    ]);
+
+    $event_types = get_terms([
+    	'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
     	'hide_empty' => false,
     ]);
     ?>
@@ -119,6 +119,31 @@ if (!defined('ABSPATH')) {
         			</div>
         		</fieldset>
 
+            </div>
+
+            
+            <!-- Event Type -->
+            <div class="tmv-calendar-filter-wrapper">
+        		<fieldset class="tmv-calendar-filter">
+        			<legend class="tmv-calendar-filter-title">
+        				Event Type
+        			</legend>
+        
+        			<div class="tmv-calendar-filter-options">
+        				<?php foreach ($event_types as $event_type) : ?>
+        					<label class="tmv-calendar-filter-option">
+        						<input
+        							type="checkbox"
+        							name="event_type[]"
+        							value="<?php echo esc_attr($event_type->slug); ?>"
+        						>
+        						<span>
+        							<?php echo esc_html($event_type->name); ?>
+        						</span>
+        					</label>
+        				<?php endforeach; ?>
+        			</div>
+        		</fieldset>
             </div>
     
     		<div class="tmv-calendar-filter-actions">
