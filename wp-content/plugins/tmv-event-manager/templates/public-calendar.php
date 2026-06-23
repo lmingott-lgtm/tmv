@@ -129,7 +129,7 @@ if (!defined('ABSPATH')) {
         				Event Type
         			</legend>
         
-        			<div class="tmv-calendar-filter-options">
+        			<div class="tmv-calendar-filter-options tmv-calendar-filter-options--type">
         				<?php foreach ($event_types as $event_type) : ?>
         					<label class="tmv-calendar-filter-option">
         						<input
