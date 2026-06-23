@@ -102,7 +102,7 @@ if (!defined('ABSPATH')) {
             </div>
     
     		<div class="tmv-calendar-filter-actions">
-            	<button type="button" class="tmv-calendar-filter-button">
+            	<button type="submit" class="tmv-calendar-filter-button">
             		Apply filters
             	</button>
             </div>
