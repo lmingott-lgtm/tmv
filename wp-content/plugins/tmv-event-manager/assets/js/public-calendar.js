@@ -27,6 +27,24 @@ document.addEventListener('DOMContentLoaded', function() {
             .join(',');
     }
 
+    // Return the selected Format slugs
+    function getSelectedFormats() {
+        if (!filtersForm) {
+            return '';
+        }
+    
+        return Array.from(
+            filtersForm.querySelectorAll(
+                'input[name="format[]"]:checked'
+            )
+        )
+            .map(function(input) {
+                return input.value;
+            })
+            .filter(Boolean)
+            .join(',');
+    }
+
     const mobileMediaQuery = window.matchMedia(
         '(max-width: 640px)'
     );
@@ -1025,7 +1043,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         extraParams: function() {
                             return {
                                 institution:
-                                    getSelectedInstitutions()
+                                    getSelectedInstitutions(),
+                        
+                                format:
+                                    getSelectedFormats()
                             };
                         }
                     }
