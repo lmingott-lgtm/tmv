@@ -5,6 +5,45 @@ if (!defined('ABSPATH')) {
 ?>
 
 <div class="tmv-public-calendar">
+    <?php
+    $institutions = get_terms([
+    	'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
+    	'hide_empty' => true,
+    ]);
+    ?>
+    
+    <?php if (!is_wp_error($institutions) && !empty($institutions)) : ?>
+    	<form id="tmv-calendar-filters" class="tmv-calendar-filters">
+    
+    		<fieldset class="tmv-calendar-filter">
+    			<legend class="tmv-calendar-filter-title">
+    				Institution
+    			</legend>
+    
+    			<div class="tmv-calendar-filter-options">
+    				<?php foreach ($institutions as $institution) : ?>
+    					<label class="tmv-calendar-filter-option">
+    						<input
+    							type="checkbox"
+    							name="institution[]"
+    							value="<?php echo esc_attr($institution->slug); ?>"
+    						>
+    
+    						<span>
+    							<?php echo esc_html($institution->name); ?>
+    						</span>
+    					</label>
+    				<?php endforeach; ?>
+    			</div>
+    		</fieldset>
+    
+    		<button type="submit" class="tmv-button">
+    			Apply filters
+    		</button>
+    
+    	</form>
+    <?php endif; ?>
+    
     <div id="tmv-calendar"></div>
 
     <div id="tmv-event-modal" class="tmv-modal">
