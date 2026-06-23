@@ -30,7 +30,13 @@ if (!defined('ABSPATH')) {
     						>
     
     						<span>
-    							<?php echo esc_html($institution->name); ?>
+    							<?php
+                                echo esc_html(
+                                	TMV_EM_Event_Types::get_institution_short_label(
+                                		$institution->slug
+                                	)
+                                );
+                                ?>
     						</span>
     					</label>
     				<?php endforeach; ?>
