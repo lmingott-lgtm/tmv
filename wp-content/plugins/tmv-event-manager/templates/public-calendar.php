@@ -43,7 +43,7 @@ if (!defined('ABSPATH')) {
     <?php if (!is_wp_error($institutions) && !empty($institutions)) : ?>
     	<form id="tmv-calendar-filters" class="tmv-calendar-filters">
 
-            <h4>Filter by</h4>
+            <h3>Filter by</h3>
 
             <div class="tmv-calendar-filter-wrapper">
 
