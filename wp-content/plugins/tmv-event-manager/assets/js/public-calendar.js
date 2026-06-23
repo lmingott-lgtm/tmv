@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalBodyEl = document.getElementById('tmv-event-modal-body');
     const modalCloseEl = document.getElementById('tmv-event-modal-close');
     const filtersForm = document.getElementById('tmv-calendar-filters');
+    const filtersResetButton = document.getElementById('tmv-calendar-filters-reset');
 
     if (!calendarEl || typeof FullCalendar === 'undefined') {
         return;
@@ -1233,6 +1234,17 @@ document.addEventListener('DOMContentLoaded', function() {
             'submit',
             function(event) {
                 event.preventDefault();
+                calendar.refetchEvents();
+            }
+        );
+    }
+
+    // Reset calendar and filters
+    if (filtersForm && filtersResetButton) {
+        filtersResetButton.addEventListener(
+            'click',
+            function() {
+                filtersForm.reset();
                 calendar.refetchEvents();
             }
         );
