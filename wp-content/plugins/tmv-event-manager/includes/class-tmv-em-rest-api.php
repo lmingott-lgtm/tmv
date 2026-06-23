@@ -63,6 +63,14 @@ class TMV_EM_REST_API {
 							'sanitize_slug_list',
 						],
 					],
+
+					'research_area' => [
+						'required'          => false,
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
 				],
 			]
 		);
@@ -109,6 +117,11 @@ class TMV_EM_REST_API {
 		$format_slugs = self::get_slug_list_parameter(
 			$request,
 			'format'
+		);
+
+		$research_area_slugs = self::get_slug_list_parameter(
+			$request,
+			'research_area'
 		);
 	
 		$query_args = [
@@ -203,6 +216,15 @@ class TMV_EM_REST_API {
 				'taxonomy' => TMV_EM_Event_Types::TAX_FORMAT,
 				'field'    => 'slug',
 				'terms'    => $format_slugs,
+				'operator' => 'IN',
+			];
+		}
+
+		if (!empty($research_area_slugs)) {
+			$tax_query[] = [
+				'taxonomy' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+				'field'    => 'slug',
+				'terms'    => $research_area_slugs,
 				'operator' => 'IN',
 			];
 		}
