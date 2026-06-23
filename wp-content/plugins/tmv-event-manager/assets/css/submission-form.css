@@ -224,7 +224,7 @@
 .tmv-organizer-block:last-child { margin-bottom: var(--tmv-space-s) !important; }
 .tmv-person-row { margin-bottom: var(--tmv-space-s); }
 
-/* -------- eEVENT TYPE BLOCK -------- */
+/* -------- EVENT TYPE BLOCK -------- */
 .tmv-tag-input-wrapper { position: relative; }
 
 /* Chip collection */
