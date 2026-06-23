@@ -43,7 +43,7 @@ if (!defined('ABSPATH')) {
     <?php if (!is_wp_error($institutions) && !empty($institutions)) : ?>
     	<form id="tmv-calendar-filters" class="tmv-calendar-filters">
 
-            <h3>Filter by</h3>
+            <h4>Filter by</h4>
 
             <div class="tmv-calendar-filter-wrapper">
 
@@ -121,7 +121,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            
             <!-- Event Type -->
             <div class="tmv-calendar-filter-wrapper tmv-calendar-filter-wrapper--type">
         		<fieldset class="tmv-calendar-filter">
@@ -145,7 +144,8 @@ if (!defined('ABSPATH')) {
         			</div>
         		</fieldset>
             </div>
-    
+
+            <!-- Buttons -->
     		<div class="tmv-calendar-filter-actions">
             	<button type="submit" class="tmv-calendar-filter-button">
             		Apply filters
