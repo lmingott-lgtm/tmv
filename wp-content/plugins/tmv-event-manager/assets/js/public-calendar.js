@@ -1066,7 +1066,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 format:
                                     getSelectedFormats(),
 
-                                researchArea:
+                                research_area:
                                     getSelectedResearchAreas(),
                             };
                         }
