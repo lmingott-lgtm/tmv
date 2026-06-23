@@ -21,22 +21,22 @@ if (!defined('ABSPATH')) {
     <?php
     $event_types = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-    	'hide_empty' => true,
+    	'hide_empty' => false,
     ]);
 
     $institutions = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
-    	'hide_empty' => true,
+    	'hide_empty' => false,
     ]);
 
     $formats = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
-    	'hide_empty' => true,
+    	'hide_empty' => false,
     ]);
 
     $research_areas = get_terms([
     	'taxonomy'   => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
-    	'hide_empty' => true,
+    	'hide_empty' => false,
     ]);
     ?>
     
@@ -90,7 +90,7 @@ if (!defined('ABSPATH')) {
     						>
     
     						<span>
-    							<?php echo esc_html($format->slug, true); ?>
+    							<?php echo esc_html($format->name); ?>
     						</span>
     					</label>
     				<?php endforeach; ?>
