@@ -108,7 +108,7 @@ if (!defined('ABSPATH')) {
         					<label class="tmv-calendar-filter-option">
         						<input
         							type="checkbox"
-        							name="fresearch_area[]"
+        							name="research_area[]"
         							value="<?php echo esc_attr($research_area->slug); ?>"
         						>
         						<span>
