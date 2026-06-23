@@ -403,6 +403,129 @@ body.tmv-modal-open {
 	color: white;
 }
 
+/* Filters */
+.tmv-calendar-filters {
+	margin-top: var(--tmv-space-l);
+	
+}
+
+.tmv-calendar-filter-wrapper {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns:
+		minmax(200px, 300px)
+		minmax(160px, 300px)
+		minmax(300px, 1fr);
+	margin-bottom: var(--tmv-space-m);
+}
+
+.tmv-calendar-filter-wrapper--type {
+	grid-template-columns: 1fr;
+}
+
+.tmv-calendar-filter-options {
+	background-color: var(--tmv-color-light-1);
+	border-radius: var(--tmv-radius-l);
+	display: flex;
+	flex-direction: column;
+	padding: var(--tmv-space-m);
+}
+
+.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
+	display: block;
+	columns: 4;
+	column-gap: var(--tmv-space-m);
+}
+
+.tmv-calendar-filter-options--type .tmv-calendar-filter-option {
+	break-inside: avoid;
+	display: block;
+}
+
+.tmv-calendar-filters fieldset {
+	border: none;
+	min-width: 0;
+	padding: 0;
+}
+
+.tmv-calendar-filters fieldset legend {
+	 color: var(--tmv-color-dark-2);
+	font-weight: 700;
+	margin-bottom: var(--tmv-space-xs);
+}
+
+.tmv-calendar-filters fieldset input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background-color: var(--tmv-color-light-2);
+	border: 1px solid var(--tmv-color-neutral);
+	border-radius: var(--tmv-radius-xs);
+	cursor: pointer;
+	flex-shrink: 0 !important;
+	height: var(--tmv-icon-size-l);
+	margin-right: 0.35em;
+	position: relative;
+	top: 2px;
+	transition: background-color 0.2s ease;
+	width: var(--tmv-icon-size-l);
+}
+
+.tmv-calendar-filters fieldset input[type="checkbox"]:checked {
+	background-color: var(--tmv-color-primary-2);
+	border-color: var(--tmv-color-primary-1);
+}
+
+.tmv-calendar-filters fieldset input[type="checkbox"]:checked::before{
+	border: solid var(--tmv-color-light-1);
+	border-width: 0 2px 2px 0;
+	content: "";
+	height: 8px;
+	left: 5px;
+	pointer-events: none;
+	position: absolute;
+	top: 2px;
+	transform: rotate(45deg);
+	width: 5px;
+}
+
+.tmv-calendar-filter-actions {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: repeat(2,minmax(0, 1fr));
+	padding-top: var(--tmv-space-m);
+}
+
+.tmv-calendar-filter-actions > :first-child {
+	justify-self: end;
+}
+
+.tmv-calendar-filter-actions > :last-child {
+	justify-self: start;
+}
+
+.tmv-calendar-filters button {
+	background-color: var(--tmv-color-accent-1);
+	border: 0;
+	border-radius: var(--tmv-radius-s);
+	color: white;
+	cursor: pointer;
+	font-family: var(--tmv-font-family);
+	font-weight: 600;
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+	transition: 0.2s ease;
+	width: fit-content;
+}
+
+.tmv-calendar-filters button:hover {
+	background-color: var(--tmv-color-accent-2);
+}
+
+.tmv-calendar-filters button[type="submit"] {
+	text-align: right;
+}
+
+
 /* RESPONSIVE DESIGN */
 
 /* Tablet */
@@ -431,6 +554,18 @@ body.tmv-modal-open {
 	#tmv-calendar .fc-dayGridMonth-view .tmv-calendar-event-title,
 	#tmv-calendar .fc-timeGridWeek-view .tmv-calendar-event-title {
 		font-size: 0.9em;
+	}
+
+	.tmv-calendar-filter-wrapper {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	
+	.tmv-calendar-filter-wrapper--type {
+		grid-template-columns: 1fr;
+	}
+	
+	.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
+		columns: 2;
 	}
 }
 
@@ -523,11 +658,6 @@ body.tmv-modal-open {
 		font-size: 1em;
 	}
 
-	/*
-	 * FullCalendar renders list rows as table rows.
-	 * This grid conversion is retained because it creates
-	 * the required stacked mobile layout.
-	 */
 	#tmv-calendar .fc-list-event {
 		display: grid;
 		grid-template-columns: 1fr;
@@ -629,5 +759,22 @@ body.tmv-modal-open {
 	.tmv-modal-day-event-actions {
 		margin-top: var(--tmv-space-m);
 		text-align: center;
+	}
+
+	.tmv-calendar-filter-wrapper {
+		grid-template-columns: 1fr;
+	}
+	
+	.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
+		columns: 1;
+	}
+	
+	.tmv-calendar-filter-actions {
+		grid-template-columns: 1fr;
+	}
+	
+	.tmv-calendar-filter-actions > :first-child,
+	.tmv-calendar-filter-actions > :last-child {
+		justify-self: center;
 	}
 }
