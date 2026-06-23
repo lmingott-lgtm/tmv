@@ -137,18 +137,27 @@ final class TMV_EM_Admin_Columns {
 
 		// Institutions
 		if ($column === 'tmv_institutions') {
-			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION);
-
-			foreach ($terms as $term) {
-				$term = TMV_EM_Event_Types::get_venue_label($term, true);
-			}
-
+			$terms = get_the_terms(
+				$post_id,
+				TMV_EM_Event_Types::TAX_INSTITUTION
+			);
+		
 			if (empty($terms) || is_wp_error($terms)) {
 				echo '—';
 				return;
 			}
-
-			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
+		
+			$institutions = array_map(
+				static function ($term) {
+					return TMV_EM_Event_Types::get_venue_label(
+						$term->slug,
+						true
+					);
+				},
+				$terms
+			);
+		
+			echo esc_html(implode(', ', $institutions));
 			return;
 		}
 
