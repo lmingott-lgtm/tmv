@@ -3,9 +3,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalEl = document.getElementById('tmv-event-modal');
     const modalBodyEl = document.getElementById('tmv-event-modal-body');
     const modalCloseEl = document.getElementById('tmv-event-modal-close');
+    const filtersForm = document.getElementById('tmv-calendar-filters');
 
     if (!calendarEl || typeof FullCalendar === 'undefined') {
         return;
+    }
+
+    // Return the selected Institution slugs
+    function getSelectedInstitutions() {
+        if (!filtersForm) {
+            return '';
+        }
+    
+        return Array.from(
+            filtersForm.querySelectorAll(
+                'input[name="institution[]"]:checked'
+            )
+        )
+            .map(function(input) {
+                return input.value;
+            })
+            .filter(Boolean)
+            .join(',');
     }
 
     const mobileMediaQuery = window.matchMedia(
@@ -1000,7 +1019,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             events:
                 typeof tmvPublicCalendar !== 'undefined'
-                    ? tmvPublicCalendar.eventsEndpoint
+                    ? {
+                        url: tmvPublicCalendar.eventsEndpoint,
+            
+                        extraParams: function() {
+                            return {
+                                institution:
+                                    getSelectedInstitutions()
+                            };
+                        }
+                    }
                     : [],
 
             eventContent: function(arg) {
@@ -1135,6 +1163,17 @@ document.addEventListener('DOMContentLoaded', function() {
     );
 
     calendar.render();
+
+    // Reload events when filters are applied
+    if (filtersForm) {
+        filtersForm.addEventListener(
+            'submit',
+            function(event) {
+                event.preventDefault();
+                calendar.refetchEvents();
+            }
+        );
+    }
 
     /*
      * Update the toolbar and convert Week/Day when crossing
