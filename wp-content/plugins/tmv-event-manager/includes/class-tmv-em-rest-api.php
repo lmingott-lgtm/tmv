@@ -244,7 +244,7 @@ class TMV_EM_REST_API {
 
 		if (!empty($event_type_slugs)) {
 			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+				'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 				'field'    => 'slug',
 				'terms'    => $event_type_slugs,
 				'operator' => 'IN',
