@@ -84,7 +84,7 @@ if (!defined('ABSPATH')) {
     				<?php foreach ($formats as $format) : ?>
     					<label class="tmv-calendar-filter-option">
     						<input
-    							type="radio"
+    							type="checkbox"
     							name="format[]"
     							value="<?php echo esc_attr($format->slug); ?>"
     						>
