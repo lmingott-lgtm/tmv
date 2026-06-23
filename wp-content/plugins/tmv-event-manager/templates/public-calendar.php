@@ -101,9 +101,11 @@ if (!defined('ABSPATH')) {
 
             </div>
     
-    		<button type="submit">
-    			Apply filters
-    		</button>
+    		<div class="tmv-calendar-filter-actions">
+            	<button type="button" class="tmv-calendar-filter-button">
+            		Apply filters
+            	</button>
+            </div>
     
     	</form>
     <?php endif; ?>
