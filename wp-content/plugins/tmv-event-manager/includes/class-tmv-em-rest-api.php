@@ -55,6 +55,14 @@ class TMV_EM_REST_API {
 							'sanitize_slug_list',
 						],
 					],
+
+					'format' => [
+						'required'          => false,
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
 				],
 			]
 		);
@@ -96,6 +104,11 @@ class TMV_EM_REST_API {
 		$institution_slugs = self::get_slug_list_parameter(
 			$request,
 			'institution'
+		);
+
+		$format_slugs = self::get_slug_list_parameter(
+			$request,
+			'format'
 		);
 	
 		$query_args = [
@@ -172,15 +185,30 @@ class TMV_EM_REST_API {
 			],
 		];
 
+		$tax_query = [
+			'relation' => 'AND',
+		];
+		
 		if (!empty($institution_slugs)) {
-			$query_args['tax_query'] = [
-				[
-					'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
-					'field'    => 'slug',
-					'terms'    => $institution_slugs,
-					'operator' => 'IN',
-				],
+			$tax_query[] = [
+				'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
+				'field'    => 'slug',
+				'terms'    => $institution_slugs,
+				'operator' => 'IN',
 			];
+		}
+		
+		if (!empty($format_slugs)) {
+			$tax_query[] = [
+				'taxonomy' => TMV_EM_Event_Types::TAX_FORMAT,
+				'field'    => 'slug',
+				'terms'    => $format_slugs,
+				'operator' => 'IN',
+			];
+		}
+		
+		if (count($tax_query) > 1) {
+			$query_args['tax_query'] = $tax_query;
 		}
 		
 		$query = new WP_Query($query_args);
