@@ -32,8 +32,8 @@ if (!defined('ABSPATH')) {
     						<span>
     							<?php
                                 echo esc_html(
-                                	TMV_EM_Event_Types::get_institution_short_label(
-                                		$institution->slug
+                                	TMV_EM_Event_Types::get_venue_label(
+                                		$institution->slug, true
                                 	)
                                 );
                                 ?>
