@@ -28,6 +28,26 @@ class TMV_EM_REST_API {
 				],
 
 				'permission_callback' => '__return_true',
+
+				'args' => [
+					'start' => [
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+						'validate_callback' => [
+							__CLASS__,
+							'validate_datetime_parameter',
+						],
+					],
+		
+					'end' => [
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+						'validate_callback' => [
+							__CLASS__,
+							'validate_datetime_parameter',
+						],
+					],
+				],
 			]
 		);
 
@@ -63,38 +83,93 @@ class TMV_EM_REST_API {
 
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
+		$range = self::get_requested_range($request);
+	
 		$query = new WP_Query([
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
-
-			'meta_key' => TMV_EM_Event_Types::META_DATETIME_START,
-
-			'orderby' => 'meta_value',
-			'order'   => 'ASC',
-
+			'no_found_rows'  => true,
+	
+			'orderby' => [
+				'start_before_range_end' => 'ASC',
+			],
+			
 			'meta_query' => [
+				'relation' => 'AND',
+			
+				'start_before_range_end' => [
+					'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+					'value'   => $range['end'],
+					'compare' => '<',
+					'type'    => 'DATETIME',
+				],
+	
+				/*
+				 * The event must either:
+				 * - end on/after the requested range starts; or
+				 * - have no stored end and start on/after the range starts.
+				 */
 				[
-					'key' => TMV_EM_Event_Types::META_DATETIME_START,
-
-					'value' => '',
-
-					'compare' => '!=',
+					'relation' => 'OR',
+	
+					[
+						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+						'value'   => $range['start'],
+						'compare' => '>=',
+						'type'    => 'DATETIME',
+					],
+	
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'value'   => '',
+							'compare' => '=',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $range['start'],
+							'compare' => '>=',
+							'type'    => 'DATETIME',
+						],
+					],
+	
+					/*
+					 * Also covers events for which the end meta does not exist.
+					 */
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'compare' => 'NOT EXISTS',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $range['start'],
+							'compare' => '>=',
+							'type'    => 'DATETIME',
+						],
+					],
 				],
 			],
 		]);
-
+	
 		$events = [];
-
+	
 		foreach ($query->posts as $post) {
 			$data = self::prepare_event_data(
 				(int) $post->ID
 			);
-
+	
 			if (empty($data)) {
 				continue;
 			}
-
+	
 			$events[] = [
 				'id'     => $data['id'],
 				'title'  => $data['title'],
@@ -102,23 +177,33 @@ class TMV_EM_REST_API {
 				'end'    => $data['end'],
 				'allDay' => $data['allDay'],
 				'url'    => $data['url'],
-
+	
 				'extendedProps' => [
 					'slug' => $data['slug'],
-
+	
+					'institutions' => $data['institutions'],
+	
 					'event_types' => $data['event_types'],
-
+	
 					'format' => $data['format'],
-
+	
 					'research_areas' => $data['research_areas'],
-
+	
 					'speakers' => $data['speakers'],
-
+	
+					'organizers' => $data['organizers'],
+	
 					'venue' => $data['venue'],
+	
+					'online' => $data['online'],
+	
+					'contact_email' => $data['contact_email'],
+	
+					'notes' => $data['notes'],
 				],
 			];
 		}
-
+	
 		return rest_ensure_response($events);
 	}
 
@@ -129,7 +214,7 @@ class TMV_EM_REST_API {
 
 		if (
 			!$post
-			|| 'tmv_event' !== $post->post_type
+			|| TMV_EM_Event_Types::CPT !== $post->post_type
 		) {
 			return new WP_Error(
 				'tmv_event_not_found',
@@ -228,6 +313,71 @@ class TMV_EM_REST_API {
 				$event['notes']
 			),
 		];
+	}
+
+	/* Resolve the requested range or apply the default limits */
+	private static function get_requested_range(
+		WP_REST_Request $request
+	): array {
+		$today = new DateTimeImmutable(
+			'today',
+			wp_timezone()
+		);
+	
+		$default_start = $today
+			->modify('-180 days')
+			->format('Y-m-d H:i:s');
+	
+		$default_end = $today
+			->modify('+365 days')
+			->format('Y-m-d H:i:s');
+	
+		$requested_start = $request->get_param('start');
+		$requested_end   = $request->get_param('end');
+	
+		$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
+			is_string($requested_start) && trim($requested_start) !== ''
+				? $requested_start
+				: $default_start
+		);
+		
+		$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
+			is_string($requested_end) && trim($requested_end) !== ''
+				? $requested_end
+				: $default_end
+		);
+	
+		if ($end <= $start) {
+			$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
+				$default_start
+			);
+	
+			$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
+				$default_end
+			);
+		}
+	
+		return [
+			'start' => $start,
+			'end'   => $end,
+		];
+	}
+
+	/* Validate an optional datetime parameter */
+	public static function validate_datetime_parameter(
+		mixed $value
+	): bool {
+		if ($value === null || $value === '') {
+			return true;
+		}
+	
+		if (!is_string($value)) {
+			return false;
+		}
+	
+		return TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$value
+		) !== '';
 	}
 
 	/* Preserve the existing public venue response structure */
