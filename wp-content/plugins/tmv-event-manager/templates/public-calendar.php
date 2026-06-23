@@ -123,7 +123,7 @@ if (!defined('ABSPATH')) {
 
             
             <!-- Event Type -->
-            <div class="tmv-calendar-filter-wrapper">
+            <div class="tmv-calendar-filter-wrapper tmv-calendar-filter-wrapper--type">
         		<fieldset class="tmv-calendar-filter">
         			<legend class="tmv-calendar-filter-title">
         				Event Type
