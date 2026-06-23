@@ -150,6 +150,12 @@ if (!defined('ABSPATH')) {
             	<button type="submit" class="tmv-calendar-filter-button">
             		Apply filters
             	</button>
+                <button
+            		type="button"
+            		id="tmv-calendar-filters-reset"
+            	>
+            		Reset filters
+            	</button>
             </div>
     
     	</form>
