@@ -39,10 +39,6 @@ if (!is_array($old_organizers)) {
 			class="tmv-form-notice tmv-form-warning tmv-correction-warning"
 			role="alert"
 		>
-			<p class="tmv-correction-warning__title">
-				<strong>Corrections requested</strong>
-			</p>
-
 			<p>
 				A Reviewer has requested some changes before this event can be published.
 				Please review the following note and update the event accordingly.
