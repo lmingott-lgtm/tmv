@@ -18,7 +18,11 @@
 /* Events and metadata */
 
 #tmv-calendar .tmv-calendar-event-title {
+	color: white;
 	font-weight: 600;
+	overflow: hidden;
+	text-overflow: clip;
+	white-space: nowrap;
 }
 
 #tmv-calendar .tmv-calendar-event-meta {
