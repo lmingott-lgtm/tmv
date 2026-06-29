@@ -5,7 +5,8 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Event_Editor {
-	private const META_REVIEW_NOTE = '_tmv_review_note';
+	public const META_REVIEW_NOTE = '_tmv_review_note';
+	
 	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
 	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at';
 
