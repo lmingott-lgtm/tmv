@@ -228,7 +228,7 @@
 	border-color: var(--tmv-color-dark-1) !important;
 }
 
-#tmv-calendar .fc-list-view .tmv-calendar-event-title {
+#tmv-calendar .fc-listMonth-view .tmv-calendar-event-title {
 	color: var(--tmv-color-dark-1) !important;
 }
 
