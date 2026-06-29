@@ -29,11 +29,6 @@
 	font-weight: 300;
 }
 
-#tmv-calendar .fc-dayGridMonth-view .tmv-calendar-event-meta,
-#tmv-calendar .fc-timeGridWeek-view .tmv-calendar-event-meta {
-	display: none;
-}
-
 /* No extra white space */
 
 #tmv-calendar .fc-scrollgrid table,
@@ -147,18 +142,27 @@
 	margin: 4px 1px 2px;
 	overflow: hidden;
 	padding: 0;
-	text-align: center;
 }
 
 #tmv-calendar .fc-daygrid-event:hover {
 	background-color: var(--tmv-color-primary-2);
 }
 
-#tmv-calendar .fc-daygrid-event .fc-event-main,
-#tmv-calendar .fc-daygrid-event .fc-event-title {
+#tmv-calendar .fc-daygrid-event .fc-event-main {
 	overflow: hidden;
-	text-overflow: clip;
-	white-space: nowrap;
+}
+
+#tmv-calendar .fc-dayGridMonth-view .fc-event-main,
+#tmv-calendar .fc-dayGridMonth-view .tmv-calendar-event {
+	min-width: 0;
+	width: 100%;
+}
+
+#tmv-calendar .fc-dayGridMonth-view .tmv-calendar-event-title {
+	display: block;
+	min-width: 0;
+	text-align: center;
+	width: 100%;
 }
 
 /* WEEK VIEW */
@@ -529,10 +533,6 @@ body.tmv-modal-open {
 	background-color: var(--tmv-color-accent-2);
 }
 
-.tmv-calendar-filters button[type="submit"] {
-	text-align: right;
-}
-
 
 /* RESPONSIVE DESIGN */
 
@@ -625,10 +625,6 @@ body.tmv-modal-open {
 
 	.tmv-public-calendar .fc-dayGridMonth-view .fc-daygrid-day-top {
 		justify-content: center;
-	}
-
-	#tmv-calendar .fc-daygrid-event {
-		margin: 1px !important;
 	}
 
 	#tmv-calendar .fc-dayGridMonth-view .fc-daygrid-day-events {
