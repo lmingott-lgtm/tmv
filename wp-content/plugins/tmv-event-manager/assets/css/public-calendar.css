@@ -727,7 +727,7 @@ body.tmv-modal-open {
 	}
 
 	#tmv-calendar .fc-list-event-graphic {
-		display: none;
+		display: none !important;
 	}
 
 	#tmv-calendar .fc-list-event-title {
