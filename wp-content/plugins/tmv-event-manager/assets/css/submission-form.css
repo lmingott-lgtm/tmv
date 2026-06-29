@@ -334,11 +334,7 @@
 .tmv-public-event-form input[type="submit"] { border-radius: var(--tmv-radius-l); font-size: 20px; padding: var(--tmv-space-m) var(--tmv-space-l); }
 
 /* -------- CORRECTION WARNING -------- */
-.tmv-correction-warning {
-	margin-bottom: 0 !important;
-}
-
-.tmv-correction-warning__notes {
+.tmv-correction-warning__note {
 	font-style: italic !important;
 	font-weight: 400 !important;
 	margin-bottom: 0 !important;
