@@ -506,6 +506,18 @@ final class TMV_EM_Submission_Form {
 		if (!$post instanceof WP_Post) {
 			return [];
 		}
+
+		  $datetime_start_raw = (string) get_post_meta(
+		    $event_id,
+		    TMV_EM_Event_Types::META_DATETIME_START,
+		    true
+		  );
+		
+		  $datetime_end_raw = (string) get_post_meta(
+		    $event_id,
+		    TMV_EM_Event_Types::META_DATETIME_END,
+		    true
+		  );
 	
 		$datetime_start = TMV_EM_Event_Datetime::for_form(
 			$datetime_start_raw
