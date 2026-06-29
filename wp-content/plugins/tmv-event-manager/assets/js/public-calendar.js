@@ -695,14 +695,32 @@ document.addEventListener('DOMContentLoaded', function() {
         openTmvModal();
     }
 
+    // Show or hide Month View events according to the mobile layout
+    function updateMonthEventVisibility() {
+        const shouldHideEvents = isMobileMonthView(
+            calendar.view.type
+        );
+    
+        const eventHarnesses = calendarEl.querySelectorAll(
+            '.fc-dayGridMonth-view .fc-daygrid-event-harness'
+        );
+    
+        eventHarnesses.forEach(function(harness) {
+            harness.hidden = shouldHideEvents;
+        });
+    }
+
     // Add one event dot to every occupied day in mobile Month View
     function updateMobileMonthDots() {
         const currentView = calendar.view;
-
-        if (
-            !currentView ||
-            !isMobileMonthView(currentView.type)
-        ) {
+    
+        if (!currentView) {
+            return;
+        }
+    
+        updateMonthEventVisibility();
+    
+        if (!isMobileMonthView(currentView.type)) {
             return;
         }
 
@@ -1154,21 +1172,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     true
                 );
             
-                if (
-                    isMobileMonthView(info.view.type)
-                ) {
-                    const dayGridHarness =
-                        info.el.closest(
-                            '.fc-daygrid-event-harness'
-                        );
-            
+                if (info.view.type === 'dayGridMonth') {
+                    const dayGridHarness = info.el.closest(
+                        '.fc-daygrid-event-harness'
+                    );
+                
                     if (dayGridHarness) {
-                        dayGridHarness.style.display =
-                            'none';
+                        dayGridHarness.hidden =
+                            isMobileMonthView(info.view.type);
                     }
-            
-                    scheduleMobileMonthDots();
-                    return;
+                
+                    if (isMobileMonthView(info.view.type)) {
+                        scheduleMobileMonthDots();
+                        return;
+                    }
                 }
             
                 const harness = info.el.closest(
