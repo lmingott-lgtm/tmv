@@ -229,7 +229,7 @@
 }
 
 #tmv-calendar .fc-list-view .tmv-calendar-event-title {
-	color: var(--tmv-color-dark-1);
+	color: var(--tmv-color-dark-1) !important;
 }
 
 #tmv-calendar .fc-list-table {
