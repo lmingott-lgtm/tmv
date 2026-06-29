@@ -37,6 +37,31 @@ final class TMV_EM_Submission_Form {
 		$message = '';
 		$status = '';
 		$old_values = $is_edit_mode ? self::get_event_values_for_form($edit_event_id) : [];
+
+		$correction_warning = [];
+
+		if ($is_edit_mode) {
+			$editorial_flag = (string) get_post_meta(
+				$edit_event_id,
+				TMV_EM_Event_Types::META_EDITORIAL_FLAG,
+				true
+			);
+		
+			$review_note = trim((string) get_post_meta(
+				$edit_event_id,
+				TMV_EM_Admin_Event_Editor::META_REVIEW_NOTE,
+				true
+			));
+		
+			if (
+				$editorial_flag === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION
+				&& $review_note !== ''
+			) {
+				$correction_warning = [
+					'review_note' => $review_note,
+				];
+			}
+		}
 	
 		if (isset($_GET['tmv_form_status'])) {
 			$status = sanitize_text_field(wp_unslash($_GET['tmv_form_status']));
