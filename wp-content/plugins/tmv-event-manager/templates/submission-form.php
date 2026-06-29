@@ -36,11 +36,12 @@ if (!is_array($old_organizers)) {
 
 	<?php if (!empty($correction_warning['review_note'])) : ?>
 		<div
-			class="tmv-form-notice tmv-form-warning tmv-correction-warning"
+			class="tmv-form-notice tmv-form-warning"
 			role="alert"
 		>
 			<p>
 				A Reviewer has requested some changes before this event can be published.
+				<br>
 				Please review the following note and update the event accordingly.
 			</p>
 
