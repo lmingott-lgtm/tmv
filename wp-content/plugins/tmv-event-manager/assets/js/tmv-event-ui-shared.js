@@ -3,7 +3,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 (function (api) {
 	'use strict';
 
-	// Return the day after a YYYY-MM-DD date string.	
+	// Return the day after a YYYY-MM-DD date string
 	api.getNextDate = function (dateString) {
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
 		    return '';
@@ -25,7 +25,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return `${nextYear}-${nextMonth}-${nextDay}`;
 	};
 
-	// Return the time immediately after a HH:MM time string.
+	// Return the time immediately after a HH:MM time string
 	api.addOneMinute = function (timeString) {
 		if (!/^\d{2}:\d{2}$/.test(timeString)) {
 		    return '';
@@ -48,7 +48,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return `${nextHours}:${nextMinutes}`;
 	};
 
-	// Initialise shared date/time visibility and validation rules.
+	// Initialise shared date/time visibility and validation rules
 	api.initDateTimeRules = function (config) {
 		const startDate = document.getElementById(config.startDateId);
 		const endDate = document.getElementById(config.endDateId);
@@ -178,7 +178,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateAllDateTimeRules();
 	};
 
-	// Initialise shared format-dependent Venue/Online field visibility.
+	// Initialise shared format-dependent Venue/Online field visibility
 	api.initFormatToggle = function (config) {
 		const formatInputs = document.querySelectorAll(config.inputSelector);
 		const venueFields = document.getElementById(config.venueFieldsId);
@@ -229,7 +229,64 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	};
 
-	// Initialise a repeatable group with add/remove buttons and automatic reindexing.
+	// Initialise placeholder styling for date and time inputs
+	api.initDateTimePlaceholders = function (container = document) {
+		function updateField(field) {
+			field.classList.toggle(
+				'tmv-placeholder',
+				!field.value && document.activeElement !== field
+			);
+		}
+	
+		function initialiseField(field) {
+			updateField(field);
+	
+			field.addEventListener('focus', function () {
+				field.classList.remove('tmv-placeholder');
+			});
+	
+			field.addEventListener('blur', function () {
+				updateField(field);
+			});
+	
+			field.addEventListener('change', function () {
+				updateField(field);
+			});
+	
+			field.addEventListener('input', function () {
+				updateField(field);
+			});
+		}
+	
+		container
+			.querySelectorAll('input[type="date"], input[type="time"]')
+			.forEach(initialiseField);
+	
+		const observer = new MutationObserver(function (mutations) {
+			mutations.forEach(function (mutation) {
+				mutation.addedNodes.forEach(function (node) {
+					if (!(node instanceof Element)) {
+						return;
+					}
+	
+					if (node.matches('input[type="date"], input[type="time"]')) {
+						initialiseField(node);
+					}
+	
+					node
+						.querySelectorAll('input[type="date"], input[type="time"]')
+						.forEach(initialiseField);
+				});
+			});
+		});
+	
+		observer.observe(container, {
+			childList: true,
+			subtree: true
+		});
+	};
+
+	// Initialise a repeatable group with add/remove buttons and automatic reindexing
 	api.initRepeatableGroup = function (config) {
 		const container = document.getElementById(config.containerId);
 		const addButton = document.getElementById(config.addButtonId);
@@ -328,7 +385,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateAddButtonState();
 	};
 
-	// Initialise all character counters using data-tmv-counter-for attributes.
+	// Initialise all character counters using data-tmv-counter-for attributes
 	api.initCharacterCounters = function () {
 		const characterCounters = document.querySelectorAll('[data-tmv-counter-for]');
 
