@@ -79,7 +79,7 @@ if (!is_array($old_organizers)) {
 				class="tmv-input-full"
 				value="<?php echo esc_attr($old_values['tmv_title'] ?? ''); ?>"
 			>
-			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title" style="margin-top:10px!important">
+			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title" style="margin-top:6px!important">
 				0 / 250 characters
 			</p>
 		</div>
