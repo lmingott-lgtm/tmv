@@ -23,6 +23,44 @@ $research_areas = is_wp_error($research_areas)
 
 <section class="tmv-public-archive">
 
+	<p
+		id="tmv-archive-status"
+		aria-live="polite"
+	></p>
+
+	<div id="tmv-archive-list"></div>
+
+	<nav
+		id="tmv-archive-pagination"
+		aria-label="<?php esc_attr_e(
+			'Event archive pagination',
+			'tmv-event-manager'
+		); ?>"
+		hidden
+	>
+		<button
+			type="button"
+			id="tmv-archive-previous"
+		>
+			<?php esc_html_e(
+				'Previous',
+				'tmv-event-manager'
+			); ?>
+		</button>
+
+		<span id="tmv-archive-page-info"></span>
+
+		<button
+			type="button"
+			id="tmv-archive-next"
+		>
+			<?php esc_html_e(
+				'Next',
+				'tmv-event-manager'
+			); ?>
+		</button>
+	</nav>
+
 	<!-- Filters -->
 	<form
 		id="tmv-archive-filters"
@@ -198,43 +236,5 @@ $research_areas = is_wp_error($research_areas)
 		</div>
 	
 	</form>
-
-	<p
-		id="tmv-archive-status"
-		aria-live="polite"
-	></p>
-
-	<div id="tmv-archive-list"></div>
-
-	<nav
-		id="tmv-archive-pagination"
-		aria-label="<?php esc_attr_e(
-			'Event archive pagination',
-			'tmv-event-manager'
-		); ?>"
-		hidden
-	>
-		<button
-			type="button"
-			id="tmv-archive-previous"
-		>
-			<?php esc_html_e(
-				'Previous',
-				'tmv-event-manager'
-			); ?>
-		</button>
-
-		<span id="tmv-archive-page-info"></span>
-
-		<button
-			type="button"
-			id="tmv-archive-next"
-		>
-			<?php esc_html_e(
-				'Next',
-				'tmv-event-manager'
-			); ?>
-		</button>
-	</nav>
 
 </section>
