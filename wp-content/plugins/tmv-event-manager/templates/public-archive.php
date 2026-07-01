@@ -23,171 +23,180 @@ $research_areas = is_wp_error($research_areas)
 
 <section class="tmv-public-archive">
 
-	<form id="tmv-archive-filters">
-
-		<div>
-			<label for="tmv-archive-search">
-				<?php esc_html_e(
-					'Search',
-					'tmv-event-manager'
-				); ?>
-			</label>
-
-			<input
-				type="search"
-				id="tmv-archive-search"
-				name="search"
-			>
-		</div>
-
-		<div>
-			<label for="tmv-archive-institution">
-				<?php esc_html_e(
-					'Institution',
-					'tmv-event-manager'
-				); ?>
-			</label>
-
-			<select
-				id="tmv-archive-institution"
-				name="institution"
-			>
-				<option value="">
+	<!-- Filters -->
+	<form
+		id="tmv-archive-filters"
+		class="tmv-calendar-filters"
+	>
+	
+		<h3>
+			<?php esc_html_e(
+				'Filter by',
+				'tmv-event-manager'
+			); ?>
+		</h3>
+	
+		<div class="tmv-calendar-filter-wrapper">
+	
+			<!-- Institution -->
+			<fieldset class="tmv-calendar-filter">
+				<legend class="tmv-calendar-filter-title">
 					<?php esc_html_e(
-						'All institutions',
+						'Institution',
 						'tmv-event-manager'
 					); ?>
-				</option>
-
-				<?php foreach ($institutions as $institution) : ?>
-					<option
-						value="<?php echo esc_attr(
-							$institution->slug
-						); ?>"
-					>
-						<?php echo esc_html(
-							$institution->name
-						); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-		</div>
-
-		<div>
-			<label for="tmv-archive-event-type">
-				<?php esc_html_e(
-					'Event type',
-					'tmv-event-manager'
-				); ?>
-			</label>
-
-			<select
-				id="tmv-archive-event-type"
-				name="event_type"
-			>
-				<option value="">
+				</legend>
+	
+				<div class="tmv-calendar-filter-options">
+					<?php foreach ($institutions as $institution) : ?>
+						<label class="tmv-calendar-filter-option">
+							<input
+								type="checkbox"
+								name="institution[]"
+								value="<?php echo esc_attr(
+									$institution->slug
+								); ?>"
+							>
+	
+							<span>
+								<?php
+								echo esc_html(
+									TMV_EM_Event_Types::get_venue_label(
+										$institution->slug,
+										true
+									)
+								);
+								?>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+	
+			<!-- Format -->
+			<fieldset class="tmv-calendar-filter">
+				<legend class="tmv-calendar-filter-title">
 					<?php esc_html_e(
-						'All event types',
+						'Format',
 						'tmv-event-manager'
 					); ?>
-				</option>
-
-				<?php foreach ($event_types as $event_type) : ?>
-					<option
-						value="<?php echo esc_attr(
-							$event_type->slug
-						); ?>"
-					>
-						<?php echo esc_html(
-							$event_type->name
-						); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-		</div>
-
-		<div>
-			<label for="tmv-archive-format">
-				<?php esc_html_e(
-					'Format',
-					'tmv-event-manager'
-				); ?>
-			</label>
-
-			<select
-				id="tmv-archive-format"
-				name="format"
-			>
-				<option value="">
+				</legend>
+	
+				<div class="tmv-calendar-filter-options">
+					<?php foreach ($formats as $format) : ?>
+						<label class="tmv-calendar-filter-option">
+							<input
+								type="checkbox"
+								name="format[]"
+								value="<?php echo esc_attr(
+									$format->slug
+								); ?>"
+							>
+	
+							<span>
+								<?php echo esc_html(
+									$format->name
+								); ?>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+	
+			<!-- Research Area -->
+			<fieldset class="tmv-calendar-filter">
+				<legend class="tmv-calendar-filter-title">
 					<?php esc_html_e(
-						'All formats',
+						'Research Area',
 						'tmv-event-manager'
 					); ?>
-				</option>
-
-				<?php foreach ($formats as $format) : ?>
-					<option
-						value="<?php echo esc_attr(
-							$format->slug
-						); ?>"
-					>
-						<?php echo esc_html(
-							$format->name
-						); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
+				</legend>
+	
+				<div class="tmv-calendar-filter-options">
+					<?php foreach ($research_areas as $research_area) : ?>
+						<label class="tmv-calendar-filter-option">
+							<input
+								type="checkbox"
+								name="research_area[]"
+								value="<?php echo esc_attr(
+									$research_area->slug
+								); ?>"
+							>
+	
+							<span>
+								<?php echo esc_html(
+									$research_area->name
+								); ?>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+	
 		</div>
-
-		<div>
-			<label for="tmv-archive-research-area">
-				<?php esc_html_e(
-					'Research area',
-					'tmv-event-manager'
-				); ?>
-			</label>
-
-			<select
-				id="tmv-archive-research-area"
-				name="research_area"
-			>
-				<option value="">
+	
+		<!-- Event Type -->
+		<div
+			class="
+				tmv-calendar-filter-wrapper
+				tmv-calendar-filter-wrapper--type
+			"
+		>
+			<fieldset class="tmv-calendar-filter">
+				<legend class="tmv-calendar-filter-title">
 					<?php esc_html_e(
-						'All research areas',
+						'Event Type',
 						'tmv-event-manager'
 					); ?>
-				</option>
-
-				<?php foreach ($research_areas as $research_area) : ?>
-					<option
-						value="<?php echo esc_attr(
-							$research_area->slug
-						); ?>"
-					>
-						<?php echo esc_html(
-							$research_area->name
-						); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
+				</legend>
+	
+				<div
+					class="
+						tmv-calendar-filter-options
+						tmv-calendar-filter-options--type
+					"
+				>
+					<?php foreach ($event_types as $event_type) : ?>
+						<label class="tmv-calendar-filter-option">
+							<input
+								type="checkbox"
+								name="event_type[]"
+								value="<?php echo esc_attr(
+									$event_type->slug
+								); ?>"
+							>
+	
+							<span>
+								<?php echo esc_html(
+									$event_type->name
+								); ?>
+							</span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
 		</div>
-
-		<div>
-			<button type="submit">
+	
+		<!-- Buttons -->
+		<div class="tmv-calendar-filter-actions">
+			<button
+				type="submit"
+				class="tmv-calendar-filter-button"
+			>
 				<?php esc_html_e(
 					'Apply filters',
 					'tmv-event-manager'
 				); ?>
 			</button>
-
+	
 			<button type="reset">
 				<?php esc_html_e(
-					'Reset',
+					'Reset filters',
 					'tmv-event-manager'
 				); ?>
 			</button>
 		</div>
-
+	
 	</form>
 
 	<p
