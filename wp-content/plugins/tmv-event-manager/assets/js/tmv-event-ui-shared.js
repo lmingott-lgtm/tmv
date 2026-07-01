@@ -3,6 +3,183 @@ window.TMVEventUI = window.TMVEventUI || {};
 (function (api) {
 	'use strict';
 
+	// Escape HTML text safely
+	api.escapeHtml = function (value) {
+		return String(value ?? '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#039;');
+	};	
+
+	// Accept only HTTP and HTTPS URLs
+	api.getSafeUrl = function (value) {
+		if (!value) {
+			return '';
+		}
+
+		try {
+			const url = new URL(
+				value,
+				window.location.origin
+			);
+
+			if (
+				url.protocol !== 'http:' &&
+				url.protocol !== 'https:'
+			) {
+				return '';
+			}
+
+			return url.href;
+		} catch (error) {
+			return '';
+		}
+	};
+
+	// Return taxonomy term names as comma-separated text
+	api.getTermNames = function (terms) {
+		if (!Array.isArray(terms)) {
+			return '';
+		}
+
+		return terms
+			.map(function (term) {
+				return term && term.name
+					? term.name
+					: '';
+			})
+			.filter(Boolean)
+			.join(', ');
+	};
+
+	// Return selected checkbox values as comma-separated text
+	api.getSelectedValues = function (
+		form,
+		fieldName
+	) {
+		if (!form) {
+			return '';
+		}
+
+		return Array.from(
+			form.querySelectorAll(
+				`input[name="${fieldName}[]"]:checked`
+			)
+		)
+			.map(function (input) {
+				return input.value;
+			})
+			.filter(Boolean)
+			.join(',');
+	};
+
+	// Initialise placeholder styling for date and time inputs
+	api.initDateTimePlaceholders = function (container = document) {
+		function updateField(field) {
+			field.classList.toggle(
+				'tmv-placeholder',
+				!field.value
+			);
+		}
+	
+		function initialiseField(field) {
+			if (field.dataset.tmvPlaceholderInitialised === 'true') {
+				return;
+			}
+	
+			field.dataset.tmvPlaceholderInitialised = 'true';
+	
+			field.addEventListener('input', function () {
+				updateField(field);
+			});
+	
+			field.addEventListener('change', function () {
+				updateField(field);
+			});
+	
+			field.addEventListener('focus', function () {
+				updateField(field);
+			});
+	
+			field.addEventListener('blur', function () {
+				updateField(field);
+			});
+	
+			updateField(field);
+		}
+	
+		container
+			.querySelectorAll('input[type="date"], input[type="time"]')
+			.forEach(initialiseField);
+	
+		const observer = new MutationObserver(function (mutations) {
+			mutations.forEach(function (mutation) {
+				mutation.addedNodes.forEach(function (node) {
+					if (!(node instanceof Element)) {
+						return;
+					}
+	
+					if (node.matches('input[type="date"], input[type="time"]')) {
+						initialiseField(node);
+					}
+	
+					node
+						.querySelectorAll('input[type="date"], input[type="time"]')
+						.forEach(initialiseField);
+				});
+			});
+		});
+	
+		observer.observe(container, {
+			childList: true,
+			subtree: true
+		});
+	};
+
+	// Parse a UTC MySQL datetime
+	api.parseUtcDatetime = function (value) {
+		if (!value) {
+			return null;
+		}
+
+		const date = new Date(
+			value.replace(' ', 'T') + 'Z'
+		);
+
+		return Number.isNaN(date.getTime())
+			? null
+			: date;
+	};
+
+	// Format a date using the public TMV format
+	api.formatDateOnly = function (date) {
+		if (!(date instanceof Date)) {
+			return '';
+		}
+
+		return date.toLocaleDateString('en-GB', {
+			weekday: 'long',
+			day: '2-digit',
+			month: 'long',
+			year: 'numeric'
+		});
+	};
+
+	// Format a time as HH:MM
+	api.formatTimeOnly = function (date) {
+		if (!(date instanceof Date)) {
+			return '';
+		}
+
+		return date.toLocaleTimeString('en-GB', {
+			hour: '2-digit',
+			minute: '2-digit',
+			hour12: false
+		});
+	};
+
 	// Return the day after a YYYY-MM-DD date string
 	api.getNextDate = function (dateString) {
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
@@ -177,7 +354,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		updateAllDateTimeRules();
 	};
-
+	
 	// Initialise shared format-dependent Venue/Online field visibility
 	api.initFormatToggle = function (config) {
 		const formatInputs = document.querySelectorAll(config.inputSelector);
@@ -229,67 +406,20 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	};
 
-	// Initialise placeholder styling for date and time inputs
-	api.initDateTimePlaceholders = function (container = document) {
-		function updateField(field) {
-			field.classList.toggle(
-				'tmv-placeholder',
-				!field.value
-			);
+	// Return Venue, Building, Room and Address as text
+	api.getVenueText = function (venue) {
+		if (!venue || typeof venue !== 'object') {
+			return '';
 		}
-	
-		function initialiseField(field) {
-			if (field.dataset.tmvPlaceholderInitialised === 'true') {
-				return;
-			}
-	
-			field.dataset.tmvPlaceholderInitialised = 'true';
-	
-			field.addEventListener('input', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('change', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('focus', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('blur', function () {
-				updateField(field);
-			});
-	
-			updateField(field);
-		}
-	
-		container
-			.querySelectorAll('input[type="date"], input[type="time"]')
-			.forEach(initialiseField);
-	
-		const observer = new MutationObserver(function (mutations) {
-			mutations.forEach(function (mutation) {
-				mutation.addedNodes.forEach(function (node) {
-					if (!(node instanceof Element)) {
-						return;
-					}
-	
-					if (node.matches('input[type="date"], input[type="time"]')) {
-						initialiseField(node);
-					}
-	
-					node
-						.querySelectorAll('input[type="date"], input[type="time"]')
-						.forEach(initialiseField);
-				});
-			});
-		});
-	
-		observer.observe(container, {
-			childList: true,
-			subtree: true
-		});
+
+		return [
+			venue.name || '',
+			venue.building || '',
+			venue.room || '',
+			venue.address || ''
+		]
+			.filter(Boolean)
+			.join(', ');
 	};
 	
 	// Initialise a repeatable group with add/remove buttons and automatic reindexing
