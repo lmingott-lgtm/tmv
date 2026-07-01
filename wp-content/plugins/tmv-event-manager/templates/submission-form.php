@@ -527,7 +527,7 @@ if (!is_array($old_organizers)) {
 						</div>
 					</div>
 					<div class=tmv-flex-col>
-						<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes" style="margin-top:0!important">
+						<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes">
 							0 / 3000 characters
 						</p>
 					</div>
