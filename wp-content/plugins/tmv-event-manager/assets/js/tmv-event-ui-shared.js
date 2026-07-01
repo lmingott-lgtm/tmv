@@ -143,11 +143,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 		if (!value) {
 			return null;
 		}
-
-		const date = new Date(
-			value.replace(' ', 'T') + 'Z'
-		);
-
+	
+		const normalizedValue = value.includes('T')
+			? value
+			: value.replace(' ', 'T') + 'Z';
+	
+		const date = new Date(normalizedValue);
+	
 		return Number.isNaN(date.getTime())
 			? null
 			: date;
