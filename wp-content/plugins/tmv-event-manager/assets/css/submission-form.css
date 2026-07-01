@@ -72,7 +72,7 @@
 .tmv-field-notes {
 	font-size: 0.8rem;
 	line-height: 1.1;
-	margin-top:-20px !important;
+	margin-top: var(--tmv-space-s);
 	text-align: left;
 }
 
