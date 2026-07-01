@@ -50,6 +50,19 @@
 	padding: 0;
 }
 
+/* Online notes footer */
+.tmv-online-notes-footer {
+	align-items: flex-start;
+	display: flex;
+	gap: var(--tmv-space-m);
+	justify-content: space-between;
+}
+
+.tmv-online-notes-footer .tmv-field-notes,
+.tmv-online-notes-footer .tmv-character-counter {
+	margin: 0;
+}
+
 /* -------- TEXT -------- */
 
 /* Regular text */
