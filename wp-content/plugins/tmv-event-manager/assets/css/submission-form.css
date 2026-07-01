@@ -68,6 +68,14 @@
 	font-family: var(--tmv-font-family);
 }
 
+/* Field notes */
+.tmv-field-notes {
+	font-size: 0.8rem;
+	line-height: 1.1;
+	margin-top:-20px !important;
+	text-align: left;
+}
+
 /* Placeholder text */
 .tmv-public-event-form input[type="date"],
 .tmv-public-event-form input[type="email"]::placeholder,
