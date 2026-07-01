@@ -253,44 +253,44 @@ final class TMV_EM_Event_Data {
 
 		$sanitized = [];
 
-		foreach ($people as $person) {
-			if (!is_array($person)) {
+		foreach ($people as $raw_person) {
+			if (!is_array($raw_person)) {
 				continue;
 			}
-
+		
 			$person = [
 				'first_name' => sanitize_text_field(
-					$person['first_name'] ?? ''
+					$raw_person['first_name'] ?? ''
 				),
-
+		
 				'last_name' => sanitize_text_field(
-					$person['last_name'] ?? ''
+					$raw_person['last_name'] ?? ''
 				),
-
+		
 				'affiliation' => sanitize_text_field(
-					$person['affiliation'] ?? ''
+					$raw_person['affiliation'] ?? ''
 				),
-
+		
 				'email' => TMV_EM_Event_Types::sanitize_optional_email(
-					(string) ($person['email'] ?? '')
+					(string) ($raw_person['email'] ?? '')
 				),
-
+		
 				'website' => TMV_EM_Event_Types::sanitize_public_url(
-					(string) ($person['website'] ?? '')
+					(string) ($raw_person['website'] ?? '')
 				),
 			];
-
+		
 			if ($include_presence_dates) {
 				$person['presence_date_start'] = self::sanitize_date(
-					$person['presence_date_start'] ?? ''
+					$raw_person['presence_date_start'] ?? ''
 				);
-			
+		
 				$person['presence_date_end'] = self::sanitize_date(
-					$person['presence_date_end'] ?? ''
+					$raw_person['presence_date_end'] ?? ''
 				);
 			}
-
-			if (!self::is_empty_person($person)) {
+		
+			if (!self::is_empty_person($person, $include_presence_dates)) {
 				$sanitized[] = $person;
 			}
 		}
