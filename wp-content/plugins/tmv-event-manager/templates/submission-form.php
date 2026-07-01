@@ -505,6 +505,10 @@ if (!is_array($old_organizers)) {
 						value="<?php echo esc_attr($old_values['tmv_online_url'] ?? ''); ?>"
 					>
 				</div>
+				<div class="tmv-field-notes">
+					If inserted here, the videoconference URL will be publicly accessible.<br>
+					If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong>Notes about the videoconference</strong>.
+				</div>
 			</div>
 
 			<div class="tmv-field-large">
@@ -519,7 +523,9 @@ if (!is_array($old_organizers)) {
 				<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes" style="margin-top:0!important">
 					0 / 3000 characters
 				</p>
-				<p style="line-height:1.1; margin-top:-20px!important; text-align:left;"><small>These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.</small></p>
+				<div class="tmv-field-notes">
+					These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
+				</div>
 			</div>
 		</div>
 
