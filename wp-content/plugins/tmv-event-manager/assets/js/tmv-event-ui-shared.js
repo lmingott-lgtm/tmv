@@ -436,11 +436,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return;
 		}
 	
-		const startSelector =
-			config.startSelector || '.tmv-speaker-presence-date-start';
+	const startSelector =
+		config.startSelector || 'input[name$="[presence_date_start]"]';
 	
-		const endSelector =
-			config.endSelector || '.tmv-speaker-presence-date-end';
+	const endSelector =
+		config.endSelector || 'input[name$="[presence_date_end]"]';
 	
 		const blockSelector =
 			config.blockSelector || '.tmv-speaker-block';
