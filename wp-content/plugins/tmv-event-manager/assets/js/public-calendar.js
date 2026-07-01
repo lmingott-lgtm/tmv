@@ -46,43 +46,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let previouslyFocusedElement = null;
 
-    // Create badges for Research Areas
-    function getResearchAreaBadges(terms) {
-        if (!Array.isArray(terms)) {
-            return '';
-        }
-
-        return terms
-            .map(function(term) {
-                return term && term.name
-                    ? `
-                        <span class="tmv-modal-badge-area">
-                            ${TMVEventUI.escapeHtml(term.name)}
-                        </span>
-                    `
-                    : '';
-            })
-            .filter(Boolean)
-            .join('');
-    }
-
-    /* Subtract one day before displaying it to the user */
-    function getDisplayEndDate(event) {
-        if (!event.end) {
-            return null;
-        }
-
-        const displayEndDate = new Date(event.end);
-
-        if (event.allDay) {
-            displayEndDate.setDate(
-                displayEndDate.getDate() - 1
-            );
-        }
-
-        return displayEndDate;
-    }
-
     /* Update the URL according to the current view */
     function updateViewUrl(viewType) {
         const url = new URL(window.location.href);
@@ -614,172 +577,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Open modal when clicking an event
     function openTmvEventModal(event) {
-        if (!modalEl || !modalBodyEl) {
-            return;
-        }
-
-        const props = event.extendedProps || {};
-
-        const eventTypes = TMVEventUI.getTermNames(
-            props.event_types
-        );
-
-        const format = TMVEventUI.getTermNames(
-            props.format
-        );
-
-        const venue = TMVEventUI.getVenueText(
-            props.venue
-        );
-
-        const researchAreaBadges =
-            getResearchAreaBadges(
-                props.research_areas
-            );
-
-        const startDate = TMVEventUI.formatDateOnly(
-            event.start
-        );
-
-        const startTime = event.allDay
-            ? ''
-            : TMVEventUI.formatTimeOnly(event.start);
-
-        const displayEndDate =
-            getDisplayEndDate(event);
-
-        const endDate = displayEndDate
-            ? TMVEventUI.formatDateOnly(displayEndDate)
-            : '';
-
-        const showEndDate = Boolean(
-            displayEndDate &&
-            getLocalDateKey(event.start) !==
-                getLocalDateKey(displayEndDate)
-        );
-
-        const endTime =
-            event.end && !event.allDay
-                ? TMVEventUI.formatTimeOnly(event.end)
-                : '';
-
-        const eventUrl = TMVEventUI.getSafeUrl(
-            event.url
-        );
-
-        const speakers = Array.isArray(props.speakers)
-            ? props.speakers
-                .map(function(speaker) {
-                    const name = [
-                        speaker.first_name || '',
-                        speaker.last_name || ''
-                    ]
-                        .filter(Boolean)
-                        .join(' ');
-
-                    const affiliation =
-                        speaker.affiliation || '';
-
-                    if (!name) {
-                        return '';
-                    }
-
-                    return `
-                        <div class="tmv-modal-person">
-                            <p>
-                                ${TMVEventUI.escapeHtml(name)}
-                                ${affiliation
-                                    ? ' (' +
-                                        TMVEventUI.escapeHtml(affiliation) +
-                                        ')'
-                                    : ''}
-                            </p>
-                        </div>
-                    `;
-                })
-                .filter(Boolean)
-                .join('')
-            : '';
-
-        modalBodyEl.innerHTML = `
-            <h2>${TMVEventUI.escapeHtml(event.title)}</h2>
-
-            ${eventTypes ? `
-                <div class="tmv-modal-section">
-                    <div class="tmv-modal-badge-type">
-                        ${TMVEventUI.escapeHtml(eventTypes)}
-                    </div>
-                </div>
-            ` : ''}
-
-            ${startDate ? `
-                <div class="tmv-modal-section">
-                    <div class="tmv-modal-datetime">
-                        ${TMVEventUI.escapeHtml(startDate)}
-                        ${showEndDate
-                            ? ' to ' + TMVEventUI.escapeHtml(endDate)
-                            : ''}
-                        ${startTime
-                            ? '<br>from ' +
-                                TMVEventUI.escapeHtml(startTime)
-                            : ''}
-                        ${endTime
-                            ? ' to ' +
-                                TMVEventUI.escapeHtml(endTime)
-                            : ''}
-                    </div>
-                </div>
-            ` : ''}
-
-            ${format || venue ? `
-                <div class="tmv-modal-section">
-                    <div class="tmv-modal-format-line">
-                        ${format ? `
-                            <span class="tmv-modal-badge-format">
-                                ${TMVEventUI.escapeHtml(format)} event
-                            </span>
-                        ` : ''}
-
-                        ${venue ? `
-                            <span class="tmv-modal-venue">
-                                ${TMVEventUI.escapeHtml(venue)}
-                            </span>
-                        ` : ''}
-                    </div>
-                </div>
-            ` : ''}
-
-            ${speakers ? `
-                <div class="tmv-modal-section">
-                    <h3>Speakers</h3>
-
-                    <div class="tmv-modal-people">
-                        ${speakers}
-                    </div>
-                </div>
-            ` : ''}
-
-            ${researchAreaBadges ? `
-                <div class="tmv-modal-section">
-                    <div class="tmv-modal-badges">
-                        ${researchAreaBadges}
-                    </div>
-                </div>
-            ` : ''}
-
-            ${eventUrl ? `
-                <div class="tmv-modal-actions">
-                    <a
-                        href="${TMVEventUI.escapeHtml(eventUrl)}"
-                        class="tmv-modal-button"
-                    >
-                        Go to event page
-                    </a>
-                </div>
-            ` : ''}
-        `;
-
-        openTmvModal();
+    	if (!modalEl || !modalBodyEl) {
+    		return;
+    	}
+    
+    	modalBodyEl.innerHTML =
+    		TMVEventUI.getEventSummaryHtml(
+    			event,
+    			{
+    				headingLevel: 'h2',
+    				showAction: true
+    			}
+    		);
+    
+    	openTmvModal();
     }
 
     // Create FullCalendar
