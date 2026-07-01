@@ -152,6 +152,30 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public event archive */
 	public static function render_event_archive(): string {
+		$shared_css_file = TMV_EM_PATH
+			. 'assets/css/tmv-em-shared.css';
+		
+		$calendar_css_file = TMV_EM_PATH
+			. 'assets/css/public-calendar.css';
+		
+		wp_enqueue_style(
+			'tmv-em-shared',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
+			[],
+			file_exists($shared_css_file)
+				? (string) filemtime($shared_css_file)
+				: null
+		);
+		
+		wp_enqueue_style(
+			'tmv-public-calendar',
+			TMV_EM_URL . 'assets/css/public-calendar.css',
+			['tmv-em-shared'],
+			file_exists($calendar_css_file)
+				? (string) filemtime($calendar_css_file)
+				: null
+		);
+		
 		wp_enqueue_script(
 			'tmv-event-ui-shared',
 			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
