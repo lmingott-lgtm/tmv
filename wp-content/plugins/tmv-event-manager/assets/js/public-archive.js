@@ -58,25 +58,29 @@ document.addEventListener('DOMContentLoaded', function () {
 		const start = TMVEventUI.parseUtcDatetime(
 			event.start
 		);
-
+	
 		const end = TMVEventUI.parseUtcDatetime(
 			event.end
 		);
-
+	
 		if (!start) {
 			return '';
 		}
-
+	
 		const startText =
 			TMVEventUI.formatDateOnly(start);
-
+	
 		if (!end) {
 			return startText;
 		}
-
+	
+		if (event.allDay) {
+			end.setDate(end.getDate() - 1);
+		}
+	
 		const endText =
 			TMVEventUI.formatDateOnly(end);
-
+	
 		return startText === endText
 			? startText
 			: `${startText} – ${endText}`;
@@ -139,9 +143,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			const title = document.createElement('h2');
 			const link = document.createElement('a');
+			const eventUrl = TMVEventUI.getSafeUrl(event.url);
 
 			link.textContent = event.title;
-			link.href = event.link;
+			
+			if (eventUrl) {
+				link.href = eventUrl;
+			}
 
 			title.appendChild(link);
 			article.appendChild(title);
