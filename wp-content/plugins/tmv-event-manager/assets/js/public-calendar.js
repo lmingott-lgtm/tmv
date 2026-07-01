@@ -10,78 +10,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    // Return the selected Institution slugs
-    function getSelectedInstitutions() {
-        if (!filtersForm) {
-            return '';
-        }
-    
-        return Array.from(
-            filtersForm.querySelectorAll(
-                'input[name="institution[]"]:checked'
-            )
-        )
-            .map(function(input) {
-                return input.value;
-            })
-            .filter(Boolean)
-            .join(',');
-    }
-
-    // Return the selected Format slugs
-    function getSelectedFormats() {
-        if (!filtersForm) {
-            return '';
-        }
-    
-        return Array.from(
-            filtersForm.querySelectorAll(
-                'input[name="format[]"]:checked'
-            )
-        )
-            .map(function(input) {
-                return input.value;
-            })
-            .filter(Boolean)
-            .join(',');
-    }
-
-    // Return the selected Research Area slugs
-    function getSelectedResearchAreas() {
-        if (!filtersForm) {
-            return '';
-        }
-    
-        return Array.from(
-            filtersForm.querySelectorAll(
-                'input[name="research_area[]"]:checked'
-            )
-        )
-            .map(function(input) {
-                return input.value;
-            })
-            .filter(Boolean)
-            .join(',');
-    }
-
-    // Return the selected Event Type slugs
-    function getSelectedEventTypes() {
-        if (!filtersForm) {
-            return '';
-        }
-    
-        return Array.from(
-            filtersForm.querySelectorAll(
-                'input[name="event_type[]"]:checked'
-            )
-        )
-            .map(function(input) {
-                return input.value;
-            })
-            .filter(Boolean)
-            .join(',');
-    }
-
     const mobileMediaQuery = window.matchMedia(
         '(max-width: 640px)'
     );
@@ -975,19 +903,27 @@ document.addEventListener('DOMContentLoaded', function() {
                         url: tmvPublicCalendar.eventsEndpoint,
             
                         extraParams: function() {
-                            return {
-                                institution:
-                                    getSelectedInstitutions(),
+                        	return {
+                        		institution: TMVEventUI.getSelectedValues(
+                        			filtersForm,
+                        			'institution'
+                        		),
                         
-                                format:
-                                    getSelectedFormats(),
-
-                                research_area:
-                                    getSelectedResearchAreas(),
-
-                                event_type:
-                                    getSelectedEventTypes(),
-                            };
+                        		format: TMVEventUI.getSelectedValues(
+                        			filtersForm,
+                        			'format'
+                        		),
+                        
+                        		research_area: TMVEventUI.getSelectedValues(
+                        			filtersForm,
+                        			'research_area'
+                        		),
+                        
+                        		event_type: TMVEventUI.getSelectedValues(
+                        			filtersForm,
+                        			'event_type'
+                        		)
+                        	};
                         }
                     }
                     : [],
