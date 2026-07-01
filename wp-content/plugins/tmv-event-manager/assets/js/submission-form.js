@@ -708,4 +708,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateVenueFields(false);
 	}
 
+	/* =============================
+	 * DATE AND TIME PLACEHOLDERS
+	 * ============================= */
+
+	const eventForm = document.querySelector('.tmv-public-event-form');
+
+	if (eventForm) {
+		TMVEventUI.initDateTimePlaceholders(eventForm);
+	}
+
 });
