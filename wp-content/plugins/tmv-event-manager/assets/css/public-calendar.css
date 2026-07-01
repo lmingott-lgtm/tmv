@@ -298,7 +298,7 @@ body.tmv-modal-open {
 	justify-content: center;
 }
 
-#tmv-event-modal .tmv-modal-content {
+.tmv-modal-content {
 	background: white;
 	border-radius: var(--tmv-radius-l);
 	max-height: calc(100vh - 2 * var(--tmv-space-l));
@@ -309,32 +309,32 @@ body.tmv-modal-open {
 	width: calc(100% - 2 * var(--tmv-space-m));
 }
 
-#tmv-event-modal .tmv-modal-content h2 {
+.tmv-modal-content h2 {
 	color: var(--tmv-color-dark-2);
 	font-size: 1.8em;
 	margin-bottom: var(--tmv-space-m);
 }
 
-#tmv-event-modal .tmv-modal-section {
+.tmv-modal-section {
 	margin-bottom: var(--tmv-space-m);
 }
 
-#tmv-event-modal .tmv-modal-section h3 {
+.tmv-modal-section h3 {
 	margin-bottom: var(--tmv-space-xs);
 }
 
-#tmv-event-modal .tmv-modal-section p {
+.tmv-modal-section p {
 	color: var(--tmv-color-dark-1);
 	margin: 0;
 }
 
-#tmv-event-modal .tmv-modal-badges {
+.tmv-modal-badges {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--tmv-space-s);
 }
 
-#tmv-event-modal .tmv-modal-badge-type {
+.tmv-modal-badge-type {
 	background-color: var(--tmv-color-primary-2);
 	border-radius: var(--tmv-radius-pill);
 	color: white;
@@ -343,7 +343,7 @@ body.tmv-modal-open {
 	width: fit-content;
 }
 
-#tmv-event-modal .tmv-modal-datetime {
+.tmv-modal-datetime {
 	border-left: 4px solid var(--tmv-color-dark-2);
 	color: var(--tmv-color-dark-2);
 	font-size: 1.2em;
@@ -351,21 +351,21 @@ body.tmv-modal-open {
 	padding-left: var(--tmv-space-s);
 }
 
-#tmv-event-modal .tmv-modal-format-line {
+.tmv-modal-format-line {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--tmv-space-s);
 }
 
-#tmv-event-modal .tmv-modal-badge-format,
-#tmv-event-modal .tmv-modal-venue {
+.tmv-modal-badge-format,
+.tmv-modal-venue {
 	align-items: center;
 	display: inline-flex;
 	line-height: 1.4;
 }
 
-#tmv-event-modal .tmv-modal-badge-format {
+.tmv-modal-badge-format {
 	background-color: var(--tmv-color-light-2);
 	border-radius: var(--tmv-radius-xs);
 	color: var(--tmv-color-dark-1);
@@ -374,7 +374,7 @@ body.tmv-modal-open {
 	width: fit-content;
 }
 
-#tmv-event-modal .tmv-modal-badge-area {
+.tmv-modal-badge-area {
 	background-color: var(--tmv-color-primary-1);
 	border-radius: var(--tmv-radius-xs);
 	color: white;
@@ -383,12 +383,12 @@ body.tmv-modal-open {
 	width: fit-content;
 }
 
-#tmv-event-modal .tmv-modal-actions {
+.tmv-modal-actions {
 	margin-top: var(--tmv-space-l);
 	text-align: center;
 }
 
-#tmv-event-modal .tmv-modal-button {
+.tmv-modal-button {
 	background-color: var(--tmv-color-accent-1);
 	border-radius: var(--tmv-radius-s);
 	color: white;
@@ -398,18 +398,18 @@ body.tmv-modal-open {
 	text-decoration: none;
 }
 
-#tmv-event-modal .tmv-modal-button:hover {
+.tmv-modal-button:hover {
 	background-color: var(--tmv-color-accent-2);
 	color: white;
 }
 
-#tmv-event-modal .tmv-modal-button:focus-visible,
-#tmv-event-modal .tmv-modal-close:focus-visible {
+.tmv-modal-button:focus-visible,
+.tmv-modal-close:focus-visible {
 	outline: 2px solid var(--tmv-color-dark-2);
 	outline-offset: 2px;
 }
 
-#tmv-event-modal .tmv-modal-close {
+.tmv-modal-close {
 	background: none;
 	border: none;
 	border-radius: var(--tmv-radius-s);
@@ -422,7 +422,7 @@ body.tmv-modal-open {
 	top: var(--tmv-space-m);
 }
 
-#tmv-event-modal .tmv-modal-close:hover {
+.tmv-modal-close:hover {
 	background-color: var(--tmv-color-notice-error);
 	color: white;
 }
