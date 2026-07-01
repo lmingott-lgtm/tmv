@@ -504,10 +504,10 @@ if (!is_array($old_organizers)) {
 						placeholder="https://example.org"
 						value="<?php echo esc_attr($old_values['tmv_online_url'] ?? ''); ?>"
 					>
-				</div>
-				<div class="tmv-field-notes">
-					If inserted here, the videoconference URL will be publicly accessible.<br>
-					If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong>Notes about the videoconference</strong>.
+					<div class="tmv-field-notes">
+						If inserted here, the videoconference URL will be publicly accessible.<br>
+						If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong>Notes about the videoconference</strong>.
+					</div>
 				</div>
 			</div>
 
