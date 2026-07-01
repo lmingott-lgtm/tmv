@@ -226,16 +226,50 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function getParameters() {
-		const parameters = new URLSearchParams(
-			new FormData(form)
+		const parameters = new URLSearchParams();
+	
+		parameters.set(
+			'institution',
+			TMVEventUI.getSelectedValues(
+				form,
+				'institution'
+			)
 		);
-
-		parameters.set('page', currentPage);
+	
+		parameters.set(
+			'format',
+			TMVEventUI.getSelectedValues(
+				form,
+				'format'
+			)
+		);
+	
+		parameters.set(
+			'research_area',
+			TMVEventUI.getSelectedValues(
+				form,
+				'research_area'
+			)
+		);
+	
+		parameters.set(
+			'event_type',
+			TMVEventUI.getSelectedValues(
+				form,
+				'event_type'
+			)
+		);
+	
+		parameters.set(
+			'page',
+			currentPage
+		);
+	
 		parameters.set(
 			'per_page',
 			TMVEventArchive.perPage || 20
 		);
-
+	
 		return parameters;
 	}
 
