@@ -365,4 +365,85 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 	};
 
+	// Initialise validation rules for repeatable Speaker presence dates
+	api.initSpeakerPresenceDateRules = function (config) {
+		const container = document.getElementById(config.containerId);
+	
+		if (!container) {
+			return;
+		}
+	
+		const startSelector =
+			config.startSelector || '.tmv-speaker-presence-date-start';
+	
+		const endSelector =
+			config.endSelector || '.tmv-speaker-presence-date-end';
+	
+		const blockSelector =
+			config.blockSelector || '.tmv-speaker-block';
+	
+		const errorMessage =
+			config.errorMessage ||
+			'The final presence date cannot be earlier than the initial presence date.';
+	
+		function validateBlock(block) {
+			if (!block) {
+				return;
+			}
+	
+			const startDate = block.querySelector(startSelector);
+			const endDate = block.querySelector(endSelector);
+	
+			if (!startDate || !endDate) {
+				return;
+			}
+	
+			endDate.setCustomValidity('');
+	
+			if (startDate.value) {
+				endDate.min = startDate.value;
+			} else {
+				endDate.removeAttribute('min');
+			}
+	
+			if (
+				startDate.value &&
+				endDate.value &&
+				endDate.value < startDate.value
+			) {
+				endDate.setCustomValidity(errorMessage);
+			}
+		}
+	
+		function validateAllBlocks() {
+			container.querySelectorAll(blockSelector).forEach(function (block) {
+				validateBlock(block);
+			});
+		}
+	
+		container.addEventListener('input', function (event) {
+			if (
+				!event.target.matches(startSelector) &&
+				!event.target.matches(endSelector)
+			) {
+				return;
+			}
+	
+			validateBlock(event.target.closest(blockSelector));
+		});
+	
+		container.addEventListener('change', function (event) {
+			if (
+				!event.target.matches(startSelector) &&
+				!event.target.matches(endSelector)
+			) {
+				return;
+			}
+	
+			validateBlock(event.target.closest(blockSelector));
+		});
+	
+		validateAllBlocks();
+	};
+
 })(window.TMVEventUI);
