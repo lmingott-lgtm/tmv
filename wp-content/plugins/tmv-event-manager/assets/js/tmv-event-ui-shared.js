@@ -423,6 +423,256 @@ window.TMVEventUI = window.TMVEventUI || {};
 			.filter(Boolean)
 			.join(', ');
 	};
+
+	// Return a Date object from either a Date or UTC string
+	api.getEventDate = function (value) {
+		if (value instanceof Date) {
+			return value;
+		}
+	
+		return api.parseUtcDatetime(value);
+	};
+	
+	// Return the HTML used for the public event summary
+	api.getEventSummaryHtml = function (
+		event,
+		options = {}
+	) {
+		if (!event || typeof event !== 'object') {
+			return '';
+		}
+	
+		const props =
+			event.extendedProps &&
+			typeof event.extendedProps === 'object'
+				? event.extendedProps
+				: event;
+	
+		const headingLevel =
+			options.headingLevel || 'h2';
+	
+		const showAction =
+			options.showAction !== false;
+	
+		const eventTypes = api.getTermNames(
+			props.event_types
+		);
+	
+		const format = api.getTermNames(
+			props.format
+		);
+	
+		const venue = api.getVenueText(
+			props.venue
+		);
+	
+		const startDateObject = api.getEventDate(
+			event.start
+		);
+	
+		const endDateObject = api.getEventDate(
+			event.end
+		);
+	
+		let displayEndDate = endDateObject
+			? new Date(endDateObject)
+			: null;
+	
+		if (displayEndDate && event.allDay) {
+			displayEndDate.setDate(
+				displayEndDate.getDate() - 1
+			);
+		}
+	
+		const startDate = startDateObject
+			? api.formatDateOnly(startDateObject)
+			: '';
+	
+		const endDate = displayEndDate
+			? api.formatDateOnly(displayEndDate)
+			: '';
+	
+		const startDateKey = startDateObject
+			? [
+				startDateObject.getFullYear(),
+				String(
+					startDateObject.getMonth() + 1
+				).padStart(2, '0'),
+				String(
+					startDateObject.getDate()
+				).padStart(2, '0')
+			].join('-')
+			: '';
+	
+		const endDateKey = displayEndDate
+			? [
+				displayEndDate.getFullYear(),
+				String(
+					displayEndDate.getMonth() + 1
+				).padStart(2, '0'),
+				String(
+					displayEndDate.getDate()
+				).padStart(2, '0')
+			].join('-')
+			: '';
+	
+		const showEndDate = Boolean(
+			startDateKey &&
+			endDateKey &&
+			startDateKey !== endDateKey
+		);
+	
+		const startTime =
+			startDateObject && !event.allDay
+				? api.formatTimeOnly(startDateObject)
+				: '';
+	
+		const endTime =
+			endDateObject && !event.allDay
+				? api.formatTimeOnly(endDateObject)
+				: '';
+	
+		const speakers = Array.isArray(
+			props.speakers
+		)
+			? props.speakers
+				.map(function (speaker) {
+					const name = [
+						speaker.first_name || '',
+						speaker.last_name || ''
+					]
+						.filter(Boolean)
+						.join(' ');
+	
+					const affiliation =
+						speaker.affiliation || '';
+	
+					if (!name) {
+						return '';
+					}
+	
+					return `
+						<div class="tmv-modal-person">
+							<p>
+								${api.escapeHtml(name)}
+								${affiliation
+									? ' (' +
+										api.escapeHtml(affiliation) +
+										')'
+									: ''}
+							</p>
+						</div>
+					`;
+				})
+				.filter(Boolean)
+				.join('')
+			: '';
+	
+		const researchAreas = Array.isArray(
+			props.research_areas
+		)
+			? props.research_areas
+				.map(function (term) {
+					return term && term.name
+						? `
+							<span class="tmv-modal-badge-area">
+								${api.escapeHtml(term.name)}
+							</span>
+						`
+						: '';
+				})
+				.filter(Boolean)
+				.join('')
+			: '';
+	
+		const eventUrl = api.getSafeUrl(
+			event.url || props.url || props.link
+		);
+	
+		return `
+			<${headingLevel}>
+				${api.escapeHtml(event.title || '')}
+			</${headingLevel}>
+	
+			${eventTypes ? `
+				<div class="tmv-modal-section">
+					<div class="tmv-modal-badge-type">
+						${api.escapeHtml(eventTypes)}
+					</div>
+				</div>
+			` : ''}
+	
+			${startDate ? `
+				<div class="tmv-modal-section">
+					<div class="tmv-modal-datetime">
+						${api.escapeHtml(startDate)}
+	
+						${showEndDate
+							? ' to ' +
+								api.escapeHtml(endDate)
+							: ''}
+	
+						${startTime
+							? '<br>from ' +
+								api.escapeHtml(startTime)
+							: ''}
+	
+						${endTime
+							? ' to ' +
+								api.escapeHtml(endTime)
+							: ''}
+					</div>
+				</div>
+			` : ''}
+	
+			${format || venue ? `
+				<div class="tmv-modal-section">
+					<div class="tmv-modal-format-line">
+						${format ? `
+							<span class="tmv-modal-badge-format">
+								${api.escapeHtml(format)} event
+							</span>
+						` : ''}
+	
+						${venue ? `
+							<span class="tmv-modal-venue">
+								${api.escapeHtml(venue)}
+							</span>
+						` : ''}
+					</div>
+				</div>
+			` : ''}
+	
+			${speakers ? `
+				<div class="tmv-modal-section">
+					<h3>Speakers</h3>
+	
+					<div class="tmv-modal-people">
+						${speakers}
+					</div>
+				</div>
+			` : ''}
+	
+			${researchAreas ? `
+				<div class="tmv-modal-section">
+					<div class="tmv-modal-badges">
+						${researchAreas}
+					</div>
+				</div>
+			` : ''}
+	
+			${showAction && eventUrl ? `
+				<div class="tmv-modal-actions">
+					<a
+						href="${api.escapeHtml(eventUrl)}"
+						class="tmv-modal-button"
+					>
+						Go to event page
+					</a>
+				</div>
+			` : ''}
+		`;
+	};
 	
 	// Initialise a repeatable group with add/remove buttons and automatic reindexing
 	api.initRepeatableGroup = function (config) {
