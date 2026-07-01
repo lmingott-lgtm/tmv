@@ -445,11 +445,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const blockSelector =
 			config.blockSelector || '.tmv-speaker-block';
 	
-		const errorMessage =
-			config.errorMessage ||
-			'The final presence date cannot be earlier than the initial presence date.';
-	
-		function validateBlock(block) {
+		function updateDateRange(block) {
 			if (!block) {
 				return;
 			}
@@ -461,39 +457,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 	
-			endDate.setCustomValidity('');
-	
 			if (startDate.value) {
 				endDate.min = startDate.value;
 			} else {
 				endDate.removeAttribute('min');
 			}
-	
-			if (
-				startDate.value &&
-				endDate.value &&
-				endDate.value < startDate.value
-			) {
-				endDate.setCustomValidity(errorMessage);
-			}
 		}
-	
-		function validateAllBlocks() {
-			container.querySelectorAll(blockSelector).forEach(function (block) {
-				validateBlock(block);
-			});
-		}
-	
-		container.addEventListener('input', function (event) {
-			if (
-				!event.target.matches(startSelector) &&
-				!event.target.matches(endSelector)
-			) {
-				return;
-			}
-	
-			validateBlock(event.target.closest(blockSelector));
-		});
 	
 		container.addEventListener('change', function (event) {
 			if (
@@ -503,10 +472,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 	
-			validateBlock(event.target.closest(blockSelector));
+			updateDateRange(
+				event.target.closest(blockSelector)
+			);
 		});
 	
-		validateAllBlocks();
+		container.querySelectorAll(blockSelector).forEach(function (block) {
+			updateDateRange(block);
+		});
 	};
 
 })(window.TMVEventUI);
