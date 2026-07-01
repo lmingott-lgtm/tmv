@@ -114,76 +114,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const initialView = viewMap[requestedView]
         || getResponsiveDefaultView();
 
-    /*
-     * True while the view has been selected automatically according
-     * to screen width rather than explicitly selected by the user.
-     */
     let isAutomaticView = !viewMap[requestedView];
 
-    /*
-     * Element focused before opening the modal.
-     * It is focused again when the modal is closed.
-     */
     let previouslyFocusedElement = null;
-
-    // Escape HTML text safely
-    function escapeHtml(value) {
-        return String(value ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-
-    // Escape HTML attributes safely
-    function escapeAttr(value) {
-        return escapeHtml(value);
-    }
-
-    /*
-     * Accept only HTTP and HTTPS URLs.
-     * Relative URLs are resolved against the current site.
-     */
-    function getSafeUrl(value) {
-        if (!value) {
-            return '';
-        }
-
-        try {
-            const url = new URL(
-                value,
-                window.location.origin
-            );
-
-            if (
-                url.protocol !== 'http:' &&
-                url.protocol !== 'https:'
-            ) {
-                return '';
-            }
-
-            return url.href;
-        } catch (error) {
-            return '';
-        }
-    }
-
-    // Get term names from an array
-    function getTermNames(terms) {
-        if (!Array.isArray(terms)) {
-            return '';
-        }
-
-        return terms
-            .map(function(term) {
-                return term && term.name
-                    ? term.name
-                    : '';
-            })
-            .filter(Boolean)
-            .join(', ');
-    }
 
     // Create badges for Research Areas
     function getResearchAreaBadges(terms) {
@@ -196,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return term && term.name
                     ? `
                         <span class="tmv-modal-badge-area">
-                            ${escapeHtml(term.name)}
+                            ${TMVEventUI.escapeHtml(term.name)}
                         </span>
                     `
                     : '';
@@ -205,53 +138,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .join('');
     }
 
-    // Create text string with Venue, Building, Room and Address
-    function getVenueText(venue) {
-        if (!venue || typeof venue !== 'object') {
-            return '';
-        }
-
-        return [
-            venue.name || '',
-            venue.building || '',
-            venue.room || '',
-            venue.address || ''
-        ]
-            .filter(Boolean)
-            .join(', ');
-    }
-
-    // Format dates as WEEKDAY, DD MONTH YYYY
-    function formatDateOnly(date) {
-        if (!(date instanceof Date)) {
-            return '';
-        }
-
-        return date.toLocaleDateString('en-GB', {
-            weekday: 'long',
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric'
-        });
-    }
-
-    // Format times as HH:MM
-    function formatTimeOnly(date) {
-        if (!(date instanceof Date)) {
-            return '';
-        }
-
-        return date.toLocaleTimeString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-        });
-    }
-
-    /*
-     * FullCalendar stores the end date of all-day events as exclusive.
-     * Subtract one day before displaying it to the user.
-     */
+    /* Subtract one day before displaying it to the user */
     function getDisplayEndDate(event) {
         if (!event.end) {
             return null;
@@ -268,15 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return displayEndDate;
     }
 
-    /*
-     * Update the URL according to the current view.
-     *
-     * Automatically selected responsive views keep /events/ clean.
-     * Explicit selections use:
-     * ?view=month
-     * ?view=week
-     * ?view=list
-     */
+    /* Update the URL according to the current view */
     function updateViewUrl(viewType) {
         const url = new URL(window.location.href);
 
@@ -310,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     }
 
-    // Get a local YYYY-MM-DD key
+    /* Get a local YYYY-MM-DD key */
     function getLocalDateKey(date) {
         if (!(date instanceof Date)) {
             return '';
@@ -596,38 +475,38 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const formattedDate = formatDateOnly(date);
+        const formattedDate = TMVEventUI.formatDateOnly(date);
 
         const eventsHtml = events
             .map(function(event) {
                 const props = event.extendedProps || {};
 
-                const eventTypes = getTermNames(
+                const eventTypes = TMVEventUI.getTermNames(
                     props.event_types
                 );
 
-                const format = getTermNames(
+                const format = TMVEventUI.getTermNames(
                     props.format
                 );
 
-                const venue = getVenueText(
+                const venue = TMVEventUI.getVenueText(
                     props.venue
                 );
 
-                const eventUrl = getSafeUrl(
+                const eventUrl = TMVEventUI.getSafeUrl(
                     event.url
                 );
 
                 let timeLabel = 'All day';
 
                 if (!event.allDay && event.start) {
-                    timeLabel = formatTimeOnly(
+                    timeLabel = TMVEventUI.formatTimeOnly(
                         event.start
                     );
 
                     if (event.end) {
                         timeLabel +=
-                            `–${formatTimeOnly(event.end)}`;
+                            `–${TMVEventUI.formatTimeOnly(event.end)}`;
                     }
                 }
 
@@ -635,20 +514,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     <article class="tmv-modal-day-event">
                         <div class="tmv-modal-section">
                             <div class="tmv-modal-day-event-time">
-                                ${escapeHtml(timeLabel)}
+                                ${TMVEventUI.escapeHtml(timeLabel)}
                             </div>
                         </div>
 
                         <div class="tmv-modal-section">
                             <h3 class="tmv-modal-day-event-title">
-                                ${escapeHtml(event.title)}
+                                ${TMVEventUI.escapeHtml(event.title)}
                             </h3>
                         </div>
 
                         ${eventTypes ? `
                             <div class="tmv-modal-section">
                                 <div class="tmv-modal-badge-type">
-                                    ${escapeHtml(eventTypes)}
+                                    ${TMVEventUI.escapeHtml(eventTypes)}
                                 </div>
                             </div>
                         ` : ''}
@@ -657,13 +536,13 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="tmv-modal-section">
                                 ${format ? `
                                     <div class="tmv-modal-day-event-format">
-                                        ${escapeHtml(format)} event
+                                        ${TMVEventUI.escapeHtml(format)} event
                                     </div>
                                 ` : ''}
 
                                 ${venue ? `
                                     <div class="tmv-modal-venue">
-                                        ${escapeHtml(venue)}
+                                        ${TMVEventUI.escapeHtml(venue)}
                                     </div>
                                 ` : ''}
                             </div>
@@ -672,7 +551,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ${eventUrl ? `
                             <div class="tmv-modal-day-event-actions">
                                 <a
-                                    href="${escapeAttr(eventUrl)}"
+                                    href="${TMVEventUI.escapeHtml(eventUrl)}"
                                     class="tmv-modal-button"
                                 >
                                     Go to event page
@@ -685,7 +564,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .join('');
 
         modalBodyEl.innerHTML = `
-            <h2>${escapeHtml(formattedDate)}</h2>
+            <h2>${TMVEventUI.escapeHtml(formattedDate)}</h2>
 
             <div class="tmv-modal-day-events">
                 ${eventsHtml}
@@ -813,15 +692,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const props = event.extendedProps || {};
 
-        const eventTypes = getTermNames(
+        const eventTypes = TMVEventUI.getTermNames(
             props.event_types
         );
 
-        const format = getTermNames(
+        const format = TMVEventUI.getTermNames(
             props.format
         );
 
-        const venue = getVenueText(
+        const venue = TMVEventUI.getVenueText(
             props.venue
         );
 
@@ -830,19 +709,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 props.research_areas
             );
 
-        const startDate = formatDateOnly(
+        const startDate = TMVEventUI.formatDateOnly(
             event.start
         );
 
         const startTime = event.allDay
             ? ''
-            : formatTimeOnly(event.start);
+            : TMVEventUI.formatTimeOnly(event.start);
 
         const displayEndDate =
             getDisplayEndDate(event);
 
         const endDate = displayEndDate
-            ? formatDateOnly(displayEndDate)
+            ? TMVEventUI.formatDateOnly(displayEndDate)
             : '';
 
         const showEndDate = Boolean(
@@ -853,10 +732,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const endTime =
             event.end && !event.allDay
-                ? formatTimeOnly(event.end)
+                ? TMVEventUI.formatTimeOnly(event.end)
                 : '';
 
-        const eventUrl = getSafeUrl(
+        const eventUrl = TMVEventUI.getSafeUrl(
             event.url
         );
 
@@ -880,10 +759,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     return `
                         <div class="tmv-modal-person">
                             <p>
-                                ${escapeHtml(name)}
+                                ${TMVEventUI.escapeHtml(name)}
                                 ${affiliation
                                     ? ' (' +
-                                        escapeHtml(affiliation) +
+                                        TMVEventUI.escapeHtml(affiliation) +
                                         ')'
                                     : ''}
                             </p>
@@ -895,12 +774,12 @@ document.addEventListener('DOMContentLoaded', function() {
             : '';
 
         modalBodyEl.innerHTML = `
-            <h2>${escapeHtml(event.title)}</h2>
+            <h2>${TMVEventUI.escapeHtml(event.title)}</h2>
 
             ${eventTypes ? `
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-badge-type">
-                        ${escapeHtml(eventTypes)}
+                        ${TMVEventUI.escapeHtml(eventTypes)}
                     </div>
                 </div>
             ` : ''}
@@ -908,17 +787,17 @@ document.addEventListener('DOMContentLoaded', function() {
             ${startDate ? `
                 <div class="tmv-modal-section">
                     <div class="tmv-modal-datetime">
-                        ${escapeHtml(startDate)}
+                        ${TMVEventUI.escapeHtml(startDate)}
                         ${showEndDate
-                            ? ' to ' + escapeHtml(endDate)
+                            ? ' to ' + TMVEventUI.escapeHtml(endDate)
                             : ''}
                         ${startTime
                             ? '<br>from ' +
-                                escapeHtml(startTime)
+                                TMVEventUI.escapeHtml(startTime)
                             : ''}
                         ${endTime
                             ? ' to ' +
-                                escapeHtml(endTime)
+                                TMVEventUI.escapeHtml(endTime)
                             : ''}
                     </div>
                 </div>
@@ -929,13 +808,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="tmv-modal-format-line">
                         ${format ? `
                             <span class="tmv-modal-badge-format">
-                                ${escapeHtml(format)} event
+                                ${TMVEventUI.escapeHtml(format)} event
                             </span>
                         ` : ''}
 
                         ${venue ? `
                             <span class="tmv-modal-venue">
-                                ${escapeHtml(venue)}
+                                ${TMVEventUI.escapeHtml(venue)}
                             </span>
                         ` : ''}
                     </div>
@@ -963,7 +842,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ${eventUrl ? `
                 <div class="tmv-modal-actions">
                     <a
-                        href="${escapeAttr(eventUrl)}"
+                        href="${TMVEventUI.escapeHtml(eventUrl)}"
                         class="tmv-modal-button"
                     >
                         Go to event page
@@ -1050,10 +929,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 return {
                     html: `
                         <span class="tmv-calendar-weekday">
-                            ${escapeHtml(weekday)}
+                            ${TMVEventUI.escapeHtml(weekday)}
                         </span>
                         <span class="tmv-calendar-header-date">
-                            ${escapeHtml(date)}
+                            ${TMVEventUI.escapeHtml(date)}
                         </span>
                     `
                 };
@@ -1117,15 +996,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 const props =
                     arg.event.extendedProps || {};
 
-                const eventTypes = getTermNames(
+                const eventTypes = TMVEventUI.getTermNames(
                     props.event_types
                 );
 
-                const format = getTermNames(
+                const format = TMVEventUI.getTermNames(
                     props.format
                 );
 
-                const venue = getVenueText(
+                const venue = TMVEventUI.getVenueText(
                     props.venue
                 );
 
@@ -1144,12 +1023,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     html: `
                         <div class="tmv-calendar-event">
                             <div class="tmv-calendar-event-title">
-                                ${escapeHtml(arg.event.title)}
+                                ${TMVEventUI.escapeHtml(arg.event.title)}
                             </div>
 
                             ${metaParts.length ? `
                                 <div class="tmv-calendar-event-meta">
-                                    ${escapeHtml(
+                                    ${TMVEventUI.escapeHtml(
                                         metaParts.join(' · ')
                                     )}
                                 </div>
