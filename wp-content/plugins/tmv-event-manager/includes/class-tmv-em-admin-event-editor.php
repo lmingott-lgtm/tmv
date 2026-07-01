@@ -249,7 +249,12 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	// Build the fixed-size data structure used to render Speaker/Organizer fields
-	public static function get_people_group_rows(array $people, int $max_items = 5): array {
+	public static function get_people_group_rows(
+		array $people,
+		int $max_items = 5,
+		bool $include_presence_dates = false
+	): array {
+		
 		$rows = [];
 	
 		foreach ($people as $person) {
@@ -263,17 +268,34 @@ final class TMV_EM_Admin_Event_Editor {
 			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
 			$website     = isset($person['website']) ? trim((string) $person['website']) : '';
 	
-			if (TMV_EM_Event_Data::is_empty_person($person)) {
+			if (
+				TMV_EM_Event_Data::is_empty_person(
+					$person,
+					$include_presence_dates
+				)
+			) {
 				continue;
 			}
 	
-			$rows[] = [
+			$row = [
 				'first_name'  => $first_name,
 				'last_name'   => $last_name,
 				'affiliation' => $affiliation,
 				'email'       => $email,
 				'website'     => $website,
 			];
+			
+			if ($include_presence_dates) {
+				$row['presence_date_start'] = isset($person['presence_date_start'])
+					? trim((string) $person['presence_date_start'])
+					: '';
+			
+				$row['presence_date_end'] = isset($person['presence_date_end'])
+					? trim((string) $person['presence_date_end'])
+					: '';
+			}
+			
+			$rows[] = $row;
 	
 			if (count($rows) >= $max_items) {
 				break;
@@ -556,7 +578,7 @@ final class TMV_EM_Admin_Event_Editor {
 			? wp_unslash($_POST['tmv_organizers_admin'])
 			: [];
 	
-		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers);
+		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers, true);
 		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
 	
 		update_post_meta(
@@ -895,8 +917,8 @@ final class TMV_EM_Admin_Event_Editor {
 			? wp_unslash($_POST['tmv_organizers_admin'])
 			: [];
 		
-		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers)) {
-			$missing[] = 'First and last name for every speaker';
+		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers, true)) {
+			$missing[] = 'First and last name for every speaker, and valid speaker presence dates';
 		}
 		
 		if (!TMV_EM_Event_Data::validate_people_group($raw_organizers)) {
