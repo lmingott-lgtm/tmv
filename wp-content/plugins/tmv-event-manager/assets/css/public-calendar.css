@@ -298,7 +298,7 @@ body.tmv-modal-open {
 	justify-content: center;
 }
 
-.tmv-modal-content {
+#tmv-event-modal .tmv-modal-content {
 	background: white;
 	border-radius: var(--tmv-radius-l);
 	max-height: calc(100vh - 2 * var(--tmv-space-l));
