@@ -232,6 +232,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		ensureOne: false
 	});
 
+	TMVEventUI.initSpeakerPresenceDateRules({
+		containerId: 'tmv-admin-speakers-container',
+		blockSelector: '.tmv-admin-speaker-block',
+		errorMessage: 'The final presence date cannot be earlier than the initial presence date.'
+	});
+
 	TMVEventUI.initRepeatableGroup({
 		containerId: 'tmv-admin-organizers-container',
 		addButtonId: 'tmv-admin-add-organizer',
