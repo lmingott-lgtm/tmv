@@ -16,6 +16,8 @@ class TMV_EM_REST_API {
 
 	/* Register REST routes */
 	public static function register_routes() {
+
+		/* Event Calendar */
 		register_rest_route(
 			'v1',
 			'/events',
@@ -83,6 +85,87 @@ class TMV_EM_REST_API {
 			]
 		);
 
+		/* Event Archive */
+		register_rest_route(
+			'v1',
+			'/events/archive',
+			[
+				'methods' => WP_REST_Server::READABLE,
+		
+				'callback' => [
+					__CLASS__,
+					'get_archive_events',
+				],
+		
+				'permission_callback' => '__return_true',
+		
+				'args' => [
+					'page' => [
+						'required'          => false,
+						'default'           => 1,
+						'sanitize_callback' => 'absint',
+		
+						'validate_callback' => static function (
+							$param
+						): bool {
+							return absint($param) > 0;
+						},
+					],
+		
+					'per_page' => [
+						'required'          => false,
+						'default'           => 20,
+						'sanitize_callback' => 'absint',
+		
+						'validate_callback' => static function (
+							$param
+						): bool {
+							$value = absint($param);
+		
+							return $value >= 1 && $value <= 100;
+						},
+					],
+		
+					'institution' => [
+						'required' => false,
+		
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
+		
+					'format' => [
+						'required' => false,
+		
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
+		
+					'research_area' => [
+						'required' => false,
+		
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
+		
+					'event_type' => [
+						'required' => false,
+		
+						'sanitize_callback' => [
+							__CLASS__,
+							'sanitize_slug_list',
+						],
+					],
+				],
+			]
+		);
+
+		/* Event-specific pages */
 		register_rest_route(
 			'v1',
 			'/events/(?P<id>\d+)',
@@ -116,26 +199,6 @@ class TMV_EM_REST_API {
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
 		$range = self::get_requested_range($request);
-
-		$institution_slugs = self::get_slug_list_parameter(
-			$request,
-			'institution'
-		);
-
-		$format_slugs = self::get_slug_list_parameter(
-			$request,
-			'format'
-		);
-
-		$research_area_slugs = self::get_slug_list_parameter(
-			$request,
-			'research_area'
-		);
-
-		$event_type_slugs = self::get_slug_list_parameter(
-			$request,
-			'event_type'
-		);
 	
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
@@ -157,11 +220,6 @@ class TMV_EM_REST_API {
 					'type'    => 'DATETIME',
 				],
 	
-				/*
-				 * The event must either:
-				 * - end on/after the requested range starts; or
-				 * - have no stored end and start on/after the range starts.
-				 */
 				[
 					'relation' => 'OR',
 	
@@ -189,9 +247,6 @@ class TMV_EM_REST_API {
 						],
 					],
 	
-					/*
-					 * Also covers events for which the end meta does not exist.
-					 */
 					[
 						'relation' => 'AND',
 	
@@ -211,44 +266,10 @@ class TMV_EM_REST_API {
 			],
 		];
 
-		$tax_query = [
-			'relation' => 'AND',
-		];
+		$tax_query = self::build_tax_query($request);
 		
-		if (!empty($institution_slugs)) {
-			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
-				'field'    => 'slug',
-				'terms'    => $institution_slugs,
-				'operator' => 'IN',
-			];
-		}
-		
-		if (!empty($format_slugs)) {
-			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_FORMAT,
-				'field'    => 'slug',
-				'terms'    => $format_slugs,
-				'operator' => 'IN',
-			];
-		}
-
-		if (!empty($research_area_slugs)) {
-			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
-				'field'    => 'slug',
-				'terms'    => $research_area_slugs,
-				'operator' => 'IN',
-			];
-		}
-
-		if (!empty($event_type_slugs)) {
-			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-				'field'    => 'slug',
-				'terms'    => $event_type_slugs,
-				'operator' => 'IN',
-			];
+		if (!empty($tax_query)) {
+			$query_args['tax_query'] = $tax_query;
 		}
 		
 		if (count($tax_query) > 1) {
@@ -303,6 +324,46 @@ class TMV_EM_REST_API {
 		}
 	
 		return rest_ensure_response($events);
+	}
+
+	/* Build the public event taxonomy query */
+	private static function build_tax_query(
+		WP_REST_Request $request
+	): array {
+		$taxonomy_parameters = [
+			'institution' => TMV_EM_Event_Types::TAX_INSTITUTION,
+			'format' => TMV_EM_Event_Types::TAX_FORMAT,
+			'research_area' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+			'event_type' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+		];
+	
+		$tax_query = [
+			'relation' => 'AND',
+		];
+	
+		foreach (
+			$taxonomy_parameters as $parameter => $taxonomy
+		) {
+			$slugs = self::get_slug_list_parameter(
+				$request,
+				$parameter
+			);
+	
+			if (empty($slugs)) {
+				continue;
+			}
+	
+			$tax_query[] = [
+				'taxonomy' => $taxonomy,
+				'field'    => 'slug',
+				'terms'    => $slugs,
+				'operator' => 'IN',
+			];
+		}
+	
+		return count($tax_query) > 1
+			? $tax_query
+			: [];
 	}
 
 	/* Return one published event as JSON */
@@ -532,5 +593,141 @@ class TMV_EM_REST_API {
 			'address'  => $venue['address'],
 			'notes'    => $venue['notes'],
 		];
+	}
+
+	/* Return the archive cutoff as a UTC MySQL datetime */
+	private static function get_archive_cutoff(): string {
+		$today = new DateTimeImmutable(
+			'today',
+			wp_timezone()
+		);
+	
+		return TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$today
+				->modify('-180 days')
+				->format('Y-m-d H:i:s')
+		);
+	}
+
+	/* Return paginated archived events */
+	public static function get_archive_events(
+		WP_REST_Request $request
+	): WP_REST_Response {
+		$page = max(
+			1,
+			absint($request->get_param('page'))
+		);
+	
+		$per_page = min(
+			100,
+			max(
+				1,
+				absint($request->get_param('per_page'))
+			)
+		);
+	
+		$cutoff = self::get_archive_cutoff();
+	
+		$query_args = [
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => $per_page,
+			'paged'          => $page,
+			'fields'         => 'ids',
+	
+			'orderby' => [
+				'archive_start' => 'DESC',
+			],
+	
+			'meta_query' => [
+				'relation' => 'AND',
+	
+				'archive_start' => [
+					'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+					'compare' => 'EXISTS',
+					'type'    => 'DATETIME',
+				],
+	
+				[
+					'relation' => 'OR',
+	
+					[
+						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+						'value'   => $cutoff,
+						'compare' => '<',
+						'type'    => 'DATETIME',
+					],
+	
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'value'   => '',
+							'compare' => '=',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $cutoff,
+							'compare' => '<',
+							'type'    => 'DATETIME',
+						],
+					],
+	
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'compare' => 'NOT EXISTS',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $cutoff,
+							'compare' => '<',
+							'type'    => 'DATETIME',
+						],
+					],
+				],
+			],
+		];
+	
+		$tax_query = self::build_tax_query($request);
+	
+		if (!empty($tax_query)) {
+			$query_args['tax_query'] = $tax_query;
+		}
+	
+		$query = new WP_Query($query_args);
+	
+		$events = [];
+	
+		foreach ($query->posts as $event_id) {
+			$data = self::prepare_event_data(
+				(int) $event_id
+			);
+	
+			if (empty($data)) {
+				continue;
+			}
+	
+			$events[] = $data;
+		}
+	
+		return new WP_REST_Response(
+			[
+				'events' => $events,
+	
+				'pagination' => [
+					'page'        => $page,
+					'per_page'    => $per_page,
+					'total'       => (int) $query->found_posts,
+					'total_pages' => (int) $query->max_num_pages,
+				],
+			],
+			200
+		);
 	}
 }
