@@ -451,14 +451,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		function validateBlock(block) {
 			if (!block) {
-				return;
+				return true;
 			}
 	
 			const startDate = block.querySelector(startSelector);
 			const endDate = block.querySelector(endSelector);
 	
 			if (!startDate || !endDate) {
-				return;
+				return true;
 			}
 	
 			endDate.setCustomValidity('');
@@ -475,13 +475,24 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endDate.value < startDate.value
 			) {
 				endDate.setCustomValidity(errorMessage);
+				return false;
 			}
+	
+			return true;
 		}
 	
 		function validateAllBlocks() {
+			let firstInvalidField = null;
+	
 			container.querySelectorAll(blockSelector).forEach(function (block) {
-				validateBlock(block);
+				const isValid = validateBlock(block);
+	
+				if (!isValid && !firstInvalidField) {
+					firstInvalidField = block.querySelector(endSelector);
+				}
 			});
+	
+			return firstInvalidField;
 		}
 	
 		container.addEventListener('input', function (event) {
@@ -505,6 +516,24 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 			validateBlock(event.target.closest(blockSelector));
 		});
+	
+		const form = container.closest('form');
+	
+		if (form) {
+			form.addEventListener('submit', function (event) {
+				const firstInvalidField = validateAllBlocks();
+	
+				if (!firstInvalidField) {
+					return;
+				}
+	
+				event.preventDefault();
+				event.stopImmediatePropagation();
+	
+				firstInvalidField.reportValidity();
+				firstInvalidField.focus();
+			}, true);
+		}
 	
 		validateAllBlocks();
 	};
