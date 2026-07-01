@@ -9,6 +9,7 @@ class TMV_EM_Auth {
 
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
+		add_filter('wp_nav_menu_objects',  array(__CLASS__, 'filter_login_menu_item'));
 		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_frontend_editors'));
 		add_action('admin_init', array(__CLASS__, 'block_frontend_editors_from_admin'));
 		add_action('init', array(__CLASS__, 'maybe_update_reviewer_role'), 20);
@@ -100,7 +101,7 @@ class TMV_EM_Auth {
 		}
 	}
 
-	/* Update Reviewer role capabilities only when the stored role version changes. */
+	/* Update Reviewer role capabilities only when the stored role version changes */
 	public static function maybe_update_reviewer_role(): void {
 		$stored_version = (string) get_option('tmv_em_reviewer_role_version', '');
 	
@@ -111,5 +112,34 @@ class TMV_EM_Auth {
 		self::register_reviewer_role();
 	
 		update_option('tmv_em_reviewer_role_version', self::REVIEWER_ROLE_VERSION);
+	}
+
+	/* Change the login menu item according to authentication status */
+	public static function filter_login_menu_item(
+		array $items
+	): array {
+		foreach ($items as $item) {
+			$classes = is_array($item->classes)
+				? $item->classes
+				: [];
+	
+			if (!in_array('tmv-login-menu-item', $classes, true)) {
+				continue;
+			}
+	
+			if (is_user_logged_in()) {
+				$item->title = __('Logout', 'tmv-event-manager');
+	
+				$item->url = wp_logout_url(
+					home_url('/')
+				);
+			} else {
+				$item->title = __('Login', 'tmv-event-manager');
+	
+				$item->url = wp_login_url();
+			}
+		}
+	
+		return $items;
 	}
 }
