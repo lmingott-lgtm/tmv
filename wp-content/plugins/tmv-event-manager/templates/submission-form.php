@@ -520,17 +520,17 @@ if (!is_array($old_organizers)) {
 					rows="6"
 					maxlength="3000"
 				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
-				<div class=tmv-flex-row>
-					<div class=tmv-flex-col>
-						<div class="tmv-field-notes" style="margin-top:0!important">
-							These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
-						</div>
+				<div class="tmv-online-notes-footer">
+					<div class="tmv-field-notes">
+						These notes will not appear on the public view of the TMV,
+						but only in e-mail reminders for the corresponding event.
 					</div>
-					<div class=tmv-flex-col>
-						<p class="tmv-character-counter" data-tmv-counter-for="tmv_online_notes">
-							0 / 3000 characters
-						</p>
-					</div>
+					<p
+						class="tmv-character-counter"
+						data-tmv-counter-for="tmv_online_notes"
+					>
+						0 / 3000 characters
+					</p>
 				</div>
 			</div>
 		</div>
