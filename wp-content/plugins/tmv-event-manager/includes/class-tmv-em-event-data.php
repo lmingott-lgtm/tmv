@@ -14,6 +14,11 @@ final class TMV_EM_Event_Data {
 		'website',
 	];
 
+	private const SPEAKER_PRESENCE_FIELDS = [
+		'presence_date_start',
+		'presence_date_end',
+	];
+
 	/* Return the normalized data of one event */
 	public static function get(int $event_id): array {
 		$post = get_post($event_id);
@@ -221,10 +226,15 @@ final class TMV_EM_Event_Data {
 
 		$normalized = [];
 
-		foreach ($people as $person) {
-			$person = self::normalize_person($person);
+		$include_presence_dates = $key === TMV_EM_Event_Types::META_SPEAKERS;
 
-			if (!self::is_empty_person($person)) {
+		foreach ($people as $person) {
+			$person = self::normalize_person(
+				$person,
+				$include_presence_dates
+			);
+			
+			if (!self::is_empty_person($person, $include_presence_dates)) {
 				$normalized[] = $person;
 			}
 		}
@@ -234,7 +244,8 @@ final class TMV_EM_Event_Data {
 
 	/* Sanitize a speakers or organizers group before saving */
 	public static function sanitize_people_group(
-		mixed $people
+		mixed $people,
+		bool $include_presence_dates = false
 	): array {
 		if (!is_array($people)) {
 			return [];
@@ -269,6 +280,16 @@ final class TMV_EM_Event_Data {
 				),
 			];
 
+			if ($include_presence_dates) {
+				$person['presence_date_start'] = self::sanitize_date(
+					$person['presence_date_start'] ?? ''
+				);
+			
+				$person['presence_date_end'] = self::sanitize_date(
+					$person['presence_date_end'] ?? ''
+				);
+			}
+
 			if (!self::is_empty_person($person)) {
 				$sanitized[] = $person;
 			}
@@ -277,31 +298,67 @@ final class TMV_EM_Event_Data {
 		return $sanitized;
 	}
 
+	/* Sanitizie dates */
+	private static function sanitize_date(
+		mixed $date
+	): string {
+		$date = sanitize_text_field((string) $date);
+	
+		return self::is_valid_date($date)
+			? $date
+			: '';
+	}
+
+	/* Check date format */
+	private static function is_valid_date(
+		string $date
+	): bool {
+		if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+			return false;
+		}
+	
+		$parsed_date = DateTimeImmutable::createFromFormat(
+			'!Y-m-d',
+			$date
+		);
+	
+		return (
+			$parsed_date instanceof DateTimeImmutable &&
+			$parsed_date->format('Y-m-d') === $date
+		);
+	}
+
 	/* A person is empty only when all public fields are empty */
 	public static function is_empty_person(
-		mixed $person
+		mixed $person,
+		bool $include_presence_dates = false
 	): bool {
 		if (!is_array($person)) {
 			return true;
 		}
-
-		foreach (self::PERSON_FIELDS as $field) {
-			if (
-				self::get_array_value(
-					$person,
-					$field
-				) !== ''
-			) {
+	
+		$fields = self::PERSON_FIELDS;
+	
+		if ($include_presence_dates) {
+			$fields = array_merge(
+				$fields,
+				self::SPEAKER_PRESENCE_FIELDS
+			);
+		}
+	
+		foreach ($fields as $field) {
+			if (self::get_array_value($person, $field) !== '') {
 				return false;
 			}
 		}
-
+	
 		return true;
 	}
 
 	/* Check whether every submitted person has both first and last name */
 	public static function validate_people_group(
-		mixed $people
+		mixed $people,
+		bool $validate_presence_dates = false
 	): bool {
 		if (!is_array($people)) {
 			return true;
@@ -310,6 +367,10 @@ final class TMV_EM_Event_Data {
 		foreach ($people as $person) {
 			if (!is_array($person)) {
 				return false;
+			}
+	
+			if (self::is_empty_person($person, $validate_presence_dates)) {
+				continue;
 			}
 	
 			$first_name = trim(
@@ -321,6 +382,40 @@ final class TMV_EM_Event_Data {
 			);
 	
 			if ($first_name === '' || $last_name === '') {
+				return false;
+			}
+	
+			if (!$validate_presence_dates) {
+				continue;
+			}
+	
+			$presence_date_start = trim(
+				(string) ($person['presence_date_start'] ?? '')
+			);
+	
+			$presence_date_end = trim(
+				(string) ($person['presence_date_end'] ?? '')
+			);
+	
+			if (
+				$presence_date_start !== '' &&
+				!self::is_valid_date($presence_date_start)
+			) {
+				return false;
+			}
+	
+			if (
+				$presence_date_end !== '' &&
+				!self::is_valid_date($presence_date_end)
+			) {
+				return false;
+			}
+	
+			if (
+				$presence_date_start !== '' &&
+				$presence_date_end !== '' &&
+				$presence_date_end < $presence_date_start
+			) {
 				return false;
 			}
 		}
@@ -347,35 +442,36 @@ final class TMV_EM_Event_Data {
 
 	/* Normalize a person read from post meta */
 	private static function normalize_person(
-		mixed $person
+		mixed $person,
+		bool $include_presence_dates = false
 	): array {
 		if (!is_array($person)) {
 			return [];
 		}
-
-		return [
+	
+		$normalized = [
 			'first_name' => self::get_array_value(
 				$person,
 				'first_name'
 			),
-
+	
 			'last_name' => self::get_array_value(
 				$person,
 				'last_name'
 			),
-
+	
 			'affiliation' => self::get_array_value(
 				$person,
 				'affiliation'
 			),
-
+	
 			'email' => sanitize_email(
 				self::get_array_value(
 					$person,
 					'email'
 				)
 			),
-
+	
 			'website' => esc_url_raw(
 				self::get_array_value(
 					$person,
@@ -383,6 +479,24 @@ final class TMV_EM_Event_Data {
 				)
 			),
 		];
+	
+		if ($include_presence_dates) {
+			$normalized['presence_date_start'] = self::sanitize_date(
+				self::get_array_value(
+					$person,
+					'presence_date_start'
+				)
+			);
+	
+			$normalized['presence_date_end'] = self::sanitize_date(
+				self::get_array_value(
+					$person,
+					'presence_date_end'
+				)
+			);
+		}
+	
+		return $normalized;
 	}
 
 	/* Return normalized venue data */
