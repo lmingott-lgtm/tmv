@@ -107,7 +107,9 @@ class TMV_EM_Public_Templates {
 			plugin_dir_url(__DIR__)
 				. 'assets/js/tmv-event-ui-shared.js',
 			[],
-			null,
+			file_exists($shared_js_file)
+				? (string) filemtime($shared_js_file)
+				: null,
 			true
 		);
 	
@@ -140,10 +142,32 @@ class TMV_EM_Public_Templates {
 	/* Render the public event archive */
 	public static function render_event_archive(): string {
 		wp_enqueue_script(
+			'tmv-event-ui-shared',
+			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
+			[],
+			file_exists(
+				TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js'
+			)
+				? (string) filemtime(
+					TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js'
+				)
+				: null,
+			true
+		);
+		
+		wp_enqueue_script(
 			'tmv-public-archive',
 			TMV_EM_URL . 'assets/js/public-archive.js',
-			[],
-			TMV_EM_VERSION,
+			[
+				'tmv-event-ui-shared',
+			],
+			file_exists(
+				TMV_EM_PATH . 'assets/js/public-archive.js'
+			)
+				? (string) filemtime(
+					TMV_EM_PATH . 'assets/js/public-archive.js'
+				)
+				: null,
 			true
 		);
 	
