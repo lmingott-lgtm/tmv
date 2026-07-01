@@ -59,7 +59,7 @@ class TMV_EM_Public_Templates {
 			. 'assets/css/public-calendar.css';
 
 		$shared_js_file = TMV_EM_PATH
-			. 'assets/js/tmv-em-ui-shared.js';
+			. 'assets/js/tmv-event-ui-shared.js';
 	
 		$calendar_js_file = TMV_EM_PATH
 			. 'assets/js/public-calendar.js';
