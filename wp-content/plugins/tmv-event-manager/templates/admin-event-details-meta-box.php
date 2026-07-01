@@ -332,7 +332,8 @@ if (!defined('ABSPATH')) {
 	<?php
 	$speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows(
 		$details['speakers'] ?? [],
-		5
+		5,
+		true
 	);
 	?>
 	
