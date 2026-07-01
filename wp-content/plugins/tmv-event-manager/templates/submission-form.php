@@ -522,7 +522,7 @@ if (!is_array($old_organizers)) {
 				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
 				<div class=tmv-flex-row>
 					<div class=tmv-flex-col>
-						<div class="tmv-field-notes">
+						<div class="tmv-field-notes" style="margin-top:0!important">
 							These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
 						</div>
 					</div>
