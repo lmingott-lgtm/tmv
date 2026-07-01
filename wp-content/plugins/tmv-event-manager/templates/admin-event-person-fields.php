@@ -84,6 +84,40 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			>
 		</p>
 
+		<?php if ($type === 'speaker') : ?>
+		<div class="tmv-admin-flex-row">
+	
+			<!-- Presence start date -->
+			<p class="tmv-admin-field tmv-admin-flex-col">
+				<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start">
+					In Trieste from
+				</label>
+				<input
+					type="date"
+					id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start"
+					name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][presence_date_start]"
+					value="<?php echo esc_attr($person['presence_date_start'] ?? ''); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+	
+			<!-- Presence end date -->
+			<p class="tmv-admin-field tmv-admin-flex-col">
+				<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end">
+					In Trieste until
+				</label>
+				<input
+					type="date"
+					id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end"
+					name="<?php echo esc_attr($name_prefix); ?>[<?php echo esc_attr($index); ?>][presence_date_end]"
+					value="<?php echo esc_attr($person['presence_date_end'] ?? ''); ?>"
+					class="tmv-admin-input"
+				>
+			</p>
+
+		</div>
+		<?php endif; ?>
+
 	</div>
 	<?php
 }
