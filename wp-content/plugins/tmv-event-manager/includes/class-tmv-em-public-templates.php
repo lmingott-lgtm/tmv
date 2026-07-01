@@ -25,6 +25,11 @@ class TMV_EM_Public_Templates {
 			'tmv_public_calendar',
 			[__CLASS__, 'render_events_calendar']
 		);
+
+		add_shortcode(
+			'tmv_event_archive',
+			[__CLASS__, 'render_event_archive']
+		);
 	}
 
 	/* Load the custom single-event template */
@@ -128,6 +133,80 @@ class TMV_EM_Public_Templates {
 		if (file_exists($template)) {
 			include $template;
 		}
+	
+		return (string) ob_get_clean();
+	}
+
+	/* Render the public event archive */
+	public static function render_event_archive(): string {
+		wp_enqueue_script(
+			'tmv-public-archive',
+			TMV_EM_PLUGIN_URL . 'assets/js/public-archive.js',
+			[],
+			TMV_EM_VERSION,
+			true
+		);
+	
+		wp_localize_script(
+			'tmv-public-archive',
+			'TMVEventArchive',
+			[
+				'endpoint' => rest_url('v1/archive'),
+				'labels'   => [
+					'loading'       => __('Loading events…', 'tmv-event-manager'),
+					'error'         => __('Events could not be loaded.', 'tmv-event-manager'),
+					'empty'         => __('No archived events found.', 'tmv-event-manager'),
+					'previous'      => __('Previous', 'tmv-event-manager'),
+					'next'          => __('Next', 'tmv-event-manager'),
+					'page'          => __('Page', 'tmv-event-manager'),
+					'of'            => __('of', 'tmv-event-manager'),
+					'speakers'      => __('Speakers', 'tmv-event-manager'),
+					'venue'         => __('Venue', 'tmv-event-manager'),
+					'eventTypes'    => __('Event type', 'tmv-event-manager'),
+					'institutions'  => __('Institution', 'tmv-event-manager'),
+					'formats'       => __('Format', 'tmv-event-manager'),
+				],
+			]
+		);
+	
+		$template_path = TMV_EM_PLUGIN_DIR
+			. 'templates/event-archive.php';
+	
+		if (!file_exists($template_path)) {
+			return '';
+		}
+	
+		$institutions = get_terms(
+			[
+				'taxonomy'   => 'tmv_institution',
+				'hide_empty' => false,
+			]
+		);
+	
+		$event_types = get_terms(
+			[
+				'taxonomy'   => 'tmv_event_type',
+				'hide_empty' => false,
+			]
+		);
+	
+		$formats = get_terms(
+			[
+				'taxonomy'   => 'tmv_format',
+				'hide_empty' => false,
+			]
+		);
+	
+		$research_areas = get_terms(
+			[
+				'taxonomy'   => 'tmv_research_area',
+				'hide_empty' => false,
+			]
+		);
+	
+		ob_start();
+	
+		include $template_path;
 	
 		return (string) ob_get_clean();
 	}
