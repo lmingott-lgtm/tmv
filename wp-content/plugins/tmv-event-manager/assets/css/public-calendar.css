@@ -309,6 +309,11 @@ body.tmv-modal-open {
 	width: calc(100% - 2 * var(--tmv-space-m));
 }
 
+#tmv-archive-list .tmv-modal-content {
+	border-bottom: 2px solid var(--tmv-color-light-2);
+	padding: var(--tmv-space-l) 0;
+}
+
 .tmv-modal-content h2 {
 	color: var(--tmv-color-dark-2);
 	font-size: 1.8em;
