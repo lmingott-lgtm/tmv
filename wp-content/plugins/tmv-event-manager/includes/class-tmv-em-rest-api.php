@@ -88,7 +88,7 @@ class TMV_EM_REST_API {
 		/* Event Archive */
 		register_rest_route(
 			'v1',
-			'/events/archive',
+			'/archive',
 			[
 				'methods' => WP_REST_Server::READABLE,
 		
