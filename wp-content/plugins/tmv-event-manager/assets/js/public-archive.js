@@ -56,11 +56,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function getDateRange(event) {
 		const start = TMVEventUI.parseUtcDatetime(
-			event.datetime_start
+			event.start
 		);
 
 		const end = TMVEventUI.parseUtcDatetime(
-			event.datetime_end
+			event.end
 		);
 
 		if (!start) {
