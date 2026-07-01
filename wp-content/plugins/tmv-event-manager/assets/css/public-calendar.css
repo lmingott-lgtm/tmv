@@ -282,7 +282,7 @@ body.tmv-modal-open {
 	overflow: hidden;
 }
 
-.tmv-modal {
+#tmv-event-modal {
 	background: rgba(0, 0, 0, 0.45);
 	display: none;
 	font-family: var(--tmv-font-family);
@@ -292,7 +292,7 @@ body.tmv-modal-open {
 	z-index: 9999;
 }
 
-.tmv-modal.is-open {
+#tmv-event-modal.is-open {
 	align-items: center;
 	display: flex;
 	justify-content: center;
@@ -404,12 +404,12 @@ body.tmv-modal-open {
 }
 
 .tmv-modal-button:focus-visible,
-.tmv-modal-close:focus-visible {
+#tmv-event-modal .tmv-modal-close:focus-visible {
 	outline: 2px solid var(--tmv-color-dark-2);
 	outline-offset: 2px;
 }
 
-.tmv-modal-close {
+#tmv-event-modal .tmv-modal-close {
 	background: none;
 	border: none;
 	border-radius: var(--tmv-radius-s);
@@ -422,7 +422,7 @@ body.tmv-modal-open {
 	top: var(--tmv-space-m);
 }
 
-.tmv-modal-close:hover {
+#tmv-event-modal .tmv-modal-close:hover {
 	background-color: var(--tmv-color-notice-error);
 	color: white;
 }
