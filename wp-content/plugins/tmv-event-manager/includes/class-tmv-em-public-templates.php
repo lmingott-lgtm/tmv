@@ -141,7 +141,7 @@ class TMV_EM_Public_Templates {
 	public static function render_event_archive(): string {
 		wp_enqueue_script(
 			'tmv-public-archive',
-			TMV_EM_PLUGIN_URL . 'assets/js/public-archive.js',
+			TMV_EM_URL . 'assets/js/public-archive.js',
 			[],
 			TMV_EM_VERSION,
 			true
