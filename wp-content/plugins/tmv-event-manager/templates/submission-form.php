@@ -69,7 +69,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Title -->
 		<div class="tmv-field">
-			<label for="tmv_title"><strong>Title*</strong></label><br>
+			<label for="tmv_title" class="tmv-label-block"><strong>Title*</strong></label>
 			<input
 				type="text"
 				id="tmv_title"
@@ -86,7 +86,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Abstract -->
 		<div class="tmv-field">
-			<label for="tmv_abstract"><strong>Abstract</strong></label><br>
+			<label for="tmv_abstract" class="tmv-label-block"><strong>Abstract</strong></label>
 			<textarea
 				id="tmv_abstract"
 				name="tmv_abstract"
@@ -273,7 +273,7 @@ if (!is_array($old_organizers)) {
 			?>
 
 			<div class="tmv-flex-col">
-				<label for="tmv_event_type_input"><strong>Event Type</strong>*</label><br>
+				<label for="tmv_event_type_input" class="tmv-label-block"><strong>Event Type</strong>*</label>
 				<div class="tmv-tag-input-wrapper">
 					<div id="tmv_event_type_chips" class="tmv-event-type-chips"></div>
 					<input type="text" id="tmv_event_type_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing an event type (e.g. Conference, Course, Lecture)">
@@ -295,7 +295,7 @@ if (!is_array($old_organizers)) {
 		<div class="tmv-date-time-section tmv-field-large">
 			<div class="tmv-flex-row tmv-person-row">
 				<div class="tmv-flex-col">
-					<label for="tmv_date_start"><strong>Start date*</strong></label><br>
+					<label for="tmv_date_start" class="tmv-label-block"><strong>Start date*</strong></label>
 					<input
 						type="date"
 						id="tmv_date_start"
@@ -306,7 +306,7 @@ if (!is_array($old_organizers)) {
 					>
 				</div>
 				<div id="tmv_end_date_block" class="tmv-flex-col tmv-hidden">
-					<label for="tmv_date_end"><strong>End date*</strong></label><br>
+					<label for="tmv_date_end" class="tmv-label-block"><strong>End date*</strong></label>
 					<input
 						type="date"
 						id="tmv_date_end"
@@ -319,7 +319,7 @@ if (!is_array($old_organizers)) {
 
 			<div id="tmv_time_block" class="tmv-flex-row tmv-person-row tmv-hidden">
 				<div class="tmv-flex-col">
-					<label for="tmv_time_start"><strong>Start time*</strong></label><br>
+					<label for="tmv_time_start" class="tmv-label-block"><strong>Start time*</strong></label>
 					<input
 						type="time"
 						id="tmv_time_start"
@@ -329,7 +329,7 @@ if (!is_array($old_organizers)) {
 					>
 				</div>
 				<div class="tmv-flex-col">
-					<label for="tmv_time_end"><strong>End time*</strong></label><br>
+					<label for="tmv_time_end" class="tmv-label-block"><strong>End time*</strong></label>
 					<input
 						type="time"
 						id="tmv_time_end"
@@ -390,7 +390,7 @@ if (!is_array($old_organizers)) {
 
 		<div id="tmv_venue_fields" class="tmv-hidden">
 			<div class="tmv-field">
-				<label for="tmv_venue_name"><strong>Venue name*</strong></label><br>
+				<label for="tmv_venue_name" class="tmv-label-block"><strong>Venue name*</strong></label>
 				<select id="tmv_venue_name" class="tmv-input-full" name="tmv_venue_name">
 					<option value="" disabled <?php selected(($old_values['tmv_venue_name'] ?? '') === ''); ?>>Select venue</option>
 					<?php
@@ -420,7 +420,7 @@ if (!is_array($old_organizers)) {
 			<div id="tmv_known_venue_fields" class="tmv-hidden">
 				<div class="tmv-flex-row tmv-field-large">
 					<div class="tmv-flex-col">
-						<label for="tmv_venue_building"><strong>Building</strong></label><br>
+						<label for="tmv_venue_building" class="tmv-label-block"><strong>Building</strong></label>
 						<select
 							id="tmv_venue_building"
 							class="tmv-input-full"
@@ -431,7 +431,7 @@ if (!is_array($old_organizers)) {
 						</select>
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_venue_room"><strong>Room</strong></label><br>
+						<label for="tmv_venue_room" class="tmv-label-block"><strong>Room</strong></label>
 						<select
 							id="tmv_venue_room"
 							class="tmv-input-full"
@@ -446,7 +446,7 @@ if (!is_array($old_organizers)) {
 
 			<div id="tmv_other_venue_fields" class="tmv-hidden">
 				<div class="tmv-field">
-					<label for="tmv_venue_custom_name"><strong>Specify venue*</strong></label><br>
+					<label for="tmv_venue_custom_name" class="tmv-label-block"><strong>Specify venue*</strong></label>
 					<input
 						type="text"
 						id="tmv_venue_custom_name"
@@ -456,7 +456,7 @@ if (!is_array($old_organizers)) {
 					>
 				</div>
 				<div class="tmv-field">
-					<label for="tmv_venue_address"><strong>Address</strong></label><br>
+					<label for="tmv_venue_address" class="tmv-label-block"><strong>Address</strong></label>
 					<input
 						type="text"
 						id="tmv_venue_address"
@@ -466,7 +466,7 @@ if (!is_array($old_organizers)) {
 					>
 				</div>
 				<div class="tmv-field-large">
-					<label for="tmv_venue_notes"><strong>Venue notes</strong></label><br>
+					<label for="tmv_venue_notes" class="tmv-label-block"><strong>Venue notes</strong></label>
 					<textarea
 						id="tmv_venue_notes"
 						class="tmv-input-full"
@@ -495,7 +495,7 @@ if (!is_array($old_organizers)) {
 					>
 				</div>
 				<div class="tmv-flex-col">
-					<label for="tmv_online_url"><strong>Videoconference URL</strong></label><br>
+					<label for="tmv_online_url" class="tmv-label-block"><strong>Videoconference URL</strong></label>
 					<input
 						type="url"
 						id="tmv_online_url"
@@ -688,7 +688,7 @@ if (!is_array($old_organizers)) {
 
 		<!-- Contact email -->
 		<div class="tmv-field">
-			<label for="tmv_contact_email"><strong>Contact e-mail</strong></label><br>
+			<label for="tmv_contact_email" class="tmv-label-block"><strong>Contact e-mail</strong></label>
 			<input
 				type="email"
 				id="tmv_contact_email"
