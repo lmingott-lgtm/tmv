@@ -101,6 +101,15 @@ class TMV_EM_Public_Templates {
 			'6.1.19',
 			true
 		);
+
+		wp_enqueue_script(
+			'tmv-event-ui-shared',
+			plugin_dir_url(__DIR__)
+				. 'assets/js/tmv-event-ui-shared.js',
+			[],
+			null,
+			true
+		);
 	
 		wp_enqueue_script(
 			'tmv-public-calendar',
@@ -108,21 +117,12 @@ class TMV_EM_Public_Templates {
 			[
 				'tmv-fullcalendar',
 				'tmv-fullcalendar-locales',
+				'tmv-event-ui-shared',
 			],
 			file_exists($calendar_js_file)
 				? (string) filemtime($calendar_js_file)
 				: null,
 			true
-		);
-	
-		wp_localize_script(
-			'tmv-public-calendar',
-			'tmvPublicCalendar',
-			[
-				'eventsEndpoint' => esc_url_raw(
-					rest_url('v1/events')
-				),
-			]
 		);
 	
 		ob_start();
