@@ -91,6 +91,6 @@
 	font-family: var(--tmv-font-family);
 	font-size: 0.8rem;
 	line-height: 1.1;
-	margin-top: var(--tmv-space-s);
+	margin-top: 0 !important;
 	text-align: right !important;
 }
