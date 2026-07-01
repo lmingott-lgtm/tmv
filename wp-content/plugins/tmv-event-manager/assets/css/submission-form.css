@@ -94,9 +94,7 @@
 .tmv-public-event-form input[type="url"]::placeholder,
 .tmv-public-event-form select,
 .tmv-public-event-form select:focus,
-.tmv-public-event-form #tmv_event_type_input::placeholder,
-.tmv-public-event-form input[type="date"].tmv-placeholder,
-.tmv-public-event-form input[type="time"].tmv-placeholder {
+.tmv-public-event-form #tmv_event_type_input::placeholder {
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
 	font-style: italic;
@@ -111,6 +109,8 @@
 }
 
 /* Other placeholder text */
+.tmv-public-event-form input[type="date"].tmv-placeholder,
+.tmv-public-event-form input[type="time"].tmv-placeholder,
 .tmv-public-event-form select.tmv-placeholder,
 .tmv-public-event-form select.tmv-placeholder:valid {
 	color: var(--tmv-color-neutral);
