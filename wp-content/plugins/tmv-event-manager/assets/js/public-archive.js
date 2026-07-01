@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		
 			article.className = [
 				'tmv-archive-event',
+				'tmv-modal',
 				'tmv-modal-content'
 			].join(' ');
 		
