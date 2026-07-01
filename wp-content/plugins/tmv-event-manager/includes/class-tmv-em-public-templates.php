@@ -169,7 +169,7 @@ class TMV_EM_Public_Templates {
 			]
 		);
 	
-		$template_path = TMV_EM_PLUGIN_DIR
+		$template_path = TMV_EM_PATH
 			. 'templates/event-archive.php';
 	
 		if (!file_exists($template_path)) {
