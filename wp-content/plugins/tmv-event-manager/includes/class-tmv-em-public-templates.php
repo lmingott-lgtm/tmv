@@ -129,6 +129,14 @@ class TMV_EM_Public_Templates {
 				: null,
 			true
 		);
+
+		wp_localize_script(
+			'tmv-public-calendar',
+			'tmvPublicCalendar',
+			[
+				'eventsEndpoint' => rest_url('v1/events'),
+			]
+		);
 	
 		ob_start();
 	
