@@ -90,13 +90,13 @@
 }
 
 /* Placeholder text */
-.tmv-public-event-form input[type="date"],
 .tmv-public-event-form input[type="email"]::placeholder,
-.tmv-public-event-form input[type="time"],
 .tmv-public-event-form input[type="url"]::placeholder,
 .tmv-public-event-form select,
 .tmv-public-event-form select:focus,
-.tmv-public-event-form #tmv_event_type_input::placeholder {
+.tmv-public-event-form #tmv_event_type_input::placeholder,
+.tmv-public-event-form input[type="date"].tmv-placeholder,
+.tmv-public-event-form input[type="time"].tmv-placeholder {
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
 	font-style: italic;
