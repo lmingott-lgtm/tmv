@@ -234,18 +234,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function updateField(field) {
 			field.classList.toggle(
 				'tmv-placeholder',
-				!field.value && document.activeElement !== field
+				!field.value
 			);
 		}
 	
 		function initialiseField(field) {
-			updateField(field);
+			if (field.dataset.tmvPlaceholderInitialised === 'true') {
+				return;
+			}
 	
-			field.addEventListener('focus', function () {
-				field.classList.remove('tmv-placeholder');
-			});
+			field.dataset.tmvPlaceholderInitialised = 'true';
 	
-			field.addEventListener('blur', function () {
+			field.addEventListener('input', function () {
 				updateField(field);
 			});
 	
@@ -253,9 +253,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 				updateField(field);
 			});
 	
-			field.addEventListener('input', function () {
+			field.addEventListener('focus', function () {
 				updateField(field);
 			});
+	
+			field.addEventListener('blur', function () {
+				updateField(field);
+			});
+	
+			updateField(field);
 		}
 	
 		container
@@ -285,7 +291,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			subtree: true
 		});
 	};
-
+	
 	// Initialise a repeatable group with add/remove buttons and automatic reindexing
 	api.initRepeatableGroup = function (config) {
 		const container = document.getElementById(config.containerId);
