@@ -100,16 +100,16 @@
 	font-style: italic;
 }
 
-/* Valid dates and times */
-.tmv-public-event-form input[type="date"]:valid,
-.tmv-public-event-form input[type="time"]:valid,
+/* Dates and times containing a value */
+.tmv-public-event-form input[type="date"]:not(.tmv-placeholder),
+.tmv-public-event-form input[type="time"]:not(.tmv-placeholder),
 .tmv-public-event-form select:valid {
 	color: var(--tmv-color-dark-1);
 	font-family: var(--tmv-font-family);
 	font-style: normal;
 }
 
-/* Other placeholder text */
+/* Empty dates, times and selects */
 .tmv-public-event-form input[type="date"].tmv-placeholder,
 .tmv-public-event-form input[type="time"].tmv-placeholder,
 .tmv-public-event-form select.tmv-placeholder,
@@ -117,6 +117,21 @@
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
 	font-style: italic;
+}
+
+/* Chromium date/time internal text */
+.tmv-public-event-form input[type="date"].tmv-placeholder::-webkit-datetime-edit,
+.tmv-public-event-form input[type="time"].tmv-placeholder::-webkit-datetime-edit {
+	color: var(--tmv-color-neutral);
+	font-family: var(--tmv-font-family);
+	font-style: italic;
+}
+
+.tmv-public-event-form input[type="date"]:not(.tmv-placeholder)::-webkit-datetime-edit,
+.tmv-public-event-form input[type="time"]:not(.tmv-placeholder)::-webkit-datetime-edit {
+	color: var(--tmv-color-dark-1);
+	font-family: var(--tmv-font-family);
+	font-style: normal;
 }
 
 /* -------- TEXT FIELDS -------- */
