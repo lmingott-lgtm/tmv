@@ -54,74 +54,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	let currentPage = 1;
 	let totalPages = 1;
 
-	function getDateRange(event) {
-		const start = TMVEventUI.parseUtcDatetime(
-			event.start
-		);
-	
-		const end = TMVEventUI.parseUtcDatetime(
-			event.end
-		);
-	
-		if (!start) {
-			return '';
-		}
-	
-		const startText =
-			TMVEventUI.formatDateOnly(start);
-	
-		if (!end) {
-			return startText;
-		}
-	
-		if (event.allDay) {
-			end.setDate(end.getDate() - 1);
-		}
-	
-		const endText =
-			TMVEventUI.formatDateOnly(end);
-	
-		return startText === endText
-			? startText
-			: `${startText} – ${endText}`;
-	}
-
-	function getSpeakerNames(speakers) {
-		if (!Array.isArray(speakers)) {
-			return '';
-		}
-
-		return speakers
-			.map(function (speaker) {
-				return [
-					speaker.first_name || '',
-					speaker.last_name || ''
-				]
-					.filter(Boolean)
-					.join(' ');
-			})
-			.filter(Boolean)
-			.join(', ');
-	}
-
-	function addMetadata(article, label, value) {
-		if (!value) {
-			return;
-		}
-
-		const paragraph = document.createElement('p');
-		const strong = document.createElement('strong');
-
-		strong.textContent = `${label}: `;
-
-		paragraph.appendChild(strong);
-		paragraph.appendChild(
-			document.createTextNode(value)
-		);
-
-		article.appendChild(paragraph);
-	}
-
 	function renderEvents(events) {
 		list.replaceChildren();
 
@@ -138,68 +70,21 @@ document.addEventListener('DOMContentLoaded', function () {
 			const article = document.createElement(
 				'article'
 			);
-
-			article.className = 'tmv-archive-event';
-
-			const title = document.createElement('h2');
-			const link = document.createElement('a');
-			const eventUrl = TMVEventUI.getSafeUrl(event.url);
-
-			link.textContent = event.title;
-			
-			if (eventUrl) {
-				link.href = eventUrl;
-			}
-
-			title.appendChild(link);
-			article.appendChild(title);
-
-			const dateRange = getDateRange(event);
-
-			if (dateRange) {
-				const date = document.createElement('p');
-				date.textContent = dateRange;
-				article.appendChild(date);
-			}
-
-			addMetadata(
-				article,
-				TMVEventArchive.labels.eventTypes,
-				TMVEventUI.getTermNames(
-					event.event_types
-				)
-			);
-
-			addMetadata(
-				article,
-				TMVEventArchive.labels.institutions,
-				TMVEventUI.getTermNames(
-					event.institutions
-				)
-			);
-
-			addMetadata(
-				article,
-				TMVEventArchive.labels.formats,
-				TMVEventUI.getTermNames(
-					event.format
-				)
-			);
-
-			addMetadata(
-				article,
-				TMVEventArchive.labels.venue,
-				TMVEventUI.getVenueText(
-					event.venue
-				)
-			);
-
-			addMetadata(
-				article,
-				TMVEventArchive.labels.speakers,
-				getSpeakerNames(event.speakers)
-			);
-
+		
+			article.className = [
+				'tmv-archive-event',
+				'tmv-modal-content'
+			].join(' ');
+		
+			article.innerHTML =
+				TMVEventUI.getEventSummaryHtml(
+					event,
+					{
+						headingLevel: 'h2',
+						showAction: true
+					}
+				);
+		
 			list.appendChild(article);
 		});
 	}
