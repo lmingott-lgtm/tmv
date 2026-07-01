@@ -28,8 +28,11 @@ $research_areas = is_wp_error($research_areas)
 		aria-live="polite"
 	></p>
 
+	<!-- Event list -->
+
 	<div id="tmv-archive-list"></div>
 
+	<!-- Pagination -->
 	<nav
 		id="tmv-archive-pagination"
 		aria-label="<?php esc_attr_e(
