@@ -321,13 +321,13 @@ final class TMV_EM_Submission_Form {
 			: [];
 		
 		if (
-			!TMV_EM_Event_Data::validate_people_group($raw_speakers) ||
+			!TMV_EM_Event_Data::validate_people_group($raw_speakers, true) ||
 			!TMV_EM_Event_Data::validate_people_group($raw_organizers)
 		) {
 			self::redirect_with_status('missing_field', true);
 		}
 		
-		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers);
+		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers, true);
 		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
 
 		if (
@@ -903,7 +903,8 @@ final class TMV_EM_Submission_Form {
 	
 		if (isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])) {
 			$old_values['tmv_speakers'] = TMV_EM_Event_Data::sanitize_people_group(
-				wp_unslash($_POST['tmv_speakers'])
+				wp_unslash($_POST['tmv_speakers']),
+				true
 			);
 		}
 	
