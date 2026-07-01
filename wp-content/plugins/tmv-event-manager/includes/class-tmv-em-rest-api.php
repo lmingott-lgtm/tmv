@@ -272,10 +272,6 @@ class TMV_EM_REST_API {
 			$query_args['tax_query'] = $tax_query;
 		}
 		
-		if (count($tax_query) > 1) {
-			$query_args['tax_query'] = $tax_query;
-		}
-		
 		$query = new WP_Query($query_args);
 	
 		$events = [];
@@ -324,6 +320,142 @@ class TMV_EM_REST_API {
 		}
 	
 		return rest_ensure_response($events);
+	}
+
+	/* Return the archive cutoff as a UTC MySQL datetime */
+	private static function get_archive_cutoff(): string {
+		$today = new DateTimeImmutable(
+			'today',
+			wp_timezone()
+		);
+	
+		return TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$today
+				->modify('-180 days')
+				->format('Y-m-d H:i:s')
+		);
+	}
+
+	/* Return paginated archived events */
+	public static function get_archive_events(
+		WP_REST_Request $request
+	): WP_REST_Response {
+		$page = max(
+			1,
+			absint($request->get_param('page'))
+		);
+	
+		$per_page = min(
+			100,
+			max(
+				1,
+				absint($request->get_param('per_page'))
+			)
+		);
+	
+		$cutoff = self::get_archive_cutoff();
+	
+		$query_args = [
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => $per_page,
+			'paged'          => $page,
+			'fields'         => 'ids',
+	
+			'orderby' => [
+				'archive_start' => 'DESC',
+			],
+	
+			'meta_query' => [
+				'relation' => 'AND',
+	
+				'archive_start' => [
+					'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+					'compare' => 'EXISTS',
+					'type'    => 'DATETIME',
+				],
+	
+				[
+					'relation' => 'OR',
+	
+					[
+						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+						'value'   => $cutoff,
+						'compare' => '<',
+						'type'    => 'DATETIME',
+					],
+	
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'value'   => '',
+							'compare' => '=',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $cutoff,
+							'compare' => '<',
+							'type'    => 'DATETIME',
+						],
+					],
+	
+					[
+						'relation' => 'AND',
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+							'compare' => 'NOT EXISTS',
+						],
+	
+						[
+							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+							'value'   => $cutoff,
+							'compare' => '<',
+							'type'    => 'DATETIME',
+						],
+					],
+				],
+			],
+		];
+	
+		$tax_query = self::build_tax_query($request);
+	
+		if (!empty($tax_query)) {
+			$query_args['tax_query'] = $tax_query;
+		}
+	
+		$query = new WP_Query($query_args);
+	
+		$events = [];
+	
+		foreach ($query->posts as $event_id) {
+			$data = self::prepare_event_data(
+				(int) $event_id
+			);
+	
+			if (empty($data)) {
+				continue;
+			}
+	
+			$events[] = $data;
+		}
+	
+		return new WP_REST_Response(
+			[
+				'events' => $events,
+	
+				'pagination' => [
+					'page'        => $page,
+					'per_page'    => $per_page,
+					'total'       => (int) $query->found_posts,
+					'total_pages' => (int) $query->max_num_pages,
+				],
+			],
+			200
+		);
 	}
 
 	/* Build the public event taxonomy query */
@@ -474,7 +606,7 @@ class TMV_EM_REST_API {
 		];
 	}
 
-	/* Resolve the requested range or apply the default limits */
+	/* Resolve the requested range and enforce calendar limits */
 	private static function get_requested_range(
 		WP_REST_Request $request
 	): array {
@@ -483,42 +615,51 @@ class TMV_EM_REST_API {
 			wp_timezone()
 		);
 	
-		$default_start = $today
+		$minimum_start_local = $today
 			->modify('-180 days')
 			->format('Y-m-d H:i:s');
 	
-		$default_end = $today
+		$maximum_end_local = $today
 			->modify('+365 days')
 			->format('Y-m-d H:i:s');
+	
+		$minimum_start = TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$minimum_start_local
+		);
+	
+		$maximum_end = TMV_EM_Event_Datetime::local_to_utc_mysql(
+			$maximum_end_local
+		);
 	
 		$requested_start = $request->get_param('start');
 		$requested_end   = $request->get_param('end');
 	
 		$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			is_string($requested_start) && trim($requested_start) !== ''
+			is_string($requested_start)
+			&& trim($requested_start) !== ''
 				? $requested_start
-				: $default_start
+				: $minimum_start_local
 		);
-		
+	
 		$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			is_string($requested_end) && trim($requested_end) !== ''
+			is_string($requested_end)
+			&& trim($requested_end) !== ''
 				? $requested_end
-				: $default_end
+				: $maximum_end_local
 		);
 	
-		if ($end <= $start) {
-			$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
-				$default_start
-			);
+		if ($start === '' || $start < $minimum_start) {
+			$start = $minimum_start;
+		}
 	
-			$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
-				$default_end
-			);
+		if ($end === '' || $end > $maximum_end) {
+			$end = $maximum_end;
 		}
 	
 		return [
 			'start' => $start,
 			'end'   => $end,
+			'empty' => $end <= $start,
 		];
 	}
 
@@ -593,141 +734,5 @@ class TMV_EM_REST_API {
 			'address'  => $venue['address'],
 			'notes'    => $venue['notes'],
 		];
-	}
-
-	/* Return the archive cutoff as a UTC MySQL datetime */
-	private static function get_archive_cutoff(): string {
-		$today = new DateTimeImmutable(
-			'today',
-			wp_timezone()
-		);
-	
-		return TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$today
-				->modify('-180 days')
-				->format('Y-m-d H:i:s')
-		);
-	}
-
-	/* Return paginated archived events */
-	public static function get_archive_events(
-		WP_REST_Request $request
-	): WP_REST_Response {
-		$page = max(
-			1,
-			absint($request->get_param('page'))
-		);
-	
-		$per_page = min(
-			100,
-			max(
-				1,
-				absint($request->get_param('per_page'))
-			)
-		);
-	
-		$cutoff = self::get_archive_cutoff();
-	
-		$query_args = [
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => 'publish',
-			'posts_per_page' => $per_page,
-			'paged'          => $page,
-			'fields'         => 'ids',
-	
-			'orderby' => [
-				'archive_start' => 'DESC',
-			],
-	
-			'meta_query' => [
-				'relation' => 'AND',
-	
-				'archive_start' => [
-					'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-					'compare' => 'EXISTS',
-					'type'    => 'DATETIME',
-				],
-	
-				[
-					'relation' => 'OR',
-	
-					[
-						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-						'value'   => $cutoff,
-						'compare' => '<',
-						'type'    => 'DATETIME',
-					],
-	
-					[
-						'relation' => 'AND',
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-							'value'   => '',
-							'compare' => '=',
-						],
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-							'value'   => $cutoff,
-							'compare' => '<',
-							'type'    => 'DATETIME',
-						],
-					],
-	
-					[
-						'relation' => 'AND',
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-							'compare' => 'NOT EXISTS',
-						],
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-							'value'   => $cutoff,
-							'compare' => '<',
-							'type'    => 'DATETIME',
-						],
-					],
-				],
-			],
-		];
-	
-		$tax_query = self::build_tax_query($request);
-	
-		if (!empty($tax_query)) {
-			$query_args['tax_query'] = $tax_query;
-		}
-	
-		$query = new WP_Query($query_args);
-	
-		$events = [];
-	
-		foreach ($query->posts as $event_id) {
-			$data = self::prepare_event_data(
-				(int) $event_id
-			);
-	
-			if (empty($data)) {
-				continue;
-			}
-	
-			$events[] = $data;
-		}
-	
-		return new WP_REST_Response(
-			[
-				'events' => $events,
-	
-				'pagination' => [
-					'page'        => $page,
-					'per_page'    => $per_page,
-					'total'       => (int) $query->found_posts,
-					'total_pages' => (int) $query->max_num_pages,
-				],
-			],
-			200
-		);
 	}
 }
