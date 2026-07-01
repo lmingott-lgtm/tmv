@@ -115,7 +115,8 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"><strong>First name*</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name">
+									<strong>First name*</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"
 									class="tmv-input-full"
@@ -126,7 +127,8 @@ if (!is_array($old_organizers)) {
 								>
 							</div>
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"><strong>Last name*</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name">
+									<strong>Last name*</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"
 									class="tmv-input-full"
@@ -140,7 +142,8 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation"><strong>Affiliation</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation">
+									<strong>Affiliation</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation"
 									class="tmv-input-full"
@@ -150,7 +153,8 @@ if (!is_array($old_organizers)) {
 								>
 							</div>
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_email"><strong>E-mail address</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_email">
+									<strong>E-mail address</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_email"
 									class="tmv-input-full"
@@ -164,7 +168,8 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_website"><strong>Personal website</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_website">
+									<strong>Personal website</strong></label>
 								<input
 									id="tmv_speaker_<?php echo esc_attr($index); ?>_website"
 									class="tmv-input-full"
@@ -178,23 +183,25 @@ if (!is_array($old_organizers)) {
 
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_from"><strong>In Trieste from</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start">
+									<strong>In Trieste from</strong></label>
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_from"
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start"
 									class="tmv-input-full"
 									type="date"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_from]"
-									value="<?php echo esc_attr($speaker['presence_from'] ?? ''); ?>"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_date_start]"
+									value="<?php echo esc_attr($speaker['presence_date_start'] ?? ''); ?>"
 								>
 							</div>
 							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_until"><strong>until</strong></label>
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end">
+									<strong>until</strong></label>
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_until"
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end"
 									class="tmv-input-full"
 									type="date"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_until]"
-									value="<?php echo esc_attr($speaker['presence_until'] ?? ''); ?>"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_date_end]"
+									value="<?php echo esc_attr($speaker['presence_date_end'] ?? ''); ?>"
 								>
 							</div>
 						</div>
@@ -257,12 +264,12 @@ if (!is_array($old_organizers)) {
 
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___presence_from"><strong>In Trieste from</strong></label>
-						<input id="tmv_speaker___INDEX___presence_from" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_from]">
+						<label for="tmv_speaker___INDEX___presence_date_start"><strong>In Trieste from</strong></label>
+						<input id="tmv_speaker___INDEX___presence_date_start" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_date_start]">
 					</div>
 					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___presence_until"><strong>until</strong></label>
-						<input id="tmv_speaker___INDEX___presence_until" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_until]">
+						<label for="tmv_speaker___INDEX___presence_date_end"><strong>until</strong></label>
+						<input id="tmv_speaker___INDEX___presence_date_end" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_date_end]">
 					</div>
 				</div>
 				
