@@ -68,7 +68,7 @@ if (!is_array($old_organizers)) {
 		</script>
 
 		<!-- Title -->
-		<p class="tmv-field">
+		<div class="tmv-field">
 			<label for="tmv_title"><strong>Title*</strong></label><br>
 			<input
 				type="text"
@@ -82,10 +82,10 @@ if (!is_array($old_organizers)) {
 			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title">
 				0 / 250 characters
 			</p>
-		</p>
+		</div>
 
 		<!-- Abstract -->
-		<p class="tmv-field">
+		<div class="tmv-field">
 			<label for="tmv_abstract"><strong>Abstract</strong></label><br>
 			<textarea
 				id="tmv_abstract"
@@ -97,7 +97,7 @@ if (!is_array($old_organizers)) {
 			<p class="tmv-character-counter" data-tmv-counter-for="tmv_abstract">
 				0 / 5000 characters
 			</p>
-		</p>
+		</div>
 
 		<!-- Speakers -->
 		<fieldset id="tmv-speakers-fieldset" class="tmv-field">
@@ -687,7 +687,7 @@ if (!is_array($old_organizers)) {
 		</fieldset>
 
 		<!-- Contact email -->
-		<p class="tmv-field">
+		<div class="tmv-field">
 			<label for="tmv_contact_email"><strong>Contact e-mail</strong></label><br>
 			<input
 				type="email"
@@ -698,10 +698,10 @@ if (!is_array($old_organizers)) {
 				class="tmv-input-full"
 				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? ''); ?>"
 			>
-		</p>
+		</div>
 
 		<!-- Notes -->
-		<p class="tmv-field">
+		<div class="tmv-field">
 			<label for="tmv_notes" class="tmv-label-compact"><strong>General notes about the event</strong></label>
 			<textarea
 				id="tmv_notes"
@@ -713,7 +713,7 @@ if (!is_array($old_organizers)) {
 			<p class="tmv-character-counter" data-tmv-counter-for="tmv_notes">
 				0 / 5000 characters
 			</p>
-		</p>
+		</div>
 
 		<p>
 			<input
