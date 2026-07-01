@@ -457,12 +457,32 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 	
-			if (startDate.value) {
-				endDate.min = startDate.value;
-			} else {
+			endDate.setCustomValidity('');
+	
+			if (!startDate.value) {
 				endDate.removeAttribute('min');
+				return;
+			}
+	
+			endDate.min = startDate.value;
+	
+			if (endDate.value && endDate.value < startDate.value) {
+				endDate.value = startDate.value;
 			}
 		}
+	
+		container.addEventListener('input', function (event) {
+			if (
+				!event.target.matches(startSelector) &&
+				!event.target.matches(endSelector)
+			) {
+				return;
+			}
+	
+			updateDateRange(
+				event.target.closest(blockSelector)
+			);
+		});
 	
 		container.addEventListener('change', function (event) {
 			if (
