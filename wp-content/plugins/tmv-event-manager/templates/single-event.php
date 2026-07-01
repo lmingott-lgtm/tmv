@@ -408,6 +408,42 @@ if (have_posts()) :
 									TMV_EM_Event_Data::get_person_name(
 										$speaker
 									);
+								
+								$presence_parts = [];
+								
+								$presence_date_start =
+									$speaker['presence_date_start'] ?? '';
+								
+								$presence_date_end =
+									$speaker['presence_date_end'] ?? '';
+								
+								if ($presence_date_start !== '') {
+									$start_date = DateTimeImmutable::createFromFormat(
+										'!Y-m-d',
+										$presence_date_start
+									);
+								
+									if ($start_date) {
+										$presence_parts[] =
+											'from ' . $start_date->format('d/m/Y');
+									}
+								}
+								
+								if ($presence_date_end !== '') {
+									$end_date = DateTimeImmutable::createFromFormat(
+										'!Y-m-d',
+										$presence_date_end
+									);
+								
+									if ($end_date) {
+										$presence_parts[] =
+											'until ' . $end_date->format('d/m/Y');
+									}
+								}
+								
+								$speaker_presence = !empty($presence_parts)
+									? 'In Trieste ' . implode(' ', $presence_parts)
+									: '';
 								?>
 
 								<div class="tmv-se-card tmv-se-person">
@@ -444,6 +480,20 @@ if (have_posts()) :
 											);
 											?>
 
+										<?php endif; ?>
+
+										<?php if ($speaker_presence !== '') : ?>
+
+											<br>
+										
+											<span class="tmv-small">
+												<?php
+												echo esc_html(
+													$speaker_presence
+												);
+												?>
+											</span>
+										
 										<?php endif; ?>
 
 									</div>
