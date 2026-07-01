@@ -175,6 +175,30 @@ if (!is_array($old_organizers)) {
 								>
 							</div>
 						</div>
+
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_from"><strong>In Trieste from</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_from"
+									class="tmv-input-full"
+									type="date"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_from]"
+									value="<?php echo esc_attr($speaker['presence_from'] ?? ''); ?>"
+								>
+							</div>
+							<div class="tmv-flex-col">
+								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_until"><strong>until</strong></label>
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_until"
+									class="tmv-input-full"
+									type="date"
+									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_until]"
+									value="<?php echo esc_attr($speaker['presence_until'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+						
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -230,6 +254,18 @@ if (!is_array($old_organizers)) {
 						<input id="tmv_speaker___INDEX___website" class="tmv-input-full" type="url" name="tmv_speakers[__INDEX__][website]" placeholder="https://example.com">
 					</div>
 				</div>
+
+				<div class="tmv-flex-row tmv-person-row">
+					<div class="tmv-flex-col">
+						<label for="tmv_speaker___INDEX___presence_from"><strong>In Trieste from</strong></label>
+						<input id="tmv_speaker___INDEX___presence_from" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_from]">
+					</div>
+					<div class="tmv-flex-col">
+						<label for="tmv_speaker___INDEX___presence_until"><strong>until</strong></label>
+						<input id="tmv_speaker___INDEX___presence_until" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_until]">
+					</div>
+				</div>
+				
 			</div>
 		</template>
 
