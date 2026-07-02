@@ -44,11 +44,12 @@ $research_areas = is_wp_error($research_areas)
 		<button
 			type="button"
 			id="tmv-archive-previous"
-		>
-			<?php esc_html_e(
-				'Previous',
+			aria-label="<?php esc_attr_e(
+				'Previous page',
 				'tmv-event-manager'
-			); ?>
+			); ?>"
+		>
+			&#9664;
 		</button>
 
 		<span id="tmv-archive-page-info"></span>
@@ -56,11 +57,12 @@ $research_areas = is_wp_error($research_areas)
 		<button
 			type="button"
 			id="tmv-archive-next"
-		>
-			<?php esc_html_e(
-				'Next',
+			aria-label="<?php esc_attr_e(
+				'Next page',
 				'tmv-event-manager'
-			); ?>
+			); ?>"
+		>
+			&#9654;
 		</button>
 	</nav>
 
