@@ -51,7 +51,18 @@ document.addEventListener('DOMContentLoaded', function () {
 		return;
 	}
 
-	let currentPage = 1;
+	const initialParameters = new URLSearchParams(
+		window.location.search
+	);
+	
+	let currentPage = Math.max(
+		1,
+		parseInt(
+			initialParameters.get('archive_page'),
+			10
+		) || 1
+	);
+	
 	let totalPages = 1;
 
 	function renderEvents(events) {
@@ -159,6 +170,27 @@ document.addEventListener('DOMContentLoaded', function () {
 		return parameters;
 	}
 
+	function updatePageUrl() {
+		const url = new URL(window.location.href);
+	
+		if (currentPage > 1) {
+			url.searchParams.set(
+				'archive_page',
+				currentPage
+			);
+		} else {
+			url.searchParams.delete(
+				'archive_page'
+			);
+		}
+	
+		window.history.replaceState(
+			{},
+			'',
+			url.pathname + url.search + url.hash
+		);
+	}
+
 	async function loadEvents() {
 		status.textContent =
 			TMVEventArchive.labels.loading;
@@ -181,6 +213,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			renderEvents(data.events);
 			renderPagination(data.pagination);
+			updatePageUrl();
+			
 		} catch (error) {
 			console.error(
 				'TMV archive request failed:',
