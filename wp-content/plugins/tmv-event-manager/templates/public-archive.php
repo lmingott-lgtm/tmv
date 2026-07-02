@@ -49,7 +49,7 @@ $research_areas = is_wp_error($research_areas)
 				'tmv-event-manager'
 			); ?>"
 		>
-			&#9664;
+			<span aria-hidden="true">&#9664;&#xfe0e;</span>
 		</button>
 
 		<span id="tmv-archive-page-info"></span>
@@ -62,7 +62,7 @@ $research_areas = is_wp_error($research_areas)
 				'tmv-event-manager'
 			); ?>"
 		>
-			&#9654;
+			<span aria-hidden="true">&#9654;&#xfe0e;</span>
 		</button>
 	</nav>
 
