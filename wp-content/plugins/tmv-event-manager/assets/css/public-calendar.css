@@ -393,6 +393,13 @@ body.tmv-modal-open {
 	text-align: center;
 }
 
+.tmv-archive-event .tmv-modal-actions {
+	display: flex;
+	justify-content: flex-start;
+	margin-bottom: var(--tmv-space-s);
+	margin-top: var(--tmv-space-l);
+}
+
 .tmv-modal-button {
 	background-color: var(--tmv-color-accent-1);
 	border-radius: var(--tmv-radius-s);
