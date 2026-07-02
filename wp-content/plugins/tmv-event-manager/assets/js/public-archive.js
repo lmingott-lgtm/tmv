@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	let currentPage = Math.max(
 		1,
 		parseInt(
-			initialParameters.get('archive_page'),
+			initialParameters.get('page'),
 			10
 		) || 1
 	);
@@ -175,12 +175,12 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 		if (currentPage > 1) {
 			url.searchParams.set(
-				'archive_page',
+				'page',
 				currentPage
 			);
 		} else {
 			url.searchParams.delete(
-				'archive_page'
+				'page'
 			);
 		}
 	
