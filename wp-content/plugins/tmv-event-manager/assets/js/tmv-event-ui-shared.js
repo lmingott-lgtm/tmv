@@ -814,13 +814,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 	api.initRemoteEventAutocomplete = function (config) {
 		const input = document.getElementById(config.inputId);
 		const results = document.getElementById(config.resultsId);
+
 		const selectedContainer = document.getElementById(
 			config.selectedContainerId
 		);
+
 		const hiddenInputsContainer = document.getElementById(
 			config.hiddenInputsContainerId
 		);
-	
+
 		if (
 			!input
 			|| !results
@@ -830,227 +832,417 @@ window.TMVEventUI = window.TMVEventUI || {};
 		) {
 			return null;
 		}
-	
-		const hiddenClass = config.hiddenClass || 'tmv-hidden';
+
+		const hiddenClass =
+			config.hiddenClass || 'tmv-hidden';
+
 		const multiple = Boolean(config.multiple);
-	
-		let selectedItems = Array.isArray(config.selectedItems)
-			? config.selectedItems
+
+		let selectedItems = Array.isArray(
+			config.selectedItems
+		)
+			? config.selectedItems.slice()
 			: [];
-	
+
+		let visibleItems = [];
 		let debounceTimer = null;
-	
+		let requestController = null;
+
 		// Return the visible label of one event
 		function getItemLabel(item) {
-			return item.event_type_name
-				? item.title + ' — ' + item.event_type_name
-				: item.title;
+			const title = item.title || '';
+
+			const eventTypeName =
+				item.event_type_name || '';
+
+			return eventTypeName
+				? title + ' — ' + eventTypeName
+				: title;
 		}
-	
+
+		// Close and clear the result list
+		function closeResults() {
+			visibleItems = [];
+
+			results.innerHTML = '';
+			results.classList.add(hiddenClass);
+		}
+
 		// Render selected events and their hidden inputs
 		function renderSelectedItems() {
 			selectedContainer.innerHTML = '';
 			hiddenInputsContainer.innerHTML = '';
-	
+
 			selectedItems.forEach(function (item) {
-				const pill = document.createElement('span');
-				pill.className = 'tmv-event-autocomplete-pill';
-	
-				const label = document.createElement('span');
-				label.textContent = getItemLabel(item);
-	
-				const removeButton = document.createElement('button');
+				const pill =
+					document.createElement('span');
+
+				pill.className =
+					'tmv-event-autocomplete-pill';
+
+				const label =
+					document.createElement('span');
+
+				label.className =
+					'tmv-event-autocomplete-pill-label';
+
+				label.textContent =
+					getItemLabel(item);
+
+				const removeButton =
+					document.createElement('button');
+
 				removeButton.type = 'button';
+
+				removeButton.className =
+					'tmv-event-autocomplete-pill-remove';
+
 				removeButton.textContent = '×';
-	
-				removeButton.addEventListener('click', function () {
-					selectedItems = selectedItems.filter(function (
-						selectedItem
-					) {
-						return String(selectedItem.id)
-							!== String(item.id);
-					});
-	
-					renderSelectedItems();
-				});
-	
-				const hiddenInput = document.createElement('input');
+
+				removeButton.addEventListener(
+					'click',
+					function () {
+						selectedItems =
+							selectedItems.filter(
+								function (
+									selectedItem
+								) {
+									return String(
+										selectedItem.id
+									) !== String(
+										item.id
+									);
+								}
+							);
+
+						renderSelectedItems();
+					}
+				);
+
+				const hiddenInput =
+					document.createElement('input');
+
 				hiddenInput.type = 'hidden';
-				hiddenInput.name = config.hiddenInputName;
-				hiddenInput.value = item.id;
-	
+				hiddenInput.name =
+					config.hiddenInputName;
+
+				hiddenInput.value =
+					String(item.id);
+
 				pill.appendChild(label);
 				pill.appendChild(removeButton);
-	
-				selectedContainer.appendChild(pill);
-				hiddenInputsContainer.appendChild(hiddenInput);
+
+				selectedContainer.appendChild(
+					pill
+				);
+
+				hiddenInputsContainer.appendChild(
+					hiddenInput
+				);
 			});
 		}
-	
+
 		// Select one autocomplete result
 		function selectItem(item) {
+			if (!item || !item.id) {
+				return;
+			}
+
 			if (!multiple) {
 				selectedItems = [item];
 			} else {
-				const alreadySelected = selectedItems.some(function (
-					selectedItem
-				) {
-					return String(selectedItem.id)
-						=== String(item.id);
-				});
-	
+				const alreadySelected =
+					selectedItems.some(function (
+						selectedItem
+					) {
+						return String(
+							selectedItem.id
+						) === String(item.id);
+					});
+
 				if (!alreadySelected) {
 					selectedItems.push(item);
 				}
 			}
-	
+
 			input.value = '';
-			results.innerHTML = '';
-			results.classList.add(hiddenClass);
-	
+
+			closeResults();
 			renderSelectedItems();
 		}
-	
+
 		// Render results returned by the REST endpoint
 		function renderResults(items) {
 			results.innerHTML = '';
-	
-			const availableItems = items.filter(function (item) {
-				return !selectedItems.some(function (selectedItem) {
-					return String(selectedItem.id)
-						=== String(item.id);
-				});
-			});
-	
-			if (!availableItems.length) {
-				results.classList.add(hiddenClass);
+
+			visibleItems = Array.isArray(items)
+				? items.filter(function (item) {
+					return !selectedItems.some(
+						function (selectedItem) {
+							return String(
+								selectedItem.id
+							) === String(
+								item.id
+							);
+						}
+					);
+				})
+				: [];
+
+			if (!visibleItems.length) {
+				results.classList.add(
+					hiddenClass
+				);
+
 				return;
 			}
-	
-			availableItems.forEach(function (item) {
-				const button = document.createElement('button');
-	
+
+			visibleItems.forEach(function (item) {
+				const button =
+					document.createElement('button');
+
 				button.type = 'button';
+
 				button.className =
 					'tmv-event-autocomplete-result';
-	
-				button.textContent = getItemLabel(item);
-	
-				button.addEventListener('click', function () {
-					selectItem(item);
-				});
-	
-				results.appendChild(button);
-			});
-	
-			results.classList.remove(hiddenClass);
-		}
-	
-		// Request fuzzy-matched events from the REST API
-		async function loadResults() {
-			const searchValue = input.value.trim();
-	
-			if (searchValue.length < 2) {
-				results.innerHTML = '';
-				results.classList.add(hiddenClass);
-				return;
-			}
-	
-			const params = new URLSearchParams({
-				search: searchValue,
-				role: config.role,
-				event_type: config.getEventTypeSlug(),
-				current_event_id: String(
-					config.currentEventId || 0
-				)
-			});
-	
-			try {
-				const response = await fetch(
-					config.endpoint + '?' + params.toString(),
-					{
-						credentials: 'same-origin'
+
+				button.textContent =
+					getItemLabel(item);
+
+				/* Prevent the input from losing focus before the click selection has been registered */
+				button.addEventListener(
+					'mousedown',
+					function (event) {
+						event.preventDefault();
 					}
 				);
-	
+
+				button.addEventListener(
+					'click',
+					function () {
+						selectItem(item);
+					}
+				);
+
+				results.appendChild(button);
+			});
+
+			results.classList.remove(hiddenClass);
+		}
+
+		// Request fuzzy-matched events from the REST API
+		async function loadResults() {
+			const searchValue =
+				input.value.trim();
+
+			const eventTypeSlug =
+				typeof config.getEventTypeSlug
+					=== 'function'
+					? config.getEventTypeSlug()
+					: '';
+
+			if (
+				searchValue.length < 2
+				|| !eventTypeSlug
+			) {
+				closeResults();
+				return;
+			}
+
+			if (requestController) {
+				requestController.abort();
+			}
+
+			requestController =
+				new AbortController();
+
+			const params =
+				new URLSearchParams({
+					search: searchValue,
+					role: config.role,
+					event_type:
+						eventTypeSlug,
+
+					current_event_id:
+						String(
+							config.currentEventId
+								|| 0
+						)
+				});
+
+			try {
+				const response = await fetch(
+					config.endpoint
+						+ '?'
+						+ params.toString(),
+					{
+						method: 'GET',
+						credentials:
+							'same-origin',
+
+						signal:
+							requestController
+								.signal
+					}
+				);
+
 				if (!response.ok) {
-					throw new Error();
+					throw new Error(
+						'Event suggestions could not be loaded.'
+					);
 				}
-	
-				const items = await response.json();
-	
+
+				const items =
+					await response.json();
+
+				/* Ignore results belonging to an older search value */
+				if (
+					input.value.trim()
+						!== searchValue
+				) {
+					return;
+				}
+
 				renderResults(items);
 			} catch (error) {
-				results.innerHTML = '';
-				results.classList.add(hiddenClass);
+				if (
+					error.name
+						=== 'AbortError'
+				) {
+					return;
+				}
+
+				closeResults();
 			}
 		}
-	
-		input.addEventListener('input', function () {
-			window.clearTimeout(debounceTimer);
-	
-			debounceTimer = window.setTimeout(
-				loadResults,
-				250
-			);
-		});
-	
+
+		/* Load results while the user types */
+		input.addEventListener(
+			'input',
+			function () {
+				window.clearTimeout(
+					debounceTimer
+				);
+
+				debounceTimer =
+					window.setTimeout(
+						loadResults,
+						250
+					);
+			}
+		);
+
+		/* Prevent Enter from submitting the whole form; select the first ranked result instead */
+		input.addEventListener(
+			'keydown',
+			function (event) {
+				if (event.key === 'Enter') {
+					event.preventDefault();
+
+					if (
+						visibleItems.length > 0
+					) {
+						selectItem(
+							visibleItems[0]
+						);
+					}
+
+					return;
+				}
+
+				if (event.key === 'Escape') {
+					closeResults();
+				}
+			}
+		);
+
+		/* Close the suggestions when focus leaves the autocomplete field and result list */
+		document.addEventListener(
+			'click',
+			function (event) {
+				const autocompleteRoot =
+					config.rootId
+						? document.getElementById(
+							config.rootId
+						)
+						: null;
+
+				if (
+					autocompleteRoot
+					&& !autocompleteRoot.contains(
+						event.target
+					)
+				) {
+					closeResults();
+				}
+			}
+		);
+
 		renderSelectedItems();
-	
+
 		return {
 			clear: function () {
 				selectedItems = [];
 				input.value = '';
-				results.innerHTML = '';
-				results.classList.add(hiddenClass);
-	
+
+				closeResults();
 				renderSelectedItems();
 			},
-	
+
 			setSelectedItems: function (items) {
-				selectedItems = Array.isArray(items)
-					? items
-					: [];
-	
+				selectedItems =
+					Array.isArray(items)
+						? items.slice()
+						: [];
+
+				input.value = '';
+
+				closeResults();
 				renderSelectedItems();
 			},
-	
+
 			getSelectedItems: function () {
-				return selectedItems;
+				return selectedItems.slice();
 			}
 		};
 	};
 
 	// Initialise single/container event relationship fields
 	api.initEventRelationshipFields = function (config) {
-		const eventTypeInputs = document.querySelectorAll(
-			config.eventTypeSelector
-		);
-	
-		const singleRelationshipBlock = document.getElementById(
-			config.singleRelationshipBlockId
-		);
-	
-		const containerRelationshipBlock = document.getElementById(
-			config.containerRelationshipBlockId
-		);
-	
-		const relationshipConfigElement = document.getElementById(
-			config.configElementId
-		);
-	
+		const eventTypeInputs =
+			document.querySelectorAll(
+				config.eventTypeSelector
+			);
+
+		const singleRelationshipBlock =
+			document.getElementById(
+				config.singleRelationshipBlockId
+			);
+
+		const containerRelationshipBlock =
+			document.getElementById(
+				config.containerRelationshipBlockId
+			);
+
+		const relationshipConfigElement =
+			document.getElementById(
+				config.configElementId
+			);
+
 		let relationshipConfig = {
 			endpoint: '',
 			current_event_id: 0,
 			selected_container_items: [],
 			selected_contained_items: []
 		};
-	
+
 		if (relationshipConfigElement) {
 			try {
-				relationshipConfig = JSON.parse(
-					relationshipConfigElement.textContent
-				);
+				relationshipConfig =
+					JSON.parse(
+						relationshipConfigElement
+							.textContent
+					);
 			} catch (error) {
 				relationshipConfig = {
 					endpoint: '',
@@ -1060,141 +1252,231 @@ window.TMVEventUI = window.TMVEventUI || {};
 				};
 			}
 		}
-	
-		// Return the currently selected Event Type input
+
+		// Return the currently selected Event Type control
 		function getSelectedEventTypeInput() {
-			if (config.eventTypeMode === 'select') {
-				const select = eventTypeInputs[0];
-	
+			if (
+				config.eventTypeMode
+					=== 'select'
+			) {
+				const select =
+					eventTypeInputs[0];
+
 				if (!select) {
 					return null;
 				}
-	
+
 				return select.options[
 					select.selectedIndex
 				] || null;
 			}
-	
-			return Array.from(eventTypeInputs).find(
-				function (input) {
-					return input.checked;
-				}
-			) || null;
+
+			return Array.from(
+				eventTypeInputs
+			).find(function (input) {
+				return input.checked;
+			}) || null;
 		}
-	
+
 		// Return the selected Event Type slug
 		function getSelectedEventTypeSlug() {
 			const selectedInput =
 				getSelectedEventTypeInput();
-	
+
 			if (!selectedInput) {
 				return '';
 			}
-	
-			return config.eventTypeMode === 'select'
-				? selectedInput.dataset.eventTypeSlug || ''
-				: selectedInput.dataset.slug || '';
+
+			return config.eventTypeMode
+				=== 'select'
+				? selectedInput.dataset
+					.eventTypeSlug || ''
+				: selectedInput.dataset.slug
+					|| '';
 		}
-	
+
 		// Return the selected Event Type role
 		function getSelectedEventTypeRole() {
 			const selectedInput =
 				getSelectedEventTypeInput();
-	
+
 			return selectedInput
-				? selectedInput.dataset.eventRole || ''
+				? selectedInput.dataset
+					.eventRole || ''
 				: '';
 		}
-	
+
 		const containerAutocomplete =
 			api.initRemoteEventAutocomplete({
 				rootId:
-					config.containerAutocomplete.rootId,
-	
+					config.containerAutocomplete
+						.rootId,
+
 				inputId:
-					config.containerAutocomplete.inputId,
-	
+					config.containerAutocomplete
+						.inputId,
+
 				resultsId:
-					config.containerAutocomplete.resultsId,
-	
+					config.containerAutocomplete
+						.resultsId,
+
 				selectedContainerId:
 					config.containerAutocomplete
 						.selectedContainerId,
-	
+
 				hiddenInputsContainerId:
 					config.containerAutocomplete
 						.hiddenInputsContainerId,
-	
+
 				hiddenInputName:
 					config.containerAutocomplete
 						.hiddenInputName,
-	
+
 				endpoint:
 					relationshipConfig.endpoint,
-	
+
 				role:
 					'container',
-	
+
 				currentEventId:
-					relationshipConfig.current_event_id,
-	
+					relationshipConfig
+						.current_event_id,
+
 				getEventTypeSlug:
 					getSelectedEventTypeSlug,
-	
+
 				selectedItems:
-					relationshipConfig.selected_container_items,
-	
+					relationshipConfig
+						.selected_container_items,
+
 				multiple:
 					false,
-	
+
 				hiddenClass:
 					config.hiddenClass
 			});
-	
+
 		const containedEventsAutocomplete =
 			api.initRemoteEventAutocomplete({
 				rootId:
-					config.containedAutocomplete.rootId,
-	
+					config.containedAutocomplete
+						.rootId,
+
 				inputId:
-					config.containedAutocomplete.inputId,
-	
+					config.containedAutocomplete
+						.inputId,
+
 				resultsId:
-					config.containedAutocomplete.resultsId,
-	
+					config.containedAutocomplete
+						.resultsId,
+
 				selectedContainerId:
 					config.containedAutocomplete
 						.selectedContainerId,
-	
+
 				hiddenInputsContainerId:
 					config.containedAutocomplete
 						.hiddenInputsContainerId,
-	
+
 				hiddenInputName:
 					config.containedAutocomplete
 						.hiddenInputName,
-	
+
 				endpoint:
 					relationshipConfig.endpoint,
-	
+
 				role:
 					'contained',
-	
+
 				currentEventId:
-					relationshipConfig.current_event_id,
-	
+					relationshipConfig
+						.current_event_id,
+
 				getEventTypeSlug:
 					getSelectedEventTypeSlug,
-	
+
 				selectedItems:
-					relationshipConfig.selected_contained_items,
-	
+					relationshipConfig
+						.selected_contained_items,
+
 				multiple:
 					true,
-	
+
 				hiddenClass:
 					config.hiddenClass
 			});
+
+		// Update fields after an Event Type change
+		function updateRelationshipFields(
+			clearSelections = false
+		) {
+			const eventTypeRole =
+				getSelectedEventTypeRole();
+
+			const isSingleEvent =
+				eventTypeRole === 'single';
+
+			const isContainerEvent =
+				eventTypeRole === 'container';
+
+			if (singleRelationshipBlock) {
+				singleRelationshipBlock
+					.classList.toggle(
+						config.hiddenClass,
+						!isSingleEvent
+					);
+			}
+
+			if (containerRelationshipBlock) {
+				containerRelationshipBlock
+					.classList.toggle(
+						config.hiddenClass,
+						!isContainerEvent
+					);
+			}
+
+			if (!clearSelections) {
+				return;
+			}
+
+			/*
+			 * Changing the Event Type can change compatibility,
+			 * so both old relationships must be cleared.
+			 */
+			if (containerAutocomplete) {
+				containerAutocomplete.clear();
+			}
+
+			if (containedEventsAutocomplete) {
+				containedEventsAutocomplete
+					.clear();
+			}
+		}
+
+		eventTypeInputs.forEach(function (input) {
+			input.addEventListener(
+				'change',
+				function () {
+					updateRelationshipFields(
+						true
+					);
+				}
+			);
+		});
+
+		updateRelationshipFields(false);
+
+		return {
+			update:
+				updateRelationshipFields,
+
+			containerAutocomplete:
+				containerAutocomplete,
+
+			containedEventsAutocomplete:
+				containedEventsAutocomplete
+		};
+	};
 	
 		// Update fields after an Event Type change
 		function updateRelationshipFields(
