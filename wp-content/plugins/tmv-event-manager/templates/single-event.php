@@ -14,10 +14,7 @@ if (have_posts()) :
 			continue;
 		}
 
-		$event_types = wp_list_pluck(
-			$event['event_types'],
-			'name'
-		);
+		$event_type = $event['event_types'][0]['name'] ?? '';
 
 		$institutions = wp_list_pluck(
 			$event['institutions'],
@@ -81,13 +78,9 @@ if (have_posts()) :
 				<?php echo esc_html($event['title']); ?>
 			</h1>
 
-			<?php if (!empty($event_types)) : ?>
+			<?php if ($event_type !== '') : ?>
 				<div class="tmv-se-badge tmv-se-badge--type">
-					<?php
-					echo esc_html(
-						implode(' ⋅ ', $event_types)
-					);
-					?>
+					<?php echo esc_html($event_type); ?>
 				</div>
 			<?php endif; ?>
 
