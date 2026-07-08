@@ -39,46 +39,6 @@ final class TMV_EM_Event_Types {
 	const FLAG_CRITICAL_UPDATE = 'critical_update';
 	const FLAG_RESTORED = 'restored';
 
-	const META_PARENT_EVENT_ID = 'tmv_parent_event_id';
-	
-	private const ALLOWED_PARENT_TYPES = [
-		'colloquium' => [
-			'conference',
-			'school',
-			'symposium',
-		],
-	
-		'exam' => [
-			'course',
-			'school',
-		],
-	
-		'lecture' => [
-			'course',
-			'school',
-			'workshop',
-		],
-	
-		'seminar' => [
-			'conference',
-			'seminar-series',
-			'symposium',
-		],
-	
-		'talk-session' => [
-			'conference',
-			'symposium',
-			'workshop',
-		],
-	
-		'tutorial' => [
-			'conference',
-			'course',
-			'school',
-			'workshop',
-		],
-	];
-
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
@@ -434,135 +394,6 @@ final class TMV_EM_Event_Types {
 		return $email;
 	}
 
-	/* Get allowed parent event types for each child event type */
-	public static function get_allowed_parent_types(
-		string $child_type
-	): array {
-		return self::ALLOWED_PARENT_TYPES[$child_type] ?? [];
-	}
-
-	/* Get allowed child event types for each parent event type */
-	public static function get_allowed_child_types(
-		string $parent_type
-	): array {
-		$child_types = [];
-	
-		foreach (self::ALLOWED_PARENT_TYPES as $child_type => $parent_types) {
-			if (in_array($parent_type, $parent_types, true)) {
-				$child_types[] = $child_type;
-			}
-		}
-	
-		return $child_types;
-	}
-
-	/* Recognize whether an event type is a child event type */
-	public static function is_child_event_type(
-		string $event_type
-	): bool {
-		return array_key_exists(
-			$event_type,
-			self::ALLOWED_PARENT_TYPES
-		);
-	}
-
-	/* Recognize whether an event type is a parent event type */
-	public static function is_parent_event_type(
-		string $event_type
-	): bool {
-		return !empty(
-			self::get_allowed_child_types($event_type)
-		);
-	}
-
-	/* Get the slug for the corresponding event type */
-	public static function get_event_type_slug(
-		int $event_id
-	): string {
-		$terms = wp_get_post_terms(
-			$event_id,
-			self::TAX_EVENT_TYPE
-		);
-	
-		if (
-			is_wp_error($terms) ||
-			empty($terms) ||
-			!$terms[0] instanceof WP_Term
-		) {
-			return '';
-		}
-	
-		return (string) $terms[0]->slug;
-	}
-
-	/* Find all the events that could be parent events for a specific child event */
-	public static function get_available_parent_events(
-		string $child_type,
-		int $exclude_event_id = 0
-	): array {
-		$allowed_parent_types =
-			TMV_EM_Event_Types::get_allowed_parent_types($child_type);
-	
-		if (empty($allowed_parent_types)) {
-			return [];
-		}
-	
-		$args = [
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => ['publish', 'pending'],
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'tax_query'      => [
-				[
-					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-					'field'    => 'slug',
-					'terms'    => $allowed_parent_types,
-				],
-			],
-		];
-	
-		if ($exclude_event_id > 0) {
-			$args['post__not_in'] = [$exclude_event_id];
-		}
-	
-		return get_posts($args);
-	}
-
-	/* Find all events that could be child events for a specific parent event */
-	public static function get_available_child_events(
-		string $parent_type,
-		int $parent_event_id = 0
-	): array {
-		$allowed_child_types =
-			TMV_EM_Event_Types::get_allowed_child_types($parent_type);
-	
-		if (empty($allowed_child_types)) {
-			return [];
-		}
-	
-		$args = [
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => ['publish', 'pending'],
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'tax_query'      => [
-				[
-					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-					'field'    => 'slug',
-					'terms'    => $allowed_child_types,
-				],
-			],
-		];
-	
-		if ($parent_event_id > 0) {
-			$args['post__not_in'] = [$parent_event_id];
-		}
-	
-		return get_posts($args);
-	}
-
 	/* Get building and room data for each venue */
 	public static function get_venue_data(): array {
 		return [
@@ -838,7 +669,7 @@ final class TMV_EM_Event_Types {
 		self::force_event_slug($post_id);
 	}
 
-	/* Return all valid editorial flag values. */
+	/* Return all valid editorial flag values */
 	public static function get_editorial_flags(): array {
 		return [
 			self::FLAG_NEEDS_CORRECTION,
@@ -848,7 +679,7 @@ final class TMV_EM_Event_Types {
 		];
 	}
 	
-	/* Check whether an editorial flag value is valid. */
+	/* Check whether an editorial flag value is valid */
 	public static function is_valid_editorial_flag(string $flag): bool {
 		return in_array($flag, self::get_editorial_flags(), true);
 	}
