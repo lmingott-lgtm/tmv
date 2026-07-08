@@ -164,7 +164,7 @@ final class TMV_EM_Event_Data {
 	public static function get_container_event(
 		int $event_id
 	): array {
-		if (!TMV_EM_Event_Types::event_is_single($event_id)) {
+		if (!TMV_EM_Event_Relationships::event_is_single($event_id)) {
 			return [];
 		}
 
@@ -195,7 +195,7 @@ final class TMV_EM_Event_Data {
 	public static function get_contained_events(
 		int $event_id
 	): array {
-		if (!TMV_EM_Event_Types::event_is_container($event_id)) {
+		if (!TMV_EM_Event_Relationships::event_is_container($event_id)) {
 			return [];
 		}
 
@@ -228,7 +228,7 @@ final class TMV_EM_Event_Data {
 			$single_event_id = absint($single_event_id);
 
 			if (
-				!TMV_EM_Event_Types::events_can_be_associated(
+				!TMV_EM_Event_Relationships::events_can_be_associated(
 					$single_event_id,
 					$event_id
 				)
@@ -257,7 +257,7 @@ final class TMV_EM_Event_Data {
 			return [];
 		}
 
-		$event_type = TMV_EM_Event_Types::get_event_type_term(
+		$event_type = TMV_EM_Event_Relationships::get_event_type_term(
 			$event_id
 		);
 
