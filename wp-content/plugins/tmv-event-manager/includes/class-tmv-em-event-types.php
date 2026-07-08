@@ -32,10 +32,15 @@ final class TMV_EM_Event_Types {
 	const META_ONLINE_URL = 'tmv_online_url';
 	const META_ONLINE_NOTES = 'tmv_online_notes';
 
+	const META_CONTAINER_EVENT_ID = 'tmv_container_event_id';
+
 	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
 
 	const FLAG_NEEDS_CORRECTION = 'needs_correction';
 	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
+	const FLAG_CRITICAL_UPDATE = 'critical_update';
+	const FLAG_RESTORED = 'restored';
+
 	const FLAG_CRITICAL_UPDATE = 'critical_update';
 	const FLAG_RESTORED = 'restored';
 
@@ -266,6 +271,12 @@ final class TMV_EM_Event_Types {
 			self::META_ONLINE_NOTES,
 			'string',
 			'sanitize_textarea_field'
+		);
+
+		self::register_protected_meta(
+			self::META_CONTAINER_EVENT_ID,
+			'integer',
+			'absint'
 		);
 	}
 
