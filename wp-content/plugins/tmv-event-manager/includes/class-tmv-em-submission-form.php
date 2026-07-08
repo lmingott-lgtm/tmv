@@ -686,7 +686,7 @@ final class TMV_EM_Submission_Form {
 				static function (array $related_event): string {
 					return (string) ($related_event['id'] ?? '');
 				},
-				TMV_EM_Event_Data::get_contained_events($event_id)
+				TMV_EM_Event_Relationships::get_contained_events($event_id)
 			),
 		
 			'tmv_institutions'      => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
