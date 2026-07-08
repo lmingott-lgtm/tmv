@@ -203,8 +203,8 @@ final class TMV_EM_Submission_Form {
 		);
 
 		/* Event type, Institutions, Format, Research Areas */
-		$event_type_ids = self::get_posted_term_ids(
-			'tmv_event_types',
+		$event_type_id = self::get_posted_single_term_id(
+			'tmv_event_type',
 			TMV_EM_Event_Types::TAX_EVENT_TYPE
 		);
 		
@@ -337,7 +337,7 @@ final class TMV_EM_Submission_Form {
 
 		if (
 			$title === '' ||
-			empty($event_type_ids) ||
+			$event_type_id <= 0 ||
 			empty($institution_ids) ||
 			$format_id <= 0 ||
 			$format_slug === '' ||
@@ -378,7 +378,7 @@ final class TMV_EM_Submission_Form {
 					'title'              => $title,
 					'date_start'         => $date_start,
 					'date_end'           => $is_multi_day ? $date_end : $date_start,
-					'event_type_ids'     => $event_type_ids,
+					'event_type_id'      => $event_type_id,
 					'institution_ids'    => $institution_ids,
 					'format_id'			 => $format_id,
 					'venue_choice'       => $venue_choice,
@@ -431,7 +431,7 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error', true);
 		}
 
-		wp_set_post_terms($post_id, $event_type_ids, TMV_EM_Event_Types::TAX_EVENT_TYPE, false);
+		wp_set_post_terms($post_id, [$event_type_id], TMV_EM_Event_Types::TAX_EVENT_TYPE, false);
 		wp_set_post_terms($post_id, $institution_ids, TMV_EM_Event_Types::TAX_INSTITUTION, false);
 		wp_set_post_terms($post_id, [$format_id], TMV_EM_Event_Types::TAX_FORMAT, false);
 		wp_set_post_terms($post_id, $research_area_ids, TMV_EM_Event_Types::TAX_RESEARCH_AREA, false);
@@ -589,7 +589,7 @@ final class TMV_EM_Submission_Form {
 			'tmv_is_multi_day'      => $is_multi_day ? '1' : '',
 			'tmv_has_time'          => $has_time ? '1' : '',
 	
-			'tmv_event_types'       => self::get_post_term_slugs($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'tmv_event_type' 		=> self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
 			'tmv_institutions'      => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
 			'tmv_format'            => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_FORMAT),
 			'tmv_research_areas'    => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
@@ -616,19 +616,6 @@ final class TMV_EM_Submission_Form {
 	private static function get_post_term_ids(int $event_id, string $taxonomy): array {
 		$terms = wp_get_post_terms($event_id, $taxonomy, [
 			'fields' => 'ids',
-		]);
-	
-		if (is_wp_error($terms)) {
-			return [];
-		}
-	
-		return array_map('strval', $terms);
-	}
-	
-	/* Return assigned taxonomy term slugs for a post */
-	private static function get_post_term_slugs(int $event_id, string $taxonomy): array {
-		$terms = wp_get_post_terms($event_id, $taxonomy, [
-			'fields' => 'slugs',
 		]);
 	
 		if (is_wp_error($terms)) {
@@ -702,13 +689,16 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 	
-		$old_event_type_ids = self::normalize_term_id_list(
-			self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE)
+		$old_event_type_id = (int) self::get_single_post_term_id(
+			$event_id,
+			TMV_EM_Event_Types::TAX_EVENT_TYPE
 		);
-	
-		$new_event_type_ids = self::normalize_term_id_list($new_values['event_type_ids']);
-	
-		if ($old_event_type_ids !== $new_event_type_ids) {
+		
+		$new_event_type_id = isset($new_values['event_type_id'])
+			? (int) $new_values['event_type_id']
+			: 0;
+		
+		if ($old_event_type_id !== $new_event_type_id) {
 			return true;
 		}
 	
@@ -852,6 +842,7 @@ final class TMV_EM_Submission_Form {
 	
 		$text_fields = [
 			'tmv_title',
+			'tmv_event_type',
 			'tmv_contact_email',
 			'tmv_date_start',
 			'tmv_date_end',
@@ -888,7 +879,6 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		$array_fields = [
-			'tmv_event_types',
 			'tmv_institutions',
 			'tmv_research_areas',
 		];
