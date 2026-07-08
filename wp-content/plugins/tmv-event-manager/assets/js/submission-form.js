@@ -5,6 +5,256 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * ============================= */
 
 	TMVEventUI.initCharacterCounters();
+	
+
+	/* =============================
+	 * EVENT RELATIONSHIPS
+	 * ============================= */
+
+	const eventTypeSelect = document.getElementById('tmv_event_type');
+
+	const singleRelationshipBlock = document.getElementById(
+		'tmv-single-event-relationship'
+	);
+
+	const containerRelationshipBlock = document.getElementById(
+		'tmv-container-event-relationship'
+	);
+
+	const containerEventSelect = document.getElementById(
+		'tmv_container_event_id'
+	);
+
+	const containedEventOptions = document.querySelectorAll(
+		'.tmv-contained-event-option'
+	);
+
+	const noCompatibleContainedEvents = document.getElementById(
+		'tmv-no-compatible-contained-events'
+	);
+
+	const singleEventTypeAssociations = {
+		colloquium: [
+			'conference',
+			'school',
+			'symposium'
+		],
+		exam: [
+			'course'
+		],
+		lecture: [
+			'course',
+			'school',
+			'workshop'
+		],
+		seminar: [
+			'conference',
+			'seminar-series',
+			'symposium'
+		],
+		'talk-session': [
+			'conference',
+			'symposium',
+			'workshop'
+		],
+		tutorial: [
+			'course',
+			'conference',
+			'school',
+			'workshop'
+		]
+	};
+
+	const containerEventTypeAssociations = {
+		conference: [
+			'colloquium',
+			'seminar',
+			'talk-session',
+			'tutorial'
+		],
+		course: [
+			'exam',
+			'lecture',
+			'tutorial'
+		],
+		school: [
+			'exam',
+			'lecture',
+			'tutorial'
+		],
+		'seminar-series': [
+			'seminar'
+		],
+		symposium: [
+			'colloquium',
+			'seminar',
+			'talk-session'
+		],
+		workshop: [
+			'lecture',
+			'talk-session',
+			'tutorial'
+		]
+	};
+
+	/* Return the slug of the currently selected Event Type */
+	function getSelectedEventTypeSlug() {
+		if (!eventTypeSelect) {
+			return '';
+		}
+
+		const selectedOption = eventTypeSelect.options[
+			eventTypeSelect.selectedIndex
+		];
+
+		return selectedOption
+			? selectedOption.dataset.eventTypeSlug || ''
+			: '';
+	}
+
+	/* Show only container events compatible with the selected single type */
+	function filterCompatibleContainerEvents(singleTypeSlug) {
+		if (!containerEventSelect) {
+			return;
+		}
+
+		const allowedContainerTypes =
+			singleEventTypeAssociations[singleTypeSlug] || [];
+
+		let selectedOptionIsValid =
+			containerEventSelect.value === '';
+
+		Array.from(containerEventSelect.options).forEach(function (option) {
+			if (!option.value) {
+				option.hidden = false;
+				return;
+			}
+
+			const isCompatible = allowedContainerTypes.includes(
+				option.dataset.eventTypeSlug || ''
+			);
+
+			option.hidden = !isCompatible;
+
+			if (
+				isCompatible
+				&& option.value === containerEventSelect.value
+			) {
+				selectedOptionIsValid = true;
+			}
+		});
+
+		if (!selectedOptionIsValid) {
+			containerEventSelect.value = '';
+		}
+	}
+
+	/* Show only single events compatible with the selected container type */
+	function filterCompatibleContainedEvents(containerTypeSlug) {
+		const allowedSingleTypes =
+			containerEventTypeAssociations[containerTypeSlug] || [];
+
+		let visibleOptions = 0;
+
+		containedEventOptions.forEach(function (label) {
+			const singleTypeSlug =
+				label.dataset.eventTypeSlug || '';
+
+			const isCompatible = allowedSingleTypes.includes(
+				singleTypeSlug
+			);
+
+			label.classList.toggle(
+				'tmv-hidden',
+				!isCompatible
+			);
+
+			const input = label.querySelector(
+				'input[type="checkbox"]'
+			);
+
+			if (!isCompatible && input) {
+				input.checked = false;
+			}
+
+			if (isCompatible) {
+				visibleOptions += 1;
+			}
+		});
+
+		if (noCompatibleContainedEvents) {
+			noCompatibleContainedEvents.classList.toggle(
+				'tmv-hidden',
+				visibleOptions > 0
+			);
+		}
+	}
+
+	/* Update relationship fields according to the selected Event Type */
+	function updateEventRelationshipFields() {
+		const eventTypeSlug = getSelectedEventTypeSlug();
+
+		const isSingleEvent = Object.prototype.hasOwnProperty.call(
+			singleEventTypeAssociations,
+			eventTypeSlug
+		);
+
+		const isContainerEvent = Object.prototype.hasOwnProperty.call(
+			containerEventTypeAssociations,
+			eventTypeSlug
+		);
+
+		if (singleRelationshipBlock) {
+			singleRelationshipBlock.classList.toggle(
+				'tmv-hidden',
+				!isSingleEvent
+			);
+		}
+
+		if (containerRelationshipBlock) {
+			containerRelationshipBlock.classList.toggle(
+				'tmv-hidden',
+				!isContainerEvent
+			);
+		}
+
+		if (containerEventSelect) {
+			containerEventSelect.disabled = !isSingleEvent;
+
+			if (isSingleEvent) {
+				filterCompatibleContainerEvents(eventTypeSlug);
+			} else {
+				containerEventSelect.value = '';
+			}
+		}
+
+		containedEventOptions.forEach(function (label) {
+			const input = label.querySelector(
+				'input[type="checkbox"]'
+			);
+
+			if (!input) {
+				return;
+			}
+
+			if (!isContainerEvent) {
+				input.checked = false;
+			}
+		});
+
+		if (isContainerEvent) {
+			filterCompatibleContainedEvents(eventTypeSlug);
+		}
+	}
+
+	if (eventTypeSelect) {
+		eventTypeSelect.addEventListener(
+			'change',
+			updateEventRelationshipFields
+		);
+	}
+
+	updateEventRelationshipFields();
 
 
 	/* =============================
