@@ -50,6 +50,28 @@ if (!defined('ABSPATH')) {
 							)
 						) : ?>
 						data-slug="<?php echo esc_attr($term->slug); ?>"
+						
+						<?php if (
+							$taxonomy_data['taxonomy']
+								=== TMV_EM_Event_Types::TAX_EVENT_TYPE
+						) : ?>
+							data-event-role="<?php
+								echo esc_attr(
+									TMV_EM_Event_Relationships::is_single_event_type(
+										$term->slug
+									)
+										? 'single'
+										: (
+											TMV_EM_Event_Relationships::is_container_event_type(
+												$term->slug
+											)
+												? 'container'
+												: ''
+										)
+								);
+							?>"
+						<?php endif; ?>
+						
 						<?php endif; ?>
 					>
 					<?php echo esc_html($term->name); ?>
@@ -67,35 +89,36 @@ if (!defined('ABSPATH')) {
 		<strong>Container event</strong>
 	</p>
 
-	<select
-		id="tmv_container_event_id_admin"
-		name="tmv_container_event_id_admin"
-		class="widefat"
+	<div
+		id="tmv-admin-container-event-autocomplete"
+		class="tmv-event-autocomplete"
 	>
-		<option value="">No container event</option>
+		<input
+			type="text"
+			id="tmv_container_event_search_admin"
+			class="widefat tmv-event-autocomplete-input"
+			placeholder="Start typing an event title"
+			autocomplete="off"
+		>
 
-		<?php foreach ($relationship_data['containers'] as $container_event) : ?>
-			<option
-				value="<?php echo esc_attr($container_event['id']); ?>"
-				data-event-type-slug="<?php echo esc_attr($container_event['event_type_slug']); ?>"
-				<?php selected(
-					$relationship_data['current_container_event_id'],
-					$container_event['id']
-				); ?>
-			>
-				<?php
-				echo esc_html(
-					$container_event['title']
-					. ' — '
-					. $container_event['event_type_name']
-				);
-				?>
-			</option>
-		<?php endforeach; ?>
-	</select>
+		<div
+			id="tmv-admin-container-event-results"
+			class="tmv-event-autocomplete-results tmv-admin-hidden"
+		></div>
+
+		<div
+			id="tmv-admin-container-event-selected"
+			class="tmv-event-autocomplete-selected"
+		></div>
+
+		<div
+			id="tmv-admin-container-event-hidden-inputs"
+			class="tmv-event-autocomplete-hidden-inputs"
+		></div>
+	</div>
 
 	<p class="description">
-		Optional. Only compatible container events are shown.
+		Optional. Start typing and select one compatible container event.
 	</p>
 </div>
 
@@ -107,54 +130,76 @@ if (!defined('ABSPATH')) {
 		<strong>Contained events</strong>
 	</p>
 
-	<div id="tmv-admin-contained-event-options">
-		<?php foreach ($relationship_data['single_events'] as $single_event) : ?>
-			<?php
-			$is_linked_elsewhere =
-				$single_event['container_event_id'] > 0
-				&& $single_event['container_event_id']
-					!== get_the_ID();
-			?>
-
-			<label
-				class="tmv-admin-option-label tmv-admin-contained-event-option"
-				data-event-type-slug="<?php echo esc_attr($single_event['event_type_slug']); ?>"
-			>
-				<input
-					type="checkbox"
-					name="tmv_contained_event_ids_admin[]"
-					value="<?php echo esc_attr($single_event['id']); ?>"
-					<?php checked(
-						in_array(
-							$single_event['id'],
-							$relationship_data['current_contained_event_ids'],
-							true
-						)
-					); ?>
-					<?php disabled($is_linked_elsewhere); ?>
-				>
-
-				<?php
-				echo esc_html(
-					$single_event['title']
-					. ' — '
-					. $single_event['event_type_name']
-				);
-				?>
-
-				<?php if ($is_linked_elsewhere) : ?>
-					<small>
-						(already associated)
-					</small>
-				<?php endif; ?>
-			</label>
-		<?php endforeach; ?>
-	</div>
-
-	<p
-		id="tmv-admin-no-compatible-contained-events"
-		class="description tmv-admin-hidden"
+	<div
+		id="tmv-admin-contained-events-autocomplete"
+		class="tmv-event-autocomplete"
 	>
-		No compatible single events are currently available.
-	</p>
+		<input
+			type="text"
+			id="tmv_contained_events_search_admin"
+			class="widefat tmv-event-autocomplete-input"
+			placeholder="Start typing an event title"
+			autocomplete="off"
+		>
+
+		<div
+			id="tmv-admin-contained-events-results"
+			class="tmv-event-autocomplete-results tmv-admin-hidden"
+		></div>
+
+		<div
+			id="tmv-admin-contained-events-selected"
+			class="tmv-event-autocomplete-selected"
+		></div>
+
+		<div
+			id="tmv-admin-contained-events-hidden-inputs"
+			class="tmv-event-autocomplete-hidden-inputs"
+		></div>
+	</div>
 </div>
+
+<script
+	type="application/json"
+	id="tmv-admin-relationship-autocomplete-config"
+>
+	<?php
+	$current_container_event = [];
+	
+	if (
+		!empty(
+			$relationship_data['current_container_event_id']
+		)
+	) {
+		$current_container_event =
+			TMV_EM_Event_Relationships::get_event_reference(
+				(int) $relationship_data[
+					'current_container_event_id'
+				]
+			);
+	}
+	
+	$current_contained_events =
+		TMV_EM_Event_Relationships::get_event_references(
+			$relationship_data[
+				'current_contained_event_ids'
+			] ?? []
+		);
+	
+	echo wp_json_encode([
+		'endpoint' => rest_url(
+			'v1/event-relationship-candidates'
+		),
+	
+		'current_event_id' => get_the_ID(),
+	
+		'selected_container_items' =>
+			!empty($current_container_event)
+				? [$current_container_event]
+				: [],
+	
+		'selected_contained_items' =>
+			$current_contained_events,
+	]);
+	?>
+</script>
