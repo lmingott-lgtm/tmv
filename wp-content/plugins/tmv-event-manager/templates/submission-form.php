@@ -357,6 +357,7 @@ if (!is_array($old_organizers)) {
 				</select>
 			</div>
 
+			<!-- Container event -->
 			<div
 				id="tmv-single-event-relationship"
 				class="tmv-flex-col tmv-hidden"
@@ -395,7 +396,7 @@ if (!is_array($old_organizers)) {
 					<?php endforeach; ?>
 				</select>
 
-				<p class="tmv-field-note">
+				<p class="tmv-field-notes">
 					Optional. Only compatible container events are shown.
 				</p>
 			</div>
@@ -412,7 +413,7 @@ if (!is_array($old_organizers)) {
 					<strong>Contained events</strong>
 				</legend>
 
-				<p class="tmv-field-note">
+				<p class="tmv-field-notes">
 					Select the compatible single events contained in this event.
 				</p>
 
