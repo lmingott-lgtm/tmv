@@ -107,7 +107,14 @@ document.addEventListener('DOMContentLoaded', function () {
 			data.total_pages || 1
 		);
 
-		pagination.hidden = totalPages <= 1;
+		pagination.hidden =
+			totalPages <= 1;
+		
+		reviousButton.hidden =
+			currentPage <= 1;
+		
+		nextButton.hidden =
+			currentPage >= totalPages;
 
 		previousButton.disabled =
 			currentPage <= 1;
@@ -196,7 +203,10 @@ document.addEventListener('DOMContentLoaded', function () {
 			TMVEventArchive.labels.loading;
 
 		list.replaceChildren();
+		
 		pagination.hidden = true;
+		previousButton.hidden = true;
+		nextButton.hidden = true;
 
 		try {
 			const response = await fetch(
