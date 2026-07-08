@@ -103,25 +103,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function renderPagination(data) {
 		currentPage = Number(data.page || 1);
-		totalPages = Number(
-			data.total_pages || 1
-		);
-
-		pagination.hidden =
-			totalPages <= 1;
-		
-		reviousButton.hidden =
+		totalPages = Number(data.total_pages || 1);
+	
+		pagination.hidden = totalPages <= 1;
+	
+		previousButton.hidden =
 			currentPage <= 1;
-		
+	
 		nextButton.hidden =
 			currentPage >= totalPages;
-
+	
 		previousButton.disabled =
 			currentPage <= 1;
-
+	
 		nextButton.disabled =
 			currentPage >= totalPages;
-
+	
 		pageInfo.textContent =
 			`${TMVEventArchive.labels.page} ` +
 			`${currentPage} ` +
@@ -201,38 +198,49 @@ document.addEventListener('DOMContentLoaded', function () {
 	async function loadEvents() {
 		status.textContent =
 			TMVEventArchive.labels.loading;
-
+	
 		list.replaceChildren();
-		
+	
 		pagination.hidden = true;
 		previousButton.hidden = true;
 		nextButton.hidden = true;
-
+	
 		try {
 			const response = await fetch(
 				`${TMVEventArchive.endpoint}?${getParameters()}`
 			);
-
+	
 			if (!response.ok) {
 				throw new Error(
 					`HTTP ${response.status}`
 				);
 			}
-
+	
 			const data = await response.json();
-
-			renderEvents(data.events);
-			renderPagination(data.pagination);
+	
+			renderEvents(
+				Array.isArray(data.events)
+					? data.events
+					: []
+			);
+	
+			renderPagination(
+				data.pagination || {}
+			);
+	
 			updatePageUrl();
-			
+	
+			status.textContent = '';
 		} catch (error) {
 			console.error(
 				'TMV archive request failed:',
 				error
 			);
-
+	
 			status.textContent =
 				TMVEventArchive.labels.error;
+	
+			pagination.hidden = true;
 		}
 	}
 
