@@ -9,6 +9,27 @@ $old_event_type_value = isset($old_values['tmv_event_type'])
 	? (string) $old_values['tmv_event_type']
 	: '';
 
+$old_container_event_id = isset(
+	$old_values['tmv_container_event_id']
+)
+	? (string) $old_values['tmv_container_event_id']
+	: '';
+
+$old_contained_event_ids = $old_values[
+	'tmv_contained_event_ids'
+] ?? [];
+
+if (!is_array($old_contained_event_ids)) {
+	$old_contained_event_ids = $old_contained_event_ids !== ''
+		? [$old_contained_event_ids]
+		: [];
+}
+
+$old_contained_event_ids = array_map(
+	'strval',
+	$old_contained_event_ids
+);
+
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
 if (!is_array($old_institution_values)) {
 	$old_institution_values = $old_institution_values !== '' ? [$old_institution_values] : [];
@@ -323,6 +344,7 @@ if (!is_array($old_organizers)) {
 						<?php foreach ($event_types as $event_type) : ?>
 							<option
 								value="<?php echo esc_attr($event_type->term_id); ?>"
+								data-event-type-slug="<?php echo esc_attr($event_type->slug); ?>"
 								<?php selected(
 									$old_event_type_value,
 									(string) $event_type->term_id
@@ -333,6 +355,49 @@ if (!is_array($old_organizers)) {
 						<?php endforeach; ?>
 					<?php endif; ?>
 				</select>
+			</div>
+
+			<div
+				id="tmv-single-event-relationship"
+				class="tmv-flex-col tmv-hidden"
+			>
+				<label
+					for="tmv_container_event_id"
+					class="tmv-label-block"
+				>
+					<strong>Container event</strong>
+				</label>
+
+				<select
+					id="tmv_container_event_id"
+					name="tmv_container_event_id"
+					class="tmv-input-full"
+				>
+					<option value="">No container event</option>
+
+					<?php foreach ($relationship_candidates['containers'] as $container_event) : ?>
+						<option
+							value="<?php echo esc_attr($container_event['id']); ?>"
+							data-event-type-slug="<?php echo esc_attr($container_event['event_type_slug']); ?>"
+							<?php selected(
+								$old_container_event_id,
+								(string) $container_event['id']
+							); ?>
+						>
+							<?php
+							echo esc_html(
+								$container_event['title']
+								. ' — '
+								. $container_event['event_type_name']
+							);
+							?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+
+				<p class="tmv-field-note">
+					Optional. Only compatible container events are shown.
+				</p>
 			</div>
 
 		</div>
