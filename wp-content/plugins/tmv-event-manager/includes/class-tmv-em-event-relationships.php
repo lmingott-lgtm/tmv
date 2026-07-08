@@ -726,4 +726,30 @@ class TMV_EM_Event_Relationships {
 			'event_type_slug' => $event_type->slug,
 		];
 	}
+
+	/* Return normalized reference data for multiple related events */
+	public static function get_event_references(
+		array $event_ids
+	): array {
+		$event_references = [];
+	
+		foreach (
+			array_unique(array_map('absint', $event_ids))
+			as $event_id
+		) {
+			if ($event_id <= 0) {
+				continue;
+			}
+	
+			$event_reference = self::get_event_reference(
+				$event_id
+			);
+	
+			if (!empty($event_reference)) {
+				$event_references[] = $event_reference;
+			}
+		}
+	
+		return $event_references;
+	}
 }
