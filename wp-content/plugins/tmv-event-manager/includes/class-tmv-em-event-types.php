@@ -300,11 +300,11 @@ final class TMV_EM_Event_Types {
 			['name' => 'Course', 'slug' => 'course'],
 			['name' => 'Exam', 'slug' => 'exam'],
 			['name' => 'Lecture', 'slug' => 'lecture'],
-			['name' => 'Masterclass', 'slug' => 'masterclass'],
-			['name' => 'Outreach Event', 'slug' => 'outreach-event'],
 			['name' => 'School', 'slug' => 'school'],
 			['name' => 'Seminar', 'slug' => 'seminar'],
+			['name' => 'Seminar Series', 'slug' => 'seminar-series'],
 			['name' => 'Symposium', 'slug' => 'symposium'],
+			['name' => 'Talk Session', 'slug' => 'talk-session'],
 			['name' => 'Tutorial', 'slug' => 'tutorial'],
 			['name' => 'Workshop', 'slug' => 'workshop'],
 		];
