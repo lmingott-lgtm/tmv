@@ -33,8 +33,6 @@ final class TMV_EM_Submission_Form {
 		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
 		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
 		$research_areas = self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
-
-		$relationship_candidates = self::get_relationship_candidates($edit_event_id);
 	
 		$message = '';
 		$status = '';
@@ -189,10 +187,6 @@ final class TMV_EM_Submission_Form {
 
 		$is_multi_day = !empty($_POST['tmv_is_multi_day']);
 		$has_time = !empty($_POST['tmv_has_time']);
-
-		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('missing_field', true);
-		}
 		
 		$datetime_start_input = self::build_datetime_local_input(
 			$date_start,
@@ -405,7 +399,7 @@ final class TMV_EM_Submission_Form {
 		if (
 			$is_single_event
 			&& $container_event_id > 0
-			&& !self::submitted_container_is_valid(
+			&& !TMV_EM_Event_Relationships::container_is_valid_for_single_type(
 				$container_event_id,
 				$event_type_slug,
 				$edit_event_id
@@ -416,10 +410,11 @@ final class TMV_EM_Submission_Form {
 
 		if (
 			$is_container_event
-			&& !self::submitted_contained_events_are_valid(
+			&& !TMV_EM_Event_Relationships::contained_events_are_valid_for_container_type(
 				$contained_event_ids,
 				$event_type_slug,
-				$edit_event_id
+				$edit_event_id,
+				get_current_user_id()
 			)
 		) {
 			self::redirect_with_status('error', true);
@@ -513,7 +508,7 @@ final class TMV_EM_Submission_Form {
 		wp_set_post_terms($post_id, [$format_id], TMV_EM_Event_Types::TAX_FORMAT, false);
 		wp_set_post_terms($post_id, $research_area_ids, TMV_EM_Event_Types::TAX_RESEARCH_AREA, false);
 
-		self::save_event_relationships(
+		TMV_EM_Event_Relationships::save_event_relationships(
 			(int) $post_id,
 			$event_type_slug,
 			$container_event_id,
@@ -709,287 +704,6 @@ final class TMV_EM_Submission_Form {
 
 			'tmv_notes_to_reviewer' => (string) get_post_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true),
 		];
-	}
-
-	/* Return all existing events that can potentially participate in a single/container relationship */
-	private static function get_relationship_candidates(
-		int $current_event_id = 0
-	): array {
-		$excluded_event_ids = $current_event_id > 0
-			? [$current_event_id]
-			: [];
-		
-		$published_event_ids = get_posts([
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'post__not_in'   => $excluded_event_ids,
-		]);
-		
-		$own_non_public_event_ids = get_posts([
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => [
-				'pending',
-				'draft',
-				'future',
-				'private',
-			],
-			'author'          => get_current_user_id(),
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'post__not_in'   => $excluded_event_ids,
-		]);
-		
-		$event_ids = array_values(
-			array_unique(
-				array_merge(
-					$published_event_ids,
-					$own_non_public_event_ids
-				)
-			)
-		);
-
-		$containers = [];
-		$single_events = [];
-
-		foreach ($event_ids as $event_id) {
-			$event_id = absint($event_id);
-
-			$event_type = TMV_EM_Event_Relationships::get_event_type_term(
-				$event_id
-			);
-
-			if (!$event_type instanceof WP_Term) {
-				continue;
-			}
-
-			$event_data = [
-				'id' => $event_id,
-				'title' => get_the_title($event_id),
-				'event_type_name' => $event_type->name,
-				'event_type_slug' => $event_type->slug,
-				'container_event_id' => absint(
-					get_post_meta(
-						$event_id,
-						TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-						true
-					)
-				),
-			];
-
-			if (
-				TMV_EM_Event_Relationships::is_container_event_type(
-					$event_type->slug
-				)
-			) {
-				$containers[] = $event_data;
-				continue;
-			}
-
-			if (
-				TMV_EM_Event_Relationships::is_single_event_type(
-					$event_type->slug
-				)
-			) {
-				$single_events[] = $event_data;
-			}
-		}
-
-		usort(
-			$containers,
-			static function (array $first, array $second): int {
-				return strcasecmp(
-					$first['title'],
-					$second['title']
-				);
-			}
-		);
-	
-		usort(
-			$single_events,
-			static function (array $first, array $second): int {
-				return strcasecmp(
-					$first['title'],
-					$second['title']
-				);
-			}
-		);
-
-		return [
-			'containers' => $containers,
-			'single_events' => $single_events,
-		];
-	}
-
-	/* Validate a container selected for a submitted single event */
-	private static function submitted_container_is_valid(
-		int $container_event_id,
-		string $single_type_slug,
-		int $current_event_id = 0
-	): bool {
-		if (
-			$container_event_id <= 0
-			|| $container_event_id === $current_event_id
-			|| get_post_type($container_event_id)
-				!== TMV_EM_Event_Types::CPT
-		) {
-			return false;
-		}
-
-		$container_type_slug = TMV_EM_Event_Relationships::get_event_type_slug(
-			$container_event_id
-		);
-
-		return TMV_EM_Event_Relationships::is_valid_event_type_association(
-			$single_type_slug,
-			$container_type_slug
-		);
-	}
-
-	/* Validate all single events submitted for one container event */
-	private static function submitted_contained_events_are_valid(
-		array $single_event_ids,
-		string $container_type_slug,
-		int $current_event_id = 0
-	): bool {
-		foreach ($single_event_ids as $single_event_id) {
-			$single_event_id = absint($single_event_id);
-
-			if (
-				$single_event_id <= 0
-				|| $single_event_id === $current_event_id
-				|| get_post_type($single_event_id)
-					!== TMV_EM_Event_Types::CPT
-			) {
-				return false;
-			}
-
-			$single_type_slug = TMV_EM_Event_Relationships::get_event_type_slug(
-				$single_event_id
-			);
-
-			if (
-				!TMV_EM_Event_Relationships::is_valid_event_type_association(
-					$single_type_slug,
-					$container_type_slug
-				)
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	/* Save the relationship of either a single event or a container event */
-	private static function save_event_relationships(
-		int $event_id,
-		string $event_type_slug,
-		int $container_event_id,
-		array $contained_event_ids
-	): void {
-		if (
-			TMV_EM_Event_Relationships::is_single_event_type(
-				$event_type_slug
-			)
-		) {
-			self::remove_all_contained_events($event_id);
-
-			if ($container_event_id > 0) {
-				TMV_EM_Event_Relationships::set_container_event(
-					$event_id,
-					$container_event_id
-				);
-			} else {
-				TMV_EM_Event_Relationships::remove_container_event(
-					$event_id
-				);
-			}
-
-			return;
-		}
-
-		TMV_EM_Event_Relationships::remove_container_event($event_id);
-
-		if (
-			TMV_EM_Event_Relationships::is_container_event_type(
-				$event_type_slug
-			)
-		) {
-			self::synchronize_contained_events(
-				$event_id,
-				$contained_event_ids
-			);
-		}
-	}
-
-	/* Synchronize all children selected for one container event */
-	private static function synchronize_contained_events(
-		int $container_event_id,
-		array $selected_single_event_ids
-	): void {
-		$selected_single_event_ids = array_values(
-			array_unique(
-				array_map(
-					'absint',
-					$selected_single_event_ids
-				)
-			)
-		);
-
-		$current_single_events = TMV_EM_Event_Relationships::get_contained_events(
-			$container_event_id
-		);
-
-		$current_single_event_ids = array_map(
-			static function (array $event): int {
-				return absint($event['id'] ?? 0);
-			},
-			$current_single_events
-		);
-
-		foreach ($current_single_event_ids as $single_event_id) {
-			if (
-				!in_array(
-					$single_event_id,
-					$selected_single_event_ids,
-					true
-				)
-			) {
-				TMV_EM_Event_Relationships::remove_container_event(
-					$single_event_id
-				);
-			}
-		}
-
-		foreach ($selected_single_event_ids as $single_event_id) {
-			TMV_EM_Event_Relationships::set_container_event(
-				$single_event_id,
-				$container_event_id
-			);
-		}
-	}
-
-	/* Remove every child currently associated with one event */
-	private static function remove_all_contained_events(
-		int $event_id
-	): void {
-		$contained_events = TMV_EM_Event_Relationships::get_contained_events(
-			$event_id
-		);
-
-		foreach ($contained_events as $contained_event) {
-			$single_event_id = absint(
-				$contained_event['id'] ?? 0
-			);
-
-			if ($single_event_id > 0) {
-				TMV_EM_Event_Relationships::remove_container_event(
-					$single_event_id
-				);
-			}
-		}
 	}
 	
 	/* Return assigned taxonomy term IDs for a post */
