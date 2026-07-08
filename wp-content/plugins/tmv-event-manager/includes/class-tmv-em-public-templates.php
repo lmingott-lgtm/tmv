@@ -56,7 +56,7 @@ class TMV_EM_Public_Templates {
 			. 'assets/css/tmv-em-shared.css';
 	
 		$calendar_css_file = TMV_EM_PATH
-			. 'assets/css/public-calendar.css';
+			. 'assets/css/public-templates.css';
 
 		$shared_js_file = TMV_EM_PATH
 			. 'assets/js/tmv-event-ui-shared.js';
@@ -82,7 +82,7 @@ class TMV_EM_Public_Templates {
 	
 		wp_enqueue_style(
 			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/css/public-calendar.css',
+			TMV_EM_URL . 'assets/css/public-templates.css',
 			['tmv-em-shared'],
 			file_exists($calendar_css_file)
 				? (string) filemtime($calendar_css_file)
@@ -156,7 +156,7 @@ class TMV_EM_Public_Templates {
 			. 'assets/css/tmv-em-shared.css';
 		
 		$calendar_css_file = TMV_EM_PATH
-			. 'assets/css/public-calendar.css';
+			. 'assets/css/public-templates.css';
 		
 		wp_enqueue_style(
 			'tmv-em-shared',
@@ -169,7 +169,7 @@ class TMV_EM_Public_Templates {
 		
 		wp_enqueue_style(
 			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/css/public-calendar.css',
+			TMV_EM_URL . 'assets/css/public-templates.css',
 			['tmv-em-shared'],
 			file_exists($calendar_css_file)
 				? (string) filemtime($calendar_css_file)
