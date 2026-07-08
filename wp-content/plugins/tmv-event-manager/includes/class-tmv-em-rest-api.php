@@ -194,7 +194,6 @@ class TMV_EM_REST_API {
 				],
 			]
 		);
-
 		/* Event relationship autocomplete */
 		register_rest_route(
 			'v1',
@@ -213,18 +212,14 @@ class TMV_EM_REST_API {
 
 				'args' => [
 					'search' => [
-						'required' => false,
-						'default' => '',
-
-						'sanitize_callback' =>
-							'sanitize_text_field',
+						'required'          => false,
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
 					],
 
 					'role' => [
-						'required' => true,
-
-						'sanitize_callback' =>
-							'sanitize_key',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_key',
 
 						'validate_callback' => static function (
 							mixed $value
@@ -241,21 +236,59 @@ class TMV_EM_REST_API {
 					],
 
 					'event_type' => [
-						'required' => true,
-
-						'sanitize_callback' =>
-							'sanitize_title',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_title',
 					],
 
 					'current_event_id' => [
-						'required' => false,
-						'default' => 0,
-
-						'sanitize_callback' =>
-							'absint',
+						'required'          => false,
+						'default'           => 0,
+						'sanitize_callback' => 'absint',
 					],
 				],
 			]
+		);
+
+	}
+
+
+	/* Return relationship candidates for autocomplete */
+	public static function get_event_relationship_candidates(
+		WP_REST_Request $request
+	): WP_REST_Response {
+		$role = sanitize_key(
+			(string) $request->get_param('role')
+		);
+
+		$event_type_slug = sanitize_title(
+			(string) $request->get_param('event_type')
+		);
+
+		$current_event_id = absint(
+			$request->get_param('current_event_id')
+		);
+
+		$search = sanitize_text_field(
+			(string) $request->get_param('search')
+		);
+
+		$candidates =
+			TMV_EM_Event_Relationships::get_candidates(
+				$role,
+				$event_type_slug,
+				$current_event_id,
+				get_current_user_id()
+			);
+
+		$candidates = TMV_EM_Event_Search::rank_candidates(
+			$candidates,
+			$search,
+			20
+		);
+
+		return new WP_REST_Response(
+			$candidates,
+			200
 		);
 	}
 
