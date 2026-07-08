@@ -113,12 +113,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		nextButton.hidden =
 			currentPage >= totalPages;
 	
-		previousButton.disabled =
-			currentPage <= 1;
-	
-		nextButton.disabled =
-			currentPage >= totalPages;
-	
 		pageInfo.textContent =
 			`${TMVEventArchive.labels.page} ` +
 			`${currentPage} ` +
