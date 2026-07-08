@@ -11,7 +11,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * EVENT RELATIONSHIPS
 	 * ============================= */
 
-	const eventTypeSelect = document.getElementById('tmv_event_type');
+	const eventTypeSelect = document.getElementById(
+		'tmv_event_type'
+	);
 
 	const singleRelationshipBlock = document.getElementById(
 		'tmv-single-event-relationship'
@@ -21,188 +23,159 @@ document.addEventListener('DOMContentLoaded', function () {
 		'tmv-container-event-relationship'
 	);
 
-	const containerEventSelect = document.getElementById(
-		'tmv_container_event_id'
+	const relationshipConfigElement = document.getElementById(
+		'tmv-relationship-autocomplete-config'
 	);
 
-	const containedEventOptions = document.querySelectorAll(
-		'.tmv-contained-event-option'
-	);
-
-	const noCompatibleContainedEvents = document.getElementById(
-		'tmv-no-compatible-contained-events'
-	);
-
-	const singleEventTypeAssociations = {
-		colloquium: [
-			'conference',
-			'school',
-			'symposium'
-		],
-		exam: [
-			'course'
-		],
-		lecture: [
-			'course',
-			'school',
-			'workshop'
-		],
-		seminar: [
-			'conference',
-			'seminar-series',
-			'symposium'
-		],
-		'talk-session': [
-			'conference',
-			'symposium',
-			'workshop'
-		],
-		tutorial: [
-			'course',
-			'conference',
-			'school',
-			'workshop'
-		]
+	let relationshipConfig = {
+		endpoint: '',
+		current_event_id: 0,
+		selected_container_items: [],
+		selected_contained_items: []
 	};
 
-	const containerEventTypeAssociations = {
-		conference: [
-			'colloquium',
-			'seminar',
-			'talk-session',
-			'tutorial'
-		],
-		course: [
-			'exam',
-			'lecture',
-			'tutorial'
-		],
-		school: [
-			'exam',
-			'lecture',
-			'tutorial'
-		],
-		'seminar-series': [
-			'seminar'
-		],
-		symposium: [
-			'colloquium',
-			'seminar',
-			'talk-session'
-		],
-		workshop: [
-			'lecture',
-			'talk-session',
-			'tutorial'
-		]
-	};
+	if (relationshipConfigElement) {
+		try {
+			relationshipConfig = JSON.parse(
+				relationshipConfigElement.textContent
+			);
+		} catch (error) {
+			relationshipConfig = {
+				endpoint: '',
+				current_event_id: 0,
+				selected_container_items: [],
+				selected_contained_items: []
+			};
+		}
+	}
 
-	/* Return the slug of the currently selected Event Type */
-	function getSelectedEventTypeSlug() {
+	/* Return the selected Event Type option */
+	function getSelectedEventTypeOption() {
 		if (!eventTypeSelect) {
-			return '';
+			return null;
 		}
 
-		const selectedOption = eventTypeSelect.options[
+		return eventTypeSelect.options[
 			eventTypeSelect.selectedIndex
-		];
+		] || null;
+	}
+
+	/* Return the slug of the selected Event Type */
+	function getSelectedEventTypeSlug() {
+		const selectedOption =
+			getSelectedEventTypeOption();
 
 		return selectedOption
 			? selectedOption.dataset.eventTypeSlug || ''
 			: '';
 	}
 
-	/* Show only container events compatible with the selected single type */
-	function filterCompatibleContainerEvents(singleTypeSlug) {
-		if (!containerEventSelect) {
-			return;
-		}
+	/* Return the role of the selected Event Type */
+	function getSelectedEventTypeRole() {
+		const selectedOption =
+			getSelectedEventTypeOption();
 
-		const allowedContainerTypes =
-			singleEventTypeAssociations[singleTypeSlug] || [];
-
-		let selectedOptionIsValid =
-			containerEventSelect.value === '';
-
-		Array.from(containerEventSelect.options).forEach(function (option) {
-			if (!option.value) {
-				option.hidden = false;
-				return;
-			}
-
-			const isCompatible = allowedContainerTypes.includes(
-				option.dataset.eventTypeSlug || ''
-			);
-
-			option.hidden = !isCompatible;
-
-			if (
-				isCompatible
-				&& option.value === containerEventSelect.value
-			) {
-				selectedOptionIsValid = true;
-			}
-		});
-
-		if (!selectedOptionIsValid) {
-			containerEventSelect.value = '';
-		}
+		return selectedOption
+			? selectedOption.dataset.eventRole || ''
+			: '';
 	}
 
-	/* Show only single events compatible with the selected container type */
-	function filterCompatibleContainedEvents(containerTypeSlug) {
-		const allowedSingleTypes =
-			containerEventTypeAssociations[containerTypeSlug] || [];
+	const containerAutocomplete =
+		TMVEventUI.initRemoteEventAutocomplete({
+			rootId:
+				'tmv-container-event-autocomplete',
 
-		let visibleOptions = 0;
+			inputId:
+				'tmv_container_event_search',
 
-		containedEventOptions.forEach(function (label) {
-			const singleTypeSlug =
-				label.dataset.eventTypeSlug || '';
+			resultsId:
+				'tmv-container-event-results',
 
-			const isCompatible = allowedSingleTypes.includes(
-				singleTypeSlug
-			);
+			selectedContainerId:
+				'tmv-container-event-selected',
 
-			label.classList.toggle(
-				'tmv-hidden',
-				!isCompatible
-			);
+			hiddenInputsContainerId:
+				'tmv-container-event-hidden-inputs',
 
-			const input = label.querySelector(
-				'input[type="checkbox"]'
-			);
+			hiddenInputName:
+				'tmv_container_event_id',
 
-			if (!isCompatible && input) {
-				input.checked = false;
-			}
+			endpoint:
+				relationshipConfig.endpoint,
 
-			if (isCompatible) {
-				visibleOptions += 1;
-			}
+			role:
+				'container',
+
+			currentEventId:
+				relationshipConfig.current_event_id,
+
+			getEventTypeSlug:
+				getSelectedEventTypeSlug,
+
+			selectedItems:
+				relationshipConfig.selected_container_items,
+
+			multiple:
+				false,
+
+			hiddenClass:
+				'tmv-hidden'
 		});
 
-		if (noCompatibleContainedEvents) {
-			noCompatibleContainedEvents.classList.toggle(
-				'tmv-hidden',
-				visibleOptions > 0
-			);
-		}
-	}
+	const containedEventsAutocomplete =
+		TMVEventUI.initRemoteEventAutocomplete({
+			rootId:
+				'tmv-contained-events-autocomplete',
 
-	/* Update relationship fields according to the selected Event Type */
-	function updateEventRelationshipFields() {
-		const eventTypeSlug = getSelectedEventTypeSlug();
+			inputId:
+				'tmv_contained_events_search',
 
-		const isSingleEvent = Object.prototype.hasOwnProperty.call(
-			singleEventTypeAssociations,
-			eventTypeSlug
-		);
+			resultsId:
+				'tmv-contained-events-results',
 
-		const isContainerEvent = Object.prototype.hasOwnProperty.call(
-			containerEventTypeAssociations,
-			eventTypeSlug
-		);
+			selectedContainerId:
+				'tmv-contained-events-selected',
+
+			hiddenInputsContainerId:
+				'tmv-contained-events-hidden-inputs',
+
+			hiddenInputName:
+				'tmv_contained_event_ids[]',
+
+			endpoint:
+				relationshipConfig.endpoint,
+
+			role:
+				'contained',
+
+			currentEventId:
+				relationshipConfig.current_event_id,
+
+			getEventTypeSlug:
+				getSelectedEventTypeSlug,
+
+			selectedItems:
+				relationshipConfig.selected_contained_items,
+
+			multiple:
+				true,
+
+			hiddenClass:
+				'tmv-hidden'
+		});
+
+	/* Update relationship fields after an Event Type change */
+	function updateEventRelationshipFields(
+		clearIncompatibleSelections = false
+	) {
+		const eventTypeRole =
+			getSelectedEventTypeRole();
+
+		const isSingleEvent =
+			eventTypeRole === 'single';
+
+		const isContainerEvent =
+			eventTypeRole === 'container';
 
 		if (singleRelationshipBlock) {
 			singleRelationshipBlock.classList.toggle(
@@ -218,43 +191,32 @@ document.addEventListener('DOMContentLoaded', function () {
 			);
 		}
 
-		if (containerEventSelect) {
-			containerEventSelect.disabled = !isSingleEvent;
-
-			if (isSingleEvent) {
-				filterCompatibleContainerEvents(eventTypeSlug);
-			} else {
-				containerEventSelect.value = '';
-			}
+		if (!clearIncompatibleSelections) {
+			return;
 		}
 
-		containedEventOptions.forEach(function (label) {
-			const input = label.querySelector(
-				'input[type="checkbox"]'
-			);
+		if (!isSingleEvent && containerAutocomplete) {
+			containerAutocomplete.clear();
+		}
 
-			if (!input) {
-				return;
-			}
-
-			if (!isContainerEvent) {
-				input.checked = false;
-			}
-		});
-
-		if (isContainerEvent) {
-			filterCompatibleContainedEvents(eventTypeSlug);
+		if (
+			!isContainerEvent
+			&& containedEventsAutocomplete
+		) {
+			containedEventsAutocomplete.clear();
 		}
 	}
 
 	if (eventTypeSelect) {
 		eventTypeSelect.addEventListener(
 			'change',
-			updateEventRelationshipFields
+			function () {
+				updateEventRelationshipFields(true);
+			}
 		);
 	}
 
-	updateEventRelationshipFields();
+	updateEventRelationshipFields(false);
 
 
 	/* =============================
