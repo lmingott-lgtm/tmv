@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 ) : ?>
 
 	<div class="notice notice-warning inline">
-		<p><strong>Notes for Reviewer</strong></p>
+		<p><strong>Notes for Reviewers</strong></p>
 		<div>
 			<?php
 			echo nl2br(
