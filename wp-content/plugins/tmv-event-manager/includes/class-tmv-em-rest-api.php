@@ -577,6 +577,16 @@ class TMV_EM_REST_API {
 
 			'event_types' => $event['event_types'],
 
+			'event_relationships' => [
+				'container' => $event[
+					'event_relationships'
+				]['container'] ?? [],
+
+				'contained_events' => $event[
+					'event_relationships'
+				]['contained_events'] ?? [],
+			],
+
 			'format' => $event['format'],
 
 			'research_areas' => $event['research_areas'],
