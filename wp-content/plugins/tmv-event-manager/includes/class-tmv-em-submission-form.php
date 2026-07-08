@@ -163,6 +163,11 @@ final class TMV_EM_Submission_Form {
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_notes']))
 			: '';
 
+		$notes_to_reviewer = isset($_POST['tmv_notes_to_reviewer'])
+			? sanitize_textarea_field(
+				wp_unslash($_POST['tmv_notes_to_reviewer']))
+			: '';
+
 		/* Dates and times */
 		$date_start = isset($_POST['tmv_date_start'])
 			? sanitize_text_field(wp_unslash($_POST['tmv_date_start']))
@@ -451,6 +456,8 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, $speakers);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, $organizers);
 
+		update_post_meta($post_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, $notes_to_reviewer);
+
 		if (!$is_edit_mode) {
 			do_action('tmv_em_event_submitted', (int) $post_id);
 		}
@@ -600,6 +607,8 @@ final class TMV_EM_Submission_Form {
 	
 			'tmv_speakers'          => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_SPEAKERS),
 			'tmv_organizers'        => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
+
+			'tmv_notes_to_reviewer' => (string) get_post_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true),
 		];
 	}
 	
@@ -869,6 +878,7 @@ final class TMV_EM_Submission_Form {
 			'tmv_notes',
 			'tmv_venue_notes',
 			'tmv_online_notes',
+			'tmv_notes_to_reviewer',
 		];
 	
 		foreach ($textarea_fields as $field) {
