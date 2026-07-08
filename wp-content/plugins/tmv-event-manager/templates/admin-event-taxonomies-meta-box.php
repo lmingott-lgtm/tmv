@@ -39,10 +39,17 @@ if (!defined('ABSPATH')) {
 						value="<?php echo esc_attr($term->term_id); ?>"
 						<?php checked($checked, true); ?>
 						<?php if (
-							$taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_FORMAT ||
-							$taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_INSTITUTION
+							in_array(
+								$taxonomy_data['taxonomy'],
+								[
+									TMV_EM_Event_Types::TAX_EVENT_TYPE,
+									TMV_EM_Event_Types::TAX_FORMAT,
+									TMV_EM_Event_Types::TAX_INSTITUTION,
+								],
+								true
+							)
 						) : ?>
-							data-slug="<?php echo esc_attr($term->slug); ?>"
+						data-slug="<?php echo esc_attr($term->slug); ?>"
 						<?php endif; ?>
 					>
 					<?php echo esc_html($term->name); ?>
