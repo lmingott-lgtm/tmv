@@ -1021,6 +1021,244 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	};
 
+	// Initialise single/container event relationship fields
+	api.initEventRelationshipFields = function (config) {
+		const eventTypeInputs = document.querySelectorAll(
+			config.eventTypeSelector
+		);
+	
+		const singleRelationshipBlock = document.getElementById(
+			config.singleRelationshipBlockId
+		);
+	
+		const containerRelationshipBlock = document.getElementById(
+			config.containerRelationshipBlockId
+		);
+	
+		const relationshipConfigElement = document.getElementById(
+			config.configElementId
+		);
+	
+		let relationshipConfig = {
+			endpoint: '',
+			current_event_id: 0,
+			selected_container_items: [],
+			selected_contained_items: []
+		};
+	
+		if (relationshipConfigElement) {
+			try {
+				relationshipConfig = JSON.parse(
+					relationshipConfigElement.textContent
+				);
+			} catch (error) {
+				relationshipConfig = {
+					endpoint: '',
+					current_event_id: 0,
+					selected_container_items: [],
+					selected_contained_items: []
+				};
+			}
+		}
+	
+		// Return the currently selected Event Type input
+		function getSelectedEventTypeInput() {
+			if (config.eventTypeMode === 'select') {
+				const select = eventTypeInputs[0];
+	
+				if (!select) {
+					return null;
+				}
+	
+				return select.options[
+					select.selectedIndex
+				] || null;
+			}
+	
+			return Array.from(eventTypeInputs).find(
+				function (input) {
+					return input.checked;
+				}
+			) || null;
+		}
+	
+		// Return the selected Event Type slug
+		function getSelectedEventTypeSlug() {
+			const selectedInput =
+				getSelectedEventTypeInput();
+	
+			if (!selectedInput) {
+				return '';
+			}
+	
+			return config.eventTypeMode === 'select'
+				? selectedInput.dataset.eventTypeSlug || ''
+				: selectedInput.dataset.slug || '';
+		}
+	
+		// Return the selected Event Type role
+		function getSelectedEventTypeRole() {
+			const selectedInput =
+				getSelectedEventTypeInput();
+	
+			return selectedInput
+				? selectedInput.dataset.eventRole || ''
+				: '';
+		}
+	
+		const containerAutocomplete =
+			api.initRemoteEventAutocomplete({
+				rootId:
+					config.containerAutocomplete.rootId,
+	
+				inputId:
+					config.containerAutocomplete.inputId,
+	
+				resultsId:
+					config.containerAutocomplete.resultsId,
+	
+				selectedContainerId:
+					config.containerAutocomplete
+						.selectedContainerId,
+	
+				hiddenInputsContainerId:
+					config.containerAutocomplete
+						.hiddenInputsContainerId,
+	
+				hiddenInputName:
+					config.containerAutocomplete
+						.hiddenInputName,
+	
+				endpoint:
+					relationshipConfig.endpoint,
+	
+				role:
+					'container',
+	
+				currentEventId:
+					relationshipConfig.current_event_id,
+	
+				getEventTypeSlug:
+					getSelectedEventTypeSlug,
+	
+				selectedItems:
+					relationshipConfig.selected_container_items,
+	
+				multiple:
+					false,
+	
+				hiddenClass:
+					config.hiddenClass
+			});
+	
+		const containedEventsAutocomplete =
+			api.initRemoteEventAutocomplete({
+				rootId:
+					config.containedAutocomplete.rootId,
+	
+				inputId:
+					config.containedAutocomplete.inputId,
+	
+				resultsId:
+					config.containedAutocomplete.resultsId,
+	
+				selectedContainerId:
+					config.containedAutocomplete
+						.selectedContainerId,
+	
+				hiddenInputsContainerId:
+					config.containedAutocomplete
+						.hiddenInputsContainerId,
+	
+				hiddenInputName:
+					config.containedAutocomplete
+						.hiddenInputName,
+	
+				endpoint:
+					relationshipConfig.endpoint,
+	
+				role:
+					'contained',
+	
+				currentEventId:
+					relationshipConfig.current_event_id,
+	
+				getEventTypeSlug:
+					getSelectedEventTypeSlug,
+	
+				selectedItems:
+					relationshipConfig.selected_contained_items,
+	
+				multiple:
+					true,
+	
+				hiddenClass:
+					config.hiddenClass
+			});
+	
+		// Update fields after an Event Type change
+		function updateRelationshipFields(
+			clearIncompatibleSelections = false
+		) {
+			const eventTypeRole =
+				getSelectedEventTypeRole();
+	
+			const isSingleEvent =
+				eventTypeRole === 'single';
+	
+			const isContainerEvent =
+				eventTypeRole === 'container';
+	
+			if (singleRelationshipBlock) {
+				singleRelationshipBlock.classList.toggle(
+					config.hiddenClass,
+					!isSingleEvent
+				);
+			}
+	
+			if (containerRelationshipBlock) {
+				containerRelationshipBlock.classList.toggle(
+					config.hiddenClass,
+					!isContainerEvent
+				);
+			}
+	
+			if (!clearIncompatibleSelections) {
+				return;
+			}
+	
+			if (!isSingleEvent && containerAutocomplete) {
+				containerAutocomplete.clear();
+			}
+	
+			if (
+				!isContainerEvent
+				&& containedEventsAutocomplete
+			) {
+				containedEventsAutocomplete.clear();
+			}
+		}
+	
+		eventTypeInputs.forEach(function (input) {
+			input.addEventListener(
+				'change',
+				function () {
+					updateRelationshipFields(true);
+				}
+			);
+		});
+	
+		updateRelationshipFields(false);
+	
+		return {
+			update: updateRelationshipFields,
+			containerAutocomplete:
+				containerAutocomplete,
+			containedEventsAutocomplete:
+				containedEventsAutocomplete
+		};
+	};
+
 	// Initialise validation rules for repeatable Speaker presence dates
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
