@@ -1439,17 +1439,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			/*
-			 * Changing the Event Type can change compatibility,
-			 * so both old relationships must be cleared.
-			 */
 			if (containerAutocomplete) {
 				containerAutocomplete.clear();
 			}
 
 			if (containedEventsAutocomplete) {
-				containedEventsAutocomplete
-					.clear();
+				containedEventsAutocomplete.clear();
 			}
 		}
 
@@ -1457,9 +1452,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			input.addEventListener(
 				'change',
 				function () {
-					updateRelationshipFields(
-						true
-					);
+					updateRelationshipFields(true);
 				}
 			);
 		});
@@ -1477,142 +1470,96 @@ window.TMVEventUI = window.TMVEventUI || {};
 				containedEventsAutocomplete
 		};
 	};
-	
-		// Update fields after an Event Type change
-		function updateRelationshipFields(
-			clearIncompatibleSelections = false
-		) {
-			const eventTypeRole =
-				getSelectedEventTypeRole();
-	
-			const isSingleEvent =
-				eventTypeRole === 'single';
-	
-			const isContainerEvent =
-				eventTypeRole === 'container';
-	
-			if (singleRelationshipBlock) {
-				singleRelationshipBlock.classList.toggle(
-					config.hiddenClass,
-					!isSingleEvent
-				);
-			}
-	
-			if (containerRelationshipBlock) {
-				containerRelationshipBlock.classList.toggle(
-					config.hiddenClass,
-					!isContainerEvent
-				);
-			}
-	
-			if (!clearIncompatibleSelections) {
-				return;
-			}
-	
-			if (!isSingleEvent && containerAutocomplete) {
-				containerAutocomplete.clear();
-			}
-	
-			if (
-				!isContainerEvent
-				&& containedEventsAutocomplete
-			) {
-				containedEventsAutocomplete.clear();
-			}
-		}
-	
-		eventTypeInputs.forEach(function (input) {
-			input.addEventListener(
-				'change',
-				function () {
-					updateRelationshipFields(true);
-				}
-			);
-		});
-	
-		updateRelationshipFields(false);
-	
-		return {
-			update: updateRelationshipFields,
-			containerAutocomplete:
-				containerAutocomplete,
-			containedEventsAutocomplete:
-				containedEventsAutocomplete
-		};
-	};
 
 	// Initialise validation rules for repeatable Speaker presence dates
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
-	
+
 		if (!container) {
 			return;
 		}
-	
-	const startSelector =
-		config.startSelector || 'input[name$="[presence_date_start]"]';
-	
-	const endSelector =
-		config.endSelector || 'input[name$="[presence_date_end]"]';
-	
+
+		const startSelector =
+			config.startSelector
+			|| 'input[name$="[presence_date_start]"]';
+
+		const endSelector =
+			config.endSelector
+			|| 'input[name$="[presence_date_end]"]';
+
 		const blockSelector =
-			config.blockSelector || '.tmv-speaker-block';
-	
+			config.blockSelector
+			|| '.tmv-speaker-block';
+
 		function updateDateRange(block) {
 			if (!block) {
 				return;
 			}
-	
-			const startDate = block.querySelector(startSelector);
-			const endDate = block.querySelector(endSelector);
-	
+
+			const startDate =
+				block.querySelector(startSelector);
+
+			const endDate =
+				block.querySelector(endSelector);
+
 			if (!startDate || !endDate) {
 				return;
 			}
-	
+
 			endDate.setCustomValidity('');
-	
+
 			if (!startDate.value) {
 				endDate.removeAttribute('min');
 				return;
 			}
-	
+
 			endDate.min = startDate.value;
-	
-			if (endDate.value && endDate.value < startDate.value) {
+
+			if (
+				endDate.value
+				&& endDate.value < startDate.value
+			) {
 				endDate.value = startDate.value;
 			}
 		}
-	
-		container.addEventListener('input', function (event) {
-			if (
-				!event.target.matches(startSelector) &&
-				!event.target.matches(endSelector)
-			) {
-				return;
+
+		container.addEventListener(
+			'input',
+			function (event) {
+				if (
+					!event.target.matches(startSelector)
+					&& !event.target.matches(endSelector)
+				) {
+					return;
+				}
+
+				updateDateRange(
+					event.target.closest(blockSelector)
+				);
 			}
-	
-			updateDateRange(
-				event.target.closest(blockSelector)
-			);
-		});
-	
-		container.addEventListener('change', function (event) {
-			if (
-				!event.target.matches(startSelector) &&
-				!event.target.matches(endSelector)
-			) {
-				return;
+		);
+
+		container.addEventListener(
+			'change',
+			function (event) {
+				if (
+					!event.target.matches(startSelector)
+					&& !event.target.matches(endSelector)
+				) {
+					return;
+				}
+
+				updateDateRange(
+					event.target.closest(blockSelector)
+				);
 			}
-	
-			updateDateRange(
-				event.target.closest(blockSelector)
-			);
-		});
-	
-		container.querySelectorAll(blockSelector).forEach(function (block) {
-			updateDateRange(block);
-		});
+		);
+
+		container
+			.querySelectorAll(blockSelector)
+			.forEach(function (block) {
+				updateDateRange(block);
+			});
 	};
 
 })(window.TMVEventUI);
