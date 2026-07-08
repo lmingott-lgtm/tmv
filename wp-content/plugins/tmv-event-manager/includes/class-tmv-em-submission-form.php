@@ -715,23 +715,40 @@ final class TMV_EM_Submission_Form {
 	private static function get_relationship_candidates(
 		int $current_event_id = 0
 	): array {
-		$event_ids = get_posts([
+		$excluded_event_ids = $current_event_id > 0
+			? [$current_event_id]
+			: [];
+		
+		$published_event_ids = get_posts([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'post__not_in'   => $excluded_event_ids,
+		]);
+		
+		$own_non_public_event_ids = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => [
-				'publish',
 				'pending',
 				'draft',
 				'future',
 				'private',
 			],
+			'author'          => get_current_user_id(),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'post__not_in'   => $current_event_id > 0
-				? [$current_event_id]
-				: [],
+			'post__not_in'   => $excluded_event_ids,
 		]);
+		
+		$event_ids = array_values(
+			array_unique(
+				array_merge(
+					$published_event_ids,
+					$own_non_public_event_ids
+				)
+			)
+		);
 
 		$containers = [];
 		$single_events = [];
@@ -778,6 +795,26 @@ final class TMV_EM_Submission_Form {
 				$single_events[] = $event_data;
 			}
 		}
+
+		usort(
+			$containers,
+			static function (array $first, array $second): int {
+				return strcasecmp(
+					$first['title'],
+					$second['title']
+				);
+			}
+		);
+	
+		usort(
+			$single_events,
+			static function (array $first, array $second): int {
+				return strcasecmp(
+					$first['title'],
+					$second['title']
+				);
+			}
+		);
 
 		return [
 			'containers' => $containers,
