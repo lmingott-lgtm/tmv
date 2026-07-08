@@ -272,7 +272,7 @@ final class TMV_EM_Admin_Event_Editor {
 			self::get_submitted_event_type_slug();
 
 		if (
-			TMV_EM_Event_Types::is_single_event_type(
+			TMV_EM_Event_Relationships::is_single_event_type(
 				$event_type_slug
 			)
 		) {
