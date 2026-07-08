@@ -30,6 +30,7 @@ require_once TMV_EM_PATH . 'includes/class-tmv-em-my-events.php';
 
 require_once TMV_EM_PATH . 'includes/class-tmv-em-notifications.php';
 
+require_once TMV_EM_PATH . 'includes/class-tmv-em-event-search.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-rest-api.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-public-templates.php';
 
