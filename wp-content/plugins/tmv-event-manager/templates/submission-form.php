@@ -5,10 +5,9 @@ if (!defined('ABSPATH')) {
 
 $old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
 
-$old_event_type_values = $old_values['tmv_event_types'] ?? [];
-if (!is_array($old_event_type_values)) {
-	$old_event_type_values = $old_event_type_values !== '' ? [$old_event_type_values] : [];
-}
+$old_event_type_value = isset($old_values['tmv_event_type'])
+	? (string) $old_values['tmv_event_type']
+	: '';
 
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
 if (!is_array($old_institution_values)) {
@@ -296,42 +295,46 @@ if (!is_array($old_organizers)) {
 				</fieldset>
 			</div>
 
-			<!-- Event Types -->
+			<!-- Event Type -->
 			<?php
-			$event_types = get_terms([
+			$event_type = get_terms([
 				'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 				'hide_empty' => false,
 			]);
-
-			$event_type_data = [];
-
-			if (!is_wp_error($event_types)) {
-				foreach ($event_types as $event_type) {
-					$event_type_data[] = [
-						'value' => $event_type->slug,
-						'label' => $event_type->name,
-					];
-				}
-			}
 			?>
 
 			<div class="tmv-flex-col">
-				<label for="tmv_event_type_input" class="tmv-label-block"><strong>Event Type</strong>*</label>
-				<div class="tmv-tag-input-wrapper">
-					<div id="tmv_event_type_chips" class="tmv-event-type-chips"></div>
-					<input type="text" id="tmv_event_type_input" class="tmv-input-full" autocomplete="off" placeholder="Start typing an event type (e.g. Conference, Course, Lecture)">
-					<div id="tmv_event_type_suggestions" class="tmv-event-type-suggestions"></div>
-				</div>
-				<div id="tmv_event_type_hidden_fields">
-					<?php foreach ($old_event_type_values as $old_event_type_value) : ?>
-						<input type="hidden" name="tmv_event_types[]" value="<?php echo esc_attr($old_event_type_value); ?>">
-					<?php endforeach; ?>
-				</div>
-				<p id="tmv_event_type_message" class="tmv-event-type-message"></p>
-				<script type="application/json" id="tmv_event_type_data">
-					<?php echo wp_json_encode($event_type_data); ?>
-				</script>
+				<label
+					for="tmv_event_type"
+					class="tmv-label-block"
+				>
+					<strong>Event Type*</strong>
+				</label>
+			
+				<select
+					id="tmv_event_type"
+					name="tmv_event_type"
+					class="tmv-input-full"
+					required
+				>
+					<option value="">Select an event type</option>
+			
+					<?php if (!is_wp_error($event_types)) : ?>
+						<?php foreach ($event_types as $event_type) : ?>
+							<option
+								value="<?php echo esc_attr($event_type->term_id); ?>"
+								<?php selected(
+									$old_event_type_value,
+									(string) $event_type->term_id
+								); ?>
+							>
+								<?php echo esc_html($event_type->name); ?>
+							</option>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				</select>
 			</div>
+
 		</div>
 
 		<!-- Date and time -->
