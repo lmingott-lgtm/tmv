@@ -5,6 +5,25 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+<?php if (
+	current_user_can('edit_others_posts')
+	&& trim($details['notes_to_reviewer'] ?? '') !== ''
+) : ?>
+
+	<div class="notice notice-warning inline">
+		<p><strong>Notes for Reviewer</strong></p>
+		<div>
+			<?php
+			echo nl2br(
+				esc_html($details['notes_to_reviewer'])
+			);
+			?>
+		</div>
+		<p><italic>This note was provided by the Contributor and is not publicly visible.</italic></p>
+	</div>
+
+<?php endif; ?>
+
 <div class="tmv-admin-details-box">
 
 	<!-- Editorial review -->
