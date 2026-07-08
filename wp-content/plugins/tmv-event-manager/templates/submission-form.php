@@ -30,6 +30,23 @@ $old_contained_event_ids = array_map(
 	$old_contained_event_ids
 );
 
+$selected_container_event = [];
+
+if ((int) $old_container_event_id > 0) {
+	$selected_container_event =
+		TMV_EM_Event_Relationships::get_event_reference(
+			(int) $old_container_event_id
+		);
+}
+
+$selected_contained_events =
+	TMV_EM_Event_Relationships::get_event_references(
+		array_map(
+			'absint',
+			$old_contained_event_ids
+		)
+	);
+
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
 if (!is_array($old_institution_values)) {
 	$old_institution_values = $old_institution_values !== '' ? [$old_institution_values] : [];
@@ -297,6 +314,7 @@ if (!is_array($old_organizers)) {
 		</template>
 
 		<div class="tmv-flex-row tmv-field">
+			
 			<!-- Organizing Institutions -->
 			<div class="tmv-flex-col">
 				<fieldset class="tmv-input-full">
@@ -317,13 +335,6 @@ if (!is_array($old_organizers)) {
 			</div>
 
 			<!-- Event Type -->
-			<?php
-			$event_type = get_terms([
-				'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-				'hide_empty' => false,
-			]);
-			?>
-
 			<div class="tmv-flex-col">
 				<label
 					for="tmv_event_type"
@@ -345,6 +356,21 @@ if (!is_array($old_organizers)) {
 							<option
 								value="<?php echo esc_attr($event_type->term_id); ?>"
 								data-event-type-slug="<?php echo esc_attr($event_type->slug); ?>"
+								data-event-role="<?php
+									echo esc_attr(
+										TMV_EM_Event_Relationships::is_single_event_type(
+											$event_type->slug
+										)
+											? 'single'
+											: (
+												TMV_EM_Event_Relationships::is_container_event_type(
+													$event_type->slug
+												)
+													? 'container'
+													: ''
+											)
+									);
+								?>"
 								<?php selected(
 									$old_event_type_value,
 									(string) $event_type->term_id
@@ -477,14 +503,13 @@ if (!is_array($old_organizers)) {
 				$edit_event_id ?? 0
 			),
 		
-			'selected_container_id' => absint(
-				$old_container_event_id
-			),
-		
-			'selected_contained_event_ids' => array_map(
-				'absint',
-				$old_contained_event_ids
-			),
+			'selected_container_items' =>
+				!empty($selected_container_event)
+					? [$selected_container_event]
+					: [],
+			
+			'selected_contained_items' =>
+				$selected_contained_events,
 		]);
 		?>
 		</script>
