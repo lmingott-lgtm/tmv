@@ -758,6 +758,25 @@ if (!is_array($old_organizers)) {
 			</p>
 		</div>
 
+		<!-- Notes to Reviewers -->
+		<div class="tmv-field">
+			<label for="tmv_notes_to_reviewer" class="tmv-label-compact"><strong>Editorial notes for reviewers</strong></label>
+			<p>
+				Use this field to provide information that may be useful during the review process.<br>
+				These notes will be visible only to the editorial team and will not be published.
+			</p>
+			<textarea
+				id="tmv_notes_to_reviewer"
+				class="tmv-input-full"
+				name="tmv_notes_to_reviewer"
+				rows="8"
+				maxlength="2000"
+			><?php echo esc_textarea($old_values['tmv_notes_to_reviewer'] ?? ''); ?></textarea>
+			<p class="tmv-character-counter" data-tmv-counter-for="tmv_notes">
+				0 / 2000 characters
+			</p>
+		</div>
+
 		<p>
 			<input
 				type="submit"
