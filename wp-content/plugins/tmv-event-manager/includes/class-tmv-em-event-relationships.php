@@ -65,7 +65,7 @@ class TMV_EM_Event_Relationships {
 		);
 	}
 
-		/* Return the container event associated with one single event */
+	/* Return the container event associated with one single event */
 	public static function get_container_event(
 		int $event_id
 	): array {
@@ -83,7 +83,7 @@ class TMV_EM_Event_Relationships {
 
 		if (
 			$container_event_id <= 0
-			|| !TMV_EM_Event_Relationships::events_can_be_associated(
+			|| !self::events_can_be_associated(
 				$event_id,
 				$container_event_id
 			)
@@ -147,6 +147,146 @@ class TMV_EM_Event_Relationships {
 		}
 
 		return $contained_events;
+	}
+
+	/*
+	 * Return relationship candidates allowed for the current user
+	 * and selected Event Type
+	 */
+	public static function get_candidates(
+		string $role,
+		string $event_type_slug,
+		int $current_event_id = 0,
+		int $user_id = 0
+	): array {
+		$role = sanitize_key($role);
+		$event_type_slug = sanitize_title($event_type_slug);
+		$current_event_id = absint($current_event_id);
+		$user_id = absint($user_id);
+
+		if ($role === 'container') {
+			$allowed_type_slugs =
+				self::get_allowed_container_types_for_single(
+					$event_type_slug
+				);
+		} elseif ($role === 'contained') {
+			$allowed_type_slugs =
+				self::get_allowed_single_types_for_container(
+					$event_type_slug
+				);
+		} else {
+			return [];
+		}
+
+		if (empty($allowed_type_slugs)) {
+			return [];
+		}
+
+		$excluded_event_ids = $current_event_id > 0
+			? [$current_event_id]
+			: [];
+
+		$common_query_args = [
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'post__not_in'   => $excluded_event_ids,
+			'no_found_rows'  => true,
+			'tax_query'      => [
+				[
+					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+					'field'    => 'slug',
+					'terms'    => $allowed_type_slugs,
+					'operator' => 'IN',
+				],
+			],
+		];
+
+		$published_event_ids = get_posts(
+			array_merge(
+				$common_query_args,
+				[
+					'post_status' => 'publish',
+				]
+			)
+		);
+
+		$own_non_public_event_ids = [];
+
+		if ($user_id > 0) {
+			$own_non_public_event_ids = get_posts(
+				array_merge(
+					$common_query_args,
+					[
+						'post_status' => [
+							'pending',
+							'draft',
+							'future',
+							'private',
+						],
+						'author' => $user_id,
+					]
+				)
+			);
+		}
+
+		$event_ids = array_values(
+			array_unique(
+				array_merge(
+					$published_event_ids,
+					$own_non_public_event_ids
+				)
+			)
+		);
+
+		$candidates = [];
+
+		foreach ($event_ids as $event_id) {
+			$event_id = absint($event_id);
+
+			if (
+				$role === 'contained'
+				&& !self::contained_candidate_is_available(
+					$event_id,
+					$current_event_id
+				)
+			) {
+				continue;
+			}
+
+			$event_reference = self::get_event_reference(
+				$event_id
+			);
+
+			if (empty($event_reference)) {
+				continue;
+			}
+
+			$event_reference['container_event_id'] = absint(
+				get_post_meta(
+					$event_id,
+					TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+					true
+				)
+			);
+
+			$candidates[] = $event_reference;
+		}
+
+		usort(
+			$candidates,
+			static function (
+				array $first,
+				array $second
+			): int {
+				return strcasecmp(
+					(string) ($first['title'] ?? ''),
+					(string) ($second['title'] ?? '')
+				);
+			}
+		);
+
+		return $candidates;
 	}
 
 	/* Check whether an Event Type slug identifies a single event */
@@ -340,5 +480,69 @@ class TMV_EM_Event_Relationships {
 			$single_event_id,
 			TMV_EM_Event_Types::META_CONTAINER_EVENT_ID
 		);
+	}
+
+	/*
+	 * Check whether a contained event candidate is unassigned
+	 * or already assigned to the current container
+	 */
+	private static function contained_candidate_is_available(
+		int $single_event_id,
+		int $current_container_event_id
+	): bool {
+		$assigned_container_event_id = absint(
+			get_post_meta(
+				$single_event_id,
+				TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+				true
+			)
+		);
+
+		return $assigned_container_event_id <= 0
+			|| (
+				$current_container_event_id > 0
+				&& $assigned_container_event_id
+					=== $current_container_event_id
+			);
+	}
+
+	/* Return normalized reference data for one related event */
+	private static function get_event_reference(
+		int $event_id
+	): array {
+		$post = get_post($event_id);
+
+		if (
+			!$post instanceof WP_Post
+			|| $post->post_type !== TMV_EM_Event_Types::CPT
+		) {
+			return [];
+		}
+
+		$event_type = self::get_event_type_term(
+			$event_id
+		);
+
+		if (!$event_type instanceof WP_Term) {
+			return [];
+		}
+
+		return [
+			'id' => $event_id,
+
+			'title' => get_the_title($event_id),
+
+			'status' => get_post_status($event_id),
+
+			'event_type_name' => $event_type->name,
+
+			'event_type_slug' => $event_type->slug,
+
+			'event_type' => [
+				'id'   => (int) $event_type->term_id,
+				'name' => $event_type->name,
+				'slug' => $event_type->slug,
+			],
+		];
 	}
 }
