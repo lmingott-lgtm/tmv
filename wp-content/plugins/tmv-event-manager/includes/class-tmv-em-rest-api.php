@@ -194,6 +194,69 @@ class TMV_EM_REST_API {
 				],
 			]
 		);
+
+		/* Event relationship autocomplete */
+		register_rest_route(
+			'v1',
+			'/event-relationship-candidates',
+			[
+				'methods' => WP_REST_Server::READABLE,
+
+				'callback' => [
+					__CLASS__,
+					'get_event_relationship_candidates',
+				],
+
+				'permission_callback' => static function (): bool {
+					return is_user_logged_in();
+				},
+
+				'args' => [
+					'search' => [
+						'required' => false,
+						'default' => '',
+
+						'sanitize_callback' =>
+							'sanitize_text_field',
+					],
+
+					'role' => [
+						'required' => true,
+
+						'sanitize_callback' =>
+							'sanitize_key',
+
+						'validate_callback' => static function (
+							mixed $value
+						): bool {
+							return in_array(
+								$value,
+								[
+									'container',
+									'contained',
+								],
+								true
+							);
+						},
+					],
+
+					'event_type' => [
+						'required' => true,
+
+						'sanitize_callback' =>
+							'sanitize_title',
+					],
+
+					'current_event_id' => [
+						'required' => false,
+						'default' => 0,
+
+						'sanitize_callback' =>
+							'absint',
+					],
+				],
+			]
+		);
 	}
 
 	/* Return published events as FullCalendar-compatible JSON */
