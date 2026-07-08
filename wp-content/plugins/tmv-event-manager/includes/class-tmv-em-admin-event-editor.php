@@ -135,11 +135,11 @@ final class TMV_EM_Admin_Event_Editor {
 	private static function get_taxonomy_configs(): array {
 		return [
 			TMV_EM_Event_Types::TAX_EVENT_TYPE => [
-				'label'    => 'Event types',
-				'multiple' => true,
-				'input'    => 'checkbox',
-				'name'     => 'tmv_tax_event_types[]',
-				'field'    => 'tmv_tax_event_types',
+				'label'    => 'Event Type',
+				'multiple' => false,
+				'input'    => 'radio',
+				'name'     => 'tmv_tax_event_type',
+				'field'    => 'tmv_tax_event_type',
 			],
 			TMV_EM_Event_Types::TAX_INSTITUTION => [
 				'label'    => 'Institutions',
@@ -705,14 +705,25 @@ final class TMV_EM_Admin_Event_Editor {
 			}
 		}
 	
-		$event_type_ids = [];
-	
-		if (isset($_POST['tmv_tax_event_types']) && is_array($_POST['tmv_tax_event_types'])) {
-			$event_type_ids = array_filter(array_map('absint', wp_unslash($_POST['tmv_tax_event_types'])));
-		}
-	
-		if (empty($event_type_ids)) {
+		$event_type_id = isset($_POST['tmv_tax_event_type'])
+			&& !is_array($_POST['tmv_tax_event_type'])
+				? absint(wp_unslash($_POST['tmv_tax_event_type']))
+				: 0;
+		
+		if ($event_type_id <= 0) {
 			$missing[] = 'Event type';
+		} else {
+			$event_type_term = get_term(
+				$event_type_id,
+				TMV_EM_Event_Types::TAX_EVENT_TYPE
+			);
+		
+			if (
+				!$event_type_term instanceof WP_Term
+				|| is_wp_error($event_type_term)
+			) {
+				$missing[] = 'Valid event type';
+			}
 		}
 	
 		$institution_ids = [];
@@ -873,9 +884,12 @@ final class TMV_EM_Admin_Event_Editor {
 			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			['fields' => 'ids']
 		);
-	
-		if (is_wp_error($event_type_ids) || empty($event_type_ids)) {
-			$missing[] = 'Event type';
+		
+		if (
+			is_wp_error($event_type_ids)
+			|| count($event_type_ids) !== 1
+		) {
+			$missing[] = 'Exactly one event type';
 		}
 	
 		$institution_ids = wp_get_post_terms(
