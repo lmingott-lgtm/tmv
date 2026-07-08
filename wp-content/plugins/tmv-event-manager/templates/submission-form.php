@@ -402,6 +402,96 @@ if (!is_array($old_organizers)) {
 
 		</div>
 
+		<!-- Contained events -->
+		<div
+			id="tmv-container-event-relationship"
+			class="tmv-field tmv-hidden"
+		>
+			<fieldset class="tmv-input-full">
+				<legend class="tmv-legend-reset">
+					<strong>Contained events</strong>
+				</legend>
+
+				<p class="tmv-field-note">
+					Select the compatible single events contained in this event.
+				</p>
+
+				<div id="tmv-contained-event-options">
+					<?php
+					if (
+						isset($relationship_candidates['single_events'])
+						&& is_array(
+							$relationship_candidates['single_events']
+						)
+					) :
+						?>
+
+						<?php foreach ($relationship_candidates['single_events'] as $single_event) : ?>
+							<?php
+							$single_event_id = absint(
+								$single_event['id'] ?? 0
+							);
+
+							$single_event_container_id = absint(
+								$single_event['container_event_id'] ?? 0
+							);
+
+							$is_currently_selected = in_array(
+								(string) $single_event_id,
+								$old_contained_event_ids,
+								true
+							);
+
+							$is_linked_elsewhere =
+								$single_event_container_id > 0
+								&& $single_event_container_id
+									!== (int) ($edit_event_id ?? 0);
+							?>
+
+							<label
+								class="tmv-label-block tmv-contained-event-option"
+								data-event-type-slug="<?php echo esc_attr(
+									$single_event['event_type_slug'] ?? ''
+								); ?>"
+							>
+								<input
+									type="checkbox"
+									name="tmv_contained_event_ids[]"
+									value="<?php echo esc_attr(
+										$single_event_id
+									); ?>"
+									<?php checked($is_currently_selected); ?>
+									<?php disabled($is_linked_elsewhere); ?>
+								>
+
+								<?php
+								echo esc_html(
+									($single_event['title'] ?? '')
+									. ' — '
+									. ($single_event['event_type_name'] ?? '')
+								);
+								?>
+
+								<?php if ($is_linked_elsewhere) : ?>
+									<small>
+										(already associated with another container)
+									</small>
+								<?php endif; ?>
+							</label>
+						<?php endforeach; ?>
+
+					<?php endif; ?>
+				</div>
+
+				<p
+					id="tmv-no-compatible-contained-events"
+					class="tmv-field-note tmv-hidden"
+				>
+					No compatible single events are currently available.
+				</p>
+			</fieldset>
+		</div>
+
 		<!-- Date and time -->
 		<div class="tmv-date-time-section tmv-field-large">
 			<div class="tmv-flex-row tmv-person-row">
