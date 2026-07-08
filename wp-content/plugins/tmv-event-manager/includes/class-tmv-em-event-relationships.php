@@ -65,6 +65,90 @@ class TMV_EM_Event_Relationships {
 		);
 	}
 
+		/* Return the container event associated with one single event */
+	public static function get_container_event(
+		int $event_id
+	): array {
+		if (!self::event_is_single($event_id)) {
+			return [];
+		}
+
+		$container_event_id = absint(
+			get_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+				true
+			)
+		);
+
+		if (
+			$container_event_id <= 0
+			|| !TMV_EM_Event_Relationships::events_can_be_associated(
+				$event_id,
+				$container_event_id
+			)
+		) {
+			return [];
+		}
+
+		return self::get_event_reference(
+			$container_event_id
+		);
+	}
+
+	/* Return all single events associated with one container event */
+	public static function get_contained_events(
+		int $event_id
+	): array {
+		if (!self::event_is_container($event_id)) {
+			return [];
+		}
+
+		$event_ids = get_posts([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => [
+				'publish',
+				'pending',
+				'draft',
+				'future',
+				'private',
+			],
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'meta_query'     => [
+				[
+					'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+					'value'   => $event_id,
+					'compare' => '=',
+					'type'    => 'NUMERIC',
+				],
+			],
+		]);
+
+		$contained_events = [];
+
+		foreach ($event_ids as $single_event_id) {
+			$single_event_id = absint($single_event_id);
+
+			if (
+				!self::events_can_be_associated(
+					$single_event_id,
+					$event_id
+				)
+			) {
+				continue;
+			}
+
+			$contained_events[] = self::get_event_reference(
+				$single_event_id
+			);
+		}
+
+		return $contained_events;
+	}
+
 	/* Check whether an Event Type slug identifies a single event */
 	public static function is_single_event_type(
 		string $event_type_slug
@@ -191,10 +275,7 @@ class TMV_EM_Event_Relationships {
 		);
 	}
 
-	/*
-	 * Check whether two existing events form a valid
-	 * single/container association
-	 */
+	/* Check whether two existing events form a valid single/container association */
 	public static function events_can_be_associated(
 		int $single_event_id,
 		int $container_event_id
