@@ -413,9 +413,9 @@ if (!is_array($old_organizers)) {
 					<strong>Contained events</strong>
 				</legend>
 
-				<p class="tmv-field-notes">
+				<div class="tmv-field-description">
 					Select the compatible single events contained in this event.
-				</p>
+				</div>
 
 				<div id="tmv-contained-event-options">
 					<?php
@@ -920,10 +920,10 @@ if (!is_array($old_organizers)) {
 		<!-- Notes to Reviewers -->
 		<div class="tmv-field">
 			<label for="tmv_notes_to_reviewer" class="tmv-label-compact"><strong>Editorial notes for reviewers</strong></label>
-			<p style="margin-bottom:4px;">
+			<div class="tmv-field-description">
 				Use this field to provide information that may be useful during the review process.<br>
 				These notes will be visible only to the editorial team and will not be published.
-			</p>
+			</div>
 			<textarea
 				id="tmv_notes_to_reviewer"
 				class="tmv-input-full"
