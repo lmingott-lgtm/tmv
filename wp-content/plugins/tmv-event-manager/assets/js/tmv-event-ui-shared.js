@@ -810,6 +810,217 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 	};
 
+	// Initialise a remote event autocomplete
+	api.initRemoteEventAutocomplete = function (config) {
+		const input = document.getElementById(config.inputId);
+		const results = document.getElementById(config.resultsId);
+		const selectedContainer = document.getElementById(
+			config.selectedContainerId
+		);
+		const hiddenInputsContainer = document.getElementById(
+			config.hiddenInputsContainerId
+		);
+	
+		if (
+			!input
+			|| !results
+			|| !selectedContainer
+			|| !hiddenInputsContainer
+			|| !config.endpoint
+		) {
+			return null;
+		}
+	
+		const hiddenClass = config.hiddenClass || 'tmv-hidden';
+		const multiple = Boolean(config.multiple);
+	
+		let selectedItems = Array.isArray(config.selectedItems)
+			? config.selectedItems
+			: [];
+	
+		let debounceTimer = null;
+	
+		// Return the visible label of one event
+		function getItemLabel(item) {
+			return item.event_type_name
+				? item.title + ' — ' + item.event_type_name
+				: item.title;
+		}
+	
+		// Render selected events and their hidden inputs
+		function renderSelectedItems() {
+			selectedContainer.innerHTML = '';
+			hiddenInputsContainer.innerHTML = '';
+	
+			selectedItems.forEach(function (item) {
+				const pill = document.createElement('span');
+				pill.className = 'tmv-event-autocomplete-pill';
+	
+				const label = document.createElement('span');
+				label.textContent = getItemLabel(item);
+	
+				const removeButton = document.createElement('button');
+				removeButton.type = 'button';
+				removeButton.textContent = '×';
+	
+				removeButton.addEventListener('click', function () {
+					selectedItems = selectedItems.filter(function (
+						selectedItem
+					) {
+						return String(selectedItem.id)
+							!== String(item.id);
+					});
+	
+					renderSelectedItems();
+				});
+	
+				const hiddenInput = document.createElement('input');
+				hiddenInput.type = 'hidden';
+				hiddenInput.name = config.hiddenInputName;
+				hiddenInput.value = item.id;
+	
+				pill.appendChild(label);
+				pill.appendChild(removeButton);
+	
+				selectedContainer.appendChild(pill);
+				hiddenInputsContainer.appendChild(hiddenInput);
+			});
+		}
+	
+		// Select one autocomplete result
+		function selectItem(item) {
+			if (!multiple) {
+				selectedItems = [item];
+			} else {
+				const alreadySelected = selectedItems.some(function (
+					selectedItem
+				) {
+					return String(selectedItem.id)
+						=== String(item.id);
+				});
+	
+				if (!alreadySelected) {
+					selectedItems.push(item);
+				}
+			}
+	
+			input.value = '';
+			results.innerHTML = '';
+			results.classList.add(hiddenClass);
+	
+			renderSelectedItems();
+		}
+	
+		// Render results returned by the REST endpoint
+		function renderResults(items) {
+			results.innerHTML = '';
+	
+			const availableItems = items.filter(function (item) {
+				return !selectedItems.some(function (selectedItem) {
+					return String(selectedItem.id)
+						=== String(item.id);
+				});
+			});
+	
+			if (!availableItems.length) {
+				results.classList.add(hiddenClass);
+				return;
+			}
+	
+			availableItems.forEach(function (item) {
+				const button = document.createElement('button');
+	
+				button.type = 'button';
+				button.className =
+					'tmv-event-autocomplete-result';
+	
+				button.textContent = getItemLabel(item);
+	
+				button.addEventListener('click', function () {
+					selectItem(item);
+				});
+	
+				results.appendChild(button);
+			});
+	
+			results.classList.remove(hiddenClass);
+		}
+	
+		// Request fuzzy-matched events from the REST API
+		async function loadResults() {
+			const searchValue = input.value.trim();
+	
+			if (searchValue.length < 2) {
+				results.innerHTML = '';
+				results.classList.add(hiddenClass);
+				return;
+			}
+	
+			const params = new URLSearchParams({
+				search: searchValue,
+				role: config.role,
+				event_type: config.getEventTypeSlug(),
+				current_event_id: String(
+					config.currentEventId || 0
+				)
+			});
+	
+			try {
+				const response = await fetch(
+					config.endpoint + '?' + params.toString(),
+					{
+						credentials: 'same-origin'
+					}
+				);
+	
+				if (!response.ok) {
+					throw new Error();
+				}
+	
+				const items = await response.json();
+	
+				renderResults(items);
+			} catch (error) {
+				results.innerHTML = '';
+				results.classList.add(hiddenClass);
+			}
+		}
+	
+		input.addEventListener('input', function () {
+			window.clearTimeout(debounceTimer);
+	
+			debounceTimer = window.setTimeout(
+				loadResults,
+				250
+			);
+		});
+	
+		renderSelectedItems();
+	
+		return {
+			clear: function () {
+				selectedItems = [];
+				input.value = '';
+				results.innerHTML = '';
+				results.classList.add(hiddenClass);
+	
+				renderSelectedItems();
+			},
+	
+			setSelectedItems: function (items) {
+				selectedItems = Array.isArray(items)
+					? items
+					: [];
+	
+				renderSelectedItems();
+			},
+	
+			getSelectedItems: function () {
+				return selectedItems;
+			}
+		};
+	};
+
 	// Initialise validation rules for repeatable Speaker presence dates
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
