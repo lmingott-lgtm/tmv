@@ -149,10 +149,7 @@ class TMV_EM_Event_Relationships {
 		return $contained_events;
 	}
 
-	/*
-	 * Return relationship candidates allowed for the current user
-	 * and selected Event Type
-	 */
+	/* Return relationship candidates allowed for the current user and selected Event Type */
 	public static function get_candidates(
 		string $role,
 		string $event_type_slug,
@@ -366,6 +363,107 @@ class TMV_EM_Event_Relationships {
 		);
 	}
 
+	/* Check whether a container event is valid for a single Event Type */
+	public static function container_is_valid_for_single_type(
+		int $container_event_id,
+		string $single_type_slug,
+		int $current_event_id = 0
+	): bool {
+		if (
+			$container_event_id <= 0
+			|| $container_event_id === $current_event_id
+			|| get_post_type($container_event_id)
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return false;
+		}
+	
+		$container_type_slug = self::get_event_type_slug(
+			$container_event_id
+		);
+	
+		return self::is_valid_event_type_association(
+			$single_type_slug,
+			$container_type_slug
+		);
+	}
+
+	/* Validate all single events submitted for one container Event Type */
+	public static function contained_events_are_valid_for_container_type(
+		array $single_event_ids,
+		string $container_type_slug,
+		int $current_event_id = 0,
+		int $user_id = 0
+	): bool {
+		foreach ($single_event_ids as $single_event_id) {
+			$single_event_id = absint($single_event_id);
+	
+			if (
+				$single_event_id <= 0
+				|| $single_event_id === $current_event_id
+				|| get_post_type($single_event_id)
+					!== TMV_EM_Event_Types::CPT
+			) {
+				return false;
+			}
+	
+			$post = get_post($single_event_id);
+	
+			if (!$post instanceof WP_Post) {
+				return false;
+			}
+	
+			$is_public = $post->post_status === 'publish';
+	
+			$is_owned_non_public =
+				(int) $post->post_author === $user_id
+				&& in_array(
+					$post->post_status,
+					[
+						'pending',
+						'draft',
+						'future',
+						'private',
+					],
+					true
+				);
+	
+			if (!$is_public && !$is_owned_non_public) {
+				return false;
+			}
+	
+			$single_type_slug = self::get_event_type_slug(
+				$single_event_id
+			);
+	
+			if (
+				!self::is_valid_event_type_association(
+					$single_type_slug,
+					$container_type_slug
+				)
+			) {
+				return false;
+			}
+	
+			$existing_container_id = absint(
+				get_post_meta(
+					$single_event_id,
+					TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+					true
+				)
+			);
+	
+			if (
+				$existing_container_id > 0
+				&& $existing_container_id !== $current_event_id
+			) {
+				return false;
+			}
+		}
+	
+		return true;
+	}
+
 	/* Return the Event Type term assigned to one event */
 	public static function get_event_type_term(
 		int $event_id
@@ -482,10 +580,7 @@ class TMV_EM_Event_Relationships {
 		);
 	}
 
-	/*
-	 * Check whether a contained event candidate is unassigned
-	 * or already assigned to the current container
-	 */
+	/* Check whether a contained event candidate is unassigned or already assigned to the current container */
 	private static function contained_candidate_is_available(
 		int $single_event_id,
 		int $current_container_event_id
@@ -544,5 +639,107 @@ class TMV_EM_Event_Relationships {
 				'slug' => $event_type->slug,
 			],
 		];
+	}
+
+	/* Save all relationships submitted for one event */
+	public static function save_event_relationships(
+		int $event_id,
+		string $event_type_slug,
+		int $container_event_id,
+		array $contained_event_ids
+	): void {
+		if (self::is_single_event_type($event_type_slug)) {
+			self::remove_all_contained_events($event_id);
+	
+			if ($container_event_id > 0) {
+				self::set_container_event(
+					$event_id,
+					$container_event_id
+				);
+			} else {
+				self::remove_container_event($event_id);
+			}
+	
+			return;
+		}
+	
+		self::remove_container_event($event_id);
+	
+		if (self::is_container_event_type($event_type_slug)) {
+			self::synchronize_contained_events(
+				$event_id,
+				$contained_event_ids
+			);
+		}
+	}
+
+	/* Synchronize all single events associated with one container */
+	public static function synchronize_contained_events(
+		int $container_event_id,
+		array $selected_single_event_ids
+	): void {
+		$selected_single_event_ids = array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						'absint',
+						$selected_single_event_ids
+					)
+				)
+			)
+		);
+	
+		$current_contained_events = self::get_contained_events(
+			$container_event_id
+		);
+	
+		$current_single_event_ids = array_map(
+			static function (array $event): int {
+				return absint($event['id'] ?? 0);
+			},
+			$current_contained_events
+		);
+	
+		foreach ($current_single_event_ids as $single_event_id) {
+			if (
+				!in_array(
+					$single_event_id,
+					$selected_single_event_ids,
+					true
+				)
+			) {
+				self::remove_container_event(
+					$single_event_id
+				);
+			}
+		}
+	
+		foreach ($selected_single_event_ids as $single_event_id) {
+			self::set_container_event(
+				$single_event_id,
+				$container_event_id
+			);
+		}
+	}
+
+	/* Remove every single event associated with one container */
+	public static function remove_all_contained_events(
+		int $container_event_id
+	): void {
+		$contained_events = self::get_contained_events(
+			$container_event_id
+		);
+	
+		foreach ($contained_events as $contained_event) {
+			$single_event_id = absint(
+				$contained_event['id'] ?? 0
+			);
+	
+			if ($single_event_id > 0) {
+				self::remove_container_event(
+					$single_event_id
+				);
+			}
+		}
 	}
 }
