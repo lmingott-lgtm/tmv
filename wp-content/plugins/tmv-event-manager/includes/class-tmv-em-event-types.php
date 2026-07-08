@@ -41,9 +41,6 @@ final class TMV_EM_Event_Types {
 	const FLAG_CRITICAL_UPDATE = 'critical_update';
 	const FLAG_RESTORED = 'restored';
 
-	const FLAG_CRITICAL_UPDATE = 'critical_update';
-	const FLAG_RESTORED = 'restored';
-
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
