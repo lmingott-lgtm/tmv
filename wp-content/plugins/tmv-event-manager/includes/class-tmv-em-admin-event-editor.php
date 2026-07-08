@@ -5,6 +5,8 @@ if (!defined('ABSPATH')) {
 }
 
 final class TMV_EM_Admin_Event_Editor {
+	
+	public const META_NOTES_TO_REVIEWER = '_tmv_notes_to_reviewer';
 	public const META_REVIEW_NOTE = '_tmv_review_note';
 	
 	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
@@ -240,6 +242,8 @@ final class TMV_EM_Admin_Event_Editor {
 			'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
 			'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
 			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
+
+			'notes_to_reviewer' => (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
 
 			'review_note' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
 			'editorial_flag' => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
