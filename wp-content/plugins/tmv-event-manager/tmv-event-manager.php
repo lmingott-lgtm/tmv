@@ -17,6 +17,7 @@ define('TMV_EM_VERSION', '1.0.0');
 
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-datetime.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-types.php';
+require_once TMV_EM_PATH . 'includes/class-tmv-em-event-relationships.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-data.php';
 
 require_once TMV_EM_PATH . 'includes/class-tmv-em-auth.php';
