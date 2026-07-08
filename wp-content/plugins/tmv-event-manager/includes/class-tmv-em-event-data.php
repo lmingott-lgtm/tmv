@@ -109,10 +109,10 @@ final class TMV_EM_Event_Data {
 			),
 
 			'event_relationships' => [
-				'container' => self::get_container_event(
+				'container' => TMV_EM_Event_Relationships::get_container_event(
 					$event_id
 				),
-				'contained_events' => self::get_contained_events(
+				'contained_events' => TMV_EM_Event_Relationships::get_contained_events(
 					$event_id
 				),
 			],
@@ -158,90 +158,6 @@ final class TMV_EM_Event_Data {
 
 			'online' => self::get_online($event_id),
 		];
-	}
-
-	/* Return the container event associated with one single event */
-	public static function get_container_event(
-		int $event_id
-	): array {
-		if (!TMV_EM_Event_Relationships::event_is_single($event_id)) {
-			return [];
-		}
-
-		$container_event_id = absint(
-			get_post_meta(
-				$event_id,
-				TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-				true
-			)
-		);
-
-		if (
-			$container_event_id <= 0
-			|| !TMV_EM_Event_Types::events_can_be_associated(
-				$event_id,
-				$container_event_id
-			)
-		) {
-			return [];
-		}
-
-		return self::get_event_reference(
-			$container_event_id
-		);
-	}
-
-	/* Return all single events associated with one container event */
-	public static function get_contained_events(
-		int $event_id
-	): array {
-		if (!TMV_EM_Event_Relationships::event_is_container($event_id)) {
-			return [];
-		}
-
-		$event_ids = get_posts([
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => [
-				'publish',
-				'pending',
-				'draft',
-				'future',
-				'private',
-			],
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'meta_query'     => [
-				[
-					'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-					'value'   => $event_id,
-					'compare' => '=',
-					'type'    => 'NUMERIC',
-				],
-			],
-		]);
-
-		$contained_events = [];
-
-		foreach ($event_ids as $single_event_id) {
-			$single_event_id = absint($single_event_id);
-
-			if (
-				!TMV_EM_Event_Relationships::events_can_be_associated(
-					$single_event_id,
-					$event_id
-				)
-			) {
-				continue;
-			}
-
-			$contained_events[] = self::get_event_reference(
-				$single_event_id
-			);
-		}
-
-		return $contained_events;
 	}
 
 	/* Return the normalized reference data of one related event */
