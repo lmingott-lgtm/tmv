@@ -85,7 +85,6 @@ class TMV_EM_Notifications {
 			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
 		);
-		$message = sprintf(
 
 		self::send_email($emails, $subject, $message);
 	}
