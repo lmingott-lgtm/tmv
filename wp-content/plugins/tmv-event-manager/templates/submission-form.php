@@ -761,10 +761,10 @@ if (!is_array($old_organizers)) {
 		<!-- Notes to Reviewers -->
 		<div class="tmv-field">
 			<label for="tmv_notes_to_reviewer" class="tmv-label-compact"><strong>Editorial notes for reviewers</strong></label>
-			<div class="tmv-field-notes">
+			<p style="margin-bottom:4px;">
 				Use this field to provide information that may be useful during the review process.<br>
 				These notes will be visible only to the editorial team and will not be published.
-			</div>
+			</p>
 			<textarea
 				id="tmv_notes_to_reviewer"
 				class="tmv-input-full"
