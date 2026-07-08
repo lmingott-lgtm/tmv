@@ -698,7 +698,7 @@ class TMV_EM_Event_Relationships {
 	}
 
 	/* Return normalized reference data for one related event */
-	private static function get_event_reference(
+	public static function get_event_reference(
 		int $event_id
 	): array {
 		$post = get_post($event_id);
