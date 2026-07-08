@@ -170,7 +170,7 @@ final class TMV_EM_Admin_Columns {
 				return;
 			}
 
-			echo esc_html(implode(', ', wp_list_pluck($terms, 'name')));
+			echo esc_html($terms[0]->name);
 			return;
 		}
 	}
