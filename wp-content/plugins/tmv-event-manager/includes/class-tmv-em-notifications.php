@@ -82,8 +82,10 @@ class TMV_EM_Notifications {
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
+			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
 		);
+		$message = sprintf(
 
 		self::send_email($emails, $subject, $message);
 	}
@@ -112,6 +114,7 @@ class TMV_EM_Notifications {
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
+			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
 		);
 
@@ -142,6 +145,7 @@ class TMV_EM_Notifications {
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
+			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
 		);
 
@@ -202,6 +206,7 @@ class TMV_EM_Notifications {
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
+			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
 		);
 	
@@ -398,6 +403,26 @@ class TMV_EM_Notifications {
 		return sprintf(
 			"Reviewer note:\n%s\n\n",
 			$review_note
+		);
+	}
+
+	/* Format an optional note for reviewers for plain-text emails */
+	private static function format_notes_to_reviewer(int $event_id): string {
+		$notes = (string) get_post_meta(
+			$event_id,
+			TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER,
+			true
+		);
+	
+		$notes = trim(wp_strip_all_tags($notes));
+	
+		if ($notes === '') {
+			return '';
+		}
+	
+		return sprintf(
+			"Notes to Reviewer:\n%s\n\n",
+			$notes
 		);
 	}
 
