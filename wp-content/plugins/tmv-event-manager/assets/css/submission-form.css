@@ -81,6 +81,15 @@
 	font-family: var(--tmv-font-family);
 }
 
+/* Field description */
+.tmv-field-description {
+	font-size: 0.9rem;
+	font-style: italic;
+	margin-bottom: var(--tmv-space-xs);
+	margin-top: 0;
+	text-align: left;
+}
+
 /* Field notes */
 .tmv-field-notes {
 	font-size: 0.8rem;
