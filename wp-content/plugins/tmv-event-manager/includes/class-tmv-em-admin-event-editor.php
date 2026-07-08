@@ -121,6 +121,8 @@ final class TMV_EM_Admin_Event_Editor {
 			];
 		}
 
+		$relationship_data = self::get_relationship_template_data($post->ID);
+
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
 	}
 
@@ -163,6 +165,314 @@ final class TMV_EM_Admin_Event_Editor {
 				'field'    => 'tmv_tax_research_areas',
 			],
 		];
+	}
+
+	/* Prepare all relationship data needed by the Taxonomies meta-box template */
+	private static function get_relationship_template_data(
+		int $post_id
+	): array {
+		$current_container_event_id = absint(
+			get_post_meta(
+				$post_id,
+				TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+				true
+			)
+		);
+
+		$current_contained_events =
+			TMV_EM_Event_Relationships::get_contained_events($post_id);
+
+		$current_contained_event_ids = array_map(
+			static function (array $event): int {
+				return absint($event['id'] ?? 0);
+			},
+			$current_contained_events
+		);
+
+		$event_ids = get_posts([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => [
+				'publish',
+				'pending',
+				'draft',
+				'future',
+				'private',
+			],
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'post__not_in'   => [$post_id],
+		]);
+
+		$containers = [];
+		$single_events = [];
+
+		foreach ($event_ids as $event_id) {
+			$event_id = absint($event_id);
+
+			$event_type = TMV_EM_Event_Relationships::get_event_type_term(
+				$event_id
+			);
+
+			if (!$event_type instanceof WP_Term) {
+				continue;
+			}
+
+			$item = [
+				'id' => $event_id,
+				'title' => get_the_title($event_id),
+				'event_type_name' => $event_type->name,
+				'event_type_slug' => $event_type->slug,
+				'container_event_id' => absint(
+					get_post_meta(
+						$event_id,
+						TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						true
+					)
+				),
+			];
+
+			if (
+				TMV_EM_Event_Relationships::is_container_event_type(
+					$event_type->slug
+				)
+			) {
+				$containers[] = $item;
+				continue;
+			}
+
+			if (
+				TMV_EM_Event_Relationships::is_single_event_type(
+					$event_type->slug
+				)
+			) {
+				$single_events[] = $item;
+			}
+		}
+
+		return [
+			'current_container_event_id' =>
+				$current_container_event_id,
+
+			'current_contained_event_ids' =>
+				$current_contained_event_ids,
+
+			'containers' => $containers,
+
+			'single_events' => $single_events,
+		];
+	}
+
+	/* Save the single/container relationship submitted from the admin Taxonomies meta box */
+	private static function save_event_relationships(
+		int $post_id
+	): void {
+		$event_type_slug =
+			self::get_submitted_event_type_slug();
+
+		if (
+			TMV_EM_Event_Types::is_single_event_type(
+				$event_type_slug
+			)
+		) {
+			self::remove_contained_events($post_id);
+
+			$container_event_id = isset(
+				$_POST['tmv_container_event_id_admin']
+			)
+				? absint(
+					wp_unslash(
+						$_POST['tmv_container_event_id_admin']
+					)
+				)
+				: 0;
+
+			if (
+				$container_event_id > 0
+				&& self::submitted_admin_container_is_valid(
+					$post_id,
+					$event_type_slug,
+					$container_event_id
+				)
+			) {
+				TMV_EM_Event_Relationships::set_container_event(
+					$post_id,
+					$container_event_id
+				);
+			} else {
+				TMV_EM_Event_Relationships::remove_container_event(
+					$post_id
+				);
+			}
+
+			return;
+		}
+
+		TMV_EM_Event_Relationships::remove_container_event($post_id);
+
+		if (
+			!TMV_EM_Event_Relationships::is_container_event_type(
+				$event_type_slug
+			)
+		) {
+			self::remove_contained_events($post_id);
+			return;
+		}
+
+		$selected_single_event_ids = isset(
+			$_POST['tmv_contained_event_ids_admin']
+		) && is_array(
+			$_POST['tmv_contained_event_ids_admin']
+		)
+			? array_values(
+				array_unique(
+					array_filter(
+						array_map(
+							'absint',
+							wp_unslash(
+								$_POST[
+									'tmv_contained_event_ids_admin'
+								]
+							)
+						)
+					)
+				)
+			)
+			: [];
+
+		$valid_single_event_ids = [];
+
+		foreach ($selected_single_event_ids as $single_event_id) {
+			$single_type_slug =
+				TMV_EM_Event_Relationships::get_event_type_slug(
+					$single_event_id
+				);
+
+			if (
+				$single_event_id !== $post_id
+				&& TMV_EM_Event_Relationships::is_valid_event_type_association(
+					$single_type_slug,
+					$event_type_slug
+				)
+			) {
+				$valid_single_event_ids[] = $single_event_id;
+			}
+		}
+
+		self::synchronize_contained_events(
+			$post_id,
+			$valid_single_event_ids
+		);
+	}
+
+	/* Return the Event Type slug submitted in the admin editor */
+	private static function get_submitted_event_type_slug(): string {
+		$event_type_id = isset($_POST['tmv_tax_event_type'])
+			&& !is_array($_POST['tmv_tax_event_type'])
+				? absint(
+					wp_unslash($_POST['tmv_tax_event_type'])
+				)
+				: 0;
+
+		if ($event_type_id <= 0) {
+			return '';
+		}
+
+		$event_type = get_term(
+			$event_type_id,
+			TMV_EM_Event_Types::TAX_EVENT_TYPE
+		);
+
+		return $event_type instanceof WP_Term
+			&& !is_wp_error($event_type)
+				? $event_type->slug
+				: '';
+	}
+
+	/* Validate the container selected for a single event in admin */
+	private static function submitted_admin_container_is_valid(
+		int $single_event_id,
+		string $single_type_slug,
+		int $container_event_id
+	): bool {
+		if (
+			$container_event_id <= 0
+			|| $container_event_id === $single_event_id
+			|| get_post_type($container_event_id)
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return false;
+		}
+
+		$container_type_slug =
+			TMV_EM_Event_Relationships::get_event_type_slug(
+				$container_event_id
+			);
+
+		return TMV_EM_Event_Relationships::is_valid_event_type_association(
+			$single_type_slug,
+			$container_type_slug
+		);
+	}
+
+	/* Synchronize all single events selected for one container */
+	private static function synchronize_contained_events(
+		int $container_event_id,
+		array $selected_single_event_ids
+	): void {
+		$current_contained_events =
+			TMV_EM_Event_Relationships::get_contained_events(
+				$container_event_id
+			);
+
+		$current_contained_event_ids = array_map(
+			static function (array $event): int {
+				return absint($event['id'] ?? 0);
+			},
+			$current_contained_events
+		);
+
+		foreach ($current_contained_event_ids as $single_event_id) {
+			if (
+				!in_array(
+					$single_event_id,
+					$selected_single_event_ids,
+					true
+				)
+			) {
+				TMV_EM_Event_Relationships::remove_container_event(
+					$single_event_id
+				);
+			}
+		}
+
+		foreach ($selected_single_event_ids as $single_event_id) {
+			TMV_EM_Event_Relationships::set_container_event(
+				$single_event_id,
+				$container_event_id
+			);
+		}
+	}
+
+	/* Remove all single events currently contained in one event */
+	private static function remove_contained_events(
+		int $event_id
+	): void {
+		$contained_events =
+			TMV_EM_Event_Relationships::get_contained_events($event_id);
+
+		foreach ($contained_events as $contained_event) {
+			$single_event_id = absint(
+				$contained_event['id'] ?? 0
+			);
+
+			if ($single_event_id > 0) {
+				TMV_EM_Event_Relationships::remove_container_event(
+					$single_event_id
+				);
+			}
+		}
 	}
 
 	// Prepare all event meta values needed by the Event Details template
@@ -334,6 +644,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		self::save_standard_taxonomies($post_id);
+		self::save_event_relationships($post_id);
 		self::save_meta_fields($post_id);
 		self::save_people_groups($post_id);
 		self::save_editorial_review_action($post_id);
