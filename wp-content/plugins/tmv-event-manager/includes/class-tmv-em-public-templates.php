@@ -304,6 +304,94 @@ class TMV_EM_Public_Templates {
 		);
 	}
 
+	/* Return the published container event associated with a single event */
+	public static function get_public_container_event(
+		int $event_id
+	): array {
+		$container_event =
+			TMV_EM_Event_Relationships::get_container_event(
+				$event_id
+			);
+
+		$container_event_id = absint(
+			$container_event['id'] ?? 0
+		);
+
+		if (
+			$container_event_id <= 0
+			|| get_post_status($container_event_id) !== 'publish'
+		) {
+			return [];
+		}
+
+		return [
+			'id'    => $container_event_id,
+			'title' => get_the_title($container_event_id),
+			'url'   => get_permalink($container_event_id),
+		];
+	}
+
+	/* Return published contained events ordered by starting datetime */
+	public static function get_public_contained_events(
+		int $event_id
+	): array {
+		$event_references =
+			TMV_EM_Event_Relationships::get_contained_events(
+				$event_id
+			);
+
+		$contained_events = [];
+
+		foreach ($event_references as $event_reference) {
+			$contained_event_id = absint(
+				$event_reference['id'] ?? 0
+			);
+
+			if (
+				$contained_event_id <= 0
+				|| get_post_status($contained_event_id)
+					!== 'publish'
+			) {
+				continue;
+			}
+
+			$contained_event = TMV_EM_Event_Data::get(
+				$contained_event_id
+			);
+
+			if (empty($contained_event)) {
+				continue;
+			}
+
+			$contained_events[] = $contained_event;
+		}
+
+		usort(
+			$contained_events,
+			static function (
+				array $first_event,
+				array $second_event
+			): int {
+				$first_start = (string) (
+					$first_event['datetime']['start']
+					?? ''
+				);
+
+				$second_start = (string) (
+					$second_event['datetime']['start']
+					?? ''
+				);
+
+				return strcmp(
+					$first_start,
+					$second_start
+				);
+			}
+		);
+
+		return $contained_events;
+	}
+
 	/* Normalize URLs used by front-end links */
 	public static function normalize_url(
 		string $url
