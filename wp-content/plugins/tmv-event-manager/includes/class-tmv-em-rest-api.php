@@ -194,6 +194,7 @@ class TMV_EM_REST_API {
 				],
 			]
 		);
+		
 		/* Event relationship autocomplete */
 		register_rest_route(
 			'v1',
