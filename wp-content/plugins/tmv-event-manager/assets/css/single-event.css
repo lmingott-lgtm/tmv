@@ -34,6 +34,7 @@
 
 .tmv-se-bottom {
 	border-top: 2px solid var(--tmv-color-dark-2);
+	margin-bottom: var(--tmv-space-xl);
 	padding-top: var(--tmv-space-m);
 }
 
@@ -175,6 +176,51 @@
 
 .tmv-se-date-end {
 	font-size: 1.2em;
+}
+
+/* Container event reference */
+.tmv-se-container-reference {
+	background-color: var(--tmv-color-light-1);
+	border-radius: var(--tmv-radius-s);
+	font-style: italic;
+	font-weight: 400;
+	margin-top: var(--tmv-space-m);
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+	width: fit-content;
+}
+
+/* Contained events section */
+.tmv-se-contained-events-list {
+	margin-top: var(--tmv-space-m);
+}
+
+
+.tmv-se-contained-day {
+	background-color: var(--tmv-color-light-1);
+	border: 1px solid var(--tmv-color-dark-1);
+}
+
+.tmv-se-contained-day:not(:first-child) {
+	border-top: none;
+}
+
+.tmv-se-contained-day-title {
+	background-color: var(--tmv-color-light-2);
+	color: var(--tmv-color-dark-2);
+	font-weight: 500;
+	padding: var(--tmv-space-xs);
+	text-align: center;
+	text-transform: uppercase;
+}
+
+.tmv-se-contained-event {
+	border-top: 1px solid var(--tmv-color-dark-1);
+	padding: var(--tmv-space-s);
+}
+
+.tmv-se-contained-event-title {
+	line-height: 1.2;
+	margin: var(--tmv-space-xs) 0;
 }
 
 /* Speakers and organizers */
