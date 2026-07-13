@@ -731,7 +731,7 @@ if (have_posts()) :
 															<span>
 																<?php
 																echo esc_html(
-																	' ⋅ ' .$contained_format
+																	' ⋅ ' . $contained_format
 																);
 																?>
 															</span>
@@ -743,7 +743,7 @@ if (have_posts()) :
 															<span>
 																<?php
 																echo esc_html(
-																	' ⋅ ' $contained_venue
+																	' ⋅ ' . $contained_venue
 																);
 																?>
 															</span>
