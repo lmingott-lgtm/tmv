@@ -382,56 +382,55 @@ if (!is_array($old_organizers)) {
 					<?php endif; ?>
 				</select>
 			</div>
-			
-			<!-- Container event -->
-			<div
-				id="tmv-single-event-relationship"
-				class="tmv-flex-col tmv-hidden"
-			>
-				<label
-					for="tmv_container_event_search"
-					class="tmv-label-block"
-				>
-					<strong>Container event</strong>
-				</label>
-			
-				<div
-					id="tmv-container-event-autocomplete"
-					class="tmv-event-autocomplete"
-				>
-					<input
-						type="text"
-						id="tmv_container_event_search"
-						class="tmv-input-full tmv-event-autocomplete-input"
-						placeholder="Start typing an event title"
-						autocomplete="off"
-						aria-autocomplete="list"
-						aria-controls="tmv-container-event-results"
-						aria-expanded="false"
-					>
-			
-					<div
-						id="tmv-container-event-results"
-						class="tmv-event-autocomplete-results tmv-hidden"
-						role="listbox"
-					></div>
-			
-					<div
-						id="tmv-container-event-selected"
-						class="tmv-event-autocomplete-selected"
-					></div>
-			
-					<div
-						id="tmv-container-event-hidden-inputs"
-						class="tmv-event-autocomplete-hidden-inputs"
-					></div>
-				</div>
-			
-				<p class="tmv-field-notes">
-					Optional. Start typing and select one compatible container event.
-				</p>
-			</div>
+		</div>
 
+		<!-- Container event -->
+		<div
+			id="tmv-single-event-relationship"
+			class="tmv-field tmv-hidden"
+		>
+			<label
+				for="tmv_container_event_search"
+				class="tmv-label-block"
+			>
+				<strong>Container event</strong>
+			</label>
+	
+			<div
+				id="tmv-container-event-autocomplete"
+				class="tmv-event-autocomplete"
+			>
+				<input
+					type="text"
+					id="tmv_container_event_search"
+					class="tmv-input-full tmv-event-autocomplete-input"
+					placeholder="Start typing an event title"
+					autocomplete="off"
+					aria-autocomplete="list"
+					aria-controls="tmv-container-event-results"
+					aria-expanded="false"
+				>
+	
+				<div
+					id="tmv-container-event-results"
+					class="tmv-event-autocomplete-results tmv-hidden"
+					role="listbox"
+				></div>
+	
+				<div
+					id="tmv-container-event-selected"
+					class="tmv-event-autocomplete-selected"
+				></div>
+	
+				<div
+					id="tmv-container-event-hidden-inputs"
+					class="tmv-event-autocomplete-hidden-inputs"
+				></div>
+			</div>
+	
+			<p class="tmv-field-notes">
+				Optional. Start typing and select one compatible container event.
+			</p>
 		</div>
 
 		<!-- Contained events -->
