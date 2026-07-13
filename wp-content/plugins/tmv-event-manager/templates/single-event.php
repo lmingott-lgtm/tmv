@@ -582,9 +582,9 @@ if (have_posts()) :
 
 			</div>
 
-			<div class="tmv-se-bottom">
+			<?php if (!empty($contained_events)) : ?>
 
-				<?php if (!empty($contained_events)) : ?>
+				<div class="tmv-se-bottom">
 
 					<section class="tmv-se-contained-events">
 	
@@ -787,11 +787,11 @@ if (have_posts()) :
 						</div>
 							
 					</section>
-							
-				<?php endif; ?>
 
-			</div>
+				</div>
 
+			<?php endif; ?>
+		
 			<div class="tmv-se-bottom">
 
 				<div>
