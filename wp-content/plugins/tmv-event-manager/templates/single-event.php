@@ -702,23 +702,15 @@ if (have_posts()) :
 										
 												<div class="tmv-se-contained-event-content">
 										
-													<h3 class="tmv-se-contained-event-title">
-										
-														<a
-															href="<?php
-															echo esc_url(
-																$contained_event['url']
-															);
-															?>"
-														>
-															<?php
+													<h4 class="tmv-se-contained-event-title">
+											
+														<?php
 															echo esc_html(
 																$contained_event['title']
 															);
-															?>
-														</a>
-										
-													</h3>
+														?>
+											
+													</h4>
 										
 													<div class="tmv-se-contained-event-meta">
 										
