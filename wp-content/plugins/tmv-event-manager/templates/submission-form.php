@@ -395,6 +395,10 @@ if (!is_array($old_organizers)) {
 			>
 				<strong>Container event</strong>
 			</label>
+
+			<div class="tmv-field-description">
+				Start typing and select one compatible container event.
+			</div>
 	
 			<div
 				id="tmv-container-event-autocomplete"
@@ -427,10 +431,6 @@ if (!is_array($old_organizers)) {
 					class="tmv-event-autocomplete-hidden-inputs"
 				></div>
 			</div>
-	
-			<p class="tmv-field-notes">
-				Optional. Start typing and select one compatible container event.
-			</p>
 		</div>
 
 		<!-- Contained events -->
