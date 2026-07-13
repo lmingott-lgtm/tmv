@@ -1077,12 +1077,17 @@ window.TMVEventUI = window.TMVEventUI || {};
 						+ params.toString(),
 					{
 						method: 'GET',
+				
 						credentials:
 							'same-origin',
-
+				
+						headers: {
+							'X-WP-Nonce':
+								config.nonce || ''
+						},
+				
 						signal:
-							requestController
-								.signal
+							requestController.signal
 					}
 				);
 
@@ -1335,6 +1340,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endpoint:
 					relationshipConfig.endpoint,
 
+				nonce:
+					relationshipConfig.nonce || '',
+
 				role:
 					'container',
 
@@ -1384,6 +1392,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				endpoint:
 					relationshipConfig.endpoint,
+
+				nonce:
+					relationshipConfig.nonce || '',
 
 				role:
 					'contained',
