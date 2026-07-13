@@ -633,103 +633,137 @@ if (have_posts()) :
 											$date_events
 											as $contained_event
 										) : ?>
-							
+										
 											<?php
-												<article class="tmv-se-contained-event">
-	
-													<div class="tmv-se-contained-event-datetime">
-													
-														<?php if ($contained_has_time) : ?>
-															<div class="tmv-bold">
-																<?php
-																echo esc_html($contained_time_start);
-													
-																if (
-																	$contained_time_end !== ''
-																	&& $contained_time_end
-																		!== $contained_time_start
-																) {
-																	echo esc_html(
-																		'–' . $contained_time_end
-																	);
-																}
-																?>
-															</div>
-														<?php endif; ?>
-													
-													</div>
-	
-													<div class="tmv-se-contained-event-content">
-					
-														<h3 class="tmv-se-contained-event-title">
-															<a
-																href="<?php
-																echo esc_url(
-																	$contained_event['url']
+											$contained_start =
+												TMV_EM_Event_Datetime::for_display(
+													$contained_event['datetime']['start']
+												);
+										
+											$contained_end =
+												TMV_EM_Event_Datetime::for_display(
+													$contained_event['datetime']['end']
+												);
+										
+											$contained_time_start =
+												$contained_start['time'] ?? '';
+										
+											$contained_time_end =
+												$contained_end['time'] ?? '';
+										
+											$contained_has_time =
+												TMV_EM_Event_Datetime::has_time(
+													$contained_event['datetime']['start'],
+													$contained_event['datetime']['end']
+												);
+										
+											$contained_event_type =
+												$contained_event['event_types'][0]['name']
+												?? '';
+										
+											$contained_format =
+												$contained_event['formats'][0]['name']
+												?? '';
+										
+											$contained_venue =
+												!empty($contained_event['has_venue'])
+													? (
+														$contained_event['venue']['full_name']
+														?? ''
+													)
+													: '';
+											?>
+										
+											<article class="tmv-se-contained-event">
+										
+												<div class="tmv-se-contained-event-datetime">
+										
+													<?php if ($contained_has_time) : ?>
+										
+														<div class="tmv-bold">
+															<?php
+															echo esc_html($contained_time_start);
+										
+															if (
+																$contained_time_end !== ''
+																&& $contained_time_end
+																	!== $contained_time_start
+															) {
+																echo esc_html(
+																	'–' . $contained_time_end
 																);
-																?>"
-															>
+															}
+															?>
+														</div>
+										
+													<?php endif; ?>
+										
+												</div>
+										
+												<div class="tmv-se-contained-event-content">
+										
+													<h3 class="tmv-se-contained-event-title">
+										
+														<a
+															href="<?php
+															echo esc_url(
+																$contained_event['url']
+															);
+															?>"
+														>
+															<?php
+															echo esc_html(
+																$contained_event['title']
+															);
+															?>
+														</a>
+										
+													</h3>
+										
+													<div class="tmv-se-contained-event-meta">
+										
+														<?php if ($contained_event_type !== '') : ?>
+										
+															<span>
 																<?php
 																echo esc_html(
-																	$contained_event['title']
+																	$contained_event_type
 																);
 																?>
-															</a>
-														</h3>
-					
-														<div class="tmv-se-contained-event-meta">
-					
-															<?php
-															if (
-																$contained_event_type !== ''
-															) :
+															</span>
+										
+														<?php endif; ?>
+										
+														<?php if ($contained_format !== '') : ?>
+										
+															<span>
+																<?php
+																echo esc_html(
+																	$contained_format
+																);
 																?>
-					
-																<span>
-																	<?php
-																	echo esc_html(
-																		$contained_event_type
-																	);
-																	?>
-																</span>
-					
-															<?php endif; ?>
-					
-															<?php
-															if ($contained_format !== '') :
+															</span>
+										
+														<?php endif; ?>
+										
+														<?php if ($contained_venue !== '') : ?>
+										
+															<span>
+																<?php
+																echo esc_html(
+																	$contained_venue
+																);
 																?>
-					
-																<span>
-																	<?php
-																	echo esc_html(
-																		$contained_format
-																	);
-																	?>
-																</span>
-					
-															<?php endif; ?>
-					
-															<?php
-															if ($contained_venue !== '') :
-																?>
-					
-																<span>
-																	<?php
-																	echo esc_html(
-																		$contained_venue
-																	);
-																	?>
-																</span>
-					
-															<?php endif; ?>
-					
-														</div>
-					
+															</span>
+										
+														<?php endif; ?>
+										
 													</div>
-					
-												</article>
-											?>
-							
+										
+												</div>
+										
+											</article>
+										
 										<?php endforeach; ?>
 							
 									</div>
