@@ -41,6 +41,24 @@ if (have_posts()) :
 			)
 			: [];
 
+		$contained_events_by_date = [];
+
+		foreach ($contained_events as $contained_event) {
+			$start_raw =
+				$contained_event['datetime']['start'] ?? '';
+		
+			if ($start_raw === '') {
+				continue;
+			}
+		
+			$start_datetime = new DateTimeImmutable($start_raw);
+		
+			$date_key = $start_datetime->format('Y-m-d');
+		
+			$contained_events_by_date[$date_key][] =
+				$contained_event;
+		}
+
 		$institutions = wp_list_pluck(
 			$event['institutions'],
 			'name'
@@ -570,177 +588,160 @@ if (have_posts()) :
 
 					<section class="tmv-se-contained-events">
 	
-						<h2>
+						<h3>
 							<?php
 							esc_html_e(
 								'Events',
 								'tmv-event-manager'
 							);
 							?>
-						</h2>
+						</h3>
 	
 						<div class="tmv-se-contained-events-list">
 	
-							<?php
-							foreach (
-								$contained_events
-								as $contained_event
-							) :
-								$contained_start =
-									TMV_EM_Event_Datetime::for_display(
-										$contained_event['datetime']['start']
+							<?php foreach (
+								$contained_events_by_date
+								as $contained_date_key => $date_events
+							) : ?>
+							
+								<?php
+								$contained_date_object =
+									DateTimeImmutable::createFromFormat(
+										'!Y-m-d',
+										$contained_date_key
 									);
-	
-								$contained_end =
-									TMV_EM_Event_Datetime::for_display(
-										$contained_event['datetime']['end']
-									);
-	
-								$contained_date =
-									$contained_start['date'] ?? '';
-	
-								$contained_time_start =
-									$contained_start['time'] ?? '';
-	
-								$contained_time_end =
-									$contained_end['time'] ?? '';
-	
-								$contained_has_time =
-									TMV_EM_Event_Datetime::has_time(
-										$contained_event['datetime']['start'],
-										$contained_event['datetime']['end']
-									);
-	
-								$contained_event_type =
-									$contained_event['event_types'][0]['name']
-									?? '';
-	
-								$contained_format =
-									$contained_event['format'][0]['name']
-									?? '';
-	
-								$contained_venue =
-									$contained_event['has_venue']
-										? (
-											$contained_event['venue']['full_name']
-											?? ''
-										)
-										: '';
+							
+								$contained_date_label = $contained_date_object
+									? wp_date(
+										'l, j F Y',
+										$contained_date_object->getTimestamp()
+									)
+									: $contained_date_key;
 								?>
+							
+								<section class="tmv-se-contained-day">
+							
+									<h3 class="tmv-se-contained-day-title">
+										<?php
+										echo esc_html($contained_date_label);
+										?>
+									</h3>
+							
+									<div class="tmv-se-contained-day-events">
+							
+										<?php foreach (
+											$date_events
+											as $contained_event
+										) : ?>
+							
+											<?php
+												<article class="tmv-se-contained-event">
 	
-								<article class="tmv-se-contained-event">
+													<div class="tmv-se-contained-event-datetime">
+													
+														<?php if ($contained_has_time) : ?>
+															<div class="tmv-bold">
+																<?php
+																echo esc_html($contained_time_start);
+													
+																if (
+																	$contained_time_end !== ''
+																	&& $contained_time_end
+																		!== $contained_time_start
+																) {
+																	echo esc_html(
+																		'–' . $contained_time_end
+																	);
+																}
+																?>
+															</div>
+														<?php endif; ?>
+													
+													</div>
 	
-									<div class="tmv-se-contained-event-datetime">
-	
-										<?php if ($contained_date !== '') : ?>
-											<div class="tmv-bold">
-												<?php
-												echo esc_html(
-													$contained_date
-												);
-												?>
-											</div>
-										<?php endif; ?>
-	
-										<?php if ($contained_has_time) : ?>
-											<div class="tmv-small">
-												<?php
-												echo esc_html(
-													$contained_time_start
-												);
-	
-												if (
-													$contained_time_end !== ''
-													&& $contained_time_end
-														!== $contained_time_start
-												) {
-													echo esc_html(
-														'–'
-														. $contained_time_end
-													);
-												}
-												?>
-											</div>
-										<?php endif; ?>
-	
+													<div class="tmv-se-contained-event-content">
+					
+														<h3 class="tmv-se-contained-event-title">
+															<a
+																href="<?php
+																echo esc_url(
+																	$contained_event['url']
+																);
+																?>"
+															>
+																<?php
+																echo esc_html(
+																	$contained_event['title']
+																);
+																?>
+															</a>
+														</h3>
+					
+														<div class="tmv-se-contained-event-meta">
+					
+															<?php
+															if (
+																$contained_event_type !== ''
+															) :
+																?>
+					
+																<span>
+																	<?php
+																	echo esc_html(
+																		$contained_event_type
+																	);
+																	?>
+																</span>
+					
+															<?php endif; ?>
+					
+															<?php
+															if ($contained_format !== '') :
+																?>
+					
+																<span>
+																	<?php
+																	echo esc_html(
+																		$contained_format
+																	);
+																	?>
+																</span>
+					
+															<?php endif; ?>
+					
+															<?php
+															if ($contained_venue !== '') :
+																?>
+					
+																<span>
+																	<?php
+																	echo esc_html(
+																		$contained_venue
+																	);
+																	?>
+																</span>
+					
+															<?php endif; ?>
+					
+														</div>
+					
+													</div>
+					
+												</article>
+											?>
+							
+										<?php endforeach; ?>
+							
 									</div>
-	
-									<div class="tmv-se-contained-event-content">
-	
-										<h3 class="tmv-se-contained-event-title">
-											<a
-												href="<?php
-												echo esc_url(
-													$contained_event['url']
-												);
-												?>"
-											>
-												<?php
-												echo esc_html(
-													$contained_event['title']
-												);
-												?>
-											</a>
-										</h3>
-	
-										<div class="tmv-se-contained-event-meta">
-	
-											<?php
-											if (
-												$contained_event_type !== ''
-											) :
-												?>
-	
-												<span>
-													<?php
-													echo esc_html(
-														$contained_event_type
-													);
-													?>
-												</span>
-	
-											<?php endif; ?>
-	
-											<?php
-											if ($contained_format !== '') :
-												?>
-	
-												<span>
-													<?php
-													echo esc_html(
-														$contained_format
-													);
-													?>
-												</span>
-	
-											<?php endif; ?>
-	
-											<?php
-											if ($contained_venue !== '') :
-												?>
-	
-												<span>
-													<?php
-													echo esc_html(
-														$contained_venue
-													);
-													?>
-												</span>
-	
-											<?php endif; ?>
-	
-										</div>
-	
-									</div>
-	
-								</article>
-	
+							
+								</section>
+							
 							<?php endforeach; ?>
-	
-						</div>
-	
-					</section>
 
+						</div>
+							
+					</section>
+							
 				<?php endif; ?>
 
 			</div>
