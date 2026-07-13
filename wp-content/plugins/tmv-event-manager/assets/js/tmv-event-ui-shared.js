@@ -856,7 +856,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				item.event_type_name || '';
 
 			return eventTypeName
-				? title + ' — ' + eventTypeName
+				? title + ' – ' + eventTypeName
 				: title;
 		}
 
