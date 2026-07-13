@@ -621,11 +621,11 @@ if (have_posts()) :
 							
 								<section class="tmv-se-contained-day">
 							
-									<h3 class="tmv-se-contained-day-title">
+									<div class="tmv-se-contained-day-title">
 										<?php
 										echo esc_html($contained_date_label);
 										?>
-									</h3>
+									</div>
 							
 									<div class="tmv-se-contained-day-events">
 							
