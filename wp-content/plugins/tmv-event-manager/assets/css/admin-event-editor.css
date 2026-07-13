@@ -76,7 +76,20 @@
 	margin-bottom: 0.75rem;
 }
 
-@media (max-width: 782px) {
+.tmv-event-autocomplete-results,
+.tmv-event-autocomplete-selected {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.tmv-event-autocomplete-pill-label {
+	margin-right: 0.75rem;
+}
+
+
+@media (max-width: 640px) {
 	.tmv-admin-flex-row {
 		flex-direction: column;
 		gap: 0;
