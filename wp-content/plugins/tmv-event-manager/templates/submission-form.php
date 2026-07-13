@@ -497,6 +497,8 @@ if (!is_array($old_organizers)) {
 			'endpoint' => rest_url(
 				'v1/event-relationship-candidates'
 			),
+
+			'nonce' => wp_create_nonce('wp_rest'),
 		
 			'current_event_id' => absint(
 				$edit_event_id ?? 0
