@@ -103,7 +103,8 @@
 .tmv-public-event-form input[type="url"]::placeholder,
 .tmv-public-event-form select,
 .tmv-public-event-form select:focus,
-.tmv-public-event-form #tmv_event_type_input::placeholder {
+.tmv-public-event-form #tmv_event_type_input::placeholder,
+.tmv-event-autocomplete-input::placeholder {
 	color: var(--tmv-color-neutral);
 	font-family: var(--tmv-font-family);
 	font-style: italic;
@@ -205,6 +206,59 @@
 /* Dropdown menu options */
 .tmv-public-event-form select option { color: var(--tmv-color-dark-1); font-style: normal; }
 .tmv-public-event-form select option[value=""] { color: var(--tmv-color-neutral); font-style: italic; }
+
+/* -------- AUTOCOMPLETE FIELDS -------- */
+
+/* Autocomplete block */
+.tmv-event-autocomplete-results,
+.tmv-event-autocomplete-selected {
+	display: flex;
+	gap: var(--tmv-space-s);
+	margin: var(--tmv-space-s) 0;
+}
+
+@media(max-width: 640px) {
+	.tmv-event-autocomplete-results,
+	.tmv-event-autocomplete-selected {
+		flex-direction: column;
+	}
+}
+
+/* Pills and buttons */
+.tmv-event-autocomplete-pill,
+.tmv-event-autocomplete-results button {
+	border: 1px solid var(--tmv-color-dark-2) !important;
+	border-radius: var(--tmv-radius-pill);
+	font-size: 0.9rem;
+	font-weight: 500 !important;
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+}
+
+.tmv-event-autocomplete-results button {
+	background-color: var(--tmv-color-light-2);
+	color: var(--tmv-color-dark-2) !important;
+	
+}
+
+.tmv-event-autocomplete-pill,
+.tmv-event-autocomplete-results button:hover {
+	background-color: var(--tmv-color-primary-2);
+	color: white !important;
+}
+
+.tmv-event-autocomplete-pill-remove {
+	background-color: transparent;
+	border-radius: var(--tmv-radius-pill);
+	font-size: 1.1rem;
+	margin-left: var(--tmv-space-s);
+	padding: 0;
+}
+
+.tmv-event-autocomplete-pill-remove:hover {
+	background-color: transparent;
+	color: var(--tmv-color-notice-error);
+	cursor: pointer;
+}
 
 /* -------- CHECKBOXES AND RADIO BUTTONS -------- */
 
