@@ -743,6 +743,10 @@ if (have_posts()) :
 
 				<?php endif; ?>
 
+			</div>
+
+			<div class="tmv-se-bottom">
+
 				<div>
 
 					<h3>Organized by</h3>
