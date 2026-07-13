@@ -118,7 +118,7 @@ if (!defined('ABSPATH')) {
 	</div>
 
 	<p class="description">
-		Optional. Start typing and select one compatible container event.
+		Start typing and select one compatible container event.
 	</p>
 </div>
 
@@ -156,6 +156,10 @@ if (!defined('ABSPATH')) {
 			id="tmv-admin-contained-events-hidden-inputs"
 			class="tmv-event-autocomplete-hidden-inputs"
 		></div>
+
+		<p class="description">
+			Start typing and select one or more compatible single events.
+		</p>
 	</div>
 </div>
 
