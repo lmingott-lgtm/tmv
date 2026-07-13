@@ -662,7 +662,7 @@ if (have_posts()) :
 												?? '';
 										
 											$contained_format =
-												$contained_event['formats'][0]['name']
+												$contained_event['format'][0]['name']
 												?? '';
 										
 											$contained_venue =
