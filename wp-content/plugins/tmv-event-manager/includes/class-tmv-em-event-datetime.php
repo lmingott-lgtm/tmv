@@ -197,6 +197,169 @@ final class TMV_EM_Event_Datetime {
 		}
 	}
 
+	/* Return the stored UTC range of one event */
+	public static function get_event_range(
+		int $event_id
+	): array {
+		if (
+			$event_id <= 0
+			|| get_post_type($event_id)
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return [
+				'start' => '',
+				'end'   => '',
+			];
+		}
+
+		$start = self::sanitize_utc_mysql(
+			get_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_DATETIME_START,
+				true
+			)
+		);
+
+		$end = self::sanitize_utc_mysql(
+			get_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_DATETIME_END,
+				true
+			)
+		);
+
+		return [
+			'start' => $start,
+			'end'   => $end,
+		];
+	}
+
+	/* Check whether one complete event range is contained in another */
+	public static function range_contains(
+		string $container_start,
+		string $container_end,
+		string $single_start,
+		string $single_end
+	): bool {
+		$container_start = self::sanitize_utc_mysql(
+			$container_start
+		);
+
+		$container_end = self::sanitize_utc_mysql(
+			$container_end
+		);
+
+		$single_start = self::sanitize_utc_mysql(
+			$single_start
+		);
+
+		$single_end = self::sanitize_utc_mysql(
+			$single_end
+		);
+
+		if (
+			$container_start === ''
+			|| $container_end === ''
+			|| $single_start === ''
+			|| $single_end === ''
+		) {
+			return false;
+		}
+
+		$container_start_timestamp =
+			strtotime($container_start);
+
+		$container_end_timestamp =
+			strtotime($container_end);
+
+		$single_start_timestamp =
+			strtotime($single_start);
+
+		$single_end_timestamp =
+			strtotime($single_end);
+
+		if (
+			$container_start_timestamp === false
+			|| $container_end_timestamp === false
+			|| $single_start_timestamp === false
+			|| $single_end_timestamp === false
+		) {
+			return false;
+		}
+
+		return (
+			$single_start_timestamp
+				>= $container_start_timestamp
+			&&
+			$single_end_timestamp
+				<= $container_end_timestamp
+		);
+	}
+
+	/* Check a submitted single range against one existing container */
+	public static function single_fits_container(
+		string $single_start,
+		string $single_end,
+		int $container_event_id
+	): bool {
+		$container_range = self::get_event_range(
+			$container_event_id
+		);
+
+		return self::range_contains(
+			$container_range['start'],
+			$container_range['end'],
+			$single_start,
+			$single_end
+		);
+	}
+
+	/* Return contained events that do not fit the submitted container range */
+	public static function get_incompatible_contained_events(
+		string $container_start,
+		string $container_end,
+		array $single_event_ids
+	): array {
+		$incompatible_events = [];
+
+		$single_event_ids = array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						'absint',
+						$single_event_ids
+					)
+				)
+			)
+		);
+
+		foreach ($single_event_ids as $single_event_id) {
+			$single_range = self::get_event_range(
+				$single_event_id
+			);
+
+			if (
+				self::range_contains(
+					$container_start,
+					$container_end,
+					$single_range['start'],
+					$single_range['end']
+				)
+			) {
+				continue;
+			}
+
+			$incompatible_events[] = [
+				'id'    => $single_event_id,
+				'title' => get_the_title(
+					$single_event_id
+				),
+			];
+		}
+
+		return $incompatible_events;
+	}
+
 	/* Build a DateTime object from a UTC value */
 	private static function create_utc_datetime(
 		string $input
