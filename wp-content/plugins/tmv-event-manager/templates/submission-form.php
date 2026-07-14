@@ -66,6 +66,31 @@ $old_organizers = $old_values['tmv_organizers'] ?? [];
 if (!is_array($old_organizers)) {
 	$old_organizers = [];
 }
+
+$old_occurrences = $old_values['tmv_occurrences'] ?? [];
+
+if (!is_array($old_occurrences)) {
+	$old_occurrences = [];
+}
+
+if (empty($old_occurrences)) {
+	$old_occurrences = [
+		[
+			'date_start'   =>
+				$old_values['tmv_date_start'] ?? '',
+			'date_end'     =>
+				$old_values['tmv_date_end'] ?? '',
+			'time_start'   =>
+				$old_values['tmv_time_start'] ?? '',
+			'time_end'     =>
+				$old_values['tmv_time_end'] ?? '',
+			'is_multi_day' =>
+				$old_values['tmv_is_multi_day'] ?? '',
+			'has_time'     =>
+				$old_values['tmv_has_time'] ?? '',
+		],
+	];
+}
 ?>
 
 <div class="tmv-public-event-form-wrapper">
@@ -515,78 +540,259 @@ if (!is_array($old_organizers)) {
 		?>
 		</script>
 
-		<!-- Date and time -->
-		<div class="tmv-date-time-section tmv-field-large">
-			<div class="tmv-flex-row tmv-person-row">
-				<div class="tmv-flex-col">
-					<label for="tmv_date_start" class="tmv-label-block"><strong>Start date*</strong></label>
-					<input
-						type="date"
-						id="tmv_date_start"
-						class="tmv-input-full"
-						name="tmv_date_start"
-						required
-						value="<?php echo esc_attr($old_values['tmv_date_start'] ?? ''); ?>"
-					>
-				</div>
-				<div id="tmv_end_date_block" class="tmv-flex-col tmv-hidden">
-					<label for="tmv_date_end" class="tmv-label-block"><strong>End date*</strong></label>
-					<input
-						type="date"
-						id="tmv_date_end"
-						class="tmv-input-full"
-						name="tmv_date_end"
-						value="<?php echo esc_attr($old_values['tmv_date_end'] ?? ''); ?>"
-					>
-				</div>
+		<!-- Occurrences -->
+		<fieldset
+			id="tmv-occurrences-fieldset"
+			class="tmv-field-large"
+		>
+			<legend class="tmv-legend-inline">
+				<strong>Dates and times*</strong>
+		
+				<button
+					type="button"
+					id="tmv-add-occurrence"
+					aria-label="Add occurrence"
+				>+</button>
+			</legend>
+		
+			<p class="tmv-field-description">
+				Add a separate occurrence for each distinct date or date range.
+			</p>
+		
+			<div id="tmv-occurrences-container">
+				<?php foreach ($old_occurrences as $index => $occurrence) : ?>
+					<div class="tmv-occurrence-block">
+						<div class="tmv-flex-end">
+							<button
+								type="button"
+								class="tmv-remove-occurrence"
+								aria-label="Remove occurrence"
+							>−</button>
+						</div>
+		
+						<p class="tmv-occurrence-heading">
+							<strong>
+								Occurrence
+								<span class="tmv-occurrence-number">
+									<?php echo esc_html($index + 1); ?>
+								</span>
+							</strong>
+						</p>
+		
+						<div class="tmv-flex-row tmv-person-row">
+							<div class="tmv-flex-col">
+								<label
+									for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
+									class="tmv-label-block"
+								>
+									<strong>Start date*</strong>
+								</label>
+		
+								<input
+									type="date"
+									id="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][date_start]"
+									class="tmv-input-full tmv-occurrence-start-date"
+									value="<?php echo esc_attr($occurrence['date_start'] ?? ''); ?>"
+									required
+								>
+							</div>
+		
+							<div
+								class="tmv-flex-col tmv-occurrence-end-date-block tmv-hidden"
+							>
+								<label
+									for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_end"
+									class="tmv-label-block"
+								>
+									<strong>End date*</strong>
+								</label>
+		
+								<input
+									type="date"
+									id="tmv_occurrence_<?php echo esc_attr($index); ?>_date_end"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][date_end]"
+									class="tmv-input-full tmv-occurrence-end-date"
+									value="<?php echo esc_attr($occurrence['date_end'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+		
+						<div
+							class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-hidden"
+						>
+							<div class="tmv-flex-col">
+								<label
+									for="tmv_occurrence_<?php echo esc_attr($index); ?>_time_start"
+									class="tmv-label-block"
+								>
+									<strong>Start time*</strong>
+								</label>
+		
+								<input
+									type="time"
+									id="tmv_occurrence_<?php echo esc_attr($index); ?>_time_start"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][time_start]"
+									class="tmv-input-full tmv-occurrence-start-time"
+									value="<?php echo esc_attr($occurrence['time_start'] ?? ''); ?>"
+								>
+							</div>
+		
+							<div class="tmv-flex-col">
+								<label
+									for="tmv_occurrence_<?php echo esc_attr($index); ?>_time_end"
+									class="tmv-label-block"
+								>
+									<strong>End time*</strong>
+								</label>
+		
+								<input
+									type="time"
+									id="tmv_occurrence_<?php echo esc_attr($index); ?>_time_end"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][time_end]"
+									class="tmv-input-full tmv-occurrence-end-time"
+									value="<?php echo esc_attr($occurrence['time_end'] ?? ''); ?>"
+								>
+							</div>
+						</div>
+		
+						<fieldset class="tmv-date-time-options">
+							<label class="tmv-label-block">
+								<input
+									type="checkbox"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][is_multi_day]"
+									value="1"
+									class="tmv-occurrence-multi-day"
+									<?php checked(!empty($occurrence['is_multi_day'])); ?>
+								>
+								Multi-day occurrence
+							</label>
+		
+							<label class="tmv-label-block">
+								<input
+									type="checkbox"
+									name="tmv_occurrences[<?php echo esc_attr($index); ?>][has_time]"
+									value="1"
+									class="tmv-occurrence-has-time"
+									<?php checked(!empty($occurrence['has_time'])); ?>
+								>
+								Specify time
+							</label>
+						</fieldset>
+					</div>
+				<?php endforeach; ?>
 			</div>
+		</fieldset>
 
-			<div id="tmv_time_block" class="tmv-flex-row tmv-person-row tmv-hidden">
-				<div class="tmv-flex-col">
-					<label for="tmv_time_start" class="tmv-label-block"><strong>Start time*</strong></label>
-					<input
-						type="time"
-						id="tmv_time_start"
-						class="tmv-input-full"
-						name="tmv_time_start"
-						value="<?php echo esc_attr($old_values['tmv_time_start'] ?? ''); ?>"
-					>
+		<template id="tmv-occurrence-template">
+			<div class="tmv-occurrence-block">
+				<div class="tmv-flex-end">
+					<button
+						type="button"
+						class="tmv-remove-occurrence"
+						aria-label="Remove occurrence"
+					>−</button>
 				</div>
-				<div class="tmv-flex-col">
-					<label for="tmv_time_end" class="tmv-label-block"><strong>End time*</strong></label>
-					<input
-						type="time"
-						id="tmv_time_end"
-						class="tmv-input-full"
-						name="tmv_time_end"
-						value="<?php echo esc_attr($old_values['tmv_time_end'] ?? ''); ?>"
-					>
+		
+				<p class="tmv-occurrence-heading">
+					<strong>
+						Occurrence
+						<span class="tmv-occurrence-number"></span>
+					</strong>
+				</p>
+		
+				<div class="tmv-flex-row tmv-person-row">
+					<div class="tmv-flex-col">
+						<label
+							for="tmv_occurrence___INDEX___date_start"
+							class="tmv-label-block"
+						>
+							<strong>Start date*</strong>
+						</label>
+		
+						<input
+							type="date"
+							id="tmv_occurrence___INDEX___date_start"
+							name="tmv_occurrences[__INDEX__][date_start]"
+							class="tmv-input-full tmv-occurrence-start-date"
+							required
+						>
+					</div>
+		
+					<div class="tmv-flex-col tmv-occurrence-end-date-block tmv-hidden">
+						<label
+							for="tmv_occurrence___INDEX___date_end"
+							class="tmv-label-block"
+						>
+							<strong>End date*</strong>
+						</label>
+		
+						<input
+							type="date"
+							id="tmv_occurrence___INDEX___date_end"
+							name="tmv_occurrences[__INDEX__][date_end]"
+							class="tmv-input-full tmv-occurrence-end-date"
+						>
+					</div>
 				</div>
+		
+				<div class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-hidden">
+					<div class="tmv-flex-col">
+						<label
+							for="tmv_occurrence___INDEX___time_start"
+							class="tmv-label-block"
+						>
+							<strong>Start time*</strong>
+						</label>
+		
+						<input
+							type="time"
+							id="tmv_occurrence___INDEX___time_start"
+							name="tmv_occurrences[__INDEX__][time_start]"
+							class="tmv-input-full tmv-occurrence-start-time"
+						>
+					</div>
+		
+					<div class="tmv-flex-col">
+						<label
+							for="tmv_occurrence___INDEX___time_end"
+							class="tmv-label-block"
+						>
+							<strong>End time*</strong>
+						</label>
+		
+						<input
+							type="time"
+							id="tmv_occurrence___INDEX___time_end"
+							name="tmv_occurrences[__INDEX__][time_end]"
+							class="tmv-input-full tmv-occurrence-end-time"
+						>
+					</div>
+				</div>
+		
+				<fieldset class="tmv-date-time-options">
+					<label class="tmv-label-block">
+						<input
+							type="checkbox"
+							name="tmv_occurrences[__INDEX__][is_multi_day]"
+							value="1"
+							class="tmv-occurrence-multi-day"
+						>
+						Multi-day occurrence
+					</label>
+		
+					<label class="tmv-label-block">
+						<input
+							type="checkbox"
+							name="tmv_occurrences[__INDEX__][has_time]"
+							value="1"
+							class="tmv-occurrence-has-time"
+						>
+						Specify time
+					</label>
+				</fieldset>
 			</div>
-
-			<fieldset class="tmv-date-time-options">
-				<label class="tmv-label-block">
-					<input
-						type="checkbox"
-						id="tmv_is_multi_day"
-						name="tmv_is_multi_day"
-						value="1"
-						<?php checked(!empty($old_values['tmv_is_multi_day'])); ?>
-					>
-					Multi-day event
-				</label>
-				<label class="tmv-label-block">
-					<input
-						type="checkbox"
-						id="tmv_has_time"
-						name="tmv_has_time"
-						value="1"
-						<?php checked(!empty($old_values['tmv_has_time'])); ?>
-					>
-					Specify time
-				</label>
-			</fieldset>
-		</div>
+		</template>
 
 		<!-- Format -->
 		<fieldset class="tmv-field">
