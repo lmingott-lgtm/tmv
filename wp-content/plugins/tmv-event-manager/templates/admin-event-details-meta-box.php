@@ -156,7 +156,7 @@ if (!defined('ABSPATH')) {
 					<div class="tmv-flex-row tmv-person-row">
 						<div class="tmv-flex-col">
 							<label
-								for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
+								for="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_date_start"
 								class="tmv-label-block"
 							>
 								<strong>Start date*</strong>
