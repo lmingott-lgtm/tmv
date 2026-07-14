@@ -984,7 +984,7 @@ final class TMV_EM_Admin_Event_Editor {
 				get_occurrence_incompatible_contained_events(
 					$occurrences,
 					$contained_event_ids
-				)
+				);
 
 		if (empty($incompatible_events)) {
 			return '';
