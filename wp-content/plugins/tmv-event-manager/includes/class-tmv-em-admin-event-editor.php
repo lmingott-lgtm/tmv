@@ -1058,8 +1058,10 @@ final class TMV_EM_Admin_Event_Editor {
 		return $data;
 	}
 
-	// Return missing required fields using the values submitted in the admin editor request.
-	private static function get_missing_required_fields_for_publication_from_request(array $data): array {
+	// Return missing required fields using the values submitted in the admin editor request
+	private static function get_missing_required_fields_for_publication_from_request(
+		array $data
+	): array {
 		$missing = [];
 	
 		if (trim((string) ($data['post_title'] ?? '')) === '') {
@@ -1075,24 +1077,14 @@ final class TMV_EM_Admin_Event_Editor {
 				$_POST['tmv_occurrences_admin']
 			)
 			: [];
-		
+	
 		$occurrences =
 			TMV_EM_Event_Datetime::build_occurrences_from_form(
 				$raw_occurrences
 			);
-		
+	
 		if (empty($occurrences)) {
-			$missing_fields[] = 'Dates and times';
-		}
-
-		if (
-			empty(
-				TMV_EM_Event_Datetime::get_event_occurrences(
-					$post_id
-				)
-			)
-		) {
-			$missing_fields[] = 'Dates and times';
+			$missing[] = 'Dates and times';
 		}
 	
 		$event_type_id = isset($_POST['tmv_tax_event_type'])
@@ -1267,32 +1259,13 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Title';
 		}
 	
-		$datetime_start = (string) get_post_meta(
-			$post_id,
-			TMV_EM_Event_Types::META_DATETIME_START,
-			true
-		);
-	
-		$datetime_end = (string) get_post_meta(
-			$post_id,
-			TMV_EM_Event_Types::META_DATETIME_END,
-			true
-		);
-	
-		if ($datetime_start === '') {
-			$missing[] = 'Start date';
-		}
-	
-		if ($datetime_end === '') {
-			$missing[] = 'End date';
-		}
-	
-		if (
-			$datetime_start !== '' &&
-			$datetime_end !== '' &&
-			strtotime($datetime_end) <= strtotime($datetime_start)
-		) {
-			$missing[] = 'Valid date/time range';
+		$occurrences =
+			TMV_EM_Event_Datetime::get_event_occurrences(
+				$post_id
+			);
+		
+		if (empty($occurrences)) {
+			$missing[] = 'Dates and times';
 		}
 	
 		$event_type_ids = wp_get_post_terms(
