@@ -460,6 +460,106 @@ class TMV_EM_REST_API {
 		);
 	}
 
+	/* Check whether the archive request contains taxonomy filters */
+	private static function archive_has_filters(
+		WP_REST_Request $request
+	): bool {
+		foreach (
+			[
+				'institution',
+				'format',
+				'research_area',
+				'event_type',
+			]
+			as $parameter
+		) {
+			if (
+				!empty(
+					self::get_slug_list_parameter(
+						$request,
+						$parameter
+					)
+				)
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/* Return published event IDs matching the archive taxonomy filters */
+	private static function get_archive_filter_match_ids(
+		WP_REST_Request $request
+	): array {
+		$tax_query = self::build_tax_query($request);
+
+		if (empty($tax_query)) {
+			return [];
+		}
+
+		$event_ids = get_posts([
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tax_query'      => $tax_query,
+		]);
+
+		return array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						'absint',
+						$event_ids
+					)
+				)
+			)
+		);
+	}
+
+	/* Return visible archive IDs matching directly or through one of their contained events */
+	private static function get_archive_display_match_ids(
+		WP_REST_Request $request
+	): array {
+		$direct_match_ids =
+			self::get_archive_filter_match_ids($request);
+
+		$display_match_ids = [];
+
+		foreach ($direct_match_ids as $event_id) {
+			$container_event_id =
+				TMV_EM_Event_Relationships::
+					get_container_event_id($event_id);
+
+			if ($container_event_id > 0) {
+				if (
+					get_post_status($container_event_id)
+						=== 'publish'
+				) {
+					$display_match_ids[] =
+						$container_event_id;
+				}
+
+				continue;
+			}
+
+			$display_match_ids[] = $event_id;
+		}
+
+		return array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						'absint',
+						$display_match_ids
+					)
+				)
+			)
+		);
+	}
+
 	/* Return paginated archived events */
 	public static function get_archive_events(
 		WP_REST_Request $request
@@ -478,6 +578,15 @@ class TMV_EM_REST_API {
 		);
 	
 		$cutoff = self::get_archive_cutoff();
+
+		$has_filters =
+			self::archive_has_filters($request);
+
+		$display_match_ids = $has_filters
+			? self::get_archive_display_match_ids(
+				$request
+			)
+			: [];
 	
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
@@ -569,20 +678,42 @@ class TMV_EM_REST_API {
 				],
 			],
 		];
-	
-		$tax_query = self::build_tax_query($request);
-	
-		if (!empty($tax_query)) {
-			$query_args['tax_query'] = $tax_query;
+
+		if ($has_filters) {
+			if (empty($display_match_ids)) {
+				return new WP_REST_Response(
+					[
+						'events' => [],
+
+						'pagination' => [
+							'page'        => $page,
+							'per_page'    => $per_page,
+							'total'       => 0,
+							'total_pages' => 0,
+						],
+					],
+					200
+				);
+			}
+
+			$query_args['post__in'] =
+				$display_match_ids;
 		}
 	
 		$query = new WP_Query($query_args);
 	
 		$events = [];
+
+		$direct_filter_match_ids = $has_filters
+			? self::get_archive_filter_match_ids(
+				$request
+			)
+			: [];
 	
 		foreach ($query->posts as $event_id) {
 			$data = self::prepare_event_data(
-				(int) $event_id
+				(int) $event_id,
+				$direct_filter_match_ids
 			);
 	
 			if (empty($data)) {
@@ -682,7 +813,8 @@ class TMV_EM_REST_API {
 
 	/* Return published contained events for the public REST response */
 	private static function prepare_public_contained_events(
-		int $container_event_id
+		int $container_event_id,
+		array $allowed_contained_event_ids = []
 	): array {
 		if (
 			$container_event_id <= 0
@@ -709,6 +841,17 @@ class TMV_EM_REST_API {
 				$contained_event_id <= 0
 				|| get_post_status($contained_event_id)
 					!== 'publish'
+			) {
+				continue;
+			}
+
+			if (
+				!empty($allowed_contained_event_ids)
+				&& !in_array(
+					$contained_event_id,
+					$allowed_contained_event_ids,
+					true
+				)
 			) {
 				continue;
 			}
@@ -822,7 +965,8 @@ class TMV_EM_REST_API {
 
 	/* Serialize normalized event data for the public API */
 	private static function prepare_event_data(
-		int $event_id
+		int $event_id,
+		array $allowed_contained_event_ids = []
 	): array {
 		$event = TMV_EM_Event_Data::get($event_id);
 
@@ -889,7 +1033,8 @@ class TMV_EM_REST_API {
 			
 				'contained_events' =>
 					self::prepare_public_contained_events(
-						$event_id
+						$event_id,
+						$allowed_contained_event_ids
 					),
 			],
 
