@@ -755,20 +755,19 @@ if (have_posts()) :
 												</div>
 
 												<div class="tmv-se-contained-event-action">
-
+												
 													<a
 														class="tmv-se-contained-event-link"
 														href="<?php
 														echo esc_url($contained_event['url']);
 														?>"
-													>
-														<?php
-														esc_html_e(
-															'',
+														aria-label="<?php
+														esc_attr_e(
+															'View event',
 															'tmv-event-manager'
 														);
-														?>
-													</a>
+														?>"
+													></a>
 												
 												</div>
 										
