@@ -1292,21 +1292,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 											${containedHasTime
 												&& containedStartTime
 												? `
-													<div class="tmv-bold">
-														${api.escapeHtml(
-															containedStartTime
-														)}
-
-														${containedEndTime
-															&& containedEndTime
-																!== containedStartTime
-															? '–'
-																+ api.escapeHtml(
-																	containedEndTime
-																)
+													<div class="tmv-bold">${api.escapeHtml(
+														containedStartTime
+													)}${containedEndTime
+														&& containedEndTime !== containedStartTime
+															? '–' + api.escapeHtml(containedEndTime)
 															: ''
-														}
-													</div>
+													}</div>
 												`
 												: ''
 											}
