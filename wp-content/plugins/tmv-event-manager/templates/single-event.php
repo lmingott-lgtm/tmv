@@ -764,7 +764,7 @@ if (have_posts()) :
 													>
 														<?php
 														esc_html_e(
-															'→',
+															'',
 															'tmv-event-manager'
 														);
 														?>
