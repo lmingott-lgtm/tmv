@@ -1157,237 +1157,304 @@ window.TMVEventUI = window.TMVEventUI || {};
 			? eventRelationships.contained_events
 			: [];
 
+		const containedEventsByDate = {};
+
+		containedEvents.forEach(function (containedEvent) {
+			if (
+				!containedEvent
+				|| typeof containedEvent !== 'object'
+				|| !containedEvent.title
+			) {
+				return;
+			}
+
+			const containedStartObject =
+				api.getEventDate(containedEvent.start);
+
+			if (!containedStartObject) {
+				return;
+			}
+
+			const dateKey = [
+				containedStartObject.getFullYear(),
+
+				String(
+					containedStartObject.getMonth() + 1
+				).padStart(2, '0'),
+
+				String(
+					containedStartObject.getDate()
+				).padStart(2, '0')
+			].join('-');
+
+			if (!containedEventsByDate[dateKey]) {
+				containedEventsByDate[dateKey] = [];
+			}
+
+			containedEventsByDate[dateKey].push({
+				event: containedEvent,
+				startObject: containedStartObject
+			});
+		});
+
 		const containedEventsHtml =
-			containedEvents
-				.map(function (containedEvent) {
-					if (
-						!containedEvent
-						|| typeof containedEvent
-							!== 'object'
-					) {
+			Object.keys(containedEventsByDate)
+				.sort()
+				.map(function (dateKey) {
+					const dateEvents =
+						containedEventsByDate[dateKey];
+
+					if (!dateEvents.length) {
 						return '';
 					}
 
-					const containedTitle =
-						containedEvent.title || '';
-
-					if (!containedTitle) {
-						return '';
-					}
-
-					const containedEventTypes =
-						api.getTermNames(
-							containedEvent.event_types
-						);
-
-					const containedFormat =
-						api.getTermNames(
-							containedEvent.format
-						);
-
-					const containedVenue =
-						api.getVenueText(
-							containedEvent.venue
-						);
-
-					const containedStartObject =
-						api.getEventDate(
-							containedEvent.start
-						);
-
-					const containedEndObject =
-						api.getEventDate(
-							containedEvent.end
-						);
-
-					let containedDisplayEnd =
-						containedEndObject
-							? new Date(
-								containedEndObject
-							)
-							: null;
-
-					if (
-						containedDisplayEnd
-						&& containedEvent.allDay
+					dateEvents.sort(function (
+						firstItem,
+						secondItem
 					) {
-						containedDisplayEnd.setDate(
-							containedDisplayEnd.getDate()
-								- 1
+						return (
+							firstItem.startObject.getTime()
+							- secondItem.startObject.getTime()
 						);
-					}
+					});
 
-					const containedStartDate =
-						containedStartObject
-							? api.formatDateOnly(
-								containedStartObject
-							)
-							: '';
+					const dateObject =
+						dateEvents[0].startObject;
 
-					const containedEndDate =
-						containedDisplayEnd
-							? api.formatDateOnly(
-								containedDisplayEnd
-							)
-							: '';
+					const dateLabel =
+						api.formatDateOnly(dateObject);
 
-					const containedStartDateKey =
-						containedStartObject
-							? [
-								containedStartObject
-									.getFullYear(),
+					const eventsHtml =
+						dateEvents
+							.map(function (dateEvent) {
+								const containedEvent =
+									dateEvent.event;
 
-								String(
-									containedStartObject
-										.getMonth() + 1
-								).padStart(2, '0'),
+								const containedStartObject =
+									dateEvent.startObject;
 
-								String(
-									containedStartObject
-										.getDate()
-								).padStart(2, '0')
-							].join('-')
-							: '';
+								const containedEndObject =
+									api.getEventDate(
+										containedEvent.end
+									);
 
-					const containedEndDateKey =
-						containedDisplayEnd
-							? [
-								containedDisplayEnd
-									.getFullYear(),
+								const containedHasTime =
+									!containedEvent.allDay;
 
-								String(
-									containedDisplayEnd
-										.getMonth() + 1
-								).padStart(2, '0'),
+								const containedStartTime =
+									containedHasTime
+										? api.formatTimeOnly(
+											containedStartObject
+										)
+										: '';
 
-								String(
-									containedDisplayEnd
-										.getDate()
-								).padStart(2, '0')
-							].join('-')
-							: '';
+								const containedEndTime =
+									containedHasTime
+									&& containedEndObject
+										? api.formatTimeOnly(
+											containedEndObject
+										)
+										: '';
 
-					const containedShowEndDate =
-						Boolean(
-							containedStartDateKey
-							&& containedEndDateKey
-							&& containedStartDateKey
-								!== containedEndDateKey
-						);
+								const containedEventTypes =
+									api.getTermNames(
+										containedEvent.event_types
+									);
 
-					const containedStartTime =
-						containedStartObject
-						&& !containedEvent.allDay
-							? api.formatTimeOnly(
-								containedStartObject
-							)
-							: '';
+								const containedFormat =
+									api.getTermNames(
+										containedEvent.format
+									);
 
-					const containedEndTime =
-						containedEndObject
-						&& !containedEvent.allDay
-							? api.formatTimeOnly(
-								containedEndObject
-							)
-							: '';
+								const containedVenue =
+									api.getVenueText(
+										containedEvent.venue
+									);
 
-					const containedUrl =
-						api.getSafeUrl(
-							containedEvent.url
-						);
+								const containedUrl =
+									api.getSafeUrl(
+										containedEvent.url
+									);
+
+								return `
+									<article
+										class="
+											tmv-se-contained-event
+											tmv-modal-contained-event
+										"
+									>
+										<div
+											class="
+												tmv-se-contained-event-datetime
+												tmv-modal-contained-event-datetime
+											"
+										>
+											${containedHasTime
+												&& containedStartTime
+												? `
+													<div class="tmv-bold">
+														${api.escapeHtml(
+															containedStartTime
+														)}
+
+														${containedEndTime
+															&& containedEndTime
+																!== containedStartTime
+															? '–'
+																+ api.escapeHtml(
+																	containedEndTime
+																)
+															: ''
+														}
+													</div>
+												`
+												: ''
+											}
+										</div>
+
+										<div
+											class="
+												tmv-se-contained-event-content
+												tmv-modal-contained-event-content
+											"
+										>
+											<h4
+												class="
+													tmv-se-contained-event-title
+													tmv-modal-contained-event-title
+												"
+											>
+												${api.escapeHtml(
+													containedEvent.title
+												)}
+											</h4>
+
+											${containedEventTypes
+												? `
+													<div
+														class="
+															tmv-se-contained-event-type
+															tmv-modal-contained-event-type
+														"
+													>
+														<span
+															class="
+																tmv-se-badge
+																tmv-se-badge--type
+															"
+														>
+															${api.escapeHtml(
+																containedEventTypes
+															)}
+														</span>
+													</div>
+												`
+												: ''
+											}
+
+											${containedFormat
+												|| containedVenue
+												? `
+													<div
+														class="
+															tmv-se-contained-event-location
+															tmv-modal-contained-event-location
+														"
+													>
+														${containedFormat
+															? `
+																<span
+																	class="
+																		tmv-se-card-label
+																		tmv-modal-contained-event-format
+																	"
+																>
+																	${api.escapeHtml(
+																		containedFormat
+																	)}
+																</span>
+															`
+															: ''
+														}
+
+														${containedVenue
+															? `
+																<span
+																	class="
+																		tmv-se-contained-event-venue
+																		tmv-modal-contained-event-venue
+																	"
+																>
+																	${api.escapeHtml(
+																		containedVenue
+																	)}
+																</span>
+															`
+															: ''
+														}
+													</div>
+												`
+												: ''
+											}
+
+											${containedUrl
+												? `
+													<div
+														class="
+															tmv-se-contained-event-action
+															tmv-modal-contained-event-action
+														"
+													>
+														<a
+															class="
+																tmv-se-contained-event-link
+																tmv-modal-contained-event-link
+															"
+															href="${api.escapeHtml(
+																containedUrl
+															)}"
+															aria-label="View event"
+														></a>
+													</div>
+												`
+												: ''
+											}
+										</div>
+									</article>
+								`;
+							})
+							.join('');
 
 					return `
-						<article class="tmv-modal-contained-event">
+						<section
+							class="
+								tmv-se-contained-day
+								tmv-modal-contained-day
+							"
+						>
+							<div
+								class="
+									tmv-se-contained-day-title
+									tmv-modal-contained-day-title
+								"
+							>
+								${api.escapeHtml(dateLabel)}
+							</div>
 
-							<h4 class="tmv-modal-contained-event-title">
-								${containedUrl
-									? `
-										<a href="${api.escapeHtml(
-											containedUrl
-										)}">
-											${api.escapeHtml(
-												containedTitle
-											)}
-										</a>
-									`
-									: api.escapeHtml(
-										containedTitle
-									)
-								}
-							</h4>
-
-							${containedEventTypes ? `
-								<div class="tmv-modal-contained-event-type">
-									${api.escapeHtml(
-										containedEventTypes
-									)}
-								</div>
-							` : ''}
-
-							${containedStartDate ? `
-								<div class="tmv-modal-contained-event-datetime">
-									${api.escapeHtml(
-										containedStartDate
-									)}
-
-									${containedShowEndDate
-										? ' to ' +
-											api.escapeHtml(
-												containedEndDate
-											)
-										: ''
-									}
-
-									${containedStartTime
-										? '<br>from ' +
-											api.escapeHtml(
-												containedStartTime
-											)
-										: ''
-									}
-
-									${containedEndTime
-										? ' to ' +
-											api.escapeHtml(
-												containedEndTime
-											)
-										: ''
-									}
-								</div>
-							` : ''}
-
-							${containedFormat || containedVenue ? `
-								<div class="tmv-modal-contained-event-location">
-									${containedFormat
-										? `
-											<span class="tmv-modal-contained-event-format">
-												${api.escapeHtml(
-													containedFormat
-												)}
-											</span>
-										`
-										: ''
-									}
-
-									${containedVenue
-										? `
-											<span class="tmv-modal-contained-event-venue">
-												${api.escapeHtml(
-													containedVenue
-												)}
-											</span>
-										`
-										: ''
-									}
-								</div>
-							` : ''}
-
-						</article>
+							<div
+								class="
+									tmv-se-contained-day-events
+									tmv-modal-contained-day-events
+								"
+							>
+								${eventsHtml}
+							</div>
+						</section>
 					`;
 				})
 				.filter(Boolean)
 				.join('');
-
+		
 		const eventUrl = api.getSafeUrl(
 			event.url || props.url || props.link
 		);
@@ -1469,12 +1536,20 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			${containedEventsHtml ? `
 				<div
-					class="tmv-modal-section
-						tmv-modal-contained-events-section"
+					class="
+						tmv-modal-section
+						tmv-modal-contained-events-section
+						tmv-se-contained-events
+					"
 				>
-					<h3>Contained events</h3>
+					<h3>Events</h3>
 
-					<div class="tmv-modal-contained-events">
+					<div
+						class="
+							tmv-se-contained-events-list
+							tmv-modal-contained-events
+						"
+					>
 						${containedEventsHtml}
 					</div>
 				</div>
