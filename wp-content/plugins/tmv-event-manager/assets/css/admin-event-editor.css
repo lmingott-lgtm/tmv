@@ -41,16 +41,17 @@
 	margin-bottom: 0.35rem;
 }
 
-.tmv-admin-occurrence-block {
-	padding-bottom: 12px;
-}
-
 .tmv-date-time-options {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
 }
 
+.tmv-admin-occurrence-block .tmv-flex-col {
+	margin-bottom: 6px;
+}
+
+.tmv-admin-occurrence-block,
 .tmv-admin-person-card {
 	border: 1px solid #ccd0d4;
 	border-radius: 6px;
