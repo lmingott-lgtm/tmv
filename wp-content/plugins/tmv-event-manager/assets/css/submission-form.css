@@ -31,7 +31,8 @@
 .tmv-public-event-form label,
 .tmv-public-event-form legend,
 .tmv-public-event-form .tmv-speaker-block label,
-.tmv-public-event-form .tmv-organizer-block label {
+.tmv-public-event-form .tmv-organizer-block label,
+.tmv-public-event-form .tmv-occurrence-block label {
 	color: var(--tmv-color-dark-2) !important;
 	font-family: var(--tmv-font-family);
 }
@@ -310,10 +311,11 @@
 	width: 5px;
 }
 
-/* -------- SPEAKERS AND ORGANIZERS BLOCKS -------- */
+/* -------- SPEAKERS / ORGANIZERS / OCCURRENCES BLOCKS -------- */
 
 .tmv-speaker-block,
-.tmv-organizer-block {
+.tmv-organizer-block,
+.tmv-occurrence-block {
 	border: 1px solid var(--tmv-color-primary-1);
 	border-radius: var(--tmv-radius-l);
 	margin-bottom: var(--tmv-space-m);
@@ -322,7 +324,11 @@
 }
 
 .tmv-speaker-block:last-child,
-.tmv-organizer-block:last-child { margin-bottom: var(--tmv-space-s) !important; }
+.tmv-organizer-block:last-child,
+.tmv-occurrence-block:last-child {
+	margin-bottom: var(--tmv-space-s) !important;
+}
+
 .tmv-person-row { margin-bottom: var(--tmv-space-s); }
 
 /* -------- DATE AND TIME -------- */
