@@ -713,43 +713,60 @@ if (have_posts()) :
 													</h4>
 										
 													<div class="tmv-se-contained-event-meta">
-										
+													
 														<?php if ($contained_event_type !== '') : ?>
-										
-															<span>
-																<?php
-																echo esc_html(
-																	$contained_event_type
-																);
-																?>
-															</span>
-										
+													
+															<div class="tmv-se-contained-event-type">
+													
+																<span class="tmv-se-badge tmv-se-badge--type">
+																	<?php
+																	echo esc_html(
+																		$contained_event_type
+																	);
+																	?>
+																</span>
+													
+															</div>
+													
 														<?php endif; ?>
-										
-														<?php if ($contained_format !== '') : ?>
-										
-															<span>
-																<?php
-																echo esc_html(
-																	' ⋅ ' . $contained_format
-																);
-																?>
-															</span>
-										
+													
+														<?php
+														if (
+															$contained_format !== ''
+															|| $contained_venue !== ''
+														) :
+															?>
+													
+															<div class="tmv-se-contained-event-location">
+													
+																<?php if ($contained_format !== '') : ?>
+													
+																	<span class="tmv-se-card-label">
+																		<?php
+																		echo esc_html(
+																			$contained_format
+																		);
+																		?>
+																	</span>
+													
+																<?php endif; ?>
+													
+																<?php if ($contained_venue !== '') : ?>
+													
+																	<span class="tmv-se-contained-event-venue">
+																		<?php
+																		echo esc_html(
+																			$contained_venue
+																		);
+																		?>
+																	</span>
+													
+																<?php endif; ?>
+													
+															</div>
+													
 														<?php endif; ?>
-										
-														<?php if ($contained_venue !== '') : ?>
-										
-															<span>
-																<?php
-																echo esc_html(
-																	' ⋅ ' . $contained_venue
-																);
-																?>
-															</span>
-										
-														<?php endif; ?>
-										
+													
 													</div>
 
 													<div class="tmv-se-contained-event-action">
