@@ -11,23 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * EVENT RELATIONSHIPS
 	 * ============================= */
 
-	const relationshipDateTimeRestrictions =
-	TMVEventUI.initRelationshipDateTimeRestrictions({
-		startDateId: 'tmv_date_start',
-		endDateId: 'tmv_date_end',
-		startTimeId: 'tmv_time_start',
-		endTimeId: 'tmv_time_end',
-		multiDayCheckboxId:
-			'tmv_is_multi_day',
-		timeCheckboxId:
-			'tmv_has_time',
-
-		singleErrorMessage:
-			'The single event must take place entirely within the selected container event.',
-
-		containerErrorMessage:
-			'The container event must include the complete date and time range of all selected contained events.'
-	});
+	const relationshipDateTimeRestrictions = null;
 
 	TMVEventUI.initEventRelationshipFields({
 		eventTypeSelector: '#tmv_event_type',
@@ -151,17 +135,14 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * DATE AND TIME
 	 * ============================= */
 
-	TMVEventUI.initDateTimeRules({
-		startDateId: 'tmv_date_start',
-		endDateId: 'tmv_date_end',
-		multiDayCheckboxId: 'tmv_is_multi_day',
-		timeCheckboxId: 'tmv_has_time',
-		endDateBlockId: 'tmv_end_date_block',
-		timeBlockId: 'tmv_time_block',
-		startTimeId: 'tmv_time_start',
-		endTimeId: 'tmv_time_end',
+	TMVEventUI.initOccurrenceGroup({
+		containerId: 'tmv-occurrences-container',
+		addButtonId: 'tmv-add-occurrence',
+		templateId: 'tmv-occurrence-template',
+		blockSelector: '.tmv-occurrence-block',
+		removeSelector: '.tmv-remove-occurrence',
 		hiddenClass: 'tmv-hidden',
-		singleDayEndTimeError: 'For a single-day event, start time cannot be 23:59.'
+		maxItems: 50
 	});
 
 	if (relationshipDateTimeRestrictions) {
