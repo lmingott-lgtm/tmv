@@ -415,7 +415,7 @@ final class TMV_EM_Submission_Form {
 				TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events(
 					$occurrences,
 					$contained_event_ids
-				)
+				);
 
 			if (!empty($incompatible_contained_events)) {
 				self::store_relationship_datetime_error(
