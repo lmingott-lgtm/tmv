@@ -737,7 +737,7 @@ if (have_posts()) :
 														) :
 															?>
 													
-															<div class="tmv-se-contained-format-venue">
+															<div class="tmv-se-contained-event-location">
 													
 																<?php if ($contained_format !== '') : ?>
 													
