@@ -716,7 +716,7 @@ if (have_posts()) :
 													
 														<?php if ($contained_event_type !== '') : ?>
 													
-															<div class="tmv-se-contained-event-type">
+															<div>
 													
 																<span class="tmv-se-badge tmv-se-badge--type">
 																	<?php
@@ -737,15 +737,13 @@ if (have_posts()) :
 														) :
 															?>
 													
-															<div class="tmv-se-contained-event-location">
+															<div>
 													
 																<?php if ($contained_format !== '') : ?>
 													
 																	<span class="tmv-se-card-label">
 																		<?php
-																		echo esc_html(
-																			$contained_format
-																		);
+																		echo esc_html('[' . $contained_format . ']');
 																		?>
 																	</span>
 													
@@ -753,7 +751,7 @@ if (have_posts()) :
 													
 																<?php if ($contained_venue !== '') : ?>
 													
-																	<span class="tmv-se-contained-event-venue">
+																	<span>
 																		<?php
 																		echo esc_html(
 																			$contained_venue
