@@ -1248,32 +1248,6 @@ final class TMV_EM_Admin_Event_Editor {
 				'post_status' => 'pending',
 			]);
 		}
-
-		$original_occurrences = isset(
-			$_POST['tmv_original_occurrences_admin']
-		)
-			? json_decode(
-				wp_unslash(
-					$_POST[
-						'tmv_original_occurrences_admin'
-					]
-				),
-				true
-			)
-			: [];
-		
-		$current_occurrences =
-			TMV_EM_Event_Datetime::get_event_occurrences(
-				$post_id
-			);
-		
-		$datetime_changed =
-			!TMV_EM_Event_Datetime::occurrences_are_equal(
-				is_array($original_occurrences)
-					? $original_occurrences
-					: [],
-				$current_occurrences
-			);
 	}
 
 	// Return the list of required fields missing from an event
