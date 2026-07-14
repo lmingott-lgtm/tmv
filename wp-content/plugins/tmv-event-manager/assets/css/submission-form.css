@@ -33,7 +33,7 @@
 .tmv-public-event-form .tmv-speaker-block label,
 .tmv-public-event-form .tmv-organizer-block label,
 .tmv-public-event-form .tmv-occurrence-block label {
-	color: var(--tmv-color-dark-2) !important;
+	color: var(--tmv-color-dark-2);
 	font-family: var(--tmv-font-family);
 }
 
