@@ -134,7 +134,7 @@ if (!defined('ABSPATH')) {
 		</p>
 		
 		<div id="tmv-admin-occurrences-container">
-			<?php foreach ($old_occurrences as $index => $occurrence) : ?>
+			<?php foreach ($occurrences as $index => $occurrence) : ?>
 				<div class="tmv-admin-occurrence-block">
 					<div class="tmv-flex-end">
 						<button
