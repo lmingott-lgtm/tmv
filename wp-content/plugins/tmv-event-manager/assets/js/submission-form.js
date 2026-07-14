@@ -162,11 +162,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		endTimeId: 'tmv_time_end',
 		hiddenClass: 'tmv-hidden',
 		singleDayEndTimeError: 'For a single-day event, start time cannot be 23:59.'
-			
-		if (relationshipDateTimeRestrictions) {
-			relationshipDateTimeRestrictions.update();
-		}
 	});
+
+	if (relationshipDateTimeRestrictions) {
+		relationshipDateTimeRestrictions.update();
+	}
 
 	/* =============================
 	 * FORMAT
