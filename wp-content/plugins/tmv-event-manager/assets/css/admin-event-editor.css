@@ -51,7 +51,7 @@
 	align-items: center;
 	column-gap: var(--tmv-space-s);
 	display: grid;
-	grid-template-columns: 100px minmax(0, 1fr);
+	grid-template-columns: 120px 180px;
 	margin-bottom: 6px;
 }
 
