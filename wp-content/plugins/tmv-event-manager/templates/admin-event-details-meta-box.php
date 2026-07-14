@@ -80,92 +80,168 @@ if (!defined('ABSPATH')) {
 
 		<hr>
 	</div>
-
-	<!-- Date and time -->
-	<div class="tmv-admin-date-time-section">
 	
-		<div class="tmv-admin-flex-row">
-			<p class="tmv-admin-field tmv-admin-flex-col">
-				<label for="tmv_date_start_admin" class="tmv-admin-field-label">
-					<strong>Start date*</strong>
-				</label>
-				<input
-					type="date"
-					id="tmv_date_start_admin"
-					name="tmv_date_start_admin"
-					value="<?php echo esc_attr($details['date_start_for_input']); ?>"
-					class="tmv-admin-input"
-					required
-				>
-			</p>
+	<!-- Occurrences -->
+	<?php $occurrences = isset($details['occurrences'])
+		&& is_array($details['occurrences'])
+			? $details['occurrences']
+			: [];
 	
-			<p id="tmv-admin-end-date-block" class="tmv-admin-field tmv-admin-flex-col tmv-admin-hidden">
-				<label for="tmv_date_end_admin" class="tmv-admin-field-label">
-					<strong>End date*</strong>
-				</label>
-				<input
-					type="date"
-					id="tmv_date_end_admin"
-					name="tmv_date_end_admin"
-					value="<?php echo esc_attr($details['date_end_for_input']); ?>"
-					class="tmv-admin-input"
-				>
-			</p>
+	if (empty($occurrences)) {
+		$occurrences = [
+			[
+				'date_start'   => '',
+				'date_end'     => '',
+				'time_start'   => '',
+				'time_end'     => '',
+				'is_multi_day' => '',
+				'has_time'     => '',
+			],
+		];
+	} ?>
+	
+	<fieldset
+		id="tmv-occurrences-fieldset"
+		class="tmv-field-large"
+	>
+		<legend class="tmv-legend-inline">
+			<strong>Dates and times*</strong>
+		
+			<button
+				type="button"
+				id="tmv-admin-add-occurrence"
+				aria-label="Add occurrence"
+			>+</button>
+		</legend>
+		
+		<p class="tmv-field-description">
+			Add a separate occurrence for each distinct date or date range.
+		</p>
+		
+		<div id="tmv-admin-occurrences-container">
+			<?php foreach ($old_occurrences as $index => $occurrence) : ?>
+				<div class="tmv-admin-occurrence-block">
+					<div class="tmv-flex-end">
+						<button
+							type="button"
+							class="tmv-admin-remove-occurrence"
+							aria-label="Remove occurrence"
+						>−</button>
+					</div>
+		
+					<p class="tmv-occurrence-heading">
+						<strong>
+							Occurrence
+							<span class="tmv-occurrence-number">
+								<?php echo esc_html($index + 1); ?>
+							</span>
+						</strong>
+					</p>
+		
+					<div class="tmv-flex-row tmv-person-row">
+						<div class="tmv-flex-col">
+							<label
+								for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
+								class="tmv-label-block"
+							>
+								<strong>Start date*</strong>
+							</label>
+		
+							<input
+								type="date"
+								id="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_date_start"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][date_start]"
+								class="tmv-input-full tmv-occurrence-start-date"
+								value="<?php echo esc_attr($occurrence['date_start'] ?? ''); ?>"
+								required
+							>
+						</div>
+		
+						<div
+							class="tmv-flex-col tmv-occurrence-end-date-block tmv-hidden"
+						>
+							<label
+								for="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_date_end"
+								class="tmv-label-block"
+							>
+								<strong>End date*</strong>
+							</label>
+		
+							<input
+								type="date"
+								id="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_date_end"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][date_end]"
+								class="tmv-input-full tmv-occurrence-end-date"
+								value="<?php echo esc_attr($occurrence['date_end'] ?? ''); ?>"
+							>
+						</div>
+					</div>
+		
+					<div
+						class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-hidden"
+					>
+						<div class="tmv-flex-col">
+							<label
+								for="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_time_start"
+								class="tmv-label-block"
+							>
+								<strong>Start time*</strong>
+							</label>
+		
+							<input
+								type="time"
+								id="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_time_start"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][time_start]"
+								class="tmv-input-full tmv-occurrence-start-time"
+								value="<?php echo esc_attr($occurrence['time_start'] ?? ''); ?>"
+							>
+						</div>
+		
+						<div class="tmv-flex-col">
+							<label
+								for="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_time_end"
+								class="tmv-label-block"
+							>
+								<strong>End time*</strong>
+							</label>
+		
+							<input
+								type="time"
+								id="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_time_end"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][time_end]"
+								class="tmv-input-full tmv-occurrence-end-time"
+								value="<?php echo esc_attr($occurrence['time_end'] ?? ''); ?>"
+							>
+						</div>
+					</div>
+		
+					<fieldset class="tmv-date-time-options">
+						<label class="tmv-label-block">
+							<input
+								type="checkbox"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][is_multi_day]"
+								value="1"
+								class="tmv-occurrence-multi-day"
+								<?php checked(!empty($occurrence['is_multi_day'])); ?>
+							>
+							Multi-day occurrence
+						</label>
+		
+						<label class="tmv-label-block">
+							<input
+								type="checkbox"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][has_time]"
+								value="1"
+								class="tmv-occurrence-has-time"
+								<?php checked(!empty($occurrence['has_time'])); ?>
+							>
+							Specify time
+						</label>
+					</fieldset>
+				</div>
+			<?php endforeach; ?>
 		</div>
-	
-		<div id="tmv-admin-time-block" class="tmv-admin-flex-row tmv-admin-hidden">
-			<p class="tmv-admin-field tmv-admin-flex-col">
-				<label for="tmv_time_start_admin" class="tmv-admin-field-label">
-					<strong>Start time*</strong>
-				</label>
-				<input
-					type="time"
-					id="tmv_time_start_admin"
-					name="tmv_time_start_admin"
-					value="<?php echo esc_attr($details['time_start_for_input']); ?>"
-					class="tmv-admin-input"
-				>
-			</p>
-	
-			<p class="tmv-admin-field tmv-admin-flex-col">
-				<label for="tmv_time_end_admin" class="tmv-admin-field-label">
-					<strong>End time*</strong>
-				</label>
-				<input
-					type="time"
-					id="tmv_time_end_admin"
-					name="tmv_time_end_admin"
-					value="<?php echo esc_attr($details['time_end_for_input']); ?>"
-					class="tmv-admin-input"
-				>
-			</p>
-		</div>
-	
-		<fieldset class="tmv-admin-date-time-options">
-			<label class="tmv-admin-option-label">
-				<input
-					type="checkbox"
-					id="tmv_is_multi_day_admin"
-					name="tmv_is_multi_day_admin"
-					value="1"
-					<?php checked($details['is_multi_day']); ?>
-				>
-				Multi-day event
-			</label>
-	
-			<label class="tmv-admin-option-label">
-				<input
-					type="checkbox"
-					id="tmv_has_time_admin"
-					name="tmv_has_time_admin"
-					value="1"
-					<?php checked($details['has_time']); ?>
-				>
-				Specify time
-			</label>
-		</fieldset>
-	
-	</div>
+	</fieldset>
 
   	<!-- Abstract -->
 	<p class="tmv-admin-field">
