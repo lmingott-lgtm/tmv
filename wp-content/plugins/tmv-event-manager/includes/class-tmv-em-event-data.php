@@ -98,6 +98,11 @@ final class TMV_EM_Event_Data {
 				'end'   => $end,
 			],
 
+			'occurrences' =>
+				TMV_EM_Event_Datetime::get_event_occurrences(
+					$event_id
+				),
+
 			'institutions' => self::get_terms(
 				$event_id,
 				TMV_EM_Event_Types::TAX_INSTITUTION
