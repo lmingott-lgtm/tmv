@@ -444,6 +444,195 @@ body.tmv-modal-open {
 }
 
 /* =============================
+ * CONTAINED EVENTS IN MODAL
+ * ============================ */
+
+.tmv-modal-contained-events-section {
+	margin-top: var(--tmv-space-l);
+}
+
+.tmv-modal-contained-events-section > h3 {
+	margin-bottom: var(--tmv-space-s);
+}
+
+.tmv-modal-contained-events {
+	margin-top: var(--tmv-space-m);
+}
+
+/* Day group */
+.tmv-modal-contained-day {
+	background-color: var(--tmv-color-light-1);
+	border: 1px solid var(--tmv-color-dark-1);
+}
+
+.tmv-modal-contained-day:not(:first-child) {
+	border-top: none;
+}
+
+.tmv-modal-contained-day-title {
+	background-color: var(--tmv-color-light-2);
+	color: var(--tmv-color-dark-2);
+	font-weight: 500;
+	padding: var(--tmv-space-xs);
+	text-align: center;
+	text-transform: uppercase;
+}
+
+/* Single contained event */
+.tmv-modal-contained-event {
+	border-top: 1px solid var(--tmv-color-dark-1);
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns:
+		minmax(90px, 120px)
+		minmax(0, 1fr);
+	padding: var(--tmv-space-s);
+}
+
+.tmv-modal-contained-event-content {
+	align-items: center;
+	column-gap: var(--tmv-space-m);
+	display: grid;
+	grid-template-areas:
+		"title title"
+		"type type"
+		"location action";
+	grid-template-columns: minmax(0, 1fr) auto;
+	row-gap: var(--tmv-space-xs);
+}
+
+/* Date and time */
+.tmv-modal-contained-event-datetime {
+	color: var(--tmv-color-dark-2);
+	font-weight: 400;
+}
+
+/* Title */
+.tmv-modal-contained-event-title {
+	grid-area: title;
+	line-height: 1.2;
+	margin: 0;
+}
+
+/* Event type */
+.tmv-modal-contained-event-type {
+	grid-area: type;
+}
+
+.tmv-modal-contained-event-type
+.tmv-se-badge--type {
+	background-color: var(--tmv-color-primary-2);
+	border-radius: var(--tmv-radius-pill);
+	color: white;
+	display: inline-flex;
+	font-size: 0.9em;
+	font-weight: 500;
+	padding: 4px 12px;
+	width: fit-content;
+}
+
+/* Format and venue */
+.tmv-modal-contained-event-location {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	grid-area: location;
+}
+
+.tmv-modal-contained-event-format {
+	background-color: var(--tmv-color-light-2);
+	border-radius: var(--tmv-radius-xs);
+	color: var(--tmv-color-dark-2);
+	font-size: 0.8em;
+	font-weight: 500;
+	margin-right: var(--tmv-space-s);
+	padding: 4px 8px;
+	text-transform: uppercase;
+	width: fit-content;
+}
+
+.tmv-modal-contained-event-venue {
+	margin-top: var(--tmv-space-s);
+}
+
+/* Action button */
+.tmv-modal-contained-event-action {
+	align-self: end;
+	grid-area: action;
+	justify-self: end;
+	margin-bottom: 4px;
+}
+
+.tmv-modal-contained-event-link {
+	align-items: center;
+	background-color: var(--tmv-color-accent-1);
+	border-radius: var(--tmv-radius-pill);
+	color: white;
+	display: inline-flex;
+	justify-content: center;
+	padding: var(--tmv-space-s);
+	text-decoration: none;
+}
+
+.tmv-modal-contained-event-link:hover,
+.tmv-modal-contained-event-link:focus {
+	background-color: var(--tmv-color-accent-2);
+	color: white;
+	text-decoration: none;
+}
+
+.tmv-modal-contained-event-link::after {
+	border-right: 2px solid currentColor;
+	border-top: 2px solid currentColor;
+	box-sizing: border-box;
+	content: "";
+	height: 0.45rem;
+	transform:
+		rotate(45deg) translate(-1px, 1px);
+	width: 0.45rem;
+}
+
+/* =============================
+ * RESPONSIVE
+ * ============================ */
+
+@media (max-width: 1024px) {
+	.tmv-modal-contained-event {
+		gap: var(--tmv-space-s);
+		grid-template-columns: 1fr;
+	}
+
+	.tmv-modal-contained-event-datetime:empty {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.tmv-modal-contained-event-content {
+		column-gap: var(--tmv-space-s);
+	}
+
+	.tmv-modal-contained-event-location {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: var(--tmv-space-xs);
+	}
+
+	.tmv-modal-contained-event-format,
+	.tmv-modal-contained-event-venue {
+		margin-top: 0;
+	}
+
+	.tmv-modal-contained-event-format {
+		margin-right: 0;
+	}
+
+	.tmv-modal-contained-event-action {
+		align-self: end;
+	}
+}
+
+/* =============================
  * FILTERS
  * ============================ */
 
