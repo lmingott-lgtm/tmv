@@ -367,6 +367,7 @@
 /* Add and Remove Speaker / Organizer */
 .tmv-public-event-form #tmv-add-speaker,
 .tmv-public-event-form #tmv-add-organizer,
+.tmv-public-event-form #tmv-add-occurrence,
 .tmv-public-event-form .tmv-remove-button {
 	border-radius: var(--tmv-radius-pill);
 	font-size: 24px;
@@ -377,10 +378,19 @@
 
 .tmv-public-event-form #tmv-add-speaker,
 .tmv-public-event-form #tmv-add-organizer,
-.tmv-public-event-form input[type="submit"] { background-color: var(--tmv-color-primary-1); }
+.tmv-public-event-form #tmv-add-occurrence,
+.tmv-public-event-form input[type="submit"] {
+	background-color: var(--tmv-color-primary-1);
+}
+
 .tmv-public-event-form #tmv-add-speaker:hover,
 .tmv-public-event-form #tmv-add-organizer:hover,
-.tmv-public-event-form input[type="submit"]:hover { background-color: var(--tmv-color-primary-2); transform: translateY(-2px); }
+.tmv-public-event-form #tmv-add-occurrence:hover,
+.tmv-public-event-form input[type="submit"]:hover {
+	background-color: var(--tmv-color-primary-2);
+	transform: translateY(-2px);
+}
+
 .tmv-public-event-form .tmv-remove-button {
 	background-color: var(--tmv-color-accent-1);
 	height: 30px !important;
