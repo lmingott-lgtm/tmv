@@ -874,6 +874,33 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
+		$raw_occurrences = isset(
+			$_POST['tmv_occurrences_admin']
+		) && is_array(
+			$_POST['tmv_occurrences_admin']
+		)
+			? wp_unslash(
+				$_POST['tmv_occurrences_admin']
+			)
+			: [];
+		
+		$occurrences =
+			TMV_EM_Event_Datetime::build_occurrences_from_form(
+				$raw_occurrences
+			);
+		
+		if (empty($occurrences)) {
+			wp_die(
+				esc_html(
+					'Please enter at least one complete and valid occurrence.'
+				),
+				esc_html__('Event not saved', 'tmv-em'),
+				[
+					'back_link' => true,
+				]
+			);
+		}
+
 		$validation_error =
 			self::get_admin_relationship_datetime_error();
 
