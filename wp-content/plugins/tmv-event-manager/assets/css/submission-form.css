@@ -68,6 +68,7 @@
 
 /* Regular text */
 .tmv-public-event-form fieldset label,
+.tmv-label-block label,
 .tmv-public-event-form input[type="email"],
 .tmv-public-event-form input[type="text"],
 .tmv-public-event-form input[type="url"],
