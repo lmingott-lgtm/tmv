@@ -682,6 +682,86 @@ window.TMVEventUI = window.TMVEventUI || {};
 			);
 		}
 
+		function applySingleValidationMessages(
+			currentRange,
+			containerRange
+		) {
+			if (
+				!currentRange.start
+				|| !currentRange.end
+				|| !containerRange.start
+				|| !containerRange.end
+			) {
+				return;
+			}
+
+			const currentStartDate =
+				getDatePart(currentRange.start);
+
+			const currentEndDate =
+				getDatePart(currentRange.end);
+
+			const containerStartDate =
+				getDatePart(containerRange.start);
+
+			const containerEndDate =
+				getDatePart(containerRange.end);
+
+			const currentStartTime =
+				getTimePart(currentRange.start);
+
+			const currentEndTime =
+				getTimePart(currentRange.end);
+
+			const containerStartTime =
+				getTimePart(containerRange.start);
+
+			const containerEndTime =
+				getTimePart(containerRange.end);
+
+			if (
+				currentStartDate < containerStartDate
+				|| currentStartDate > containerEndDate
+			) {
+				startDate.setCustomValidity(
+					singleErrorMessage
+				);
+			}
+
+			if (
+				currentEndDate < containerStartDate
+				|| currentEndDate > containerEndDate
+			) {
+				endDate.setCustomValidity(
+					singleErrorMessage
+				);
+			}
+					
+			if (
+				timeCheckbox.checked
+				&& currentStartDate
+					=== containerStartDate
+				&& containerStartTime
+				&& currentStartTime
+					< containerStartTime
+			) {
+				startTime.min =
+					containerStartTime;
+			}
+
+			if (
+				timeCheckbox.checked
+				&& currentEndDate
+					=== containerEndDate
+				&& containerEndTime
+				&& currentEndTime
+					> containerEndTime
+			) {
+				endTime.max =
+					containerEndTime;
+			}
+		}
+
 		function validateContainerRelationship(
 			currentRange
 		) {
@@ -736,12 +816,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 						currentRange
 					)
 				) {
-					startDate.setCustomValidity(
-						singleErrorMessage
-					);
-
-					endDate.setCustomValidity(
-						singleErrorMessage
+					applySingleValidationMessages(
+						currentRange,
+						containerRange
 					);
 				}
 
