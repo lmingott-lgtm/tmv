@@ -21,6 +21,7 @@ final class TMV_EM_Event_Types {
 	
 	const META_DATETIME_START = 'tmv_datetime_start';
 	const META_DATETIME_END = 'tmv_datetime_end';
+	const META_OCCURRENCES = 'tmv_occurrences';
 
 	const META_VENUE_NAME = 'tmv_venue_name';
 	const META_VENUE_BUILDING = 'tmv_venue_building';
@@ -220,6 +221,13 @@ final class TMV_EM_Event_Types {
 			self::META_DATETIME_END,
 			'string',
 			[TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']
+		);
+
+		self::register_protected_meta(
+			self::META_OCCURRENCES,
+			'array',
+			[TMV_EM_Event_Datetime::class, 'sanitize_occurrences'],
+			false
 		);
 
 		self::register_protected_meta(
