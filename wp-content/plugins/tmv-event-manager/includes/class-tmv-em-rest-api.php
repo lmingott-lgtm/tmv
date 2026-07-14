@@ -360,6 +360,31 @@ class TMV_EM_REST_API {
 						],
 					],
 				],
+
+				'calendar_visibility' => [
+					'relation' => 'OR',
+
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'compare' => 'NOT EXISTS',
+					],
+
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'value'   => '',
+						'compare' => '=',
+					],
+
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'value'   => 0,
+						'compare' => '=',
+						'type'    => 'NUMERIC',
+					],
+				],
 			],
 		];
 
@@ -396,6 +421,8 @@ class TMV_EM_REST_API {
 					'institutions' => $data['institutions'],
 	
 					'event_types' => $data['event_types'],
+
+					'event_relationships' => $data['event_relationships'],
 	
 					'format' => $data['format'],
 	
@@ -628,6 +655,146 @@ class TMV_EM_REST_API {
 		);
 	}
 
+	/* Return published contained events for the public REST response */
+	private static function prepare_public_contained_events(
+		int $container_event_id
+	): array {
+		if (
+			$container_event_id <= 0
+			|| !TMV_EM_Event_Relationships::event_is_container(
+				$container_event_id
+			)
+		) {
+			return [];
+		}
+
+		$contained_event_ids =
+			TMV_EM_Event_Relationships::get_contained_event_ids(
+				$container_event_id
+			);
+
+		$contained_events = [];
+
+		foreach ($contained_event_ids as $contained_event_id) {
+			$contained_event_id = absint(
+				$contained_event_id
+			);
+
+			if (
+				$contained_event_id <= 0
+				|| get_post_status($contained_event_id)
+					!== 'publish'
+			) {
+				continue;
+			}
+
+			$contained_event =
+				TMV_EM_Event_Data::get(
+					$contained_event_id
+				);
+
+			if (empty($contained_event)) {
+				continue;
+			}
+
+			$start = (string) (
+				$contained_event['datetime']['start']
+				?? ''
+			);
+
+			$end = (string) (
+				$contained_event['datetime']['end']
+				?? ''
+			);
+
+			if ($start === '') {
+				continue;
+			}
+
+			$all_day =
+				TMV_EM_Event_Datetime::is_all_day(
+					$start,
+					$end
+				);
+
+			$contained_events[] = [
+				'id' => (int) $contained_event['id'],
+
+				'title' => (string) (
+					$contained_event['title']
+					?? ''
+				),
+
+				'url' => (string) (
+					$contained_event['url']
+					?? ''
+				),
+
+				'start' =>
+					TMV_EM_Event_Datetime::for_calendar_start(
+						$start,
+						$all_day
+					),
+
+				'end' =>
+					TMV_EM_Event_Datetime::for_calendar_end(
+						$end !== '' ? $end : $start,
+						$all_day
+					),
+
+				'allDay' => $all_day,
+
+				'event_types' => $contained_event[
+					'event_types'
+				] ?? [],
+
+				'format' => $contained_event[
+					'format'
+				] ?? [],
+
+				'speakers' => $contained_event[
+					'speakers'
+				] ?? [],
+
+				'venue' => self::serialize_venue(
+					$contained_event['venue'] ?? []
+				),
+			];
+		}
+
+		usort(
+			$contained_events,
+			static function (
+				array $first_event,
+				array $second_event
+			): int {
+				$start_comparison = strcmp(
+					(string) (
+						$first_event['start'] ?? ''
+					),
+					(string) (
+						$second_event['start'] ?? ''
+					)
+				);
+
+				if ($start_comparison !== 0) {
+					return $start_comparison;
+				}
+
+				return strcasecmp(
+					(string) (
+						$first_event['title'] ?? ''
+					),
+					(string) (
+						$second_event['title'] ?? ''
+					)
+				);
+			}
+		);
+
+		return $contained_events;
+	}
+
 	/* Serialize normalized event data for the public API */
 	private static function prepare_event_data(
 		int $event_id
@@ -675,13 +842,30 @@ class TMV_EM_REST_API {
 			'event_types' => $event['event_types'],
 
 			'event_relationships' => [
-				'container' => $event[
-					'event_relationships'
-				]['container'] ?? [],
 
-				'contained_events' => $event[
-					'event_relationships'
-				]['contained_events'] ?? [],
+				'container' => (
+					!empty(
+						$event[
+							'event_relationships'
+						]['container']['id']
+					)
+					&& get_post_status(
+						absint(
+							$event[
+								'event_relationships'
+							]['container']['id']
+						)
+					) === 'publish'
+				)
+					? $event[
+						'event_relationships'
+					]['container']
+					: [],
+			
+				'contained_events' =>
+					self::prepare_public_contained_events(
+						$event_id
+					),
 			],
 
 			'format' => $event['format'],
@@ -834,12 +1018,29 @@ class TMV_EM_REST_API {
 		array $venue
 	): array {
 		return [
-			'slug'     => $venue['slug'],
-			'name'     => $venue['name'],
-			'building' => $venue['building'],
-			'room'     => $venue['room'],
-			'address'  => $venue['address'],
-			'notes'    => $venue['notes'],
+			'slug' => (string) (
+				$venue['slug'] ?? ''
+			),
+
+			'name' => (string) (
+				$venue['name'] ?? ''
+			),
+
+			'building' => (string) (
+				$venue['building'] ?? ''
+			),
+
+			'room' => (string) (
+				$venue['room'] ?? ''
+			),
+
+			'address' => (string) (
+				$venue['address'] ?? ''
+			),
+
+			'notes' => (string) (
+				$venue['notes'] ?? ''
+			),
 		];
 	}
 }
