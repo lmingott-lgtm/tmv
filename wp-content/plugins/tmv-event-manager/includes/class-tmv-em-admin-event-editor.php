@@ -22,6 +22,7 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 
+		add_filter('wp_insert_post_data', [__CLASS__, 'validate_relationship_datetime_before_admin_save'], 15, 2);
 		add_filter('wp_insert_post_data', [__CLASS__, 'prevent_incomplete_publication_before_save'], 20, 2);
 
 		add_action(
@@ -907,6 +908,256 @@ final class TMV_EM_Admin_Event_Editor {
 			TMV_EM_Event_Types::META_ORGANIZERS,
 			is_array($organizers) ? $organizers : []
 		);
+	}
+
+	/* Prevent saving an event with incompatible relationship dates */
+	public static function validate_relationship_datetime_before_admin_save(
+		array $data,
+		array $postarr
+	): array {
+		if (
+			($data['post_type'] ?? '')
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return $data;
+		}
+
+		if (
+			!isset($_POST['tmv_admin_event_meta_nonce'])
+			|| !wp_verify_nonce(
+				sanitize_text_field(
+					wp_unslash(
+						$_POST[
+							'tmv_admin_event_meta_nonce'
+						]
+					)
+				),
+				'tmv_save_admin_event_meta'
+			)
+		) {
+			return $data;
+		}
+
+		if (
+			defined('DOING_AUTOSAVE')
+			&& DOING_AUTOSAVE
+		) {
+			return $data;
+		}
+
+		$validation_error =
+			self::get_admin_relationship_datetime_error();
+
+		if ($validation_error === '') {
+			return $data;
+		}
+
+		wp_die(
+			esc_html($validation_error),
+			esc_html__('Event not saved', 'tmv-em'),
+			[
+				'back_link' => true,
+			]
+		);
+	}
+
+	/* Validate submitted admin relationship dates */
+	private static function get_admin_relationship_datetime_error(): string {
+		$date_start = isset(
+			$_POST['tmv_date_start_admin']
+		)
+			? sanitize_text_field(
+				wp_unslash(
+					$_POST['tmv_date_start_admin']
+				)
+			)
+			: '';
+
+		$date_end = isset(
+			$_POST['tmv_date_end_admin']
+		)
+			? sanitize_text_field(
+				wp_unslash(
+					$_POST['tmv_date_end_admin']
+				)
+			)
+			: '';
+
+		$time_start = isset(
+			$_POST['tmv_time_start_admin']
+		)
+			? sanitize_text_field(
+				wp_unslash(
+					$_POST['tmv_time_start_admin']
+				)
+			)
+			: '';
+
+		$time_end = isset(
+			$_POST['tmv_time_end_admin']
+		)
+			? sanitize_text_field(
+				wp_unslash(
+					$_POST['tmv_time_end_admin']
+				)
+			)
+			: '';
+
+		$is_multi_day = !empty(
+			$_POST['tmv_is_multi_day_admin']
+		);
+
+		$has_time = !empty(
+			$_POST['tmv_has_time_admin']
+		);
+
+		$datetime_start_local =
+			TMV_EM_Submission_Form::build_datetime_local_input(
+				$date_start,
+				$has_time
+					? $time_start
+					: '00:00'
+			);
+
+		$datetime_end_local =
+			TMV_EM_Submission_Form::build_datetime_local_input(
+				$is_multi_day
+					? $date_end
+					: $date_start,
+				$has_time
+					? $time_end
+					: '23:59'
+			);
+
+		if (
+			$datetime_start_local === ''
+			|| $datetime_end_local === ''
+		) {
+			return '';
+		}
+
+		$datetime_start_utc =
+			TMV_EM_Event_Datetime::local_to_utc_mysql(
+				$datetime_start_local
+			);
+
+		$datetime_end_utc =
+			TMV_EM_Event_Datetime::local_to_utc_mysql(
+				$datetime_end_local
+			);
+
+		if (
+			$datetime_start_utc === ''
+			|| $datetime_end_utc === ''
+			|| strtotime($datetime_end_utc)
+				<= strtotime($datetime_start_utc)
+		) {
+			return '';
+		}
+
+		$event_type_slug =
+			self::get_submitted_event_type_slug();
+
+		if (
+			TMV_EM_Event_Relationships::is_single_event_type(
+				$event_type_slug
+			)
+		) {
+			$container_event_id = isset(
+				$_POST[
+					'tmv_container_event_id_admin'
+				]
+			)
+				? absint(
+					wp_unslash(
+						$_POST[
+							'tmv_container_event_id_admin'
+						]
+					)
+				)
+				: 0;
+
+			if (
+				$container_event_id > 0
+				&& !TMV_EM_Event_Datetime::single_fits_container(
+					$datetime_start_utc,
+					$datetime_end_utc,
+					$container_event_id
+				)
+			) {
+				return 'The single event must take place entirely within the selected container event.';
+			}
+
+			return '';
+		}
+
+		if (
+			!TMV_EM_Event_Relationships::is_container_event_type(
+				$event_type_slug
+			)
+		) {
+			return '';
+		}
+
+		$contained_event_ids = isset(
+			$_POST[
+				'tmv_contained_event_ids_admin'
+			]
+		) && is_array(
+			$_POST[
+				'tmv_contained_event_ids_admin'
+			]
+		)
+			? array_values(
+				array_unique(
+					array_filter(
+						array_map(
+							'absint',
+							wp_unslash(
+								$_POST[
+									'tmv_contained_event_ids_admin'
+								]
+							)
+						)
+					)
+				)
+			)
+			: [];
+
+		$incompatible_events =
+			TMV_EM_Event_Datetime::get_incompatible_contained_events(
+				$datetime_start_utc,
+				$datetime_end_utc,
+				$contained_event_ids
+			);
+
+		if (empty($incompatible_events)) {
+			return '';
+		}
+
+		$titles = array_values(
+			array_filter(
+				array_map(
+					static function (
+						array $event
+					): string {
+						return trim(
+							(string) (
+								$event['title']
+								?? ''
+							)
+						);
+					},
+					$incompatible_events
+				)
+			)
+		);
+
+		return empty($titles)
+			? 'The container dates are not compatible with the selected contained events.'
+			: 'The container dates are not compatible with the following contained events: '
+				. implode(', ', $titles)
+				. '.';
 	}
 
 	// Prevent incomplete events from being saved as published from the full admin editor.
