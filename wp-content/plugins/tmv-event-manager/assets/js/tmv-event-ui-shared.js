@@ -1559,6 +1559,338 @@ window.TMVEventUI = window.TMVEventUI || {};
 			` : ''}
 		`;
 	};
+
+	// Initialise a repeatable collection of event occurrences
+	api.initOccurrenceGroup = function (config) {
+		const container = document.getElementById(
+			config.containerId
+		);
+	
+		const addButton = document.getElementById(
+			config.addButtonId
+		);
+	
+		const template = document.getElementById(
+			config.templateId
+		);
+	
+		if (!container || !addButton || !template) {
+			return null;
+		}
+	
+		const hiddenClass =
+			config.hiddenClass || 'tmv-hidden';
+	
+		const maxItems =
+			Number(config.maxItems) || 50;
+	
+		function getBlocks() {
+			return Array.from(
+				container.querySelectorAll(
+					config.blockSelector
+				)
+			);
+		}
+	
+		function renumberBlocks() {
+			getBlocks().forEach(function (block, index) {
+				block.querySelectorAll('[name]').forEach(
+					function (field) {
+						field.name = field.name.replace(
+							/\[\d+\]/,
+							'[' + index + ']'
+						);
+					}
+				);
+	
+				block.querySelectorAll('[id]').forEach(
+					function (field) {
+						field.id = field.id.replace(
+							/_\d+_/,
+							'_' + index + '_'
+						);
+					}
+				);
+	
+				block.querySelectorAll('label[for]').forEach(
+					function (label) {
+						label.htmlFor =
+							label.htmlFor.replace(
+								/_\d+_/,
+								'_' + index + '_'
+							);
+					}
+				);
+	
+				const number = block.querySelector(
+					'.tmv-occurrence-number'
+				);
+	
+				if (number) {
+					number.textContent = String(index + 1);
+				}
+			});
+		}
+	
+		function updateRemoveButtons() {
+			const blocks = getBlocks();
+			const disableRemoval = blocks.length <= 1;
+	
+			blocks.forEach(function (block) {
+				const button = block.querySelector(
+					config.removeSelector
+				);
+	
+				if (button) {
+					button.disabled = disableRemoval;
+					button.hidden = disableRemoval;
+				}
+			});
+		}
+	
+		function updateAddButton() {
+			addButton.hidden =
+				getBlocks().length >= maxItems;
+		}
+	
+		function initialiseBlock(block) {
+			if (
+				!block
+				|| block.dataset.tmvOccurrenceInitialised
+					=== 'true'
+			) {
+				return;
+			}
+	
+			block.dataset.tmvOccurrenceInitialised =
+				'true';
+	
+			const startDate = block.querySelector(
+				'.tmv-occurrence-start-date'
+			);
+	
+			const endDate = block.querySelector(
+				'.tmv-occurrence-end-date'
+			);
+	
+			const startTime = block.querySelector(
+				'.tmv-occurrence-start-time'
+			);
+	
+			const endTime = block.querySelector(
+				'.tmv-occurrence-end-time'
+			);
+	
+			const multiDay = block.querySelector(
+				'.tmv-occurrence-multi-day'
+			);
+	
+			const hasTime = block.querySelector(
+				'.tmv-occurrence-has-time'
+			);
+	
+			const endDateBlock = block.querySelector(
+				'.tmv-occurrence-end-date-block'
+			);
+	
+			const timeBlock = block.querySelector(
+				'.tmv-occurrence-time-block'
+			);
+	
+			if (
+				!startDate
+				|| !endDate
+				|| !startTime
+				|| !endTime
+				|| !multiDay
+				|| !hasTime
+				|| !endDateBlock
+				|| !timeBlock
+			) {
+				return;
+			}
+	
+			function updateRules() {
+				const isMultiDay = multiDay.checked;
+				const specifiesTime = hasTime.checked;
+	
+				endDateBlock.classList.toggle(
+					hiddenClass,
+					!isMultiDay
+				);
+	
+				endDate.required = isMultiDay;
+	
+				if (isMultiDay && startDate.value) {
+					const minimumEndDate =
+						api.getNextDate(startDate.value);
+	
+					endDate.min = minimumEndDate;
+	
+					if (
+						!endDate.value
+						|| endDate.value < minimumEndDate
+					) {
+						endDate.value =
+							minimumEndDate;
+					}
+				} else {
+					endDate.value = '';
+					endDate.removeAttribute('min');
+				}
+	
+				timeBlock.classList.toggle(
+					hiddenClass,
+					!specifiesTime
+				);
+	
+				startTime.required = specifiesTime;
+				endTime.required = specifiesTime;
+	
+				startTime.setCustomValidity('');
+				endTime.setCustomValidity('');
+				endTime.removeAttribute('min');
+	
+				if (!specifiesTime) {
+					startTime.value = '';
+					endTime.value = '';
+					return;
+				}
+	
+				if (
+					!isMultiDay
+					&& startTime.value
+				) {
+					const minimumEndTime =
+						api.addOneMinute(
+							startTime.value
+						);
+	
+					if (!minimumEndTime) {
+						endTime.value = '';
+						startTime.setCustomValidity(
+							'For a single-day occurrence, start time cannot be 23:59.'
+						);
+						return;
+					}
+	
+					endTime.min = minimumEndTime;
+	
+					if (
+						!endTime.value
+						|| endTime.value < minimumEndTime
+					) {
+						endTime.value =
+							minimumEndTime;
+					}
+				}
+			}
+	
+			[
+				startDate,
+				endDate,
+				startTime,
+				endTime,
+				multiDay,
+				hasTime
+			].forEach(function (field) {
+				field.addEventListener(
+					'change',
+					updateRules
+				);
+			});
+	
+			startTime.addEventListener(
+				'input',
+				updateRules
+			);
+	
+			endTime.addEventListener(
+				'input',
+				updateRules
+			);
+	
+			updateRules();
+		}
+	
+		function refresh() {
+			renumberBlocks();
+	
+			getBlocks().forEach(initialiseBlock);
+	
+			updateRemoveButtons();
+			updateAddButton();
+	
+			api.initDateTimePlaceholders(container);
+		}
+	
+		function addBlock() {
+			if (getBlocks().length >= maxItems) {
+				return;
+			}
+	
+			const index = getBlocks().length;
+	
+			const html = template.innerHTML.replace(
+				/__INDEX__/g,
+				String(index)
+			);
+	
+			container.insertAdjacentHTML(
+				'beforeend',
+				html
+			);
+	
+			refresh();
+		}
+	
+		addButton.addEventListener(
+			'click',
+			function (event) {
+				event.preventDefault();
+				addBlock();
+			}
+		);
+	
+		container.addEventListener(
+			'click',
+			function (event) {
+				const removeButton = event.target.closest(
+					config.removeSelector
+				);
+	
+				if (!removeButton) {
+					return;
+				}
+	
+				event.preventDefault();
+	
+				if (getBlocks().length <= 1) {
+					return;
+				}
+	
+				const block = removeButton.closest(
+					config.blockSelector
+				);
+	
+				if (block) {
+					block.remove();
+					refresh();
+				}
+			}
+		);
+	
+		if (!getBlocks().length) {
+			addBlock();
+		} else {
+			refresh();
+		}
+	
+		return {
+			refresh: refresh,
+			getBlocks: getBlocks
+		};
+	};
 	
 	// Initialise a repeatable group with add/remove buttons and automatic reindexing
 	api.initRepeatableGroup = function (config) {
