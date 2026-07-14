@@ -542,6 +542,31 @@ class TMV_EM_REST_API {
 						],
 					],
 				],
+
+				'archive_visibility' => [
+					'relation' => 'OR',
+				
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'compare' => 'NOT EXISTS',
+					],
+				
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'value'   => '',
+						'compare' => '=',
+					],
+				
+					[
+						'key'     =>
+							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'value'   => 0,
+						'compare' => '=',
+						'type'    => 'NUMERIC',
+					],
+				],
 			],
 		];
 	
