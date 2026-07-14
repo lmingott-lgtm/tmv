@@ -360,6 +360,440 @@ final class TMV_EM_Event_Datetime {
 		return $incompatible_events;
 	}
 
+	/* Sanitize, sort and deduplicate event occurrences */
+	public static function sanitize_occurrences(
+		mixed $raw_occurrences
+	): array {
+		if (!is_array($raw_occurrences)) {
+			return [];
+		}
+	
+		$occurrences = [];
+	
+		foreach ($raw_occurrences as $raw_occurrence) {
+			if (!is_array($raw_occurrence)) {
+				continue;
+			}
+	
+			$start = self::sanitize_utc_mysql(
+				$raw_occurrence['start'] ?? ''
+			);
+	
+			$end = self::sanitize_utc_mysql(
+				$raw_occurrence['end'] ?? ''
+			);
+	
+			if (
+				$start === ''
+				|| $end === ''
+				|| strtotime($end) <= strtotime($start)
+			) {
+				continue;
+			}
+	
+			$key = $start . '|' . $end;
+	
+			$occurrences[$key] = [
+				'start' => $start,
+				'end'   => $end,
+			];
+		}
+	
+		$occurrences = array_values($occurrences);
+	
+		usort(
+			$occurrences,
+			static function (
+				array $first,
+				array $second
+			): int {
+				$start_comparison = strcmp(
+					(string) $first['start'],
+					(string) $second['start']
+				);
+	
+				if ($start_comparison !== 0) {
+					return $start_comparison;
+				}
+	
+				return strcmp(
+					(string) $first['end'],
+					(string) $second['end']
+				);
+			}
+		);
+	
+		return $occurrences;
+	}
+
+	/* Build and validate occurrences submitted through a form */
+	public static function build_occurrences_from_form(
+		mixed $raw_occurrences
+	): array {
+		if (!is_array($raw_occurrences)) {
+			return [];
+		}
+	
+		$occurrences = [];
+	
+		foreach ($raw_occurrences as $raw_occurrence) {
+			if (!is_array($raw_occurrence)) {
+				return [];
+			}
+	
+			$date_start = sanitize_text_field(
+				(string) ($raw_occurrence['date_start'] ?? '')
+			);
+	
+			$date_end = sanitize_text_field(
+				(string) ($raw_occurrence['date_end'] ?? '')
+			);
+	
+			$time_start = sanitize_text_field(
+				(string) ($raw_occurrence['time_start'] ?? '')
+			);
+	
+			$time_end = sanitize_text_field(
+				(string) ($raw_occurrence['time_end'] ?? '')
+			);
+	
+			$is_multi_day = !empty(
+				$raw_occurrence['is_multi_day']
+			);
+	
+			$has_time = !empty(
+				$raw_occurrence['has_time']
+			);
+	
+			$is_completely_empty = (
+				$date_start === ''
+				&& $date_end === ''
+				&& $time_start === ''
+				&& $time_end === ''
+			);
+	
+			if ($is_completely_empty) {
+				continue;
+			}
+	
+			if ($date_start === '') {
+				return [];
+			}
+	
+			if (
+				$is_multi_day
+				&& (
+					$date_end === ''
+					|| $date_end <= $date_start
+				)
+			) {
+				return [];
+			}
+	
+			if (
+				$has_time
+				&& (
+					$time_start === ''
+					|| $time_end === ''
+				)
+			) {
+				return [];
+			}
+	
+			$start_local =
+				TMV_EM_Submission_Form::build_datetime_local_input(
+					$date_start,
+					$has_time ? $time_start : '00:00'
+				);
+	
+			$end_local =
+				TMV_EM_Submission_Form::build_datetime_local_input(
+					$is_multi_day ? $date_end : $date_start,
+					$has_time ? $time_end : '23:59'
+				);
+	
+			if ($start_local === '' || $end_local === '') {
+				return [];
+			}
+	
+			$start_utc = self::local_to_utc_mysql(
+				$start_local
+			);
+	
+			$end_utc = self::local_to_utc_mysql(
+				$end_local
+			);
+	
+			if (
+				$start_utc === ''
+				|| $end_utc === ''
+				|| strtotime($end_utc)
+					<= strtotime($start_utc)
+			) {
+				return [];
+			}
+	
+			$occurrences[] = [
+				'start' => $start_utc,
+				'end'   => $end_utc,
+			];
+		}
+	
+		return self::sanitize_occurrences($occurrences);
+	}
+
+	/* Return all normalized occurrences of one event */
+	public static function get_event_occurrences(
+		int $event_id
+	): array {
+		if (
+			$event_id <= 0
+			|| get_post_type($event_id)
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return [];
+		}
+	
+		$stored_occurrences = get_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_OCCURRENCES,
+			true
+		);
+	
+		$occurrences = self::sanitize_occurrences(
+			$stored_occurrences
+		);
+	
+		if (!empty($occurrences)) {
+			return $occurrences;
+		}
+	
+		$legacy_range = self::get_event_range($event_id);
+	
+		if (
+			$legacy_range['start'] === ''
+			|| $legacy_range['end'] === ''
+		) {
+			return [];
+		}
+	
+		return [
+			[
+				'start' => $legacy_range['start'],
+				'end'   => $legacy_range['end'],
+			],
+		];
+	}
+
+	/* Return occurrences split into local form fields */
+	public static function get_occurrences_for_form(
+		int $event_id
+	): array {
+		$rows = [];
+	
+		foreach (
+			self::get_event_occurrences($event_id)
+			as $occurrence
+		) {
+			$start = self::for_form(
+				(string) $occurrence['start']
+			);
+	
+			$end = self::for_form(
+				(string) $occurrence['end']
+			);
+	
+			$is_multi_day = self::is_multi_day(
+				(string) $occurrence['start'],
+				(string) $occurrence['end']
+			);
+	
+			$has_time = self::has_time(
+				(string) $occurrence['start'],
+				(string) $occurrence['end']
+			);
+	
+			$rows[] = [
+				'date_start'   => $start['date'],
+				'date_end'     => $is_multi_day
+					? $end['date']
+					: '',
+				'time_start'   => $has_time
+					? $start['time']
+					: '',
+				'time_end'     => $has_time
+					? $end['time']
+					: '',
+				'is_multi_day' => $is_multi_day
+					? '1'
+					: '',
+				'has_time'     => $has_time
+					? '1'
+					: '',
+			];
+		}
+	
+		return $rows;
+	}
+
+	/* Save occurrences and synchronize legacy datetime meta */
+	public static function save_event_occurrences(
+		int $event_id,
+		array $occurrences
+	): void {
+		$occurrences = self::sanitize_occurrences(
+			$occurrences
+		);
+	
+		if (empty($occurrences)) {
+			delete_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_OCCURRENCES
+			);
+	
+			delete_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_DATETIME_START
+			);
+	
+			delete_post_meta(
+				$event_id,
+				TMV_EM_Event_Types::META_DATETIME_END
+			);
+	
+			return;
+		}
+	
+		update_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_OCCURRENCES,
+			$occurrences
+		);
+	
+		$first_occurrence = $occurrences[0];
+		$last_occurrence = $occurrences[
+			count($occurrences) - 1
+		];
+	
+		update_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_DATETIME_START,
+			$first_occurrence['start']
+		);
+	
+		update_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_DATETIME_END,
+			$last_occurrence['end']
+		);
+	}
+
+	/* Compare two occurrence collections after normalization */
+	public static function occurrences_are_equal(
+		array $first,
+		array $second
+	): bool {
+		return self::sanitize_occurrences($first)
+			=== self::sanitize_occurrences($second);
+	}
+
+	/* Check whether one occurrence fits at least one container occurrence */
+	public static function occurrence_fits_occurrences(
+		array $occurrence,
+		array $container_occurrences
+	): bool {
+		$start = (string) ($occurrence['start'] ?? '');
+		$end = (string) ($occurrence['end'] ?? '');
+	
+		foreach ($container_occurrences as $container_occurrence) {
+			if (
+				self::range_contains(
+					(string) ($container_occurrence['start'] ?? ''),
+					(string) ($container_occurrence['end'] ?? ''),
+					$start,
+					$end
+				)
+			) {
+				return true;
+			}
+		}
+	
+		return false;
+	}
+	
+	/* Check whether every single occurrence fits one container occurrence */
+	public static function occurrences_fit_container(
+		array $single_occurrences,
+		int $container_event_id
+	): bool {
+		$container_occurrences =
+			self::get_event_occurrences($container_event_id);
+	
+		if (
+			empty($single_occurrences)
+			|| empty($container_occurrences)
+		) {
+			return false;
+		}
+	
+		foreach ($single_occurrences as $single_occurrence) {
+			if (
+				!self::occurrence_fits_occurrences(
+					$single_occurrence,
+					$container_occurrences
+				)
+			) {
+				return false;
+			}
+		}
+	
+		return true;
+	}
+
+	/* Return contained events with at least one incompatible occurrence */
+	public static function get_occurrence_incompatible_contained_events(
+		array $container_occurrences,
+		array $single_event_ids
+	): array {
+		$incompatible_events = [];
+	
+		foreach ($single_event_ids as $single_event_id) {
+			$single_event_id = absint($single_event_id);
+	
+			if ($single_event_id <= 0) {
+				continue;
+			}
+	
+			$single_occurrences =
+				self::get_event_occurrences($single_event_id);
+	
+			$is_compatible = !empty($single_occurrences);
+	
+			foreach ($single_occurrences as $single_occurrence) {
+				if (
+					!self::occurrence_fits_occurrences(
+						$single_occurrence,
+						$container_occurrences
+					)
+				) {
+					$is_compatible = false;
+					break;
+				}
+			}
+	
+			if ($is_compatible) {
+				continue;
+			}
+	
+			$incompatible_events[] = [
+				'id'    => $single_event_id,
+				'title' => get_the_title($single_event_id),
+			];
+		}
+	
+		return $incompatible_events;
+	}
+
 	/* Build a DateTime object from a UTC value */
 	private static function create_utc_datetime(
 		string $input
