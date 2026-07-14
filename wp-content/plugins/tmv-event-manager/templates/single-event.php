@@ -712,20 +712,18 @@ if (have_posts()) :
 											
 													</h4>
 										
-													<div class="tmv-se-contained-event-meta">
+													<div class="tmv-se-contained-event-content">
+													
+														<h4 class="tmv-se-contained-event-title">
+															<?php echo esc_html($contained_event['title']); ?>
+														</h4>
 													
 														<?php if ($contained_event_type !== '') : ?>
 													
-															<div>
-													
+															<div class="tmv-se-contained-event-type">
 																<span class="tmv-se-badge tmv-se-badge--type">
-																	<?php
-																	echo esc_html(
-																		$contained_event_type
-																	);
-																	?>
+																	<?php echo esc_html($contained_event_type); ?>
 																</span>
-													
 															</div>
 													
 														<?php endif; ?>
@@ -740,50 +738,31 @@ if (have_posts()) :
 															<div class="tmv-se-contained-event-location">
 													
 																<?php if ($contained_format !== '') : ?>
-													
-																	<span class="tmv-se-card-label">
-																		<?php
-																		echo esc_html(
-																			$contained_format
-																		);
-																		?>
-																	</span>
-
-																<?php if ($contained_venue !== '') : ?>
-													
-																	<span>
-																		<?php
-																		echo esc_html(
-																			$contained_venue
-																		);
-																		?>
-																	</span>
-													
-																<?php endif; ?>
-													
-																<?php endif; ?>
-												
+																	<span class="tmv-se-card-label"><?php
+																		echo esc_html($contained_format);
+																	?></span>
+																<?php endif; ?><?php if ($contained_venue !== '') : ?><span
+																	class="tmv-se-contained-event-venue"
+																><?php
+																	echo esc_html($contained_venue);
+																?></span><?php endif; ?>
 													
 															</div>
 													
 														<?php endif; ?>
 													
-													</div>
-
-													<div class="tmv-se-contained-event-action">
-												
-														<a
-															class="tmv-se-contained-event-link"
-															href="<?php
-															echo esc_url($contained_event['url']);
-															?>"
-															aria-label="<?php
-															esc_attr_e(
-																'View event',
-																'tmv-event-manager'
-															);
-															?>"
-														></a>
+														<div class="tmv-se-contained-event-action">
+															<a
+																class="tmv-se-contained-event-link"
+																href="<?php echo esc_url($contained_event['url']); ?>"
+																aria-label="<?php
+																esc_attr_e(
+																	'View event',
+																	'tmv-event-manager'
+																);
+																?>"
+															></a>
+														</div>
 													
 													</div>
 										
