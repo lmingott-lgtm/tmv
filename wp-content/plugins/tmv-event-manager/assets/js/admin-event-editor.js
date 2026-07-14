@@ -4,45 +4,17 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * DATE AND TIME
 	 * ============================= */
 
-	TMVEventUI.initDateTimeRules({
-		startDateId: 'tmv_date_start_admin',
-		endDateId: 'tmv_date_end_admin',
-		multiDayCheckboxId: 'tmv_is_multi_day_admin',
-		timeCheckboxId: 'tmv_has_time_admin',
-		endDateBlockId: 'tmv-admin-end-date-block',
-		timeBlockId: 'tmv-admin-time-block',
-		startTimeId: 'tmv_time_start_admin',
-		endTimeId: 'tmv_time_end_admin',
+	TMVEventUI.initOccurrenceGroup({
+		containerId: 'tmv-admin-occurrences-container',
+		addButtonId: 'tmv-admin-add-occurrence',
+		templateId: 'tmv-admin-occurrence-template',
+		blockSelector: '.tmv-admin-occurrence-block',
+		removeSelector: '.tmv-admin-remove-occurrence',
 		hiddenClass: 'tmv-admin-hidden',
-		singleDayEndTimeError: 'For a single-day event, start time cannot be 23:59.'
+		maxItems: 50
 	});
 
-	const relationshipDateTimeRestrictions =
-	TMVEventUI.initRelationshipDateTimeRestrictions({
-		startDateId:
-			'tmv_date_start_admin',
-
-		endDateId:
-			'tmv_date_end_admin',
-
-		startTimeId:
-			'tmv_time_start_admin',
-
-		endTimeId:
-			'tmv_time_end_admin',
-
-		multiDayCheckboxId:
-			'tmv_is_multi_day_admin',
-
-		timeCheckboxId:
-				'tmv_has_time_admin',
-
-		singleErrorMessage:
-			'The single event must take place entirely within the selected container event.',
-			
-		containerErrorMessage:
-			'The container event must include the complete date and time range of all selected contained events.'
-	});
+	const relationshipDateTimeRestrictions = null;
 
 	/* =============================
 	 * EVENT RELATIONSHIPS
