@@ -194,7 +194,6 @@
 	margin-top: var(--tmv-space-m);
 }
 
-
 .tmv-se-contained-day {
 	background-color: var(--tmv-color-light-1);
 	border: 1px solid var(--tmv-color-dark-1);
@@ -215,12 +214,84 @@
 
 .tmv-se-contained-event {
 	border-top: 1px solid var(--tmv-color-dark-1);
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
 	padding: var(--tmv-space-s);
+	padding-top: var(--tmv-space-m);
+}
+
+.tmv-se-contained-event-content {
+	align-items: center;
+	column-gap: var(--tmv-space-m);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"title title"
+		"type type"
+		"location action";
+	row-gap: var(--tmv-space-xs);
 }
 
 .tmv-se-contained-event-title {
+	grid-area: title;
 	line-height: 1.2;
-	margin: var(--tmv-space-xs) 0;
+	margin: 0;
+}
+
+.tmv-se-contained-event-type {
+	grid-area: type;
+}
+
+.tmv-se-contained-event .tmv-se-badge--type {
+	font-size: 0.9em;
+	margin-top: var(--tmv-space-xs);
+	padding: 4px 12px;
+}
+
+.tmv-se-contained-event-location {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	grid-area: location;
+}
+
+.tmv-se-contained-event .tmv-se-card-label {
+	margin-right: var(--tmv-space-s);
+	margin-top: var(--tmv-space-s);
+	padding: 4px 8px;
+}
+
+.tmv-se-contained-event-action {
+	align-self: end;
+	grid-area: action;
+	justify-self: end;
+	margin-bottom: 4px;
+}
+
+.tmv-se-contained-event-link {
+	align-items: center;
+	background-color: var(--tmv-color-accent-1);
+	border-radius: var(--tmv-radius-pill);
+	color: white;
+	display: inline-flex;
+	justify-content: center;
+	padding: var(--tmv-space-s);
+}
+
+.tmv-se-contained-event-link:hover {
+	background-color: var(--tmv-color-accent-2);
+	color: white;
+}
+
+.tmv-se-contained-event-link::after {
+	box-sizing: border-box;
+	border-right: 2px solid currentColor;
+	border-top: 2px solid currentColor;
+	content: "";
+	height: 0.45rem;
+	transform: rotate(45deg);
+	width: 0.45rem;
 }
 
 /* Speakers and organizers */
@@ -257,8 +328,14 @@
 	.tmv-se-speakers {
 		grid-template-columns: 1fr;
 	}
+	
 	.tmv-se-organizers {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	
+	.tmv-se-contained-event {
+		gap: var(--tmv-space-s);
+		grid-template-columns: 1fr;
 	}
 }
 
