@@ -751,24 +751,24 @@ if (have_posts()) :
 														<?php endif; ?>
 										
 													</div>
-										
-												</div>
 
-												<div class="tmv-se-contained-event-action">
+													<div class="tmv-se-contained-event-action">
 												
-													<a
-														class="tmv-se-contained-event-link"
-														href="<?php
-														echo esc_url($contained_event['url']);
-														?>"
-														aria-label="<?php
-														esc_attr_e(
-															'View event',
-															'tmv-event-manager'
-														);
-														?>"
-													></a>
-												
+														<a
+															class="tmv-se-contained-event-link"
+															href="<?php
+															echo esc_url($contained_event['url']);
+															?>"
+															aria-label="<?php
+															esc_attr_e(
+																'View event',
+																'tmv-event-manager'
+															);
+															?>"
+														></a>
+													
+													</div>
+										
 												</div>
 										
 											</article>
