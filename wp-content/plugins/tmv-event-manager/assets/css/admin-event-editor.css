@@ -48,6 +48,10 @@
 }
 
 .tmv-admin-occurrence-block .tmv-flex-col {
+	align-items: center;
+	column-gap: var(--tmv-space-s);
+	display: grid;
+	grid-template-columns: 100px minmax(0, 1fr);
 	margin-bottom: 6px;
 }
 
