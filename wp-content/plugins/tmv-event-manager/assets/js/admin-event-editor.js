@@ -17,6 +17,33 @@ document.addEventListener('DOMContentLoaded', function () {
 		singleDayEndTimeError: 'For a single-day event, start time cannot be 23:59.'
 	});
 
+	const relationshipDateTimeRestrictions =
+	TMVEventUI.initRelationshipDateTimeRestrictions({
+		startDateId:
+			'tmv_date_start_admin',
+
+		endDateId:
+			'tmv_date_end_admin',
+
+		startTimeId:
+			'tmv_time_start_admin',
+
+		endTimeId:
+			'tmv_time_end_admin',
+
+		multiDayCheckboxId:
+			'tmv_is_multi_day_admin',
+
+		timeCheckboxId:
+				'tmv_has_time_admin',
+
+		singleErrorMessage:
+			'The single event must take place entirely within the selected container event.',
+			
+		containerErrorMessage:
+			'The container event must include the complete date and time range of all selected contained events.'
+	});
+
 	/* =============================
 	 * EVENT RELATIONSHIPS
 	 * ============================= */
@@ -39,6 +66,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		hiddenClass:
 			'tmv-admin-hidden',
+
+		onContainerSelectionChange:
+			function (items) {
+				if (
+					relationshipDateTimeRestrictions
+				) {
+					relationshipDateTimeRestrictions
+						.setContainerItems(items);
+				}
+			},
+
+		onContainedSelectionChange:
+			function (items) {
+				if (
+					relationshipDateTimeRestrictions
+				) {
+					relationshipDateTimeRestrictions
+						.setContainedItems(items);
+				}
+			},
 
 		containerAutocomplete: {
 			rootId:
