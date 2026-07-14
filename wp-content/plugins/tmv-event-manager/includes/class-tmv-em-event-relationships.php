@@ -705,7 +705,8 @@ class TMV_EM_Event_Relationships {
 
 		if (
 			!$post instanceof WP_Post
-			|| $post->post_type !== TMV_EM_Event_Types::CPT
+			|| $post->post_type
+				!== TMV_EM_Event_Types::CPT
 		) {
 			return [];
 		}
@@ -718,15 +719,53 @@ class TMV_EM_Event_Relationships {
 			return [];
 		}
 
+		$datetime_start_utc = (string) get_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_DATETIME_START,
+			true
+		);
+
+		$datetime_end_utc = (string) get_post_meta(
+			$event_id,
+			TMV_EM_Event_Types::META_DATETIME_END,
+			true
+		);
+
+		$datetime_start_local =
+			TMV_EM_Event_Datetime::utc_to_datetime_local(
+				$datetime_start_utc
+			);
+
+		$datetime_end_local =
+			TMV_EM_Event_Datetime::utc_to_datetime_local(
+				$datetime_end_utc
+			);
+
 		return [
 			'id'              => $event_id,
 			'title'           => get_the_title($event_id),
 			'status'          => $post->post_status,
 			'event_type_name' => $event_type->name,
 			'event_type_slug' => $event_type->slug,
+
+			'datetime' => [
+				'start' => $datetime_start_local,
+				'end'   => $datetime_end_local,
+			],
+
+			'is_all_day' =>
+				TMV_EM_Event_Datetime::is_all_day(
+					$datetime_start_utc,
+					$datetime_end_utc
+				),
+
+			'is_multi_day' =>
+				TMV_EM_Event_Datetime::is_multi_day(
+					$datetime_start_utc,
+					$datetime_end_utc
+				),
 		];
 	}
-
 	/* Return normalized reference data for multiple related events */
 	public static function get_event_references(
 		array $event_ids
