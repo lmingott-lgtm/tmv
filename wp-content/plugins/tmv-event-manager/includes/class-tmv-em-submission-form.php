@@ -439,6 +439,41 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error', true);
 		}
 
+		if (
+			$is_single_event
+			&& $container_event_id > 0
+			&& !TMV_EM_Event_Datetime::single_fits_container(
+				$datetime_start_utc,
+				$datetime_end_utc,
+				$container_event_id
+			)
+		) {
+			self::redirect_with_status(
+				'relationship_datetime_error',
+				true
+			);
+		}
+
+		if ($is_container_event) {
+			$incompatible_contained_events =
+				TMV_EM_Event_Datetime::get_incompatible_contained_events(
+					$datetime_start_utc,
+					$datetime_end_utc,
+					$contained_event_ids
+				);
+
+			if (!empty($incompatible_contained_events)) {
+				self::store_relationship_datetime_error(
+					$incompatible_contained_events
+				);
+
+				self::redirect_with_status(
+					'relationship_datetime_error',
+					true
+				);
+			}
+		}
+
 		$requires_review = false;
 
 		$critical_update_context_marked = false;
@@ -937,6 +972,7 @@ final class TMV_EM_Submission_Form {
 		$text_fields = [
 			'tmv_title',
 			'tmv_event_type',
+			'tmv_container_event_id',
 			'tmv_contact_email',
 			'tmv_date_start',
 			'tmv_date_end',
@@ -975,6 +1011,7 @@ final class TMV_EM_Submission_Form {
 		$array_fields = [
 			'tmv_institutions',
 			'tmv_research_areas',
+			'tmv_contained_event_ids',
 		];
 	
 		foreach ($array_fields as $field) {
