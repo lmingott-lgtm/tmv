@@ -33,7 +33,7 @@
 .tmv-public-event-form .tmv-speaker-block label,
 .tmv-public-event-form .tmv-organizer-block label,
 .tmv-public-event-form .tmv-occurrence-block label {
-	color: var(--tmv-color-dark-2);
+	color: var(--tmv-color-dark-2) !important;
 	font-family: var(--tmv-font-family);
 }
 
@@ -68,7 +68,7 @@
 
 /* Regular text */
 .tmv-public-event-form fieldset label,
-.tmv-public-event-form .tmv-occurrence-block .tmv-date-time-options label
+.tmv-public-event-form .tmv-occurrence-block .tmv-date-time-options label,
 .tmv-public-event-form input[type="email"],
 .tmv-public-event-form input[type="text"],
 .tmv-public-event-form input[type="url"],
