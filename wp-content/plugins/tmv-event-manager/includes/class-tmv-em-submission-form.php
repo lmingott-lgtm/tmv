@@ -86,9 +86,6 @@ final class TMV_EM_Submission_Form {
 			}
 		}
 	
-		$value_start = $old_values['tmv_date_start'] ?? '';
-		$value_end = $old_values['tmv_date_end'] ?? '';
-	
 		ob_start();
 	
 		$template_path = TMV_EM_PATH . 'templates/submission-form.php';
@@ -168,35 +165,16 @@ final class TMV_EM_Submission_Form {
 				wp_unslash($_POST['tmv_notes_to_reviewer']))
 			: '';
 
-		/* Dates and times */
-		$date_start = isset($_POST['tmv_date_start'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_start']))
-			: '';
-
-		$date_end = isset($_POST['tmv_date_end'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_end']))
-			: '';
-
-		$time_start = isset($_POST['tmv_time_start'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_start']))
-			: '';
-
-		$time_end = isset($_POST['tmv_time_end'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_end']))
-			: '';
-
-		$is_multi_day = !empty($_POST['tmv_is_multi_day']);
-		$has_time = !empty($_POST['tmv_has_time']);
+		/* Event occurrences */
+		$raw_occurrences = isset($_POST['tmv_occurrences'])
+			&& is_array($_POST['tmv_occurrences'])
+				? wp_unslash($_POST['tmv_occurrences'])
+				: [];
 		
-		$datetime_start_input = self::build_datetime_local_input(
-			$date_start,
-			$has_time ? $time_start : '00:00'
-		);
-
-		$datetime_end_input = self::build_datetime_local_input(
-			$is_multi_day ? $date_end : $date_start,
-			$has_time ? $time_end : '23:59'
-		);
+		$occurrences =
+			TMV_EM_Event_Datetime::build_occurrences_from_form(
+				$raw_occurrences
+			);
 
 		/* Event type and container/contained events */
 		$event_type_id = self::get_posted_single_term_id(
@@ -363,9 +341,7 @@ final class TMV_EM_Submission_Form {
 			empty($institution_ids) ||
 			$format_id <= 0 ||
 			$format_slug === '' ||
-			$date_start === '' ||
-			$datetime_start_input === '' ||
-			$datetime_end_input === ''
+			empty($occurrences)
 		) {
 			self::redirect_with_status('missing_field', true);
 		}
@@ -420,31 +396,11 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error', true);
 		}
 
-		if ($is_multi_day && $date_end === '') {
-			self::redirect_with_status('missing_field', true);
-		}
-
-		if ($has_time && ($time_start === '' || $time_end === '')) {
-			self::redirect_with_status('missing_field', true);
-		}
-
-		$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_input);
-		$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_input);
-
-		if ($datetime_start_utc === '' || $datetime_end_utc === '') {
-			self::redirect_with_status('missing_field', true);
-		}
-
-		if (strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)) {
-			self::redirect_with_status('error', true);
-		}
-
 		if (
 			$is_single_event
 			&& $container_event_id > 0
-			&& !TMV_EM_Event_Datetime::single_fits_container(
-				$datetime_start_utc,
-				$datetime_end_utc,
+			&& !TMV_EM_Event_Datetime::occurrences_fit_container(
+				$occurrences,
 				$container_event_id
 			)
 		) {
@@ -456,11 +412,10 @@ final class TMV_EM_Submission_Form {
 
 		if ($is_container_event) {
 			$incompatible_contained_events =
-				TMV_EM_Event_Datetime::get_incompatible_contained_events(
-					$datetime_start_utc,
-					$datetime_end_utc,
+				TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events(
+					$occurrences,
 					$contained_event_ids
-				);
+				)
 
 			if (!empty($incompatible_contained_events)) {
 				self::store_relationship_datetime_error(
@@ -483,8 +438,7 @@ final class TMV_EM_Submission_Form {
 				$edit_event_id,
 				[
 					'title'              => $title,
-					'date_start'         => $date_start,
-					'date_end'           => $is_multi_day ? $date_end : $date_start,
+					'occurrences'		 => $occurrences,
 					'event_type_id'      => $event_type_id,
 					'institution_ids'    => $institution_ids,
 					'format_id'			 => $format_id,
@@ -554,8 +508,7 @@ final class TMV_EM_Submission_Form {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, $notes);
 		
-		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
+		TMV_EM_Event_Datetime::save_event_occurrences((int) $post_id, $occurrences);
 		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
@@ -653,36 +606,6 @@ final class TMV_EM_Submission_Form {
 			return [];
 		}
 
-		$datetime_start_raw = (string) get_post_meta(
-		    $event_id,
-		    TMV_EM_Event_Types::META_DATETIME_START,
-		    true
-		);
-		
-		$datetime_end_raw = (string) get_post_meta(
-		    $event_id,
-		    TMV_EM_Event_Types::META_DATETIME_END,
-		    true
-		);
-	
-		$datetime_start = TMV_EM_Event_Datetime::for_form(
-			$datetime_start_raw
-		);
-		
-		$datetime_end = TMV_EM_Event_Datetime::for_form(
-			$datetime_end_raw
-		);
-	
-		$is_multi_day = TMV_EM_Event_Datetime::is_multi_day(
-			$datetime_start_raw,
-			$datetime_end_raw
-		);
-		
-		$has_time = TMV_EM_Event_Datetime::has_time(
-			$datetime_start_raw,
-			$datetime_end_raw
-		);
-
 		$stored_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
 
 		$is_known_venue = self::is_known_venue_slug($stored_venue_name);
@@ -695,15 +618,9 @@ final class TMV_EM_Submission_Form {
 			'tmv_abstract'          => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT, true),
 			'tmv_contact_email'     => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
 			'tmv_notes'             => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_NOTES, true),
+			'tmv_occurrences' 		=> TMV_EM_Event_Datetime::get_occurrences_for_form($event_id),
 	
-			'tmv_date_start'        => $datetime_start['date'],
-			'tmv_time_start'        => $datetime_start['time'],
-			'tmv_date_end'          => $datetime_end['date'],
-			'tmv_time_end'          => $datetime_end['time'],
-			'tmv_is_multi_day'      => $is_multi_day ? '1' : '',
-			'tmv_has_time'          => $has_time ? '1' : '',
-	
-			'tmv_event_type' 		=> self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'tmv_event_type' 		 => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
 			'tmv_container_event_id' => (string) absint(
 				get_post_meta(
 					$event_id,
@@ -794,27 +711,23 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 	
-		$old_datetime_start = TMV_EM_Event_Datetime::for_form(
-			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true)
-		);
+		$old_occurrences =
+			TMV_EM_Event_Datetime::get_event_occurrences(
+				$event_id
+			);
 		
-		$old_datetime_end = TMV_EM_Event_Datetime::for_form(
-			(string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true)
-		);
+		$new_occurrences = isset(
+			$new_values['occurrences']
+		) && is_array($new_values['occurrences'])
+			? $new_values['occurrences']
+			: [];
 		
-		$old_date_start = $old_datetime_start['date'];
-		$old_date_end = $old_datetime_end['date'] !== ''
-			? $old_datetime_end['date']
-			: $old_date_start;
-		
-		$new_date_start = (string) $new_values['date_start'];
-		$new_date_end = (string) $new_values['date_end'];
-		
-		if ($old_date_start !== $new_date_start) {
-			return true;
-		}
-		
-		if ($old_date_end !== $new_date_end) {
+		if (
+			!TMV_EM_Event_Datetime::occurrences_are_equal(
+				$old_occurrences,
+				$new_occurrences
+			)
+		) {
 			return true;
 		}
 	
@@ -974,10 +887,6 @@ final class TMV_EM_Submission_Form {
 			'tmv_event_type',
 			'tmv_container_event_id',
 			'tmv_contact_email',
-			'tmv_date_start',
-			'tmv_date_end',
-			'tmv_time_start',
-			'tmv_time_end',
 			'tmv_format',
 			'tmv_venue_name',
 			'tmv_venue_custom_name',
@@ -1024,12 +933,71 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		$checkbox_fields = [
-			'tmv_is_multi_day',
-			'tmv_has_time',
 		];
 	
 		foreach ($checkbox_fields as $field) {
 			$old_values[$field] = !empty($_POST[$field]) ? '1' : '';
+		}
+
+		if (
+			isset($_POST['tmv_occurrences'])
+			&& is_array($_POST['tmv_occurrences'])
+		) {
+			$old_occurrences = [];
+		
+			foreach (
+				wp_unslash($_POST['tmv_occurrences'])
+				as $raw_occurrence
+			) {
+				if (!is_array($raw_occurrence)) {
+					continue;
+				}
+		
+				$old_occurrences[] = [
+					'date_start' => sanitize_text_field(
+						(string) (
+							$raw_occurrence['date_start']
+							?? ''
+						)
+					),
+		
+					'date_end' => sanitize_text_field(
+						(string) (
+							$raw_occurrence['date_end']
+							?? ''
+						)
+					),
+		
+					'time_start' => sanitize_text_field(
+						(string) (
+							$raw_occurrence['time_start']
+							?? ''
+						)
+					),
+		
+					'time_end' => sanitize_text_field(
+						(string) (
+							$raw_occurrence['time_end']
+							?? ''
+						)
+					),
+		
+					'is_multi_day' => !empty(
+						$raw_occurrence['is_multi_day']
+					)
+						? '1'
+						: '',
+		
+					'has_time' => !empty(
+						$raw_occurrence['has_time']
+					)
+						? '1'
+						: '',
+				];
+			}
+		
+			$old_values['tmv_occurrences'] =
+				$old_occurrences;
 		}
 	
 		if (isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])) {
