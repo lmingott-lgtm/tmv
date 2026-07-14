@@ -1815,13 +1815,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		function refresh() {
 			renumberBlocks();
-	
 			getBlocks().forEach(initialiseBlock);
-	
 			updateRemoveButtons();
 			updateAddButton();
-	
-			api.initDateTimePlaceholders(container);
 		}
 	
 		function addBlock() {
@@ -1879,6 +1875,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				}
 			}
 		);
+
+		api.initDateTimePlaceholders(container);
 	
 		if (!getBlocks().length) {
 			addBlock();
