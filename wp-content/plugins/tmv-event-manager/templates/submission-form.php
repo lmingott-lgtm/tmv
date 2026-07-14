@@ -570,15 +570,6 @@ if (empty($old_occurrences)) {
 							>−</button>
 						</div>
 		
-						<p class="tmv-occurrence-heading">
-							<strong>
-								Occurrence
-								<span class="tmv-occurrence-number">
-									<?php echo esc_html($index + 1); ?>
-								</span>
-							</strong>
-						</p>
-		
 						<div class="tmv-flex-row tmv-person-row">
 							<div class="tmv-flex-col">
 								<label
@@ -693,13 +684,6 @@ if (empty($old_occurrences)) {
 						aria-label="Remove occurrence"
 					>−</button>
 				</div>
-		
-				<p class="tmv-occurrence-heading">
-					<strong>
-						Occurrence
-						<span class="tmv-occurrence-number"></span>
-					</strong>
-				</p>
 		
 				<div class="tmv-flex-row tmv-person-row">
 					<div class="tmv-flex-col">
