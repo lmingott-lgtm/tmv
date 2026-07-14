@@ -1,9 +1,3 @@
-.tmv-admin-date-time-options {
-	border: 0;
-	margin: 0 0 1rem;
-	padding: 0;
-}
-
 .tmv-admin-details-box .tmv-admin-field {
 	margin-bottom: 1rem;
 }
@@ -45,6 +39,16 @@
 .tmv-admin-option-label {
 	display: block;
 	margin-bottom: 0.35rem;
+}
+
+.tmv-admin-occurrence-block {
+	padding-bottom: 12px;
+}
+
+.tmv-date-time-options {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .tmv-admin-person-card {
