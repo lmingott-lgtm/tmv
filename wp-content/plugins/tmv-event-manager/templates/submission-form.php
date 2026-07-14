@@ -172,7 +172,7 @@ if (empty($old_occurrences)) {
 				<?php foreach ($old_speakers as $index => $speaker) : ?>
 					<div class="tmv-speaker-block">
 						<div class="tmv-flex-end">
-							<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+							<button type="button" class="tmv-remove-button" aria-label="Remove speaker">−</button>
 						</div>
 
 						<div class="tmv-flex-row tmv-person-row">
@@ -276,7 +276,7 @@ if (empty($old_occurrences)) {
 		<template id="tmv-speaker-template">
 			<div class="tmv-speaker-block">
 				<div class="tmv-flex-end">
-					<button type="button" class="tmv-remove-speaker" aria-label="Remove speaker">−</button>
+					<button type="button" class="tmv-remove-button" aria-label="Remove speaker">−</button>
 				</div>
 
 				<div class="tmv-flex-row tmv-person-row">
@@ -565,7 +565,7 @@ if (empty($old_occurrences)) {
 						<div class="tmv-flex-end">
 							<button
 								type="button"
-								class="tmv-remove-occurrence"
+								class="tmv-remove-button"
 								aria-label="Remove occurrence"
 							>−</button>
 						</div>
@@ -689,7 +689,7 @@ if (empty($old_occurrences)) {
 				<div class="tmv-flex-end">
 					<button
 						type="button"
-						class="tmv-remove-occurrence"
+						class="tmv-remove-button"
 						aria-label="Remove occurrence"
 					>−</button>
 				</div>
@@ -976,7 +976,7 @@ if (empty($old_occurrences)) {
 				<?php foreach ($old_organizers as $index => $organizer) : ?>
 					<div class="tmv-organizer-block">
 						<div class="tmv-flex-end">
-							<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+							<button type="button" class="tmv-remove-button" aria-label="Remove organizer">−</button>
 						</div>
 
 						<div class="tmv-flex-row tmv-person-row">
@@ -1049,7 +1049,7 @@ if (empty($old_occurrences)) {
 		<template id="tmv-organizer-template">
 			<div class="tmv-organizer-block">
 				<div class="tmv-flex-end">
-					<button type="button" class="tmv-remove-organizer" aria-label="Remove organizer">−</button>
+					<button type="button" class="tmv-remove-button" aria-label="Remove organizer">−</button>
 				</div>
 
 				<div class="tmv-flex-row tmv-person-row">
