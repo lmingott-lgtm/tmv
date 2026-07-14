@@ -478,37 +478,6 @@ final class TMV_EM_Admin_Event_Editor {
 
 	// Prepare all event meta values needed by the Event Details template
 	private static function get_event_details_template_data(int $post_id): array {
-		$datetime_start = (string) get_post_meta(
-			$post_id,
-			TMV_EM_Event_Types::META_DATETIME_START,
-			true
-		);
-		
-		$datetime_end = (string) get_post_meta(
-			$post_id,
-			TMV_EM_Event_Types::META_DATETIME_END,
-			true
-		);
-		
-		$start_local = $datetime_start !== '' ? TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_start) : '';
-		$end_local = $datetime_end !== '' ? TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_end) : '';
-			
-		$start_date = $start_local !== '' ? substr($start_local, 0, 10) : '';
-		$start_time = $start_local !== '' ? substr($start_local, 11, 5) : '';
-			
-		$end_date = $end_local !== '' ? substr($end_local, 0, 10) : '';
-		$end_time = $end_local !== '' ? substr($end_local, 11, 5) : '';
-			
-		$is_multi_day = TMV_EM_Event_Datetime::is_multi_day(
-			$datetime_start,
-			$datetime_end
-		);
-		
-		$has_time = TMV_EM_Event_Datetime::has_time(
-			$datetime_start,
-			$datetime_end
-		);
-
 		$speakers = TMV_EM_Event_Data::get_people(
 			$post_id,
 			TMV_EM_Event_Types::META_SPEAKERS
@@ -532,12 +501,7 @@ final class TMV_EM_Admin_Event_Editor {
 			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
 			'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
 
-			'date_start_for_input' => $start_date,
-			'date_end_for_input'   => $is_multi_day ? $end_date : '',
-			'time_start_for_input' => $has_time ? $start_time : '',
-			'time_end_for_input'   => $has_time ? $end_time : '',
-			'is_multi_day'         => $is_multi_day,
-			'has_time'             => $has_time,
+			'occurrences' => TMV_EM_Event_Datetime::get_occurrences_for_form($post_id),
 
 			'speakers'   => $speakers,
 			'organizers' => $organizers,
@@ -747,63 +711,28 @@ final class TMV_EM_Admin_Event_Editor {
 			$contact_email
 		);
 
-		// Date and Time
-		$date_start = isset($_POST['tmv_date_start_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_start_admin']))
-			: '';
+		// Event occurrences
+		$raw_occurrences = isset(
+			$_POST['tmv_occurrences_admin']
+		) && is_array(
+			$_POST['tmv_occurrences_admin']
+		)
+			? wp_unslash(
+				$_POST['tmv_occurrences_admin']
+			)
+			: [];
 		
-		$date_end = isset($_POST['tmv_date_end_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_end_admin']))
-			: '';
+		$occurrences =
+			TMV_EM_Event_Datetime::build_occurrences_from_form(
+				$raw_occurrences
+			);
 		
-		$time_start = isset($_POST['tmv_time_start_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_start_admin']))
-			: '';
-		
-		$time_end = isset($_POST['tmv_time_end_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_end_admin']))
-			: '';
-		
-		$is_multi_day = !empty($_POST['tmv_is_multi_day_admin']);
-		$has_time = !empty($_POST['tmv_has_time_admin']);
-
-		if ($is_multi_day && $date_end === '') {
-			return;
+		if (!empty($occurrences)) {
+			TMV_EM_Event_Datetime::save_event_occurrences(
+				$post_id,
+				$occurrences
+			);
 		}
-		
-		if ($is_multi_day && $date_end <= $date_start) {
-			return;
-		}
-		
-		$datetime_start_local = TMV_EM_Submission_Form::build_datetime_local_input(
-			$date_start,
-			$has_time ? $time_start : '00:00'
-		);
-		
-		$datetime_end_local = TMV_EM_Submission_Form::build_datetime_local_input(
-			$is_multi_day ? $date_end : $date_start,
-			$has_time ? $time_end : '23:59'
-		);
-		
-		if ($datetime_start_local === '' || $datetime_end_local === '') {
-			delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START);
-			delete_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END);
-			return;
-		}
-		
-		$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_local);
-		$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_local);
-		
-		if (
-			$datetime_start_utc === '' ||
-			$datetime_end_utc === '' ||
-			strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)
-		) {
-			return;
-		}
-		
-		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, $datetime_start_utc);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, $datetime_end_utc);
 
 		// Venue fields
 		$venue_name = isset($_POST['tmv_venue_name_admin'])
@@ -963,95 +892,22 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Validate submitted admin relationship dates */
 	private static function get_admin_relationship_datetime_error(): string {
-		$date_start = isset(
-			$_POST['tmv_date_start_admin']
+		$raw_occurrences = isset(
+			$_POST['tmv_occurrences_admin']
+		) && is_array(
+			$_POST['tmv_occurrences_admin']
 		)
-			? sanitize_text_field(
-				wp_unslash(
-					$_POST['tmv_date_start_admin']
-				)
+			? wp_unslash(
+				$_POST['tmv_occurrences_admin']
 			)
-			: '';
-
-		$date_end = isset(
-			$_POST['tmv_date_end_admin']
-		)
-			? sanitize_text_field(
-				wp_unslash(
-					$_POST['tmv_date_end_admin']
-				)
-			)
-			: '';
-
-		$time_start = isset(
-			$_POST['tmv_time_start_admin']
-		)
-			? sanitize_text_field(
-				wp_unslash(
-					$_POST['tmv_time_start_admin']
-				)
-			)
-			: '';
-
-		$time_end = isset(
-			$_POST['tmv_time_end_admin']
-		)
-			? sanitize_text_field(
-				wp_unslash(
-					$_POST['tmv_time_end_admin']
-				)
-			)
-			: '';
-
-		$is_multi_day = !empty(
-			$_POST['tmv_is_multi_day_admin']
-		);
-
-		$has_time = !empty(
-			$_POST['tmv_has_time_admin']
-		);
-
-		$datetime_start_local =
-			TMV_EM_Submission_Form::build_datetime_local_input(
-				$date_start,
-				$has_time
-					? $time_start
-					: '00:00'
+			: [];
+		
+		$occurrences =
+			TMV_EM_Event_Datetime::build_occurrences_from_form(
+				$raw_occurrences
 			);
-
-		$datetime_end_local =
-			TMV_EM_Submission_Form::build_datetime_local_input(
-				$is_multi_day
-					? $date_end
-					: $date_start,
-				$has_time
-					? $time_end
-					: '23:59'
-			);
-
-		if (
-			$datetime_start_local === ''
-			|| $datetime_end_local === ''
-		) {
-			return '';
-		}
-
-		$datetime_start_utc =
-			TMV_EM_Event_Datetime::local_to_utc_mysql(
-				$datetime_start_local
-			);
-
-		$datetime_end_utc =
-			TMV_EM_Event_Datetime::local_to_utc_mysql(
-				$datetime_end_local
-			);
-
-		if (
-			$datetime_start_utc === ''
-			|| $datetime_end_utc === ''
-			|| strtotime($datetime_end_utc)
-				<= strtotime($datetime_start_utc)
-		) {
+		
+		if (empty($occurrences)) {
 			return '';
 		}
 
@@ -1079,9 +935,8 @@ final class TMV_EM_Admin_Event_Editor {
 
 			if (
 				$container_event_id > 0
-				&& !TMV_EM_Event_Datetime::single_fits_container(
-					$datetime_start_utc,
-					$datetime_end_utc,
+				&& !TMV_EM_Event_Datetime::occurrences_fit_container(
+					$occurrences,
 					$container_event_id
 				)
 			) {
@@ -1125,11 +980,11 @@ final class TMV_EM_Admin_Event_Editor {
 			: [];
 
 		$incompatible_events =
-			TMV_EM_Event_Datetime::get_incompatible_contained_events(
-				$datetime_start_utc,
-				$datetime_end_utc,
-				$contained_event_ids
-			);
+			TMV_EM_Event_Datetime::
+				get_occurrence_incompatible_contained_events(
+					$occurrences,
+					$contained_event_ids
+				)
 
 		if (empty($incompatible_events)) {
 			return '';
@@ -1211,60 +1066,33 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Title';
 		}
 	
-		$date_start = isset($_POST['tmv_date_start_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_start_admin']))
-			: '';
-	
-		$date_end = isset($_POST['tmv_date_end_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_date_end_admin']))
-			: '';
-	
-		$time_start = isset($_POST['tmv_time_start_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_start_admin']))
-			: '';
-	
-		$time_end = isset($_POST['tmv_time_end_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_time_end_admin']))
-			: '';
-	
-		$is_multi_day = !empty($_POST['tmv_is_multi_day_admin']);
-		$has_time = !empty($_POST['tmv_has_time_admin']);
-	
-		if ($date_start === '') {
-			$missing[] = 'Start date';
+		$raw_occurrences = isset(
+			$_POST['tmv_occurrences_admin']
+		) && is_array(
+			$_POST['tmv_occurrences_admin']
+		)
+			? wp_unslash(
+				$_POST['tmv_occurrences_admin']
+			)
+			: [];
+		
+		$occurrences =
+			TMV_EM_Event_Datetime::build_occurrences_from_form(
+				$raw_occurrences
+			);
+		
+		if (empty($occurrences)) {
+			$missing_fields[] = 'Dates and times';
 		}
-	
-		if ($is_multi_day && $date_end === '') {
-			$missing[] = 'End date';
-		}
-	
-		if ($has_time && ($time_start === '' || $time_end === '')) {
-			$missing[] = 'Start/end time';
-		}
-	
-		$datetime_start_local = TMV_EM_Submission_Form::build_datetime_local_input(
-			$date_start,
-			$has_time ? $time_start : '00:00'
-		);
-	
-		$datetime_end_local = TMV_EM_Submission_Form::build_datetime_local_input(
-			$is_multi_day ? $date_end : $date_start,
-			$has_time ? $time_end : '23:59'
-		);
-	
-		if ($datetime_start_local === '' || $datetime_end_local === '') {
-			$missing[] = 'Valid date/time range';
-		} else {
-			$datetime_start_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_start_local);
-			$datetime_end_utc = TMV_EM_Event_Datetime::local_to_utc_mysql($datetime_end_local);
-	
-			if (
-				$datetime_start_utc === '' ||
-				$datetime_end_utc === '' ||
-				strtotime($datetime_end_utc) <= strtotime($datetime_start_utc)
-			) {
-				$missing[] = 'Valid date/time range';
-			}
+
+		if (
+			empty(
+				TMV_EM_Event_Datetime::get_event_occurrences(
+					$post_id
+				)
+			)
+		) {
+			$missing_fields[] = 'Dates and times';
 		}
 	
 		$event_type_id = isset($_POST['tmv_tax_event_type'])
@@ -1401,6 +1229,32 @@ final class TMV_EM_Admin_Event_Editor {
 				'post_status' => 'pending',
 			]);
 		}
+
+		$original_occurrences = isset(
+			$_POST['tmv_original_occurrences_admin']
+		)
+			? json_decode(
+				wp_unslash(
+					$_POST[
+						'tmv_original_occurrences_admin'
+					]
+				),
+				true
+			)
+			: [];
+		
+		$current_occurrences =
+			TMV_EM_Event_Datetime::get_event_occurrences(
+				$post_id
+			);
+		
+		$datetime_changed =
+			!TMV_EM_Event_Datetime::occurrences_are_equal(
+				is_array($original_occurrences)
+					? $original_occurrences
+					: [],
+				$current_occurrences
+			);
 	}
 
 	// Return the list of required fields missing from an event
