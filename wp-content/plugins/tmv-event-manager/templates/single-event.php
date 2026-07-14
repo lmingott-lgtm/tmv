@@ -748,6 +748,18 @@ if (have_posts()) :
 																		);
 																		?>
 																	</span>
+
+																<?php if ($contained_venue !== '') : ?>
+													
+																	<span>
+																		<?php
+																		echo esc_html(
+																			$contained_venue
+																		);
+																		?>
+																	</span>
+													
+																<?php endif; ?>
 													
 																<?php endif; ?>
 												
