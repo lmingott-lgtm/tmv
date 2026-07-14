@@ -107,31 +107,45 @@ final class TMV_EM_Admin_Columns {
 
 		// Date and Time
 		if ($column === 'tmv_datetime') {
-			$value_start = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-			$value_end 	 = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_DATETIME_END, true);
-
-			if ($value_start === '' && $value_end === '') {
+			$occurrences =
+				TMV_EM_Event_Datetime::get_event_occurrences(
+					$post_id
+				);
+		
+			if (empty($occurrences)) {
 				echo '—';
 				return;
 			}
-			
-			$display_start = $value_start !== ''
-				? TMV_EM_Event_Datetime::utc_to_local($value_start)
-				: '';
-			
-			$display_end = $value_end !== ''
-				? TMV_EM_Event_Datetime::utc_to_local($value_end)
-				: '';
-
-			if ($display_start !== '' && $display_end !== '') {
-				echo 'Start: ' . esc_html($display_start) . '<br>End: ' . esc_html($display_end);
-			} elseif ($display_start !== '') {
-				echo 'Start: ' . esc_html($display_start);
-			} elseif ($display_end !== '') {
-				echo 'End: ' . esc_html($display_end);
-			} else {
-				echo '—';
+		
+			foreach ($occurrences as $index => $occurrence) {
+				$display_start =
+					TMV_EM_Event_Datetime::utc_to_local(
+						(string) $occurrence['start']
+					);
+		
+				$display_end =
+					TMV_EM_Event_Datetime::utc_to_local(
+						(string) $occurrence['end']
+					);
+		
+				if ($index > 0) {
+					echo '<br><br>';
+				}
+		
+				if (count($occurrences) > 1) {
+					echo '<strong>'
+						. esc_html(
+							'Occurrence ' . ($index + 1)
+						)
+						. '</strong><br>';
+				}
+		
+				echo 'Start: '
+					. esc_html($display_start)
+					. '<br>End: '
+					. esc_html($display_end);
 			}
+		
 			return;
 		}
 
