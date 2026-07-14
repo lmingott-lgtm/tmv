@@ -743,7 +743,9 @@ if (have_posts()) :
 													
 																	<span class="tmv-se-card-label">
 																		<?php
-																		echo esc_html('[' . $contained_format . ']');
+																		echo esc_html(
+																			$contained_format
+																		);
 																		?>
 																	</span>
 													
