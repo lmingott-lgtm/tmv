@@ -42,10 +42,21 @@ class TMV_EM_Public_Templates {
 	
 		$event_id = get_queried_object_id();
 	
+		$is_authorized_preview =
+			is_preview()
+			&& is_user_logged_in()
+			&& current_user_can(
+				'edit_post',
+				$event_id
+			);
+		
 		if (
 			$event_id <= 0
-			|| !self::event_is_publicly_accessible(
-				$event_id
+			|| (
+				!$is_authorized_preview
+				&& !self::event_is_publicly_accessible(
+					$event_id
+				)
 			)
 		) {
 			global $wp_query;
@@ -327,10 +338,21 @@ class TMV_EM_Public_Templates {
 	
 		$event_id = get_queried_object_id();
 	
+		$is_authorized_preview =
+			is_preview()
+			&& is_user_logged_in()
+			&& current_user_can(
+				'edit_post',
+				$event_id
+			);
+		
 		if (
 			$event_id <= 0
-			|| !self::event_is_publicly_accessible(
-				$event_id
+			|| (
+				!$is_authorized_preview
+				&& !self::event_is_publicly_accessible(
+					$event_id
+				)
 			)
 		) {
 			return;
