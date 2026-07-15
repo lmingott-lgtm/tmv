@@ -255,6 +255,30 @@ final class TMV_EM_My_Events {
 		);
 	}
 
+	/* Build the public or preview URL for an event */
+	public static function get_event_view_url(
+		int $event_id
+	): string {
+		$post = get_post($event_id);
+	
+		if (
+			!$post instanceof WP_Post
+			|| $post->post_type !== TMV_EM_Event_Types::CPT
+		) {
+			return '';
+		}
+	
+		if ($post->post_status === 'publish') {
+			return (string) get_permalink($event_id);
+		}
+	
+		$preview_url = get_preview_post_link($post);
+	
+		return is_string($preview_url)
+			? $preview_url
+			: '';
+	}
+
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
 		return add_query_arg(
