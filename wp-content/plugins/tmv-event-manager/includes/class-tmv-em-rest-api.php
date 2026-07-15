@@ -396,21 +396,74 @@ class TMV_EM_REST_API {
 		
 		$query = new WP_Query($query_args);
 	
-		$events = [];
+		$event_data = [];
+		$occurrences = [];
 	
 		foreach ($query->posts as $post) {
-			$calendar_events =
-				self::prepare_calendar_events(
-					(int) $post->ID,
-					$range
+			$event_id = (int) $post->ID;
+		
+			$data = self::prepare_event_data($event_id);
+		
+			if (empty($data)) {
+				continue;
+			}
+		
+			$event_data[$event_id] = [
+				'id' => $data['id'],
+		
+				'slug' => $data['slug'],
+		
+				'title' => $data['title'],
+		
+				'url' => $data['url'],
+		
+				'institutions' => $data['institutions'],
+		
+				'event_types' => $data['event_types'],
+		
+				'event_relationships' => [
+					'container' =>
+						$data['event_relationships']['container']
+						?? [],
+				],
+		
+				'format' => $data['format'],
+		
+				'research_areas' =>
+					$data['research_areas'],
+		
+				'speakers' => $data['speakers'],
+		
+				'organizers' => $data['organizers'],
+		
+				'venue' => $data['venue'],
+		
+				'online' => $data['online'],
+		
+				'contact_email' =>
+					$data['contact_email'],
+		
+				'notes' => $data['notes'],
+			];
+		
+			$calendar_occurrences =
+				self::prepare_calendar_occurrences(
+					$event_id,
+					$range,
+					$data
 				);
 		
-			foreach ($calendar_events as $calendar_event) {
-				$events[] = $calendar_event;
+			foreach (
+				$calendar_occurrences as $occurrence
+			) {
+				$occurrences[] = $occurrence;
 			}
 		}
 	
-		return rest_ensure_response($events);
+		return rest_ensure_response([
+			'event_data'  => $event_data,
+			'occurrences' => $occurrences,
+		]);
 	}
 
 	/* Return contained events belonging to one container occurrence */
@@ -455,10 +508,11 @@ class TMV_EM_REST_API {
 		return $filtered_events;
 	}
 
-	/* Return one FullCalendar item for each event occurrence */
-	private static function prepare_calendar_events(
+	/* Return the calendar occurrences of one event */
+	private static function prepare_calendar_occurrences(
 		int $event_id,
-		array $range
+		array $range,
+		array $data
 	): array {
 		$event = TMV_EM_Event_Data::get($event_id);
 	
@@ -466,21 +520,14 @@ class TMV_EM_REST_API {
 			return [];
 		}
 	
-		$data = self::prepare_event_data($event_id);
+		$event_occurrences =
+			$event['occurrences'] ?? [];
 	
-		if (empty($data)) {
-			return [];
-		}
+		$calendar_occurrences = [];
 	
-		$occurrences = $event['occurrences'] ?? [];
-	
-		if (empty($occurrences)) {
-			return [];
-		}
-	
-		$calendar_events = [];
-	
-		foreach ($occurrences as $occurrence_index => $occurrence) {
+		foreach (
+			$event_occurrences as $occurrence_index => $occurrence
+		) {
 			if (!is_array($occurrence)) {
 				continue;
 			}
@@ -509,30 +556,26 @@ class TMV_EM_REST_API {
 					$start,
 					$end
 				);
-
-			$event_relationships = $data['event_relationships'];
-			
-			$event_relationships['contained_events'] =
+	
+			$contained_events =
 				self::filter_contained_events_for_occurrence(
-					$data['event_relationships']['contained_events']
-						?? [],
-					TMV_EM_Event_Datetime::for_calendar_start(
-						$start,
-						$all_day
-					) ?? '',
-					TMV_EM_Event_Datetime::for_calendar_end(
-						$end,
-						$all_day
-					) ?? ''
+					$data[
+						'event_relationships'
+					]['contained_events'] ?? [],
+					$start,
+					$end
 				);
 	
-			$calendar_events[] = [
+			$calendar_occurrences[] = [
 				'id' =>
-					$data['id']
+					$event_id
 					. '-occurrence-'
 					. $occurrence_index,
 	
-				'title' => $data['title'],
+				'event_id' => $event_id,
+	
+				'occurrence_index' =>
+					(int) $occurrence_index,
 	
 				'start' =>
 					TMV_EM_Event_Datetime::for_calendar_start(
@@ -548,47 +591,12 @@ class TMV_EM_REST_API {
 	
 				'allDay' => $all_day,
 	
-				'url' => $data['url'],
-	
-				'extendedProps' => [
-					'event_id' => $data['id'],
-	
-					'occurrence_index' =>
-						(int) $occurrence_index,
-	
-					'slug' => $data['slug'],
-	
-					'institutions' =>
-						$data['institutions'],
-	
-					'event_types' =>
-						$data['event_types'],
-	
-					'event_relationships' =>
-						$event_relationships,
-	
-					'format' => $data['format'],
-	
-					'research_areas' =>
-						$data['research_areas'],
-	
-					'speakers' => $data['speakers'],
-	
-					'organizers' => $data['organizers'],
-	
-					'venue' => $data['venue'],
-	
-					'online' => $data['online'],
-	
-					'contact_email' =>
-						$data['contact_email'],
-	
-					'notes' => $data['notes'],
-				],
+				'contained_events' =>
+					$contained_events,
 			];
 		}
 	
-		return $calendar_events;
+		return $calendar_occurrences;
 	}
 
 	/* Return the archive cutoff as a UTC MySQL datetime */
