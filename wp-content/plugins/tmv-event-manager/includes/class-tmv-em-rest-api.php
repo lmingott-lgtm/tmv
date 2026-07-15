@@ -864,15 +864,31 @@ class TMV_EM_REST_API {
 			: [];
 	
 		foreach ($query->posts as $event_id) {
+			$event_id = (int) $event_id;
+		
+			$allowed_contained_event_ids = [];
+		
+			if (
+				$has_filters
+				&& !in_array(
+					$event_id,
+					$direct_filter_match_ids,
+					true
+				)
+			) {
+				$allowed_contained_event_ids =
+					$direct_filter_match_ids;
+			}
+		
 			$data = self::prepare_event_data(
-				(int) $event_id,
-				$direct_filter_match_ids
+				$event_id,
+				$allowed_contained_event_ids
 			);
-	
+		
 			if (empty($data)) {
 				continue;
 			}
-	
+		
 			$events[] = $data;
 		}
 	
