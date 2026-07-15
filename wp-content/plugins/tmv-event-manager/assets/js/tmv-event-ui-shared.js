@@ -140,13 +140,38 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	// Parse a UTC MySQL datetime
 	api.parseUtcDatetime = function (value) {
-		if (!value) {
+		if (!value || typeof value !== 'string') {
 			return null;
 		}
 	
-		const normalizedValue = value.includes('T')
-			? value
-			: value.replace(' ', 'T') + 'Z';
+		if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+			const parts = value.split('-');
+	
+			const year = parseInt(parts[0], 10);
+			const month = parseInt(parts[1], 10) - 1;
+			const day = parseInt(parts[2], 10);
+	
+			const date = new Date(
+				year,
+				month,
+				day
+			);
+	
+			return Number.isNaN(date.getTime())
+				? null
+				: date;
+		}
+	
+		if (value.includes('T')) {
+			const date = new Date(value);
+	
+			return Number.isNaN(date.getTime())
+				? null
+				: date;
+		}
+	
+		const normalizedValue =
+			value.replace(' ', 'T') + 'Z';
 	
 		const date = new Date(normalizedValue);
 	
