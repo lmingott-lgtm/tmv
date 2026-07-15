@@ -413,6 +413,48 @@ class TMV_EM_REST_API {
 		return rest_ensure_response($events);
 	}
 
+	/* Return contained events belonging to one container occurrence */
+	private static function filter_contained_events_for_occurrence(
+		array $contained_events,
+		string $occurrence_start,
+		string $occurrence_end
+	): array {
+		$filtered_events = [];
+	
+		foreach ($contained_events as $contained_event) {
+			if (!is_array($contained_event)) {
+				continue;
+			}
+	
+			$contained_start = (string) (
+				$contained_event['start'] ?? ''
+			);
+	
+			$contained_end = (string) (
+				$contained_event['end'] ?? ''
+			);
+	
+			if ($contained_start === '') {
+				continue;
+			}
+	
+			if ($contained_end === '') {
+				$contained_end = $contained_start;
+			}
+	
+			if (
+				$contained_start >= $occurrence_end
+				|| $contained_end <= $occurrence_start
+			) {
+				continue;
+			}
+	
+			$filtered_events[] = $contained_event;
+		}
+	
+		return $filtered_events;
+	}
+
 	/* Return one FullCalendar item for each event occurrence */
 	private static function prepare_calendar_events(
 		int $event_id,
@@ -467,6 +509,22 @@ class TMV_EM_REST_API {
 					$start,
 					$end
 				);
+
+			$event_relationships = $data['event_relationships'];
+			
+			$event_relationships['contained_events'] =
+				self::filter_contained_events_for_occurrence(
+					$data['event_relationships']['contained_events']
+						?? [],
+					TMV_EM_Event_Datetime::for_calendar_start(
+						$start,
+						$all_day
+					) ?? '',
+					TMV_EM_Event_Datetime::for_calendar_end(
+						$end,
+						$all_day
+					) ?? ''
+				);
 	
 			$calendar_events[] = [
 				'id' =>
@@ -507,7 +565,7 @@ class TMV_EM_REST_API {
 						$data['event_types'],
 	
 					'event_relationships' =>
-						$data['event_relationships'],
+						$event_relationships,
 	
 					'format' => $data['format'],
 	
