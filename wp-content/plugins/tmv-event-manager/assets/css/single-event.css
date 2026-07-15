@@ -290,7 +290,7 @@
 	border-top: 2px solid currentColor;
 	content: "";
 	height: 0.45rem;
-	transform: rotate(45deg);
+	transform: rotate(45deg) translate(-1px,1px);
 	width: 0.45rem;
 }
 
