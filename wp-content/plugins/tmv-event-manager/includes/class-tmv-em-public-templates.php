@@ -39,15 +39,63 @@ class TMV_EM_Public_Templates {
 		if (!is_singular(TMV_EM_Event_Types::CPT)) {
 			return $template;
 		}
-
+	
+		$event_id = get_queried_object_id();
+	
+		if (
+			$event_id <= 0
+			|| !self::event_is_publicly_accessible(
+				$event_id
+			)
+		) {
+			global $wp_query;
+	
+			$wp_query->set_404();
+	
+			status_header(404);
+			nocache_headers();
+	
+			$template_404 = get_404_template();
+	
+			return $template_404 !== ''
+				? $template_404
+				: $template;
+		}
+	
 		$plugin_template = TMV_EM_PATH
 			. 'templates/single-event.php';
-
+	
 		if (file_exists($plugin_template)) {
 			return $plugin_template;
 		}
-
+	
 		return $template;
+	}
+
+	/* Check whether an event can be viewed on the public front end */
+	private static function event_is_publicly_accessible(
+		int $event_id
+	): bool {
+		$post = get_post($event_id);
+	
+		if (
+			!$post instanceof WP_Post
+			|| $post->post_type !== TMV_EM_Event_Types::CPT
+			|| $post->post_status !== 'publish'
+		) {
+			return false;
+		}
+	
+		$container_event_id =
+			TMV_EM_Event_Relationships::get_container_event_id(
+				$event_id
+			);
+	
+		if ($container_event_id <= 0) {
+			return true;
+		}
+	
+		return get_post_status($container_event_id) === 'publish';
 	}
 
 	/* Render the public calendar shortcode */
@@ -271,12 +319,23 @@ class TMV_EM_Public_Templates {
 		return (string) ob_get_clean();
 	}
 	
-	/* Load styles and Dashicons on single event pages */
+	/* Load styles and Dashicons on accessible single event pages */
 	public static function enqueue_assets(): void {
 		if (!is_singular(TMV_EM_Event_Types::CPT)) {
 			return;
 		}
-
+	
+		$event_id = get_queried_object_id();
+	
+		if (
+			$event_id <= 0
+			|| !self::event_is_publicly_accessible(
+				$event_id
+			)
+		) {
+			return;
+		}
+	
 		wp_enqueue_style('dashicons');
 
 		$shared_css_file = TMV_EM_PATH
