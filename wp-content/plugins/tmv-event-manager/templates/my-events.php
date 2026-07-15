@@ -33,14 +33,28 @@ if (!defined('ABSPATH')) {
 
 						$event_id = get_the_ID();
 						$status = get_post_status($event_id);
+						$view_url = TMV_EM_My_Events::get_event_view_url($event_id);
 						?>
 
 						<tr class="tmv-my-events-row tmv-my-events-row--<?php echo esc_attr($status); ?>">
 							<td class="tmv-col-title">
 								<div class="tmv-event-title-cell">
-									<span class="tmv-event-title">
-										<?php echo esc_html(get_the_title($event_id)); ?>
-									</span>
+									<?php if ($view_url !== '') : ?>
+										<a
+											class="tmv-event-title"
+											href="<?php echo esc_url($view_url); ?>"
+											<?php if ($status !== 'publish') : ?>
+												target="_blank"
+												rel="noopener"
+											<?php endif; ?>
+										>
+											<?php echo esc_html(get_the_title($event_id)); ?>
+										</a>
+									<?php else : ?>
+										<span class="tmv-event-title">
+											<?php echo esc_html(get_the_title($event_id)); ?>
+										</span>
+									<?php endif; ?>
 							
 									<span class="tmv-my-events-actions">
 										<a
@@ -127,14 +141,26 @@ if (!defined('ABSPATH')) {
 
 						$event_id = get_the_ID();
 						$status = get_post_status($event_id);
+						$view_url = TMV_EM_My_Events::get_event_view_url($event_id);
 						?>
 
 						<tr class="tmv-my-events-row tmv-my-events-row--trash">
 							<td class="tmv-col-title">
 								<div class="tmv-event-title-cell">
-									<span class="tmv-event-title">
-										<?php echo esc_html(get_the_title($event_id)); ?>
-									</span>
+									<?php if ($view_url !== '') : ?>
+										<a
+											class="tmv-event-title"
+											href="<?php echo esc_url($view_url); ?>"
+											target="_blank"
+											rel="noopener"
+										>
+											<?php echo esc_html(get_the_title($event_id)); ?>
+										</a>
+									<?php else : ?>
+										<span class="tmv-event-title">
+											<?php echo esc_html(get_the_title($event_id)); ?>
+										</span>
+									<?php endif; ?>
 							
 									<span class="tmv-my-events-actions">
 										<a
