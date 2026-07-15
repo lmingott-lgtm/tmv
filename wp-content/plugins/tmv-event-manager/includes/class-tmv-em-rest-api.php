@@ -466,61 +466,58 @@ class TMV_EM_REST_API {
 		]);
 	}
 
-	/* Return contained events belonging to one container occurrence */
-	private static function filter_contained_events_for_occurrence(
-	    array $contained_events,
-	    string $occurrence_start,
-	    string $occurrence_end
+	/* Return contained events overlapping one container occurrence */
+	private static function prepare_public_contained_events_for_occurrence(
+	    int $container_event_id,
+	    string $container_start,
+	    string $container_end
 	): array {
-	    $filtered_events = [];
+	    $contained_event_ids =
+	        TMV_EM_Event_Relationships::get_contained_event_ids(
+	            $container_event_id
+	        );
 	
-	    foreach ($contained_events as $contained_event) {
-	        if (!is_array($contained_event)) {
+	    $contained_events = [];
+	
+	    foreach ($contained_event_ids as $contained_event_id) {
+	        $contained_event_id = absint(
+	            $contained_event_id
+	        );
+	
+	        if (
+	            $contained_event_id <= 0
+	            || get_post_status($contained_event_id)
+	                !== 'publish'
+	        ) {
 	            continue;
 	        }
 	
-	        $contained_occurrences =
-	            $contained_event['occurrences'] ?? [];
+	        $contained_event =
+	            TMV_EM_Event_Data::get(
+	                $contained_event_id
+	            );
 	
-	        if (!is_array($contained_occurrences)) {
+	        if (empty($contained_event)) {
 	            continue;
 	        }
 	
 	        $matching_occurrences = [];
 	
 	        foreach (
-	            $contained_occurrences
+	            $contained_event['occurrences'] ?? []
 	            as $contained_occurrence
 	        ) {
-	            if (!is_array($contained_occurrence)) {
-	                continue;
-	            }
-
-	            $contained_start = strtotime(
-	                (string) (
-	                    $contained_occurrence['start'] ?? ''
-	                )
+	            $contained_start = (string) (
+	                $contained_occurrence['start'] ?? ''
 	            );
 	
-	            $contained_end = strtotime(
-	                (string) (
-	                    $contained_occurrence['end'] ?? ''
-	                )
-	            );
-	
-	            $container_start = strtotime(
-	                $occurrence_start
-	            );
-	
-	            $container_end = strtotime(
-	                $occurrence_end
+	            $contained_end = (string) (
+	                $contained_occurrence['end'] ?? ''
 	            );
 	
 	            if (
-	                $contained_start === false
-	                || $contained_end === false
-	                || $container_start === false
-	                || $container_end === false
+	                $contained_start === ''
+	                || $contained_end === ''
 	            ) {
 	                continue;
 	            }
@@ -540,14 +537,40 @@ class TMV_EM_REST_API {
 	            continue;
 	        }
 	
-	        $contained_event['occurrences'] =
-	            $matching_occurrences;
+	        $contained_events[] = [
+	            'id' => (int) $contained_event['id'],
 	
-	        $filtered_events[] = $contained_event;
+	            'title' => (string) (
+	                $contained_event['title'] ?? ''
+	            ),
+	
+	            'url' => (string) (
+	                $contained_event['url'] ?? ''
+	            ),
+	
+	            'occurrences' =>
+	                self::serialize_occurrences(
+	                    $matching_occurrences
+	                ),
+	
+	            'event_types' =>
+	                $contained_event['event_types'] ?? [],
+	
+	            'format' =>
+	                $contained_event['format'] ?? [],
+	
+	            'speakers' =>
+	                $contained_event['speakers'] ?? [],
+	
+	            'venue' => self::serialize_venue(
+	                $contained_event['venue'] ?? []
+	            ),
+	        ];
 	    }
 	
-	    return $filtered_events;
+	    return $contained_events;
 	}
+	
 	/* Return the calendar occurrences of one event */
 	private static function prepare_calendar_occurrences(
 		int $event_id,
@@ -598,13 +621,11 @@ class TMV_EM_REST_API {
 				);
 	
 			$contained_events =
-				self::filter_contained_events_for_occurrence(
-					$data[
-						'event_relationships'
-					]['contained_events'] ?? [],
-					$start,
-					$end
-				);
+			    self::prepare_public_contained_events_for_occurrence(
+			        $event_id,
+			        $start,
+			        $end
+			    );
 	
 			$calendar_occurrences[] = [
 				'id' =>
