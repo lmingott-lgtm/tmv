@@ -985,6 +985,37 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		return api.parseUtcDatetime(value);
 	};
+
+	// Return normalized occurrences from a REST event or FullCalendar event
+	api.getEventOccurrences = function (event) {
+		if (!event || typeof event !== 'object') {
+			return [];
+		}
+	
+		if (Array.isArray(event.occurrences)) {
+			return event.occurrences.filter(
+				function (occurrence) {
+					return (
+						occurrence
+						&& typeof occurrence === 'object'
+						&& occurrence.start
+					);
+				}
+			);
+		}
+	
+		if (!event.start) {
+			return [];
+		}
+	
+		return [
+			{
+				start: event.start,
+				end: event.end || '',
+				allDay: Boolean(event.allDay)
+			}
+		];
+	};
 	
 	// Return the HTML used for the public event summary
 	api.getEventSummaryHtml = function (
@@ -1019,76 +1050,125 @@ window.TMVEventUI = window.TMVEventUI || {};
 			props.venue
 		);
 
-		const startDateObject = api.getEventDate(
-			event.start
-		);
+		const occurrences =
+			api.getEventOccurrences(event);
 
-		const endDateObject = api.getEventDate(
-			event.end
-		);
-
-		let displayEndDate = endDateObject
-			? new Date(endDateObject)
-			: null;
-
-		if (displayEndDate && event.allDay) {
-			displayEndDate.setDate(
-				displayEndDate.getDate() - 1
-			);
-		}
-
-		const startDate = startDateObject
-			? api.formatDateOnly(startDateObject)
-			: '';
-
-		const endDate = displayEndDate
-			? api.formatDateOnly(displayEndDate)
-			: '';
-
-		const startDateKey = startDateObject
-			? [
-				startDateObject.getFullYear(),
-
-				String(
-					startDateObject.getMonth() + 1
-				).padStart(2, '0'),
-
-				String(
-					startDateObject.getDate()
-				).padStart(2, '0')
-			].join('-')
-			: '';
-
-		const endDateKey = displayEndDate
-			? [
-				displayEndDate.getFullYear(),
-
-				String(
-					displayEndDate.getMonth() + 1
-				).padStart(2, '0'),
-
-				String(
-					displayEndDate.getDate()
-				).padStart(2, '0')
-			].join('-')
-			: '';
-
-		const showEndDate = Boolean(
-			startDateKey
-			&& endDateKey
-			&& startDateKey !== endDateKey
-		);
-
-		const startTime =
-			startDateObject && !event.allDay
-				? api.formatTimeOnly(startDateObject)
-				: '';
-
-		const endTime =
-			endDateObject && !event.allDay
-				? api.formatTimeOnly(endDateObject)
-				: '';
-
+		const occurrencesHtml = occurrences
+			.map(function (occurrence) {
+				const startDateObject =
+					api.getEventDate(
+						occurrence.start
+					);
+		
+				const endDateObject =
+					api.getEventDate(
+						occurrence.end
+					);
+		
+				if (!startDateObject) {
+					return '';
+				}
+		
+				const allDay =
+					Boolean(occurrence.allDay);
+		
+				let displayEndDate =
+					endDateObject
+						? new Date(endDateObject)
+						: null;
+		
+				if (displayEndDate && allDay) {
+					displayEndDate.setDate(
+						displayEndDate.getDate() - 1
+					);
+				}
+		
+				const startDate =
+					api.formatDateOnly(
+						startDateObject
+					);
+		
+				const endDate =
+					displayEndDate
+						? api.formatDateOnly(
+							displayEndDate
+						)
+						: '';
+		
+				const startDateKey = [
+					startDateObject.getFullYear(),
+		
+					String(
+						startDateObject.getMonth() + 1
+					).padStart(2, '0'),
+		
+					String(
+						startDateObject.getDate()
+					).padStart(2, '0')
+				].join('-');
+		
+				const endDateKey =
+					displayEndDate
+						? [
+							displayEndDate.getFullYear(),
+		
+							String(
+								displayEndDate.getMonth() + 1
+							).padStart(2, '0'),
+		
+							String(
+								displayEndDate.getDate()
+							).padStart(2, '0')
+						].join('-')
+						: '';
+		
+				const showEndDate = Boolean(
+					startDateKey
+						&& endDateKey
+						&& startDateKey !== endDateKey
+				);
+		
+				const startTime =
+					!allDay
+						? api.formatTimeOnly(
+							startDateObject
+						)
+						: '';
+		
+				const endTime =
+					!allDay && endDateObject
+						? api.formatTimeOnly(
+							endDateObject
+						)
+						: '';
+		
+				return `
+					<div class="tmv-modal-datetime-occurrence">
+						${api.escapeHtml(startDate)}
+		
+						${showEndDate
+							? ' to '
+								+ api.escapeHtml(endDate)
+							: ''
+						}
+		
+						${startTime
+							? '<br>from '
+								+ api.escapeHtml(startTime)
+							: ''
+						}
+		
+						${endTime
+							? ' to '
+								+ api.escapeHtml(endTime)
+							: ''
+						}
+					</div>
+				`;
+			})
+			.filter(Boolean)
+			.join('');
+		
 		const speakers = Array.isArray(
 			props.speakers
 		)
@@ -1162,35 +1242,35 @@ window.TMVEventUI = window.TMVEventUI || {};
 		containedEvents.forEach(function (containedEvent) {
 			if (
 				!containedEvent
-				|| typeof containedEvent !== 'object'
-				|| !containedEvent.title
+					|| typeof containedEvent !== 'object'
+					|| !containedEvent.title
 			) {
 				return;
 			}
-
+		
 			const containedStartObject =
 				api.getEventDate(containedEvent.start);
-
+		
 			if (!containedStartObject) {
 				return;
 			}
-
+		
 			const dateKey = [
 				containedStartObject.getFullYear(),
-
+		
 				String(
 					containedStartObject.getMonth() + 1
 				).padStart(2, '0'),
-
+		
 				String(
 					containedStartObject.getDate()
 				).padStart(2, '0')
 			].join('-');
-
+		
 			if (!containedEventsByDate[dateKey]) {
 				containedEventsByDate[dateKey] = [];
 			}
-
+		
 			containedEventsByDate[dateKey].push({
 				event: containedEvent,
 				startObject: containedStartObject
@@ -1229,17 +1309,22 @@ window.TMVEventUI = window.TMVEventUI || {};
 							.map(function (dateEvent) {
 								const containedEvent =
 									dateEvent.event;
-
+								
+								const containedOccurrence =
+									dateEvent.occurrence || {};
+								
 								const containedStartObject =
 									dateEvent.startObject;
-
+								
 								const containedEndObject =
 									api.getEventDate(
-										containedEvent.end
+										containedOccurrence.end
 									);
-
+								
 								const containedHasTime =
-									!containedEvent.allDay;
+									!Boolean(
+										containedOccurrence.allDay
+									);
 
 								const containedStartTime =
 									containedHasTime
@@ -1464,28 +1549,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 				</div>
 			` : ''}
 
-			${startDate ? `
+			${occurrencesHtml ? `
 				<div class="tmv-modal-section">
 					<div class="tmv-modal-datetime">
-						${api.escapeHtml(startDate)}
-
-						${showEndDate
-							? ' to ' +
-								api.escapeHtml(endDate)
-							: ''
-						}
-
-						${startTime
-							? '<br>from ' +
-								api.escapeHtml(startTime)
-							: ''
-						}
-
-						${endTime
-							? ' to ' +
-								api.escapeHtml(endTime)
-							: ''
-						}
+						${occurrencesHtml}
 					</div>
 				</div>
 			` : ''}
