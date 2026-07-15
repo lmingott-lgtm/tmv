@@ -268,7 +268,24 @@ final class TMV_EM_My_Events {
 			return '';
 		}
 	
-		if ($post->post_status === 'publish') {
+		$is_publicly_accessible =
+			$post->post_status === 'publish';
+	
+		if ($is_publicly_accessible) {
+			$container_event_id =
+				TMV_EM_Event_Relationships::get_container_event_id(
+					$event_id
+				);
+	
+			if (
+				$container_event_id > 0
+				&& get_post_status($container_event_id) !== 'publish'
+			) {
+				$is_publicly_accessible = false;
+			}
+		}
+	
+		if ($is_publicly_accessible) {
 			return (string) get_permalink($event_id);
 		}
 	
