@@ -1008,37 +1008,74 @@ class TMV_EM_REST_API {
 			: [];
 	}
 
-	/* Return one published event as JSON */
-	public static function get_single_event($request) {
-		$event_id = absint($request['id']);
-		$post     = get_post($event_id);
-
+	/* Check whether an event can be exposed publicly */
+	private static function event_is_publicly_accessible(
+		int $event_id
+	): bool {
+		$post = get_post($event_id);
+	
 		if (
-			!$post
-			|| TMV_EM_Event_Types::CPT !== $post->post_type
+			!$post instanceof WP_Post
+			|| $post->post_type !== TMV_EM_Event_Types::CPT
+			|| $post->post_status !== 'publish'
+		) {
+			return false;
+		}
+	
+		$container_event_id =
+			TMV_EM_Event_Relationships::get_container_event_id(
+				$event_id
+			);
+	
+		if ($container_event_id <= 0) {
+			return true;
+		}
+	
+		return get_post_status($container_event_id) === 'publish';
+	}
+
+	/* Return one publicly accessible event as JSON */
+	public static function get_single_event(
+		WP_REST_Request $request
+	) {
+		$event_id = absint(
+			$request->get_param('id')
+		);
+	
+		if (
+			$event_id <= 0
+			|| !self::event_is_publicly_accessible(
+				$event_id
+			)
 		) {
 			return new WP_Error(
-				'tmv_event_not_found',
-				__('Event not found.', 'tmv-event-manager'),
-				[
-					'status' => 404,
-				]
-			);
-		}
-
-		if ('publish' !== $post->post_status) {
-			return new WP_Error(
 				'tmv_event_not_public',
-				__('Event not available.', 'tmv-event-manager'),
+				__(
+					'Event not available.',
+					'tmv-event-manager'
+				),
 				[
 					'status' => 404,
 				]
 			);
 		}
-
-		return rest_ensure_response(
-			self::prepare_event_data($event_id)
-		);
+	
+		$data = self::prepare_event_data($event_id, [], true);
+	
+		if (empty($data)) {
+			return new WP_Error(
+				'tmv_event_not_found',
+				__(
+					'Event not found.',
+					'tmv-event-manager'
+				),
+				[
+					'status' => 404,
+				]
+			);
+		}
+	
+		return rest_ensure_response($data);
 	}
 
 	/* Return published contained events for the public REST response */
@@ -1240,8 +1277,18 @@ class TMV_EM_REST_API {
 	/* Serialize normalized event data for the public API */
 	private static function prepare_event_data(
 		int $event_id,
-		array $allowed_contained_event_ids = []
+		array $allowed_contained_event_ids = [],
+		bool $check_public_access = false
 	): array {
+		if (
+			$check_public_access
+			&& !self::event_is_publicly_accessible(
+				$event_id
+			)
+		) {
+			return [];
+		}
+		
 		$event = TMV_EM_Event_Data::get($event_id);
 
 		if (empty($event)) {
