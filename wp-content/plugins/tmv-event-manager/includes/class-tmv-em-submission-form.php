@@ -100,7 +100,16 @@ final class TMV_EM_Submission_Form {
 					}
 				}
 			
-				if (!empty($event_titles)) {
+				if (count($event_titles) === 1) {
+					$message = sprintf(
+						'<div class="tmv-form-notice tmv-form-error">'
+						. 'The selected dates and times are incompatible with the associated event: %s. '
+						. 'Modify the occurrences or remove the incompatible relationships.'
+						. '</div>',
+						esc_html($event_titles[0])
+					);
+			
+				} elseif (count($event_titles) > 1) {
 					$message = sprintf(
 						'<div class="tmv-form-notice tmv-form-error">'
 						. 'The selected dates and times are incompatible with the following contained events: %s. '
@@ -108,6 +117,7 @@ final class TMV_EM_Submission_Form {
 						. '</div>',
 						esc_html(implode(', ', $event_titles))
 					);
+			
 				} else {
 					$message =
 						'<div class="tmv-form-notice tmv-form-error">'
@@ -117,7 +127,6 @@ final class TMV_EM_Submission_Form {
 				}
 			
 				$old_values = self::get_old_values();
-			
 				self::delete_old_values();
 				self::delete_relationship_datetime_error();
 				
@@ -446,7 +455,13 @@ final class TMV_EM_Submission_Form {
 				$container_event_id
 			)
 		) {
-			self::delete_relationship_datetime_error();
+			self::store_relationship_datetime_error([
+				[
+					'id'    => $container_event_id,
+					'title' => get_the_title($container_event_id),
+				],
+			]);
+		
 			self::redirect_with_status(
 				'relationship_datetime_error',
 				true
