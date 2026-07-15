@@ -468,46 +468,86 @@ class TMV_EM_REST_API {
 
 	/* Return contained events belonging to one container occurrence */
 	private static function filter_contained_events_for_occurrence(
-		array $contained_events,
-		string $occurrence_start,
-		string $occurrence_end
+	    array $contained_events,
+	    string $occurrence_start,
+	    string $occurrence_end
 	): array {
-		$filtered_events = [];
+	    $filtered_events = [];
 	
-		foreach ($contained_events as $contained_event) {
-			if (!is_array($contained_event)) {
-				continue;
-			}
+	    foreach ($contained_events as $contained_event) {
+	        if (!is_array($contained_event)) {
+	            continue;
+	        }
 	
-			$contained_start = (string) (
-				$contained_event['start'] ?? ''
-			);
+	        $contained_occurrences =
+	            $contained_event['occurrences'] ?? [];
 	
-			$contained_end = (string) (
-				$contained_event['end'] ?? ''
-			);
+	        if (!is_array($contained_occurrences)) {
+	            continue;
+	        }
 	
-			if ($contained_start === '') {
-				continue;
-			}
+	        $matching_occurrences = [];
 	
-			if ($contained_end === '') {
-				$contained_end = $contained_start;
-			}
-	
-			if (
-				$contained_start >= $occurrence_end
-				|| $contained_end <= $occurrence_start
-			) {
-				continue;
-			}
-	
-			$filtered_events[] = $contained_event;
-		}
-	
-		return $filtered_events;
-	}
+	        foreach (
+	            $contained_occurrences
+	            as $contained_occurrence
+	        ) {
+	            if (!is_array($contained_occurrence)) {
+	                continue;
+	            }
 
+	            $contained_start = strtotime(
+	                (string) (
+	                    $contained_occurrence['start'] ?? ''
+	                )
+	            );
+	
+	            $contained_end = strtotime(
+	                (string) (
+	                    $contained_occurrence['end'] ?? ''
+	                )
+	            );
+	
+	            $container_start = strtotime(
+	                $occurrence_start
+	            );
+	
+	            $container_end = strtotime(
+	                $occurrence_end
+	            );
+	
+	            if (
+	                $contained_start === false
+	                || $contained_end === false
+	                || $container_start === false
+	                || $container_end === false
+	            ) {
+	                continue;
+	            }
+	
+	            if (
+	                $contained_start >= $container_end
+	                || $contained_end <= $container_start
+	            ) {
+	                continue;
+	            }
+	
+	            $matching_occurrences[] =
+	                $contained_occurrence;
+	        }
+	
+	        if (empty($matching_occurrences)) {
+	            continue;
+	        }
+	
+	        $contained_event['occurrences'] =
+	            $matching_occurrences;
+	
+	        $filtered_events[] = $contained_event;
+	    }
+	
+	    return $filtered_events;
+	}
 	/* Return the calendar occurrences of one event */
 	private static function prepare_calendar_occurrences(
 		int $event_id,
