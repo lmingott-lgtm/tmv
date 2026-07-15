@@ -315,7 +315,7 @@ if (!defined('ABSPATH')) {
 															<path d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path>
 														</svg>
 													</a>
-					
+													
 													<a
 														href="<?php
 														echo esc_url(
