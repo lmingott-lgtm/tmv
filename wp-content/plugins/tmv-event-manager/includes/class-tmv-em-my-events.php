@@ -89,7 +89,34 @@ final class TMV_EM_My_Events {
 			'deleted' => [],
 		];
 	
+		$contained_by_container = [];
+	
+		foreach ($owned_event_ids as $owned_event_id) {
+			$owned_event_id = absint($owned_event_id);
+	
+			if ($owned_event_id <= 0) {
+				continue;
+			}
+	
+			$container_event_id =
+				TMV_EM_Event_Relationships::get_container_event_id(
+					$owned_event_id
+				);
+	
+			if ($container_event_id <= 0) {
+				continue;
+			}
+	
+			if (!isset($contained_by_container[$container_event_id])) {
+				$contained_by_container[$container_event_id] = [];
+			}
+	
+			$contained_by_container[$container_event_id][] =
+				$owned_event_id;
+		}
+	
 		$processed_event_ids = [];
+		$processed_container_ids = [];
 	
 		foreach ($owned_event_ids as $owned_event_id) {
 			$owned_event_id = absint($owned_event_id);
@@ -110,6 +137,13 @@ final class TMV_EM_My_Events {
 				? $container_event_id
 				: $owned_event_id;
 	
+			if (
+				isset($processed_container_ids[$group_parent_id])
+			) {
+				$processed_event_ids[$owned_event_id] = true;
+				continue;
+			}
+	
 			$group_parent = get_post($group_parent_id);
 	
 			if (
@@ -125,19 +159,9 @@ final class TMV_EM_My_Events {
 				continue;
 			}
 	
-			$child_event_ids = [];
-	
-			if (
-				TMV_EM_Event_Relationships::event_is_container(
-					$group_parent_id
-				)
-			) {
-				$child_event_ids =
-					TMV_EM_Event_Relationships::
-						get_contained_event_ids(
-							$group_parent_id
-						);
-			}
+			$child_event_ids =
+				$contained_by_container[$group_parent_id]
+					?? [];
 	
 			$children = [];
 	
@@ -155,17 +179,6 @@ final class TMV_EM_My_Events {
 					|| $child_post->post_type
 						!== TMV_EM_Event_Types::CPT
 				) {
-					continue;
-				}
-	
-				$can_view_child =
-					(int) $child_post->post_author === $user_id
-					|| $child_post->post_status === 'publish'
-					|| current_user_can(
-						'edit_others_posts'
-					);
-	
-				if (!$can_view_child) {
 					continue;
 				}
 	
@@ -194,6 +207,7 @@ final class TMV_EM_My_Events {
 			$groups[$section][] = $group;
 	
 			$processed_event_ids[$group_parent_id] = true;
+			$processed_container_ids[$group_parent_id] = true;
 		}
 	
 		return $groups;
