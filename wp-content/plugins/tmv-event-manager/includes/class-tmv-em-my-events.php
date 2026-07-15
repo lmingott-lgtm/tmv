@@ -367,31 +367,79 @@ final class TMV_EM_My_Events {
 		return $status_label . ' — ' . $flag_label;
 	}
 
-	/* Return the event date without times */
-	public static function get_event_date(int $event_id): string {
-		$start = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-		$end = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
+	/* Return all event occurrence dates */
+	public static function get_event_date(
+		int $event_id
+	): string {
+		$occurrences =
+			TMV_EM_Event_Datetime::get_event_occurrences(
+				$event_id
+			);
 	
-		if ($start === '') {
+		if (empty($occurrences)) {
 			return '—';
 		}
 	
-		$start_date =
-			TMV_EM_Event_Datetime::get_date_parts($start);
-		
-		$end_date = $end !== ''
-			? TMV_EM_Event_Datetime::get_date_parts($end)
-			: null;
+		$formatted_occurrences = [];
 	
-		if (!$start_date) {
+		foreach ($occurrences as $occurrence) {
+			if (!is_array($occurrence)) {
+				continue;
+			}
+	
+			$start = (string) (
+				$occurrence['start'] ?? ''
+			);
+	
+			$end = (string) (
+				$occurrence['end'] ?? ''
+			);
+	
+			if ($start === '') {
+				continue;
+			}
+	
+			$start_date =
+				TMV_EM_Event_Datetime::get_date_parts(
+					$start
+				);
+	
+			$end_date = $end !== ''
+				? TMV_EM_Event_Datetime::get_date_parts(
+					$end
+				)
+				: null;
+	
+			if (!$start_date) {
+				continue;
+			}
+	
+			if (
+				!$end_date
+				|| $start_date['full']
+					=== $end_date['full']
+			) {
+				$formatted_occurrences[] =
+					$start_date['full'];
+	
+				continue;
+			}
+	
+			$formatted_occurrences[] =
+				self::format_date_range(
+					$start_date,
+					$end_date
+				);
+		}
+	
+		if (empty($formatted_occurrences)) {
 			return '—';
 		}
 	
-		if (!$end_date || $start_date['full'] === $end_date['full']) {
-			return $start_date['full'];
-		}
-	
-		return self::format_date_range($start_date, $end_date);
+		return implode(
+			',<br>',
+			$formatted_occurrences
+		);
 	}
 		
 	/* Format a date range compactly */
