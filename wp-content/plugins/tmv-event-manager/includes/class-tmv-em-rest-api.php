@@ -399,34 +399,120 @@ class TMV_EM_REST_API {
 		$events = [];
 	
 		foreach ($query->posts as $post) {
-			$data = self::prepare_event_data(
-				(int) $post->ID
-			);
+			$calendar_events =
+				self::prepare_calendar_events(
+					(int) $post->ID,
+					$range
+				);
+		
+			foreach ($calendar_events as $calendar_event) {
+				$events[] = $calendar_event;
+			}
+		}
 	
-			if (empty($data)) {
+		return rest_ensure_response($events);
+	}
+
+	/* Return one FullCalendar item for each event occurrence */
+	private static function prepare_calendar_events(
+		int $event_id,
+		array $range
+	): array {
+		$event = TMV_EM_Event_Data::get($event_id);
+	
+		if (empty($event)) {
+			return [];
+		}
+	
+		$data = self::prepare_event_data($event_id);
+	
+		if (empty($data)) {
+			return [];
+		}
+	
+		$occurrences = $event['occurrences'] ?? [];
+	
+		if (empty($occurrences)) {
+			return [];
+		}
+	
+		$calendar_events = [];
+	
+		foreach ($occurrences as $occurrence_index => $occurrence) {
+			if (!is_array($occurrence)) {
 				continue;
 			}
 	
-			$events[] = [
-				'id'     => $data['id'],
-				'title'  => $data['title'],
-				'start'  => $data['start'],
-				'end'    => $data['end'],
-				'allDay' => $data['allDay'],
-				'url'    => $data['url'],
+			$start = (string) (
+				$occurrence['start'] ?? ''
+			);
+	
+			$end = (string) (
+				$occurrence['end'] ?? ''
+			);
+	
+			if ($start === '' || $end === '') {
+				continue;
+			}
+	
+			if (
+				$start >= $range['end']
+				|| $end < $range['start']
+			) {
+				continue;
+			}
+	
+			$all_day =
+				TMV_EM_Event_Datetime::is_all_day(
+					$start,
+					$end
+				);
+	
+			$calendar_events[] = [
+				'id' =>
+					$data['id']
+					. '-occurrence-'
+					. $occurrence_index,
+	
+				'title' => $data['title'],
+	
+				'start' =>
+					TMV_EM_Event_Datetime::for_calendar_start(
+						$start,
+						$all_day
+					),
+	
+				'end' =>
+					TMV_EM_Event_Datetime::for_calendar_end(
+						$end,
+						$all_day
+					),
+	
+				'allDay' => $all_day,
+	
+				'url' => $data['url'],
 	
 				'extendedProps' => [
+					'event_id' => $data['id'],
+	
+					'occurrence_index' =>
+						(int) $occurrence_index,
+	
 					'slug' => $data['slug'],
 	
-					'institutions' => $data['institutions'],
+					'institutions' =>
+						$data['institutions'],
 	
-					'event_types' => $data['event_types'],
-
-					'event_relationships' => $data['event_relationships'],
+					'event_types' =>
+						$data['event_types'],
+	
+					'event_relationships' =>
+						$data['event_relationships'],
 	
 					'format' => $data['format'],
 	
-					'research_areas' => $data['research_areas'],
+					'research_areas' =>
+						$data['research_areas'],
 	
 					'speakers' => $data['speakers'],
 	
@@ -436,14 +522,15 @@ class TMV_EM_REST_API {
 	
 					'online' => $data['online'],
 	
-					'contact_email' => $data['contact_email'],
+					'contact_email' =>
+						$data['contact_email'],
 	
 					'notes' => $data['notes'],
 				],
 			];
 		}
 	
-		return rest_ensure_response($events);
+		return $calendar_events;
 	}
 
 	/* Return the archive cutoff as a UTC MySQL datetime */
