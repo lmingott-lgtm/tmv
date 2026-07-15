@@ -710,32 +710,206 @@ document.addEventListener('DOMContentLoaded', function() {
 
             events:
                 typeof tmvPublicCalendar !== 'undefined'
-                    ? {
-                        url: tmvPublicCalendar.eventsEndpoint,
+                    ? function(
+                        fetchInfo,
+                        successCallback,
+                        failureCallback
+                    ) {
+                        const requestUrl = new URL(
+                            tmvPublicCalendar.eventsEndpoint,
+                            window.location.origin
+                        );
             
-                        extraParams: function() {
-                        	return {
-                        		institution: TMVEventUI.getSelectedValues(
-                        			filtersForm,
-                        			'institution'
-                        		),
-                        
-                        		format: TMVEventUI.getSelectedValues(
-                        			filtersForm,
-                        			'format'
-                        		),
-                        
-                        		research_area: TMVEventUI.getSelectedValues(
-                        			filtersForm,
-                        			'research_area'
-                        		),
-                        
-                        		event_type: TMVEventUI.getSelectedValues(
-                        			filtersForm,
-                        			'event_type'
-                        		)
-                        	};
-                        }
+                        requestUrl.searchParams.set(
+                            'start',
+                            fetchInfo.startStr
+                        );
+            
+                        requestUrl.searchParams.set(
+                            'end',
+                            fetchInfo.endStr
+                        );
+            
+                        const filterParameters = {
+                            institution:
+                                TMVEventUI.getSelectedValues(
+                                    filtersForm,
+                                    'institution'
+                                ),
+            
+                            format:
+                                TMVEventUI.getSelectedValues(
+                                    filtersForm,
+                                    'format'
+                                ),
+            
+                            research_area:
+                                TMVEventUI.getSelectedValues(
+                                    filtersForm,
+                                    'research_area'
+                                ),
+            
+                            event_type:
+                                TMVEventUI.getSelectedValues(
+                                    filtersForm,
+                                    'event_type'
+                                )
+                        };
+            
+                        Object.entries(filterParameters).forEach(
+                            function([parameter, value]) {
+                                if (value) {
+                                    requestUrl.searchParams.set(
+                                        parameter,
+                                        value
+                                    );
+                                }
+                            }
+                        );
+            
+                        fetch(requestUrl.toString(), {
+                            method: 'GET',
+                            headers: {
+                                Accept: 'application/json'
+                            }
+                        })
+                            .then(function(response) {
+                                if (!response.ok) {
+                                    throw new Error(
+                                        'Events could not be loaded.'
+                                    );
+                                }
+            
+                                return response.json();
+                            })
+                            .then(function(responseData) {
+                                const commonEvents =
+                                    responseData.event_data || {};
+            
+                                const occurrences =
+                                    Array.isArray(
+                                        responseData.occurrences
+                                    )
+                                        ? responseData.occurrences
+                                        : [];
+            
+                                const calendarEvents =
+                                    occurrences.map(
+                                        function(occurrence) {
+                                            const eventId =
+                                                occurrence.event_id;
+            
+                                            const commonData =
+                                                commonEvents[eventId]
+                                                || commonEvents[
+                                                    String(eventId)
+                                                ]
+                                                || {};
+            
+                                            const commonRelationships =
+                                                commonData
+                                                    .event_relationships
+                                                || {};
+            
+                                            return {
+                                                id: occurrence.id,
+            
+                                                title:
+                                                    commonData.title
+                                                    || '',
+            
+                                                start:
+                                                    occurrence.start,
+            
+                                                end:
+                                                    occurrence.end,
+            
+                                                allDay:
+                                                    Boolean(
+                                                        occurrence.allDay
+                                                    ),
+            
+                                                url:
+                                                    commonData.url
+                                                    || '',
+            
+                                                extendedProps: {
+                                                    event_id:
+                                                        eventId,
+            
+                                                    occurrence_index:
+                                                        occurrence
+                                                            .occurrence_index,
+            
+                                                    slug:
+                                                        commonData.slug
+                                                        || '',
+            
+                                                    institutions:
+                                                        commonData
+                                                            .institutions
+                                                        || [],
+            
+                                                    event_types:
+                                                        commonData
+                                                            .event_types
+                                                        || [],
+            
+                                                    event_relationships: {
+                                                        container:
+                                                            commonRelationships
+                                                                .container
+                                                            || [],
+            
+                                                        contained_events:
+                                                            occurrence
+                                                                .contained_events
+                                                            || []
+                                                    },
+            
+                                                    format:
+                                                        commonData.format
+                                                        || [],
+            
+                                                    research_areas:
+                                                        commonData
+                                                            .research_areas
+                                                        || [],
+            
+                                                    speakers:
+                                                        commonData.speakers
+                                                        || [],
+            
+                                                    organizers:
+                                                        commonData.organizers
+                                                        || [],
+            
+                                                    venue:
+                                                        commonData.venue
+                                                        || {},
+            
+                                                    online:
+                                                        commonData.online
+                                                        || {},
+            
+                                                    contact_email:
+                                                        commonData
+                                                            .contact_email
+                                                        || '',
+            
+                                                    notes:
+                                                        commonData.notes
+                                                        || ''
+                                                }
+                                            };
+                                        }
+                                    );
+            
+                                successCallback(calendarEvents);
+                            })
+                            .catch(function(error) {
+                                failureCallback(error);
+                            });
                     }
                     : [],
 
