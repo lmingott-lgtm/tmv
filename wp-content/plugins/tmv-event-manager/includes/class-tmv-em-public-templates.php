@@ -372,19 +372,38 @@ class TMV_EM_Public_Templates {
 				array $first_event,
 				array $second_event
 			): int {
+				$first_occurrence =
+					$first_event['occurrences'][0]
+						?? [];
+		
+				$second_occurrence =
+					$second_event['occurrences'][0]
+						?? [];
+		
 				$first_start = (string) (
-					$first_event['datetime']['start']
-					?? ''
+					$first_occurrence['start'] ?? ''
 				);
-
+		
 				$second_start = (string) (
-					$second_event['datetime']['start']
-					?? ''
+					$second_occurrence['start'] ?? ''
 				);
-
-				return strcmp(
+		
+				$start_comparison = strcmp(
 					$first_start,
 					$second_start
+				);
+		
+				if ($start_comparison !== 0) {
+					return $start_comparison;
+				}
+		
+				return strcasecmp(
+					(string) (
+						$first_event['title'] ?? ''
+					),
+					(string) (
+						$second_event['title'] ?? ''
+					)
 				);
 			}
 		);
