@@ -1018,25 +1018,19 @@ class TMV_EM_REST_API {
 				continue;
 			}
 
-			$start = (string) (
-				$contained_event['datetime']['start']
-				?? ''
+			$occurrences =
+				$contained_event['occurrences'] ?? [];
+			
+			$first_occurrence =
+				$occurrences[0] ?? [];
+			
+			$sort_start = (string) (
+				$first_occurrence['start'] ?? ''
 			);
-
-			$end = (string) (
-				$contained_event['datetime']['end']
-				?? ''
-			);
-
-			if ($start === '') {
+			
+			if ($sort_start === '') {
 				continue;
 			}
-
-			$all_day =
-				TMV_EM_Event_Datetime::is_all_day(
-					$start,
-					$end
-				);
 
 			$contained_events[] = [
 				'id' => (int) $contained_event['id'],
@@ -1051,19 +1045,12 @@ class TMV_EM_REST_API {
 					?? ''
 				),
 
-				'start' =>
-					TMV_EM_Event_Datetime::for_calendar_start(
-						$start,
-						$all_day
+				'occurrences' =>
+					self::serialize_occurrences(
+						$contained_event['occurrences'] ?? []
 					),
 
-				'end' =>
-					TMV_EM_Event_Datetime::for_calendar_end(
-						$end !== '' ? $end : $start,
-						$all_day
-					),
-
-				'allDay' => $all_day,
+				'_sort_start' => $sort_start,
 
 				'event_types' => $contained_event[
 					'event_types'
@@ -1091,10 +1078,10 @@ class TMV_EM_REST_API {
 			): int {
 				$start_comparison = strcmp(
 					(string) (
-						$first_event['start'] ?? ''
+						$first_event['_sort_start'] ?? ''
 					),
 					(string) (
-						$second_event['start'] ?? ''
+						$second_event['_sort_start'] ?? ''
 					)
 				);
 
@@ -1113,7 +1100,64 @@ class TMV_EM_REST_API {
 			}
 		);
 
+		foreach ($contained_events as &$contained_event) {
+			unset($contained_event['_sort_start']);
+		}
+		
+		unset($contained_event);
+
 		return $contained_events;
+	}
+
+	/* Serialize event occurrences for public REST responses */
+	private static function serialize_occurrences(
+		array $occurrences
+	): array {
+		$serialized_occurrences = [];
+	
+		foreach ($occurrences as $occurrence_index => $occurrence) {
+			if (!is_array($occurrence)) {
+				continue;
+			}
+	
+			$start = (string) (
+				$occurrence['start'] ?? ''
+			);
+	
+			$end = (string) (
+				$occurrence['end'] ?? ''
+			);
+	
+			if ($start === '' || $end === '') {
+				continue;
+			}
+	
+			$all_day =
+				TMV_EM_Event_Datetime::is_all_day(
+					$start,
+					$end
+				);
+	
+			$serialized_occurrences[] = [
+				'index' => (int) $occurrence_index,
+	
+				'start' =>
+					TMV_EM_Event_Datetime::for_calendar_start(
+						$start,
+						$all_day
+					),
+	
+				'end' =>
+					TMV_EM_Event_Datetime::for_calendar_end(
+						$end,
+						$all_day
+					),
+	
+				'allDay' => $all_day,
+			];
+		}
+	
+		return $serialized_occurrences;
 	}
 
 	/* Serialize normalized event data for the public API */
@@ -1143,17 +1187,10 @@ class TMV_EM_REST_API {
 			'published_at' => $event['published_at'],
 			'updated_at'   => $event['updated_at'],
 
-			'start' => TMV_EM_Event_Datetime::for_calendar_start(
-				$start,
-				$all_day
-			),
-
-			'end' => TMV_EM_Event_Datetime::for_calendar_end(
-				$end ?: $start,
-				$all_day
-			),
-
-			'allDay' => $all_day,
+			'occurrences' =>
+				self::serialize_occurrences(
+					$event['occurrences'] ?? []
+				),
 
 			'abstract' => wp_kses_post(
 				$event['abstract']
