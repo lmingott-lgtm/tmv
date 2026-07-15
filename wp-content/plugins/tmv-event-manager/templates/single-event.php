@@ -42,22 +42,49 @@ if (have_posts()) :
 			: [];
 
 		$contained_events_by_date = [];
-
+		
 		foreach ($contained_events as $contained_event) {
-			$start_raw =
-				$contained_event['datetime']['start'] ?? '';
+			$contained_occurrences =
+				is_array(
+					$contained_event['occurrences']
+						?? null
+				)
+					? $contained_event['occurrences']
+					: [];
 		
-			if ($start_raw === '') {
-				continue;
+			foreach (
+				$contained_occurrences
+				as $contained_occurrence
+			) {
+				$start_raw = (string) (
+					$contained_occurrence['start']
+						?? ''
+				);
+		
+				if ($start_raw === '') {
+					continue;
+				}
+		
+				$date_key =
+					TMV_EM_Event_Datetime::utc_to_local(
+						$start_raw,
+						'Y-m-d'
+					);
+		
+				if ($date_key === '') {
+					continue;
+				}
+		
+				$contained_events_by_date[
+					$date_key
+				][] = [
+					'event' => $contained_event,
+					'occurrence' => $contained_occurrence,
+				];
 			}
-		
-			$start_datetime = new DateTimeImmutable($start_raw);
-		
-			$date_key = $start_datetime->format('Y-m-d');
-		
-			$contained_events_by_date[$date_key][] =
-				$contained_event;
 		}
+		
+		ksort($contained_events_by_date);
 
 		$institutions = wp_list_pluck(
 			$event['institutions'],
@@ -69,28 +96,11 @@ if (have_posts()) :
 			'name'
 		);
 
-		$datetime_start = TMV_EM_Event_Datetime::for_display(
-			$event['datetime']['start']
-		);
-
-		$datetime_end = TMV_EM_Event_Datetime::for_display(
-			$event['datetime']['end']
-		);
-
-		$date_start = $datetime_start['date'];
-		$time_start = $datetime_start['time'];
-		$date_end   = $datetime_end['date'];
-		$time_end   = $datetime_end['time'];
-
-		$is_multi_day = TMV_EM_Event_Datetime::is_multi_day(
-			$event['datetime']['start'],
-			$event['datetime']['end']
-		);
-
-		$has_time = TMV_EM_Event_Datetime::has_time(
-			$event['datetime']['start'],
-			$event['datetime']['end']
-		);
+		$event_occurrences = is_array(
+			$event['occurrences'] ?? null
+		)
+			? $event['occurrences']
+			: [];
 
 		$has_venue_fields = $event['has_venue'];
 		$has_online_fields = $event['has_online'];
@@ -161,46 +171,126 @@ if (have_posts()) :
 				<div class="tmv-se-column-left">
 
 					<div class="tmv-se-datetime">
-
-						<div class="tmv-se-date">
-
-							<?php if ($date_start !== '') : ?>
-								<span class="tmv-se-date-start">
-									<?php
-									echo esc_html($date_start);
-									?>
-								</span>
-							<?php endif; ?>
-
-							<?php if ($is_multi_day) : ?>
-								<span class="tmv-se-date-end">
-									<?php
-									echo esc_html(
-										' to ' . $date_end
-									);
-									?>
-								</span>
-							<?php endif; ?>
-
-						</div>
-
-						<?php if ($has_time) : ?>
+					
+						<?php foreach (
+							$event_occurrences as $event_occurrence
+						) : ?>
+					
 							<?php
-							echo esc_html(
-								'from ' . $time_start
+							$occurrence_start_raw = (string) (
+								$event_occurrence['start'] ?? ''
 							);
-
+					
+							$occurrence_end_raw = (string) (
+								$event_occurrence['end'] ?? ''
+							);
+					
 							if (
-								$time_end !== ''
-								&& $time_end !== $time_start
+								$occurrence_start_raw === ''
+								|| $occurrence_end_raw === ''
 							) {
-								echo esc_html(
-									' to ' . $time_end
-								);
+								continue;
 							}
+					
+							$occurrence_start =
+								TMV_EM_Event_Datetime::for_display(
+									$occurrence_start_raw
+								);
+					
+							$occurrence_end =
+								TMV_EM_Event_Datetime::for_display(
+									$occurrence_end_raw
+								);
+					
+							$occurrence_date_start =
+								$occurrence_start['date'] ?? '';
+					
+							$occurrence_date_end =
+								$occurrence_end['date'] ?? '';
+					
+							$occurrence_time_start =
+								$occurrence_start['time'] ?? '';
+					
+							$occurrence_time_end =
+								$occurrence_end['time'] ?? '';
+					
+							$occurrence_is_multi_day =
+								TMV_EM_Event_Datetime::is_multi_day(
+									$occurrence_start_raw,
+									$occurrence_end_raw
+								);
+					
+							$occurrence_has_time =
+								TMV_EM_Event_Datetime::has_time(
+									$occurrence_start_raw,
+									$occurrence_end_raw
+								);
 							?>
-						<?php endif; ?>
-
+					
+							<div class="tmv-se-datetime-occurrence">
+					
+								<div class="tmv-se-date">
+					
+									<?php if (
+										$occurrence_date_start !== ''
+									) : ?>
+					
+										<span class="tmv-se-date-start">
+											<?php
+											echo esc_html(
+												$occurrence_date_start
+											);
+											?>
+										</span>
+					
+									<?php endif; ?>
+					
+									<?php if (
+										$occurrence_is_multi_day
+										&& $occurrence_date_end !== ''
+									) : ?>
+					
+										<span class="tmv-se-date-end">
+											<?php
+											echo esc_html(
+												' to '
+												. $occurrence_date_end
+											);
+											?>
+										</span>
+					
+									<?php endif; ?>
+					
+								</div>
+					
+								<?php if ($occurrence_has_time) : ?>
+					
+									<div class="tmv-se-time">
+										<?php
+										echo esc_html(
+											'from '
+											. $occurrence_time_start
+										);
+					
+										if (
+											$occurrence_time_end !== ''
+											&& $occurrence_time_end
+												!== $occurrence_time_start
+										) {
+											echo esc_html(
+												' to '
+												. $occurrence_time_end
+											);
+										}
+										?>
+									</div>
+					
+								<?php endif; ?>
+					
+							</div>
+					
+						<?php endforeach; ?>
+					
 					</div>
 
 					<?php
@@ -629,32 +719,48 @@ if (have_posts()) :
 							
 									<div class="tmv-se-contained-day-events">
 							
-										<?php foreach (
-											$date_events
-											as $contained_event
-										) : ?>
-										
-											<?php
+										<?php foreach ($date_events as $contained_event_item) :
+											$contained_event =
+												$contained_event_item['event'] ?? [];
+											
+											$contained_occurrence =
+												$contained_event_item['occurrence'] ?? [];
+											
+											if (
+												empty($contained_event)
+												|| empty($contained_occurrence)
+											) {
+												continue;
+											}
+
+											$contained_start_raw = (string) (
+												$contained_occurrence['start'] ?? ''
+											);
+											
+											$contained_end_raw = (string) (
+												$contained_occurrence['end'] ?? ''
+											);
+											
 											$contained_start =
 												TMV_EM_Event_Datetime::for_display(
-													$contained_event['datetime']['start']
+													$contained_start_raw
 												);
-										
+											
 											$contained_end =
 												TMV_EM_Event_Datetime::for_display(
-													$contained_event['datetime']['end']
+													$contained_end_raw
 												);
-										
+											
 											$contained_time_start =
 												$contained_start['time'] ?? '';
-										
+											
 											$contained_time_end =
 												$contained_end['time'] ?? '';
-										
+											
 											$contained_has_time =
 												TMV_EM_Event_Datetime::has_time(
-													$contained_event['datetime']['start'],
-													$contained_event['datetime']['end']
+													$contained_start_raw,
+													$contained_end_raw
 												);
 										
 											$contained_event_type =
