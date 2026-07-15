@@ -25,8 +25,10 @@ final class TMV_EM_My_Events {
 		self::enqueue_assets();
 		self::handle_action();
 
-		$active_events = self::get_user_events(['draft', 'pending', 'publish']);
-		$trashed_events = self::get_user_events(['trash']);
+		$grouped_events = self::get_grouped_user_events();
+
+		$active_events = $grouped_events['active'];
+		$trashed_events = $grouped_events['deleted'];
 
 		ob_start();
 
@@ -63,16 +65,169 @@ final class TMV_EM_My_Events {
 		);
 	}
 
-	/* Query current user's events by status */
-	private static function get_user_events(array $statuses): WP_Query {
-		return new WP_Query([
+	/* Return the current user's events grouped by container */
+	private static function get_grouped_user_events(): array {
+		$user_id = get_current_user_id();
+	
+		$owned_event_ids = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => $statuses,
-			'author'         => get_current_user_id(),
+			'post_status'    => [
+				'draft',
+				'pending',
+				'publish',
+				'trash',
+			],
+			'author'         => $user_id,
 			'posts_per_page' => -1,
+			'fields'         => 'ids',
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		]);
+	
+		$groups = [
+			'active'  => [],
+			'deleted' => [],
+		];
+	
+		$processed_event_ids = [];
+	
+		foreach ($owned_event_ids as $owned_event_id) {
+			$owned_event_id = absint($owned_event_id);
+	
+			if (
+				$owned_event_id <= 0
+				|| isset($processed_event_ids[$owned_event_id])
+			) {
+				continue;
+			}
+	
+			$container_event_id =
+				TMV_EM_Event_Relationships::get_container_event_id(
+					$owned_event_id
+				);
+	
+			$group_parent_id = $container_event_id > 0
+				? $container_event_id
+				: $owned_event_id;
+	
+			$group_parent = get_post($group_parent_id);
+	
+			if (
+				!$group_parent instanceof WP_Post
+				|| $group_parent->post_type
+					!== TMV_EM_Event_Types::CPT
+			) {
+				$group_parent_id = $owned_event_id;
+				$group_parent = get_post($owned_event_id);
+			}
+	
+			if (!$group_parent instanceof WP_Post) {
+				continue;
+			}
+	
+			$child_event_ids = [];
+	
+			if (
+				TMV_EM_Event_Relationships::event_is_container(
+					$group_parent_id
+				)
+			) {
+				$child_event_ids =
+					TMV_EM_Event_Relationships::
+						get_contained_event_ids(
+							$group_parent_id
+						);
+			}
+	
+			$children = [];
+	
+			foreach ($child_event_ids as $child_event_id) {
+				$child_event_id = absint($child_event_id);
+	
+				if ($child_event_id <= 0) {
+					continue;
+				}
+	
+				$child_post = get_post($child_event_id);
+	
+				if (
+					!$child_post instanceof WP_Post
+					|| $child_post->post_type
+						!== TMV_EM_Event_Types::CPT
+				) {
+					continue;
+				}
+	
+				$can_view_child =
+					(int) $child_post->post_author === $user_id
+					|| $child_post->post_status === 'publish'
+					|| current_user_can(
+						'edit_others_posts'
+					);
+	
+				if (!$can_view_child) {
+					continue;
+				}
+	
+				$children[] = self::prepare_event_row(
+					$child_event_id,
+					true
+				);
+	
+				$processed_event_ids[$child_event_id] = true;
+			}
+	
+			$group = [
+				'parent' => self::prepare_event_row(
+					$group_parent_id,
+					false
+				),
+	
+				'children' => $children,
+			];
+	
+			$section =
+				$group_parent->post_status === 'trash'
+					? 'deleted'
+					: 'active';
+	
+			$groups[$section][] = $group;
+	
+			$processed_event_ids[$group_parent_id] = true;
+		}
+	
+		return $groups;
+	}
+
+	/* Prepare one event row for the My Events template */
+	private static function prepare_event_row(
+		int $event_id,
+		bool $is_contained
+	): array {
+		$post = get_post($event_id);
+	
+		if (!$post instanceof WP_Post) {
+			return [];
+		}
+	
+		return [
+			'id'           => $event_id,
+			'title'        => get_the_title($event_id),
+			'status'       => (string) $post->post_status,
+			'date'         => self::get_event_date($event_id),
+			'view_url'     => self::get_event_view_url($event_id),
+			'edit_url'     => self::get_edit_url($event_id),
+			'trash_url'    => self::get_trash_url($event_id),
+			'restore_url'  => self::get_restore_url($event_id),
+			'is_contained' => $is_contained,
+			'is_owned'     =>
+				(int) $post->post_author
+					=== get_current_user_id(),
+			'flag_label'   =>
+				self::get_frontend_editorial_flag_label(
+					$event_id
+				),
+		];
 	}
 
 	/* Handle trash and restore actions */
