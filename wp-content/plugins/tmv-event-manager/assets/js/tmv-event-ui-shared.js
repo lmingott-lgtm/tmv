@@ -1273,35 +1273,47 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 		
-			const containedStartObject =
-				api.getEventDate(containedEvent.start);
+			const containedOccurrences =
+				api.getEventOccurrences(
+					containedEvent
+				);
 		
-			if (!containedStartObject) {
-				return;
-			}
+			containedOccurrences.forEach(
+				function (containedOccurrence) {
+					const containedStartObject =
+						api.getEventDate(
+							containedOccurrence.start
+						);
 		
-			const dateKey = [
-				containedStartObject.getFullYear(),
+					if (!containedStartObject) {
+						return;
+					}
 		
-				String(
-					containedStartObject.getMonth() + 1
-				).padStart(2, '0'),
+					const dateKey = [
+						containedStartObject.getFullYear(),
 		
-				String(
-					containedStartObject.getDate()
-				).padStart(2, '0')
-			].join('-');
+						String(
+							containedStartObject.getMonth() + 1
+						).padStart(2, '0'),
 		
-			if (!containedEventsByDate[dateKey]) {
-				containedEventsByDate[dateKey] = [];
-			}
+						String(
+							containedStartObject.getDate()
+						).padStart(2, '0')
+					].join('-');
 		
-			containedEventsByDate[dateKey].push({
-				event: containedEvent,
-				startObject: containedStartObject
-			});
+					if (!containedEventsByDate[dateKey]) {
+						containedEventsByDate[dateKey] = [];
+					}
+		
+					containedEventsByDate[dateKey].push({
+						event: containedEvent,
+						occurrence: containedOccurrence,
+						startObject: containedStartObject
+					});
+				}
+			);
 		});
-
+		
 		const containedEventsHtml =
 			Object.keys(containedEventsByDate)
 				.sort()
