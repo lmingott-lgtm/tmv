@@ -78,7 +78,12 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"A new event has been submitted and is awaiting review.\n\nEvent: %s\nStatus: %s\nSubmitted by: %s\n\nReview the event here:\n%s",
+			"A new event has been submitted and is awaiting review.\n\n"
+			. "Event: %s\n"
+			. "Status: %s\n"
+			. "Submitted by: %s\n\n"
+			. "%s"
+			. "Review the event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -109,7 +114,12 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"A published event has been critically modified by its owner and now requires renewed review.\n\nEvent: %s\nCurrent status: %s\nOwner: %s\n\nReview the event here:\n%s",
+			"A published event has been critically modified by its owner and now requires renewed review.\n\n"
+			. "Event: %s\n"
+			. "Current status: %s\n"
+			. "Owner: %s\n\n"
+			. "%s"
+			. "Review the event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -140,7 +150,12 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"A previously trashed event has been restored from the front-end interface.\n\nEvent: %s\nCurrent status: %s\nOwner: %s\n\nReview the event here:\n%s",
+			"A previously trashed event has been restored from the front-end interface.\n\n"
+			. "Event: %s\n"
+			. "Current status: %s\n"
+			. "Owner: %s\n\n"
+			. "%s"
+			. "Review the event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -201,7 +216,12 @@ class TMV_EM_Notifications {
 		);
 	
 		$message = sprintf(
-			"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\nEvent: %s\nCurrent status: %s\nOwner: %s\n\nReview the event here:\n%s",
+			"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\n"
+			. "Event: %s\n"
+			. "Current status: %s\n"
+			. "Owner: %s\n\n"
+			. "%s"
+			. "Review the event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -226,7 +246,10 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"Your event has been published on Trieste Math Village.\n\nEvent: %s\nStatus: %s\n\nView the event here:\n%s",
+			"Your event has been published on Trieste Math Village.\n\n"
+			. "Event: %s\n"
+			. "Status: %s\n\n"
+			. "View the event here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			get_permalink($post)
@@ -249,7 +272,11 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"Your event has been moved to trash by the editorial team.\n\nEvent: %s\nPrevious status: Pending Review\nNew status: Trash\n\nYou can review your events here:\n%s",
+			"Your event has been moved to trash by the editorial team.\n\n"
+			. "Event: %s\n"
+			. "Previous status: Pending Review\n"
+			. "New status: Trash\n\n"
+			. "You can review your events here:\n%s",
 			self::get_event_title($post),
 			self::get_frontend_my_events_url()
 		);
@@ -271,7 +298,12 @@ class TMV_EM_Notifications {
 		);
 
 		$message = sprintf(
-			"The publication status of your event has changed.\n\nEvent: %s\nPrevious status: %s\nNew status: %s\n\nThis usually reflects an editorial or administrative action.\n\nYou can review your events here:\n%s",
+			"The publication status of your event has changed.\n\n"
+			. "Event: %s\n"
+			. "Previous status: %s\n"
+			. "New status: %s\n\n"
+			. "This usually reflects an editorial or administrative action.\n\n"
+			. "You can review your events here:\n%s",
 			self::get_event_title($post),
 			self::get_status_label($old_status),
 			self::get_status_label($new_status),
