@@ -22,7 +22,7 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 
-		add_filter('wp_insert_post_data', [__CLASS__, 'validate_relationship_datetime_before_admin_save'], 15, 2);
+		add_filter('wp_insert_post_data', [__CLASS__, 'validate_admin_submission_before_save'], 15, 2);
 		add_filter('wp_insert_post_data', [__CLASS__, 'prevent_incomplete_publication_before_save'], 20, 2);
 
 		add_action(
@@ -727,12 +727,10 @@ final class TMV_EM_Admin_Event_Editor {
 				$raw_occurrences
 			);
 		
-		if (!empty($occurrences)) {
-			TMV_EM_Event_Datetime::save_event_occurrences(
-				$post_id,
-				$occurrences
-			);
-		}
+		TMV_EM_Event_Datetime::save_event_occurrences(
+			$post_id,
+			$occurrences
+		);
 
 		// Venue fields
 		$venue_name = isset($_POST['tmv_venue_name_admin'])
@@ -770,10 +768,6 @@ final class TMV_EM_Admin_Event_Editor {
 			],
 			$has_venue_fields
 		);
-		
-		if (!empty($venue_validation['errors'])) {
-			return;
-		}
 		
 		$venue_values = $venue_validation['values'];
 		
@@ -840,7 +834,7 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Prevent saving an event with incompatible relationship dates */
-	public static function validate_relationship_datetime_before_admin_save(
+	public static function validate_admin_submission_before_save(
 		array $data,
 		array $postarr
 	): array {
@@ -872,6 +866,104 @@ final class TMV_EM_Admin_Event_Editor {
 			&& DOING_AUTOSAVE
 		) {
 			return $data;
+		}
+
+		$format_slug = self::get_submitted_format_slug();
+
+		$has_venue_fields = in_array(
+			$format_slug,
+			['in-person', 'hybrid'],
+			true
+		);
+		
+		$venue_validation =
+			TMV_EM_Event_Types::validate_venue_fields(
+				[
+					'venue_name' => isset(
+						$_POST['tmv_venue_name_admin']
+					)
+						? sanitize_text_field(
+							wp_unslash(
+								$_POST['tmv_venue_name_admin']
+							)
+						)
+						: '',
+		
+					'venue_custom_name' => isset(
+						$_POST['tmv_venue_custom_name_admin']
+					)
+						? sanitize_text_field(
+							wp_unslash(
+								$_POST[
+									'tmv_venue_custom_name_admin'
+								]
+							)
+						)
+						: '',
+		
+					'venue_building' => isset(
+						$_POST['tmv_venue_building_admin']
+					)
+						? sanitize_text_field(
+							wp_unslash(
+								$_POST['tmv_venue_building_admin']
+							)
+						)
+						: '',
+		
+					'venue_room' => isset(
+						$_POST['tmv_venue_room_admin']
+					)
+						? sanitize_text_field(
+							wp_unslash(
+								$_POST['tmv_venue_room_admin']
+							)
+						)
+						: '',
+		
+					'venue_address' => isset(
+						$_POST['tmv_venue_address_admin']
+					)
+						? sanitize_text_field(
+							wp_unslash(
+								$_POST['tmv_venue_address_admin']
+							)
+						)
+						: '',
+		
+					'venue_notes' => isset(
+						$_POST['tmv_venue_notes_admin']
+					)
+						? sanitize_textarea_field(
+							wp_unslash(
+								$_POST['tmv_venue_notes_admin']
+							)
+						)
+						: '',
+				],
+				$has_venue_fields
+			);
+		
+		if (!empty($venue_validation['errors'])) {
+			$error_message = implode(
+				' ',
+				array_map(
+					'strval',
+					$venue_validation['errors']
+				)
+			);
+		
+			wp_die(
+				esc_html(
+					$error_message !== ''
+						? $error_message
+						: 'Please enter valid venue information.'
+				),
+				esc_html__('Event not saved', 'tmv-em'),
+				[
+					'back_link' => true,
+				]
+			);
 		}
 
 		$raw_occurrences = isset(
