@@ -49,7 +49,7 @@
 
 .tmv-admin-occurrence-block .tmv-flex-col {
 	align-items: center;
-	column-gap: var(--tmv-space-s);
+	column-gap: 12px;
 	display: grid;
 	grid-template-columns: 120px 180px;
 	margin-bottom: 6px;
