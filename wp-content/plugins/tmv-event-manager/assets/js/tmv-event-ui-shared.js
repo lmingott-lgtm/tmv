@@ -934,6 +934,289 @@ window.TMVEventUI = window.TMVEventUI || {};
 			update: updateRestrictions
 		};
 	};
+
+	// Validate multiple current occurrences against selected related events
+	api.initMultipleOccurrenceRelationshipRestrictions = function (config) {
+		const container = document.getElementById(config.containerId);
+	
+		if (!container) {
+			return null;
+		}
+	
+		const blockSelector = config.blockSelector;
+		const singleErrorMessage =
+			config.singleErrorMessage
+			|| 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.';
+	
+		const containerErrorMessage =
+			config.containerErrorMessage
+			|| 'Every occurrence of each contained event must take place entirely within one occurrence of the container event.';
+	
+		let selectedContainerItems = [];
+		let selectedContainedItems = [];
+	
+		function getBlockRange(block) {
+			const startDate = block.querySelector(
+				'input[name$="[date_start]"]'
+			);
+	
+			const endDate = block.querySelector(
+				'input[name$="[date_end]"]'
+			);
+	
+			const startTime = block.querySelector(
+				'input[name$="[time_start]"]'
+			);
+	
+			const endTime = block.querySelector(
+				'input[name$="[time_end]"]'
+			);
+	
+			const multiDayCheckbox = block.querySelector(
+				'input[name$="[is_multi_day]"]'
+			);
+	
+			const timeCheckbox = block.querySelector(
+				'input[name$="[has_time]"]'
+			);
+	
+			if (
+				!startDate
+				|| !endDate
+				|| !startTime
+				|| !endTime
+				|| !multiDayCheckbox
+				|| !timeCheckbox
+				|| !startDate.value
+			) {
+				return null;
+			}
+	
+			const finalEndDate = multiDayCheckbox.checked
+				? endDate.value
+				: startDate.value;
+	
+			if (!finalEndDate) {
+				return null;
+			}
+	
+			const finalStartTime = timeCheckbox.checked
+				? startTime.value
+				: '00:00';
+	
+			const finalEndTime = timeCheckbox.checked
+				? endTime.value
+				: '23:59';
+	
+			if (!finalStartTime || !finalEndTime) {
+				return null;
+			}
+	
+			return {
+				start: startDate.value + 'T' + finalStartTime,
+				end: finalEndDate + 'T' + finalEndTime,
+				fields: [
+					startDate,
+					endDate,
+					startTime,
+					endTime
+				]
+			};
+		}
+	
+		function getCurrentOccurrences() {
+			return Array.from(
+				container.querySelectorAll(blockSelector)
+			)
+				.map(getBlockRange)
+				.filter(Boolean);
+		}
+	
+		function getItemOccurrences(item) {
+			if (
+				item
+				&& Array.isArray(item.occurrences)
+				&& item.occurrences.length
+			) {
+				return item.occurrences.filter(function (occurrence) {
+					return occurrence
+						&& occurrence.start
+						&& occurrence.end;
+				});
+			}
+	
+			if (
+				item
+				&& item.datetime
+				&& item.datetime.start
+				&& item.datetime.end
+			) {
+				return [
+					{
+						start: item.datetime.start,
+						end: item.datetime.end
+					}
+				];
+			}
+	
+			return [];
+		}
+	
+		function rangeContains(containerRange, childRange) {
+			return Boolean(
+				containerRange
+				&& childRange
+				&& containerRange.start
+				&& containerRange.end
+				&& childRange.start
+				&& childRange.end
+				&& containerRange.start <= childRange.start
+				&& containerRange.end >= childRange.end
+			);
+		}
+	
+		function occurrenceFitsRanges(occurrence, ranges) {
+			return ranges.some(function (range) {
+				return rangeContains(range, occurrence);
+			});
+		}
+	
+		function clearValidation() {
+			container
+				.querySelectorAll(blockSelector)
+				.forEach(function (block) {
+					[
+						'input[name$="[date_start]"]',
+						'input[name$="[date_end]"]',
+						'input[name$="[time_start]"]',
+						'input[name$="[time_end]"]'
+					].forEach(function (selector) {
+						const field = block.querySelector(selector);
+	
+						if (field) {
+							field.setCustomValidity('');
+						}
+					});
+				});
+		}
+	
+		function setOccurrenceError(occurrence, message) {
+			occurrence.fields.forEach(function (field) {
+				if (field) {
+					field.setCustomValidity(message);
+				}
+			});
+		}
+	
+		function updateRestrictions() {
+			clearValidation();
+	
+			const currentOccurrences = getCurrentOccurrences();
+	
+			if (!currentOccurrences.length) {
+				return;
+			}
+	
+			if (selectedContainerItems.length) {
+				const containerOccurrences = getItemOccurrences(
+					selectedContainerItems[0]
+				);
+	
+				currentOccurrences.forEach(function (occurrence) {
+					if (
+						!occurrenceFitsRanges(
+							occurrence,
+							containerOccurrences
+						)
+					) {
+						setOccurrenceError(
+							occurrence,
+							singleErrorMessage
+						);
+					}
+				});
+	
+				return;
+			}
+	
+			if (!selectedContainedItems.length) {
+				return;
+			}
+	
+			const containedOccurrences = selectedContainedItems.flatMap(
+				getItemOccurrences
+			);
+	
+			const allContainedOccurrencesFit =
+				containedOccurrences.every(function (occurrence) {
+					return occurrenceFitsRanges(
+						occurrence,
+						currentOccurrences
+					);
+				});
+	
+			if (!allContainedOccurrencesFit) {
+				currentOccurrences.forEach(function (occurrence) {
+					setOccurrenceError(
+						occurrence,
+						containerErrorMessage
+					);
+				});
+			}
+		}
+	
+		function initializeFieldListeners() {
+			container.addEventListener('input', function (event) {
+				if (
+					event.target.matches(
+						'input[type="date"], input[type="time"]'
+					)
+				) {
+					updateRestrictions();
+				}
+			});
+	
+			container.addEventListener('change', function (event) {
+				if (
+					event.target.matches(
+						'input[type="date"], input[type="time"], input[type="checkbox"]'
+					)
+				) {
+					updateRestrictions();
+				}
+			});
+		}
+	
+		initializeFieldListeners();
+	
+		return {
+			setContainerItems: function (items) {
+				selectedContainerItems = Array.isArray(items)
+					? items.slice(0, 1)
+					: [];
+	
+				if (selectedContainerItems.length) {
+					selectedContainedItems = [];
+				}
+	
+				updateRestrictions();
+			},
+	
+			setContainedItems: function (items) {
+				selectedContainedItems = Array.isArray(items)
+					? items.slice()
+					: [];
+	
+				if (selectedContainedItems.length) {
+					selectedContainerItems = [];
+				}
+	
+				updateRestrictions();
+			},
+	
+			update: updateRestrictions
+		};
+	};
 	
 	// Initialise shared format-dependent Venue/Online field visibility
 	api.initFormatToggle = function (config) {
