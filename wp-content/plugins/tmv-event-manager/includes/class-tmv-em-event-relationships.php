@@ -753,6 +753,20 @@ class TMV_EM_Event_Relationships {
 				'end'   => $datetime_end_local,
 			],
 
+			'occurrences' => array_map(
+				static function (array $occurrence): array {
+					return [
+						'start' => TMV_EM_Event_Datetime::utc_to_datetime_local(
+							(string) ($occurrence['start'] ?? '')
+						),
+						'end' => TMV_EM_Event_Datetime::utc_to_datetime_local(
+							(string) ($occurrence['end'] ?? '')
+						),
+					];
+				},
+				TMV_EM_Event_Datetime::get_event_occurrences($event_id)
+			),
+
 			'is_all_day' =>
 				TMV_EM_Event_Datetime::is_all_day(
 					$datetime_start_utc,
