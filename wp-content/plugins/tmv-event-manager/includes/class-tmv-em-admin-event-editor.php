@@ -168,6 +168,41 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
+	/* Check whether the current user may use an event in an admin relationship */
+	private static function current_user_can_use_related_event(
+		int $event_id
+	): bool {
+		if (
+			$event_id <= 0
+			|| get_post_type($event_id)
+				!== TMV_EM_Event_Types::CPT
+		) {
+			return false;
+		}
+	
+		if (current_user_can('edit_others_posts')) {
+			return current_user_can(
+				'edit_post',
+				$event_id
+			);
+		}
+	
+		$post = get_post($event_id);
+	
+		if (!$post instanceof WP_Post) {
+			return false;
+		}
+	
+		if ((int) $post->post_author === get_current_user_id()) {
+			return current_user_can(
+				'edit_post',
+				$event_id
+			);
+		}
+	
+		return $post->post_status === 'publish';
+	}
+
 	/* Prepare all relationship data needed by the Taxonomies meta-box template */
 	private static function get_relationship_template_data(
 		int $post_id
@@ -211,10 +246,19 @@ final class TMV_EM_Admin_Event_Editor {
 
 		foreach ($event_ids as $event_id) {
 			$event_id = absint($event_id);
-
-			$event_type = TMV_EM_Event_Relationships::get_event_type_term(
-				$event_id
-			);
+		
+			if (
+				!self::current_user_can_use_related_event(
+					$event_id
+				)
+			) {
+				continue;
+			}
+		
+			$event_type =
+				TMV_EM_Event_Relationships::get_event_type_term(
+					$event_id
+				);
 
 			if (!$event_type instanceof WP_Term) {
 				continue;
@@ -352,12 +396,17 @@ final class TMV_EM_Admin_Event_Editor {
 
 			if (
 				$single_event_id !== $post_id
-				&& TMV_EM_Event_Relationships::is_valid_event_type_association(
-					$single_type_slug,
-					$event_type_slug
+				&& self::current_user_can_use_related_event(
+					$single_event_id
 				)
+				&& TMV_EM_Event_Relationships::
+					is_valid_event_type_association(
+						$single_type_slug,
+						$event_type_slug
+					)
 			) {
-				$valid_single_event_ids[] = $single_event_id;
+				$valid_single_event_ids[] =
+					$single_event_id;
 			}
 		}
 
@@ -402,6 +451,9 @@ final class TMV_EM_Admin_Event_Editor {
 			|| $container_event_id === $single_event_id
 			|| get_post_type($container_event_id)
 				!== TMV_EM_Event_Types::CPT
+			|| !self::current_user_can_use_related_event(
+				$container_event_id
+			)
 		) {
 			return false;
 		}
