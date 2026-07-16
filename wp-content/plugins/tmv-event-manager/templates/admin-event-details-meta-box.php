@@ -173,7 +173,7 @@ if (!defined('ABSPATH')) {
 						</div>
 		
 						<div
-							class="tmv-flex-col tmv-occurrence-end-date-block tmv-hidden"
+							class="tmv-flex-col tmv-occurrence-end-date-block tmv-admin-hidden"
 						>
 							<label
 								for="tmv_occurrence_admin_<?php echo esc_attr($index); ?>_date_end"
@@ -193,7 +193,7 @@ if (!defined('ABSPATH')) {
 					</div>
 		
 					<div
-						class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-hidden"
+						class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-admin-hidden"
 					>
 						<div class="tmv-flex-col">
 							<label
