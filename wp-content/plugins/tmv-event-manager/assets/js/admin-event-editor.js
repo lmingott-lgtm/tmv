@@ -14,7 +14,17 @@ document.addEventListener('DOMContentLoaded', function () {
 		maxItems: 50
 	});
 
-	const relationshipDateTimeRestrictions = null;
+	const relationshipDateTimeRestrictions =
+		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
+			containerId: 'tmv-admin-occurrences-container',
+			blockSelector: '.tmv-admin-occurrence-block',
+	
+			singleErrorMessage:
+				'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
+	
+			containerErrorMessage:
+				'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
+		});
 
 	/* =============================
 	 * EVENT RELATIONSHIPS
@@ -100,6 +110,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 
+	if (relationshipDateTimeRestrictions) {
+		relationshipDateTimeRestrictions.update();
+	}
 
 	/* =============================
 	 * FORMAT
