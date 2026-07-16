@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 			);
 			?>
 		</div>
-		<p><italic>This note was provided by the Contributor and is not publicly visible.</italic></p>
+		<p><em>This note was provided by the Contributor and is not publicly visible.</em></p>
 	</div>
 
 <?php endif; ?>
