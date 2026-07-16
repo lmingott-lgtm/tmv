@@ -54,7 +54,7 @@ final class TMV_EM_Admin_Columns {
 			'tmv_submission_timestamp' 	=> 'Submitted on',
 			'tmv_datetime'       		=> 'Date and Time',
 			'tmv_institutions'         	=> 'Institutions',
-			'tmv_event_types'         	=> 'Event Types',
+			'tmv_event_types'         	=> 'Event Type',
 		];
 	}
 
