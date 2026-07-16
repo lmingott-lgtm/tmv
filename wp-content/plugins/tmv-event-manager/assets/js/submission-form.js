@@ -11,7 +11,17 @@ document.addEventListener('DOMContentLoaded', function () {
 	 * EVENT RELATIONSHIPS
 	 * ============================= */
 
-	const relationshipDateTimeRestrictions = null;
+	const relationshipDateTimeRestrictions =
+		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
+			containerId: 'tmv-occurrences-container',
+			blockSelector: '.tmv-occurrence-block',
+	
+			singleErrorMessage:
+				'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
+	
+			containerErrorMessage:
+				'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
+		});
 
 	TMVEventUI.initEventRelationshipFields({
 		eventTypeSelector: '#tmv_event_type',
