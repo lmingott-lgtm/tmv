@@ -208,7 +208,7 @@ class TMV_EM_REST_API {
 				],
 
 				'permission_callback' => static function (): bool {
-					return is_user_logged_in();
+					return current_user_can('edit_posts');
 				},
 
 				'args' => [
@@ -268,6 +268,27 @@ class TMV_EM_REST_API {
 		$current_event_id = absint(
 			$request->get_param('current_event_id')
 		);
+
+		if (
+			$current_event_id > 0
+			&& get_post_type($current_event_id)
+				=== TMV_EM_Event_Types::CPT
+			&& !current_user_can(
+				'edit_post',
+				$current_event_id
+			)
+		) {
+			return new WP_REST_Response(
+				[
+					'code' =>
+						'tmv_relationship_event_forbidden',
+		
+					'message' =>
+						'You are not allowed to edit this event.',
+				],
+				403
+			);
+		}
 
 		$search = sanitize_text_field(
 			(string) $request->get_param('search')
