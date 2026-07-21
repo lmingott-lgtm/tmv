@@ -3,6 +3,7 @@
  * ============================ */
 
 :root {
+	--tmv-border-size-thin: 1px;
 	--tmv-border-size: 2px;
 
 	--tmv-color-primary-1: #3085c8;
@@ -23,6 +24,8 @@
 	--tmv-color-notice-success: #43aa8b;
 	--tmv-color-notice-error: #f94144;
 	--tmv-color-notice-warning: #f8961e;
+
+	--tmv-color-admin-border: #ccd0d4;
 
 	--tmv-font-family: 'Inter', sans-serif;
 
