@@ -1,86 +1,106 @@
-/* =============================
- * TMV EVENT EDITOR: WORDPRESS ADMIN
- * ============================ */
-
-/* Admin editor root and local component tokens */
-.tmv-admin-details-box {
-	color: var(--tmv-color-admin-text);
-}
-
-/* Form field spacing */
 .tmv-admin-details-box .tmv-admin-field {
-	margin-bottom: var(--tmv-space-m);
+	margin-bottom: 1rem;
 }
 
 .tmv-admin-field label,
 .tmv-admin-field-label {
 	display: block;
-	margin-bottom: var(--tmv-space-xs);
+	margin-bottom: 0.35rem;
 }
 
-/* Full-width admin controls */
+.tmv-admin-flex-row {
+	display: flex;
+	gap: 1rem;
+}
+
+.tmv-admin-flex-col {
+	flex: 1;
+	min-width: 0;
+}
+
+.tmv-admin-hidden {
+	display: none !important;
+}
+
 .tmv-admin-input {
-	box-sizing: border-box;
-	max-width: 100%;
 	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
 }
 
-/* Taxonomy and metadata sections */
 .tmv-admin-meta-section {
-	margin-bottom: var(--tmv-space-m);
+	margin-bottom: 1.25rem;
 }
 
 .tmv-admin-meta-section-title {
-	margin: 0 0 var(--tmv-space-s);
+	margin: 0 0 0.5rem;
 }
 
 .tmv-admin-option-label {
 	display: block;
-	margin-bottom: var(--tmv-space-xs);
+	margin-bottom: 0.35rem;
 }
 
-/* Repeatable occurrence and person cards */
-.tmv-admin-occurrence-block,
-.tmv-admin-person-card {
-	border: var(--tmv-border-width) solid var(--tmv-color-admin-border);
-	border-radius: var(--tmv-radius-s);
-	margin-bottom: var(--tmv-space-s);
-	padding: var(--tmv-space-s);
+.tmv-date-time-options {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .tmv-admin-occurrence-block .tmv-flex-col {
 	align-items: center;
-	column-gap: var(--tmv-space-s);
+	column-gap: 12px;
 	display: grid;
 	grid-template-columns: 120px 180px;
-	margin-bottom: var(--tmv-space-xs);
+	margin-bottom: 6px;
 }
 
-/* Card and section headings */
-.tmv-admin-person-header,
+.tmv-admin-occurrence-block,
+.tmv-admin-person-card {
+	border: 1px solid #ccd0d4;
+	border-radius: 6px;
+	padding: 12px;
+	margin-bottom: 12px;
+}
+
+.tmv-admin-person-header {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.tmv-admin-person-title {
+	margin: 0 0 0.75rem;
+}
+
+.tmv-admin-section-heading {
+	margin: 0 0 0.75rem;
+}
+
 .tmv-admin-section-heading-row {
 	align-items: center;
 	display: flex;
-	gap: var(--tmv-space-s);
-	margin-bottom: var(--tmv-space-s);
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
 }
 
-.tmv-admin-person-title,
-.tmv-admin-section-heading {
-	margin: 0 0 var(--tmv-space-s);
+.tmv-event-autocomplete-results,
+.tmv-event-autocomplete-selected {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
 }
 
-/* WordPress admin notices and descriptions */
-.tmv-admin-details-box .notice-warning {
-	background-color: var(--tmv-color-admin-warning-bg);
-	border-left-color: var(--tmv-color-admin-warning-border);
+.tmv-event-autocomplete-pill-label {
+	margin-right: 0.75rem;
 }
 
-.tmv-admin-details-box .description {
-	color: var(--tmv-color-admin-text-muted);
-}
 
-.tmv-admin-required {
-	color: var(--tmv-color-error);
+@media (max-width: 640px) {
+	.tmv-admin-flex-row {
+		flex-direction: column;
+		gap: 0;
+	}
 }
-@media (max-width: 640px) { .tmv-admin-occurrence-block .tmv-flex-col { grid-template-columns: 1fr; } }
