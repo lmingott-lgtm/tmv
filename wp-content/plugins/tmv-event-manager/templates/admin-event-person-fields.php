@@ -34,9 +34,6 @@ function tmv_em_render_single_person_fields(
 		<div class="tmv-admin-person-header">
 			<h4 class="tmv-admin-person-title">
 				<?php echo esc_html($label); ?>
-				<span class="tmv-admin-person-number">
-					<?php echo is_numeric($index) ? esc_html((int) $index + 1) : ''; ?>
-				</span>
 			</h4>
 
 			<button
