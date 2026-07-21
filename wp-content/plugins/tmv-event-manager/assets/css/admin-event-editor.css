@@ -98,6 +98,18 @@
 	align-items: flex-start;
 	display: flex;
 	gap: var(--tmv-space-xs);
+	margin: 0;
+}
+
+/* Normalize WordPress checkbox and radio alignment */
+.tmv-admin-option input[type="checkbox"],
+.tmv-admin-option input[type="radio"] {
+	flex: 0 0 auto;
+	margin: 0;
+}
+
+.tmv-admin-option > span {
+	line-height: normal;
 }
 
 /* -------- CARDS -------- */
