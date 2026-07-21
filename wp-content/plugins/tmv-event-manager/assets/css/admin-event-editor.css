@@ -212,10 +212,17 @@
 
 /* -------- PEOPLE -------- */
 
+/* Reset person numbering for each group */
+#tmv-admin-speakers-container,
+#tmv-admin-organizers-container {
+	counter-reset: tmv-admin-person;
+}
+
 /* Person card */
 .tmv-admin-person {
 	border: var(--tmv-border-size-thin) solid var(--tmv-color-admin-border);
 	border-radius: var(--tmv-radius-s);
+	counter-increment: tmv-admin-person;
 	margin-bottom: var(--tmv-space-s);
 	padding: var(--tmv-space-s);
 }
@@ -232,6 +239,11 @@
 /* Person title */
 .tmv-admin-person-title {
 	margin: 0;
+}
+
+/* Display the person number after the title */
+.tmv-admin-person-title::after {
+	content: " " counter(tmv-admin-person);
 }
 
 /* Person field row */
