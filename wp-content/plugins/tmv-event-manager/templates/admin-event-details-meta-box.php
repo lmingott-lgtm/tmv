@@ -213,7 +213,7 @@ if (!defined('ABSPATH')) {
 							class="
 								tmv-admin-occurrence-field
 								tmv-occurrence-end-date-block
-								tmv-admin-hidden
+								tmv-hidden
 							"
 						>
 							<label
@@ -238,7 +238,7 @@ if (!defined('ABSPATH')) {
 						class="
 							tmv-admin-occurrence-fields
 							tmv-occurrence-time-block
-							tmv-admin-hidden
+							tmv-hidden
 						"
 					>
 
@@ -357,7 +357,7 @@ if (!defined('ABSPATH')) {
 					class="
 						tmv-admin-occurrence-field
 						tmv-occurrence-end-date-block
-						tmv-admin-hidden
+						tmv-hidden
 					"
 				>
 					<label
@@ -381,7 +381,7 @@ if (!defined('ABSPATH')) {
 				class="
 					tmv-admin-occurrence-fields
 					tmv-occurrence-time-block
-					tmv-admin-hidden
+					tmv-hidden
 				"
 			>
 
@@ -566,7 +566,7 @@ if (!defined('ABSPATH')) {
 		<!-- Known venue fields -->
 		<div
 			id="tmv-admin-known-venue-fields"
-			class="tmv-admin-hidden"
+			class="tmv-hidden"
 		>
 			<div class="tmv-admin-row">
 
@@ -621,7 +621,7 @@ if (!defined('ABSPATH')) {
 		<!-- Custom venue fields -->
 		<div
 			id="tmv-admin-other-venue-fields"
-			class="tmv-admin-hidden"
+			class="tmv-hidden"
 		>
 
 			<!-- Custom venue name -->
