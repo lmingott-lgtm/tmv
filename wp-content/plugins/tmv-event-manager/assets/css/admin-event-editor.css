@@ -95,21 +95,27 @@
 
 /* Checkbox or radio option */
 .tmv-admin-option {
-	align-items: flex-start;
-	display: flex;
+	align-items: center;
+	display: inline-flex;
 	gap: var(--tmv-space-xs);
+	line-height: 1;
 	margin: 0;
+	vertical-align: middle;
 }
 
-/* Normalize WordPress checkbox and radio alignment */
+/* Normalize WordPress checkbox and radio controls */
 .tmv-admin-option input[type="checkbox"],
 .tmv-admin-option input[type="radio"] {
 	flex: 0 0 auto;
 	margin: 0;
+	position: relative;
+	top: 0;
 }
 
+/* Align option text with its control */
 .tmv-admin-option > span {
-	line-height: normal;
+	display: inline-block;
+	line-height: 1.2;
 }
 
 /* -------- CARDS -------- */
@@ -159,20 +165,35 @@
 	margin: 0;
 }
 
-/* Occurrence fields */
+/* Two-column layout for paired occurrence fields */
 .tmv-admin-occurrence-fields {
-	display: flex;
-	flex-direction: column;
-	gap: var(--tmv-space-xs);
+	display: grid;
+	gap: var(--tmv-space-s);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	margin-bottom: var(--tmv-space-s);
 }
 
-/* Aligned occurrence field */
+@media (max-width: 640px) {
+	.tmv-admin-occurrence-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Single occurrence field */
 .tmv-admin-occurrence-field {
-	align-items: center;
-	display: grid;
-	gap: var(--tmv-space-s);
-	grid-template-columns: 120px minmax(0, 180px);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* Occurrence field label */
+.tmv-admin-occurrence-field .tmv-admin-label {
+	margin-bottom: var(--tmv-space-xs);
+}
+
+/* Occurrence field control */
+.tmv-admin-occurrence-field .tmv-admin-control {
+	width: 100%;
 }
 
 /* Remove vertical margin inside occurrence rows */
