@@ -105,7 +105,7 @@ if (!defined('ABSPATH')) {
 <!-- Single-event relationship -->
 <div
 	id="tmv-admin-single-event-relationship"
-	class="tmv-admin-taxonomy tmv-admin-hidden"
+	class="tmv-admin-taxonomy tmv-hidden"
 >
 
 	<!-- Container-event relationship heading -->
@@ -133,7 +133,7 @@ if (!defined('ABSPATH')) {
 			id="tmv-admin-container-event-results"
 			class="
 				tmv-event-autocomplete-results
-				tmv-admin-hidden
+				tmv-hidden
 			"
 		></div>
 
@@ -159,7 +159,7 @@ if (!defined('ABSPATH')) {
 <!-- Container-event relationship -->
 <div
 	id="tmv-admin-container-event-relationship"
-	class="tmv-admin-taxonomy tmv-admin-hidden"
+	class="tmv-admin-taxonomy tmv-hidden"
 >
 
 	<!-- Contained-events relationship heading -->
@@ -187,7 +187,7 @@ if (!defined('ABSPATH')) {
 			id="tmv-admin-contained-events-results"
 			class="
 				tmv-event-autocomplete-results
-				tmv-admin-hidden
+				tmv-hidden
 			"
 		></div>
 
