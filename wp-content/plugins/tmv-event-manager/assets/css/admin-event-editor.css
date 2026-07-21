@@ -2,11 +2,12 @@
  * TMV EVENT EDITOR: WORDPRESS ADMIN
  * ============================ */
 
+/* Admin editor root and local component tokens */
 .tmv-admin-details-box {
-	--tmv-repeatable-border: var(--tmv-color-admin-border);
 	color: var(--tmv-color-admin-text);
 }
 
+/* Form field spacing */
 .tmv-admin-details-box .tmv-admin-field {
 	margin-bottom: var(--tmv-space-m);
 }
@@ -17,12 +18,14 @@
 	margin-bottom: var(--tmv-space-xs);
 }
 
+/* Full-width admin controls */
 .tmv-admin-input {
 	box-sizing: border-box;
 	max-width: 100%;
 	width: 100%;
 }
 
+/* Taxonomy and metadata sections */
 .tmv-admin-meta-section {
 	margin-bottom: var(--tmv-space-m);
 }
@@ -36,6 +39,7 @@
 	margin-bottom: var(--tmv-space-xs);
 }
 
+/* Repeatable occurrence and person cards */
 .tmv-admin-occurrence-block,
 .tmv-admin-person-card {
 	border: var(--tmv-border-width) solid var(--tmv-color-admin-border);
@@ -52,6 +56,7 @@
 	margin-bottom: var(--tmv-space-xs);
 }
 
+/* Card and section headings */
 .tmv-admin-person-header,
 .tmv-admin-section-heading-row {
 	align-items: center;
@@ -65,6 +70,7 @@
 	margin: 0 0 var(--tmv-space-s);
 }
 
+/* WordPress admin notices and descriptions */
 .tmv-admin-details-box .notice-warning {
 	background-color: var(--tmv-color-admin-warning-bg);
 	border-left-color: var(--tmv-color-admin-warning-border);
@@ -77,9 +83,4 @@
 .tmv-admin-required {
 	color: var(--tmv-color-error);
 }
-
-@media (max-width: 640px) {
-	.tmv-admin-occurrence-block .tmv-flex-col {
-		grid-template-columns: 1fr;
-	}
-}
+@media (max-width: 640px) { .tmv-admin-occurrence-block .tmv-flex-col { grid-template-columns: 1fr; } }
