@@ -1,106 +1,85 @@
+/* =============================
+ * TMV EVENT EDITOR: WORDPRESS ADMIN
+ * ============================ */
+
+.tmv-admin-details-box {
+	--tmv-repeatable-border: var(--tmv-color-admin-border);
+	color: var(--tmv-color-admin-text);
+}
+
 .tmv-admin-details-box .tmv-admin-field {
-	margin-bottom: 1rem;
+	margin-bottom: var(--tmv-space-m);
 }
 
 .tmv-admin-field label,
 .tmv-admin-field-label {
 	display: block;
-	margin-bottom: 0.35rem;
-}
-
-.tmv-admin-flex-row {
-	display: flex;
-	gap: 1rem;
-}
-
-.tmv-admin-flex-col {
-	flex: 1;
-	min-width: 0;
-}
-
-.tmv-admin-hidden {
-	display: none !important;
+	margin-bottom: var(--tmv-space-xs);
 }
 
 .tmv-admin-input {
-	width: 100%;
-	max-width: 100%;
 	box-sizing: border-box;
+	max-width: 100%;
+	width: 100%;
 }
 
 .tmv-admin-meta-section {
-	margin-bottom: 1.25rem;
+	margin-bottom: var(--tmv-space-m);
 }
 
 .tmv-admin-meta-section-title {
-	margin: 0 0 0.5rem;
+	margin: 0 0 var(--tmv-space-s);
 }
 
 .tmv-admin-option-label {
 	display: block;
-	margin-bottom: 0.35rem;
-}
-
-.tmv-date-time-options {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.tmv-admin-occurrence-block .tmv-flex-col {
-	align-items: center;
-	column-gap: 12px;
-	display: grid;
-	grid-template-columns: 120px 180px;
-	margin-bottom: 6px;
+	margin-bottom: var(--tmv-space-xs);
 }
 
 .tmv-admin-occurrence-block,
 .tmv-admin-person-card {
-	border: 1px solid #ccd0d4;
-	border-radius: 6px;
-	padding: 12px;
-	margin-bottom: 12px;
+	border: var(--tmv-border-width) solid var(--tmv-color-admin-border);
+	border-radius: var(--tmv-radius-s);
+	margin-bottom: var(--tmv-space-s);
+	padding: var(--tmv-space-s);
 }
 
-.tmv-admin-person-header {
+.tmv-admin-occurrence-block .tmv-flex-col {
 	align-items: center;
-	display: flex;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
+	column-gap: var(--tmv-space-s);
+	display: grid;
+	grid-template-columns: 120px 180px;
+	margin-bottom: var(--tmv-space-xs);
 }
 
-.tmv-admin-person-title {
-	margin: 0 0 0.75rem;
-}
-
-.tmv-admin-section-heading {
-	margin: 0 0 0.75rem;
-}
-
+.tmv-admin-person-header,
 .tmv-admin-section-heading-row {
 	align-items: center;
 	display: flex;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
+	gap: var(--tmv-space-s);
+	margin-bottom: var(--tmv-space-s);
 }
 
-.tmv-event-autocomplete-results,
-.tmv-event-autocomplete-selected {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-	margin-top: 0.5rem;
+.tmv-admin-person-title,
+.tmv-admin-section-heading {
+	margin: 0 0 var(--tmv-space-s);
 }
 
-.tmv-event-autocomplete-pill-label {
-	margin-right: 0.75rem;
+.tmv-admin-details-box .notice-warning {
+	background-color: var(--tmv-color-admin-warning-bg);
+	border-left-color: var(--tmv-color-admin-warning-border);
 }
 
+.tmv-admin-details-box .description {
+	color: var(--tmv-color-admin-text-muted);
+}
+
+.tmv-admin-required {
+	color: var(--tmv-color-error);
+}
 
 @media (max-width: 640px) {
-	.tmv-admin-flex-row {
-		flex-direction: column;
-		gap: 0;
+	.tmv-admin-occurrence-block .tmv-flex-col {
+		grid-template-columns: 1fr;
 	}
 }
