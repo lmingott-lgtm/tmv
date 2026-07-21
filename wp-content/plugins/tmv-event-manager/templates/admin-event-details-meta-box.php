@@ -40,7 +40,7 @@ if (!defined('ABSPATH')) {
 				id="tmv_review_note"
 				name="tmv_review_note"
 				rows="5"
-				class="tmv-admin-input"
+				class="tmv-admin-control"
 				placeholder="Explain what needs to be corrected before publication."
 			><?php echo esc_textarea($details['review_note'] ?? ''); ?></textarea>
 		</p>
@@ -381,7 +381,7 @@ if (!defined('ABSPATH')) {
 			id="tmv_abstract_admin"
 			name="tmv_abstract_admin"
 			rows="6"
-			class="tmv-admin-input"
+			class="tmv-admin-control"
 		><?php echo esc_textarea($details['abstract']); ?></textarea>
 	</p>
 
@@ -395,7 +395,7 @@ if (!defined('ABSPATH')) {
 			id="tmv_contact_email_admin"
 			name="tmv_contact_email_admin"
 			value="<?php echo esc_attr($details['contact_email']); ?>"
-			class="tmv-admin-input"
+			class="tmv-admin-control"
 		>
 	</p>
 
@@ -408,7 +408,7 @@ if (!defined('ABSPATH')) {
 			id="tmv_notes_admin"
 			name="tmv_notes_admin"
 			rows="6"
-			class="tmv-admin-input"
+			class="tmv-admin-control"
 		><?php echo esc_textarea($details['notes']); ?></textarea>
 	</p>
 
@@ -427,7 +427,7 @@ if (!defined('ABSPATH')) {
 			<select
 				id="tmv_venue_name_admin"
 				name="tmv_venue_name_admin"
-				class="tmv-admin-input"
+				class="tmv-admin-control"
 			>
 				<option value="" disabled>Select venue</option>
 	
@@ -462,7 +462,7 @@ if (!defined('ABSPATH')) {
 					<select
 						id="tmv_venue_building_admin"
 						name="tmv_venue_building_admin"
-						class="tmv-admin-input"
+						class="tmv-admin-control"
 						data-current-value="<?php echo esc_attr($details['venue_building']); ?>"
 					>
 						<option value="" disabled selected>Select building</option>
@@ -474,7 +474,7 @@ if (!defined('ABSPATH')) {
 					<select
 						id="tmv_venue_room_admin"
 						name="tmv_venue_room_admin"
-						class="tmv-admin-input"
+						class="tmv-admin-control"
 						data-current-value="<?php echo esc_attr($details['venue_room']); ?>"
 					>
 						<option value="" disabled selected>Select room</option>
@@ -491,7 +491,7 @@ if (!defined('ABSPATH')) {
 					id="tmv_venue_custom_name_admin"
 					name="tmv_venue_custom_name_admin"
 					value="<?php echo esc_attr($details['venue_custom_name']); ?>"
-					class="tmv-admin-input"
+					class="tmv-admin-control"
 				>
 			</p>
 	
@@ -502,7 +502,7 @@ if (!defined('ABSPATH')) {
 					id="tmv_venue_address_admin"
 					name="tmv_venue_address_admin"
 					value="<?php echo esc_attr($details['venue_address']); ?>"
-					class="tmv-admin-input"
+					class="tmv-admin-control"
 				>
 			</p>
 	
@@ -512,7 +512,7 @@ if (!defined('ABSPATH')) {
 					id="tmv_venue_notes_admin"
 					name="tmv_venue_notes_admin"
 					rows="4"
-					class="tmv-admin-input"
+					class="tmv-admin-control"
 				><?php echo esc_textarea($details['venue_notes']); ?></textarea>
 			</p>
 		</div>
@@ -526,17 +526,17 @@ if (!defined('ABSPATH')) {
 	
 		<p class="tmv-admin-field">
 			<label for="tmv_online_platform_admin">Videoconference platform</label>
-			<input type="text" id="tmv_online_platform_admin" name="tmv_online_platform_admin" value="<?php echo esc_attr($details['online_platform']); ?>" class="tmv-admin-input">
+			<input type="text" id="tmv_online_platform_admin" name="tmv_online_platform_admin" value="<?php echo esc_attr($details['online_platform']); ?>" class="tmv-admin-control">
 		</p>
 	
 		<p class="tmv-admin-field">
 			<label for="tmv_online_url_admin">Videoconference URL</label>
-			<input type="url" id="tmv_online_url_admin" name="tmv_online_url_admin" value="<?php echo esc_attr($details['online_url']); ?>" class="tmv-admin-input">
+			<input type="url" id="tmv_online_url_admin" name="tmv_online_url_admin" value="<?php echo esc_attr($details['online_url']); ?>" class="tmv-admin-control">
 		</p>
 	
 		<p class="tmv-admin-field">
 			<label for="tmv_online_notes_admin">Notes about the videoconference</label>
-			<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" class="tmv-admin-input"><?php echo esc_textarea($details['online_notes']); ?></textarea>
+			<textarea id="tmv_online_notes_admin" name="tmv_online_notes_admin" rows="4" class="tmv-admin-control"><?php echo esc_textarea($details['online_notes']); ?></textarea>
 		</p>
 	</div>
 
