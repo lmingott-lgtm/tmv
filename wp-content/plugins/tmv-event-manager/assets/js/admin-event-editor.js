@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerId: 'tmv-admin-occurrences-container',
 		addButtonId: 'tmv-admin-add-occurrence',
 		templateId: 'tmv-admin-occurrence-template',
-		blockSelector: '.tmv-admin-occurrence-block',
+		blockSelector: '.tmv-admin-occurrence',
 		removeSelector: '.tmv-admin-remove-occurrence',
 		hiddenClass: 'tmv-admin-hidden',
 		maxItems: 50
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	const relationshipDateTimeRestrictions =
 		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 			containerId: 'tmv-admin-occurrences-container',
-			blockSelector: '.tmv-admin-occurrence-block',
+			blockSelector: '.tmv-admin-occurrence',
 	
 			singleErrorMessage:
 				'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
