@@ -48,7 +48,7 @@ if (!defined('ABSPATH')) {
 	<!-- Occurrences editor -->
 	<fieldset
 		id="tmv-occurrences-fieldset"
-		class="tmv-admin-section tmv-admin-section--divided"
+		class="tmv-admin-section"
 	>
 		<legend>
 			<strong>Dates and times*</strong>
