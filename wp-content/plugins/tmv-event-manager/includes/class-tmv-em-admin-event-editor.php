@@ -47,6 +47,15 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 
 		add_meta_box(
+			'tmv_editorial_review_box',
+			'Editorial Review',
+			[__CLASS__, 'render_editorial_review_meta_box'],
+			TMV_EM_Event_Types::CPT,
+			'normal',
+			'high'
+		);
+
+		add_meta_box(
 			'tmv_event_details_box',
 			'Event Details',
 			[__CLASS__, 'render_event_details_meta_box'],
@@ -133,6 +142,18 @@ final class TMV_EM_Admin_Event_Editor {
 		$relationship_data = self::get_relationship_template_data($post->ID);
 
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
+	}
+
+	// Render the Editorial Review meta box 
+	public static function render_editorial_review_meta_box(
+		\WP_Post $post
+	): void {
+		$details = self::get_event_details_template_data(
+			$post->ID
+		);
+	
+		require TMV_EM_PATH
+			. 'templates/admin-event-editorial-review-meta-box.php';
 	}
 
 	// Render the Event Details meta box
