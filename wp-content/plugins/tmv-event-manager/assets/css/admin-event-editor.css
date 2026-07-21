@@ -1,106 +1,260 @@
-.tmv-admin-details-box .tmv-admin-field {
-	margin-bottom: 1rem;
-}
+/* ===================
+ * ADMIN EVENT EDITOR
+ * ================== */
 
-.tmv-admin-field label,
-.tmv-admin-field-label {
-	display: block;
-	margin-bottom: 0.35rem;
-}
+/* -------- LAYOUT -------- */
 
-.tmv-admin-flex-row {
+/* Horizontal layout */
+.tmv-admin-row {
 	display: flex;
-	gap: 1rem;
+	gap: var(--tmv-space-s);
 }
 
-.tmv-admin-flex-col {
+/* Flexible column */
+.tmv-admin-column {
 	flex: 1;
 	min-width: 0;
 }
 
-.tmv-admin-hidden {
-	display: none !important;
+/* End-aligned content */
+.tmv-admin-align-end {
+	display: flex;
+	justify-content: flex-end;
 }
 
-.tmv-admin-input {
-	width: 100%;
-	max-width: 100%;
+/* Full-width control */
+.tmv-admin-control {
 	box-sizing: border-box;
+	max-width: 100%;
+	width: 100%;
 }
 
-.tmv-admin-meta-section {
-	margin-bottom: 1.25rem;
+/* -------- SECTIONS -------- */
+
+/* Standard section */
+.tmv-admin-section {
+	margin-bottom: var(--tmv-space-m);
 }
 
-.tmv-admin-meta-section-title {
-	margin: 0 0 0.5rem;
+/* Section separated from preceding content */
+.tmv-admin-section--divided {
+	border-top: var(--tmv-border-size-thin) solid var(--tmv-color-admin-border);
+	padding-top: var(--tmv-space-m);
 }
 
-.tmv-admin-option-label {
+/* Section heading */
+.tmv-admin-section-title {
+	margin: 0 0 var(--tmv-space-s);
+}
+
+/* Section heading with action */
+.tmv-admin-section-header {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-s);
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
+}
+
+/* Remove nested heading margins */
+.tmv-admin-section-header .tmv-admin-section-title {
+	margin-bottom: 0;
+}
+
+/* -------- FIELDS -------- */
+
+/* Standard field */
+.tmv-admin-field {
+	margin: 0 0 var(--tmv-space-s);
+}
+
+/* Field label */
+.tmv-admin-label {
 	display: block;
-	margin-bottom: 0.35rem;
+	margin-bottom: var(--tmv-space-xs);
 }
 
-.tmv-date-time-options {
+/* Field description */
+.tmv-admin-description {
+	margin: 0 0 var(--tmv-space-s);
+}
+
+/* Required marker */
+.tmv-admin-required {
+	color: var(--tmv-color-notice-error);
+}
+
+/* -------- OPTIONS -------- */
+
+/* Vertical option list */
+.tmv-admin-options {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: var(--tmv-space-xs);
 }
 
-.tmv-admin-occurrence-block .tmv-flex-col {
+/* Checkbox or radio option */
+.tmv-admin-option {
+	align-items: flex-start;
+	display: flex;
+	gap: var(--tmv-space-xs);
+}
+
+/* -------- CARDS -------- */
+
+/* Repeated-content card */
+.tmv-admin-card {
+	border: var(--tmv-border-size-thin) solid var(--tmv-color-admin-border);
+	border-radius: var(--tmv-radius-s);
+	margin-bottom: var(--tmv-space-s);
+	padding: var(--tmv-space-s);
+}
+
+/* Card header */
+.tmv-admin-card-header {
 	align-items: center;
-	column-gap: 12px;
+	display: flex;
+	gap: var(--tmv-space-s);
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
+}
+
+/* Card title */
+.tmv-admin-card-title {
+	margin: 0;
+}
+
+/* -------- OCCURRENCES -------- */
+
+/* Occurrence card */
+.tmv-admin-occurrence {
+	border: var(--tmv-border-size-thin) solid var(--tmv-color-admin-border);
+	border-radius: var(--tmv-radius-s);
+	margin-bottom: var(--tmv-space-s);
+	padding: var(--tmv-space-s);
+}
+
+/* Occurrence header */
+.tmv-admin-occurrence-header {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
+}
+
+/* Occurrence title */
+.tmv-admin-occurrence-title {
+	margin: 0;
+}
+
+/* Occurrence fields */
+.tmv-admin-occurrence-fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-xs);
+	margin-bottom: var(--tmv-space-s);
+}
+
+/* Aligned occurrence field */
+.tmv-admin-occurrence-field {
+	align-items: center;
 	display: grid;
-	grid-template-columns: 120px 180px;
-	margin-bottom: 6px;
+	gap: var(--tmv-space-s);
+	grid-template-columns: 120px minmax(0, 180px);
 }
 
-.tmv-admin-occurrence-block,
-.tmv-admin-person-card {
-	border: 1px solid #ccd0d4;
-	border-radius: 6px;
-	padding: 12px;
-	margin-bottom: 12px;
+/* Remove vertical margin inside occurrence rows */
+.tmv-admin-occurrence-field .tmv-admin-label {
+	margin-bottom: 0;
 }
 
+/* Date and time options */
+.tmv-admin-occurrence-options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-xs);
+	margin: 0;
+	padding: 0;
+}
+
+/* -------- PEOPLE -------- */
+
+/* Person card */
+.tmv-admin-person {
+	border: var(--tmv-border-size-thin) solid var(--tmv-color-admin-border);
+	border-radius: var(--tmv-radius-s);
+	margin-bottom: var(--tmv-space-s);
+	padding: var(--tmv-space-s);
+}
+
+/* Person header */
 .tmv-admin-person-header {
 	align-items: center;
 	display: flex;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
+	gap: var(--tmv-space-s);
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
 }
 
+/* Person title */
 .tmv-admin-person-title {
-	margin: 0 0 0.75rem;
+	margin: 0;
 }
 
-.tmv-admin-section-heading {
-	margin: 0 0 0.75rem;
-}
-
-.tmv-admin-section-heading-row {
-	align-items: center;
+/* Person field row */
+.tmv-admin-person-row {
 	display: flex;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
+	gap: var(--tmv-space-s);
 }
 
+/* -------- TAXONOMIES -------- */
+
+/* Taxonomy group */
+.tmv-admin-taxonomy {
+	margin-bottom: var(--tmv-space-m);
+}
+
+/* Taxonomy title */
+.tmv-admin-taxonomy-title {
+	margin: 0 0 var(--tmv-space-s);
+}
+
+/* -------- AUTOCOMPLETE -------- */
+
+/* Autocomplete result and selection lists */
 .tmv-event-autocomplete-results,
 .tmv-event-autocomplete-selected {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
-	margin-top: 0.5rem;
+	gap: var(--tmv-space-s);
+	margin-top: var(--tmv-space-s);
 }
 
+/* Autocomplete pill text */
 .tmv-event-autocomplete-pill-label {
-	margin-right: 0.75rem;
+	margin-right: var(--tmv-space-s);
 }
 
+/* -------- RESPONSIVE LAYOUT -------- */
 
 @media (max-width: 640px) {
-	.tmv-admin-flex-row {
+
+	/* Stack generic rows */
+	.tmv-admin-row,
+	.tmv-admin-person-row {
 		flex-direction: column;
 		gap: 0;
+	}
+
+	/* Stack occurrence labels and controls */
+	.tmv-admin-occurrence-field {
+		align-items: stretch;
+		gap: var(--tmv-space-xs);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Restore label spacing in stacked occurrence fields */
+	.tmv-admin-occurrence-field .tmv-admin-label {
+		margin-bottom: 0;
 	}
 }
