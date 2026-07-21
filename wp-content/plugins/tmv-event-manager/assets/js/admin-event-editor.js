@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		templateId: 'tmv-admin-occurrence-template',
 		blockSelector: '.tmv-admin-occurrence',
 		removeSelector: '.tmv-admin-remove-occurrence',
-		hiddenClass: 'tmv-admin-hidden',
+		hiddenClass: 'tmv-hidden',
 		maxItems: 50
 	});
 
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			'tmv-admin-relationship-autocomplete-config',
 
 		hiddenClass:
-			'tmv-admin-hidden',
+			'tmv-hidden',
 
 		onContainerSelectionChange:
 			function (items) {
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		inputSelector: 'input[name="tmv_tax_format"]',
 		venueFieldsId: 'tmv-admin-venue-fields',
 		onlineFieldsId: 'tmv-admin-online-fields',
-		hiddenClass: 'tmv-admin-hidden'
+		hiddenClass: 'tmv-hidden'
 	});
 
 	/* =============================
@@ -226,8 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
 		const isOtherVenue = venue === 'other';
 	
-		knownVenueFields.classList.toggle('tmv-admin-hidden', !isKnownVenue);
-		otherVenueFields.classList.toggle('tmv-admin-hidden', !isOtherVenue);
+		knownVenueFields.classList.toggle('tmv-hidden', !isKnownVenue);
+		otherVenueFields.classList.toggle('tmv-hidden', !isOtherVenue);
 	
 		if (customVenueName) {
 			customVenueName.required = isOtherVenue;
