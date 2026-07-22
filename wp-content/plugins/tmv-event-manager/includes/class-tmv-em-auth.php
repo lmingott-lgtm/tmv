@@ -3,10 +3,17 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* =======================================================================
+   TMV EM AUTH
+--------------------------------------------------------------------------
+   Manages roles, access, redirects, and login/logout entries for users
+======================================================================= */
+
 class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REDIRECT_URL = '/submit-event/';
 
+	/* Register all hooks needed for this class */
 	public static function init() {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
 		add_filter('wp_nav_menu_objects',  array(__CLASS__, 'filter_login_menu_item'));
@@ -129,13 +136,10 @@ class TMV_EM_Auth {
 	
 			if (is_user_logged_in()) {
 				$item->title = __('Logout', 'tmv-event-manager');
-	
-				$item->url = wp_logout_url(
-					home_url('/')
-				);
+				$item->url = wp_logout_url(home_url('/'));
+
 			} else {
 				$item->title = __('Login', 'tmv-event-manager');
-	
 				$item->url = wp_login_url();
 			}
 		}
