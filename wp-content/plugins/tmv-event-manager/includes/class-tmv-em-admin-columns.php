@@ -4,47 +4,31 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* ==============================================================================================
+   TMV EM ADMIN COLUMNS
+-------------------------------------------------------------------------------------------------
+   Manages columns, sorting, and custom filters of the Event list in the WordPress back-office
+============================================================================================== */
+
 final class TMV_EM_Admin_Columns {
 
-	// Register all hooks needed for the admin columns interface
+	/* Register all hooks needed for the admin columns interface */
 	public static function init(): void {
-		add_filter(
-			'manage_' . TMV_EM_Event_Types::CPT . '_posts_columns',
-			[__CLASS__, 'add_admin_columns']
-		);
+		
+		add_filter('manage_' . TMV_EM_Event_Types::CPT . '_posts_columns', [__CLASS__, 'add_admin_columns']);
+		add_action('manage_' . TMV_EM_Event_Types::CPT . '_posts_custom_column', [__CLASS__, 'render_admin_columns'], 10, 2);
+		
+		add_filter('display_post_states', [__CLASS__, 'remove_default_post_states'], 10, 2);
+		add_action('transition_post_status', [__CLASS__, 'clear_editorial_flags_on_final_status'], 10, 3);
 
-		add_action(
-			'manage_' . TMV_EM_Event_Types::CPT . '_posts_custom_column',
-			[__CLASS__, 'render_admin_columns'],
-			10,
-			2
-		);
-
-		add_filter(
-			'display_post_states',
-			[__CLASS__, 'remove_default_post_states'],
-			10,
-			2
-		);
-
-		add_action('transition_post_status',
-			[__CLASS__, 'clear_editorial_flags_on_final_status'],
-			10,
-			3
-		);
-
-		add_filter(
-			'manage_edit-' . TMV_EM_Event_Types::CPT . '_sortable_columns',
-			[__CLASS__, 'register_sortable_columns']
-		);
-
+		add_filter('manage_edit-' . TMV_EM_Event_Types::CPT . '_sortable_columns', [__CLASS__, 'register_sortable_columns']);
 		add_action('pre_get_posts', [__CLASS__, 'handle_admin_sorting']);
 
 		add_action('restrict_manage_posts', [__CLASS__, 'render_admin_filters']);
 		add_action('pre_get_posts', [__CLASS__, 'apply_admin_filters']);
 	}
 
-	// Register all custom admin columns for the event list table
+	/* Register all custom admin columns for the event list table */
 	public static function add_admin_columns(array $columns): array {
 		return [
 			'cb'                       	=> $columns['cb'] ?? '',
@@ -58,10 +42,10 @@ final class TMV_EM_Admin_Columns {
 		];
 	}
 
-	// Render the content of each custom admin column
+	/* Render the content of each custom admin column */
 	public static function render_admin_columns(string $column, int $post_id): void {
 		
-		// Editorial status + flag
+		/* Editorial status + flag */
 		if ($column === 'tmv_status') {
 			$status = get_post_status($post_id);
 
@@ -79,17 +63,7 @@ final class TMV_EM_Admin_Columns {
 				$flag_labels = self::get_editorial_flag_labels();
 
 				if (isset($flag_labels[$flag])) {
-					echo '<br><span style="
-						display:inline-block;
-						margin-top:4px;
-						padding:2px 6px;
-						border-radius:999px;
-						background:#666666;
-						color:#fff;
-						font-size:11px;
-						line-height:1.4;
-						white-space:nowrap;
-					">';
+					echo '<br><span class="tmv-badge tmv-badge--flag">';
 					echo esc_html($flag_labels[$flag]);
 					echo '</span>';
 				}
@@ -98,19 +72,16 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		// Submitted on
+		/* Submitted on */
 		if ($column === 'tmv_submission_timestamp') {
 			$submitted = get_post($post_id);
 			echo $submitted ? esc_html(get_the_date('Y-m-d H:i', $submitted)) : '—';
 			return;
 		}
 
-		// Date and Time
+		/* Date and Time */
 		if ($column === 'tmv_datetime') {
-			$occurrences =
-				TMV_EM_Event_Datetime::get_event_occurrences(
-					$post_id
-				);
+			$occurrences = TMV_EM_Event_Datetime::get_event_occurrences($post_id);
 		
 			if (empty($occurrences)) {
 				echo '—';
@@ -118,43 +89,26 @@ final class TMV_EM_Admin_Columns {
 			}
 		
 			foreach ($occurrences as $index => $occurrence) {
-				$display_start =
-					TMV_EM_Event_Datetime::utc_to_local(
-						(string) $occurrence['start']
-					);
-		
-				$display_end =
-					TMV_EM_Event_Datetime::utc_to_local(
-						(string) $occurrence['end']
-					);
+				$display_start = TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['start']);
+				$display_end = TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['end']);
 		
 				if ($index > 0) {
 					echo '<br><br>';
 				}
 		
 				if (count($occurrences) > 1) {
-					echo '<strong>'
-						. esc_html(
-							'Occurrence ' . ($index + 1)
-						)
-						. '</strong><br>';
+					echo '<strong>' . esc_html('Occurrence ' . ($index + 1)) . '</strong><br>';
 				}
 		
-				echo 'Start: '
-					. esc_html($display_start)
-					. '<br>End: '
-					. esc_html($display_end);
+				echo 'Start: ' . esc_html($display_start) . '<br>End: ' . esc_html($display_end);
 			}
 		
 			return;
 		}
 
-		// Institutions
+		/* Institutions */
 		if ($column === 'tmv_institutions') {
-			$terms = get_the_terms(
-				$post_id,
-				TMV_EM_Event_Types::TAX_INSTITUTION
-			);
+			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION);
 		
 			if (empty($terms) || is_wp_error($terms)) {
 				echo '—';
@@ -163,10 +117,7 @@ final class TMV_EM_Admin_Columns {
 		
 			$institutions = array_map(
 				static function ($term) {
-					return TMV_EM_Event_Types::get_venue_label(
-						$term->slug,
-						true
-					);
+					return TMV_EM_Event_Types::get_venue_label($term->slug, true);
 				},
 				$terms
 			);
@@ -175,7 +126,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		// Event types
+		/* Event types */
 		if ($column === 'tmv_event_types') {
 			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
@@ -189,7 +140,7 @@ final class TMV_EM_Admin_Columns {
 		}
 	}
 
-	// Remove default "— Draft" and "— Pending" from event title
+	/* Remove default "— Draft" and "— Pending" from event title */
 	public static function remove_default_post_states(array $post_states, WP_Post $post): array {
 		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
 			return $post_states;
@@ -222,23 +173,23 @@ final class TMV_EM_Admin_Columns {
 		delete_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG);
 	}
 
-	// Return the editorial flag assigned to an event, if valid
+	/* Return the editorial flag assigned to an event, if valid */
 	private static function get_editorial_flag(int $post_id): string {
 		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 		return TMV_EM_Event_Types::is_valid_editorial_flag($flag) ? $flag : '';
 	}
 
-	// Return labels for editorial flags shown in the Status column
+	/* Return labels for editorial flags shown in the Status column */
 	private static function get_editorial_flag_labels(): array {
 		return [
-			TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION => 'Needs correction',
-			TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED => 'Correction submitted',
-			TMV_EM_Event_Types::FLAG_CRITICAL_UPDATE  => 'Critical update',
-			TMV_EM_Event_Types::FLAG_RESTORED         => 'Restored',
+			TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION 		=> 'Needs correction',
+			TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED 	=> 'Correction submitted',
+			TMV_EM_Event_Types::FLAG_CRITICAL_UPDATE  		=> 'Critical update',
+			TMV_EM_Event_Types::FLAG_RESTORED         		=> 'Restored',
 		];
 	}
 
-	// Register which custom admin columns can be sorted by clicking on the column header
+	/* Register which custom admin columns can be sorted by clicking on the column header */
 	public static function register_sortable_columns(array $columns): array {
 		$columns['tmv_submission_timestamp'] = 'date';
 		$columns['tmv_datetime'] = 'tmv_datetime';
@@ -246,7 +197,7 @@ final class TMV_EM_Admin_Columns {
 		return $columns;
 	}
 
-	// Modify the admin query when a sortable custom column is selected
+	/* Modify the admin query when a sortable custom column is selected */
 	public static function handle_admin_sorting(\WP_Query $query): void {
 		if (!is_admin() || !$query->is_main_query()) {
 			return;
@@ -262,7 +213,7 @@ final class TMV_EM_Admin_Columns {
 		}
 	}
 
-	// Render custom filter dropdowns above the admin list table
+	/* Render custom filter dropdowns above the admin list table */
 	public static function render_admin_filters(string $post_type): void {
 		if ($post_type !== TMV_EM_Event_Types::CPT) {
 			return;
@@ -322,7 +273,7 @@ final class TMV_EM_Admin_Columns {
 		]);
 	}
 
-	// Apply the selected admin filters to the event query
+	/* Apply the selected admin filters to the event query */
 	public static function apply_admin_filters(\WP_Query $query): void {
 		if (!is_admin() || !$query->is_main_query()) {
 			return;
@@ -343,9 +294,7 @@ final class TMV_EM_Admin_Columns {
 			$query->set('post_status', $status);
 		}
 
-		$institution = isset($_GET['tmv_institution'])
-			? sanitize_text_field(wp_unslash($_GET['tmv_institution']))
-			: '';
+		$institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
 
 		if (!in_array($institution, ['', '0'], true)) {
 			$tax_query = (array) $query->get('tax_query');
@@ -359,9 +308,7 @@ final class TMV_EM_Admin_Columns {
 			$query->set('tax_query', $tax_query);
 		}
 
-		$event_type = isset($_GET['tmv_event_type'])
-			? sanitize_text_field(wp_unslash($_GET['tmv_event_type']))
-			: '';
+		$event_type = isset($_GET['tmv_event_type']) ? sanitize_text_field(wp_unslash($_GET['tmv_event_type'])) : '';
 
 		if (!in_array($event_type, ['', '0'], true)) {
 			$tax_query = (array) $query->get('tax_query');
