@@ -4,6 +4,12 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* =========================================================================================
+   TMV EM EVENT TYPES
+--------------------------------------------------------------------------------------------
+   Registers the Event CPT, taxonomies, metadata, and shared configurations of the plugin
+========================================================================================= */
+
 final class TMV_EM_Event_Types {
 	const CPT = 'tmv_event';
 
@@ -179,110 +185,28 @@ final class TMV_EM_Event_Types {
 
 	/* Meta fields registration */
 	public static function register_meta(): void {
-		self::register_protected_meta(
-			self::META_ABSTRACT,
-			'string',
-			'sanitize_textarea_field'
-		);
+		self::register_protected_meta(self::META_ABSTRACT, 'string', 'sanitize_textarea_field');
+		self::register_protected_meta(self::META_CONTACT_EMAIL, 'string', 'sanitize_email');
+		self::register_protected_meta(self::META_NOTES, 'string', 'sanitize_textarea_field');
+
+		self::register_protected_meta(self::META_SPEAKERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], false);
+		self::register_protected_meta(self::META_ORGANIZERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], false);
 		
-		self::register_protected_meta(
-			self::META_CONTACT_EMAIL,
-			'string',
-			'sanitize_email'
-		);
+		self::register_protected_meta(self::META_DATETIME_START, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']);
+		self::register_protected_meta(self::META_DATETIME_END, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']);
+		self::register_protected_meta(self::META_OCCURRENCES, 'array', [TMV_EM_Event_Datetime::class, 'sanitize_occurrences'], false);
 
-		self::register_protected_meta(
-			self::META_NOTES,
-			'string',
-			'sanitize_textarea_field'
-		);
-
-		self::register_protected_meta(
-			self::META_SPEAKERS,
-			'array',
-			[TMV_EM_Event_Data::class, 'sanitize_people_group'],
-			false
-		);
+		self::register_protected_meta(self::META_VENUE_NAME, 'string', 'sanitize_text_field');
+		self::register_protected_meta(self::META_VENUE_BUILDING, 'string', 'sanitize_text_field');
+		self::register_protected_meta(self::META_VENUE_ROOM, 'string', 'sanitize_text_field');
+		self::register_protected_meta(self::META_VENUE_ADDRESS, 'string', 'sanitize_text_field');
+		self::register_protected_meta(self::META_VENUE_NOTES, 'string', 'sanitize_textarea_field');
 		
-		self::register_protected_meta(
-			self::META_ORGANIZERS,
-			'array',
-			[TMV_EM_Event_Data::class, 'sanitize_people_group'],
-			false
-		);
-		
-		self::register_protected_meta(
-			self::META_DATETIME_START,
-			'string',
-			[TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']
-		);
-		
-		self::register_protected_meta(
-			self::META_DATETIME_END,
-			'string',
-			[TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']
-		);
+		self::register_protected_meta(self::META_ONLINE_PLATFORM, 'string', 'sanitize_text_field');
+		self::register_protected_meta(self::META_ONLINE_URL, 'string', 'esc_url_raw');
+		self::register_protected_meta(self::META_ONLINE_NOTES, 'string', 'sanitize_textarea_field');
 
-		self::register_protected_meta(
-			self::META_OCCURRENCES,
-			'array',
-			[TMV_EM_Event_Datetime::class, 'sanitize_occurrences'],
-			false
-		);
-
-		self::register_protected_meta(
-			self::META_VENUE_NAME,
-			'string',
-			'sanitize_text_field'
-		);
-
-		self::register_protected_meta(
-			self::META_VENUE_BUILDING,
-			'string',
-			'sanitize_text_field'
-		);
-	
-		self::register_protected_meta(
-			self::META_VENUE_ROOM,
-			'string',
-			'sanitize_text_field'
-		);
-	
-		self::register_protected_meta(
-			self::META_VENUE_ADDRESS,
-			'string',
-			'sanitize_text_field'
-		);
-
-		self::register_protected_meta(
-			self::META_VENUE_NOTES,
-			'string',
-			'sanitize_textarea_field'
-		);
-		
-		self::register_protected_meta(
-			self::META_ONLINE_PLATFORM,
-			'string',
-			'sanitize_text_field'
-		);
-	
-		self::register_protected_meta(
-			self::META_ONLINE_URL,
-			'string',
-			'esc_url_raw'
-		);
-	
-		self::register_protected_meta(
-			self::META_ONLINE_NOTES,
-			'string',
-			'sanitize_textarea_field'
-		);
-
-		self::register_protected_meta(
-			self::META_CONTAINER_EVENT_ID,
-			'integer',
-			'absint'
-		);
+		self::register_protected_meta(self::META_CONTAINER_EVENT_ID, 'integer', 'absint');
 	}
 
 	/* Generalize meta field registration */
@@ -503,29 +427,12 @@ final class TMV_EM_Event_Types {
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
 		$errors = [];
 	
-		$venue_name = isset($venue_fields['venue_name'])
-			? sanitize_text_field($venue_fields['venue_name'])
-			: '';
-	
-		$venue_custom_name = isset($venue_fields['venue_custom_name'])
-			? sanitize_text_field($venue_fields['venue_custom_name'])
-			: '';
-	
-		$venue_building = isset($venue_fields['venue_building'])
-			? sanitize_text_field($venue_fields['venue_building'])
-			: '';
-	
-		$venue_room = isset($venue_fields['venue_room'])
-			? sanitize_text_field($venue_fields['venue_room'])
-			: '';
-	
-		$venue_address = isset($venue_fields['venue_address'])
-			? sanitize_text_field($venue_fields['venue_address'])
-			: '';
-	
-		$venue_notes = isset($venue_fields['venue_notes'])
-			? sanitize_textarea_field($venue_fields['venue_notes'])
-			: '';
+		$venue_name = isset($venue_fields['venue_name']) ? sanitize_text_field($venue_fields['venue_name']) : '';
+		$venue_custom_name = isset($venue_fields['venue_custom_name']) ? sanitize_text_field($venue_fields['venue_custom_name']) : '';
+		$venue_building = isset($venue_fields['venue_building']) ? sanitize_text_field($venue_fields['venue_building']) : '';
+		$venue_room = isset($venue_fields['venue_room']) ? sanitize_text_field($venue_fields['venue_room']) : '';
+		$venue_address = isset($venue_fields['venue_address']) ? sanitize_text_field($venue_fields['venue_address']) : '';
+		$venue_notes = isset($venue_fields['venue_notes']) ? sanitize_textarea_field($venue_fields['venue_notes']) : '';
 	
 		if (!$has_venue_fields) {
 			return [
