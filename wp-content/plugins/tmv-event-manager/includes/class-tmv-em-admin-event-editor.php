@@ -880,7 +880,7 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = 'Title';
 		}
 	
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin']
+		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
 			? wp_unslash($_POST['tmv_occurrences_admin'])
 			: [];
 	
