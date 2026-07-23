@@ -182,7 +182,7 @@ class TMV_EM_Notifications {
 		$message = sprintf(
 			"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\n"
 			. "Event: %s\n"
-			. "Current status: %s\n\n".
+			. "Current status: %s\n\n"
 			. "%s"
 			. "You can edit your event here:\n%s",
 			self::get_event_title($post),
