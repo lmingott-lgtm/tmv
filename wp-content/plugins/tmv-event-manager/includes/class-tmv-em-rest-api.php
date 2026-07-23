@@ -4,14 +4,17 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* ===========================================================================================
+   TMV EM REST API
+----------------------------------------------------------------------------------------------
+   Exposes REST endpoints used by calendar, archive, and container/contained event research
+=========================================================================================== */
+
 class TMV_EM_REST_API {
 
 	/* Register hooks */
 	public static function init() {
-		add_action(
-			'rest_api_init',
-			[__CLASS__, 'register_routes']
-		);
+		add_action('rest_api_init', [__CLASS__, 'register_routes']);
 	}
 
 	/* Register REST routes */
@@ -24,10 +27,7 @@ class TMV_EM_REST_API {
 			[
 				'methods' => WP_REST_Server::READABLE,
 
-				'callback' => [
-					__CLASS__,
-					'get_events',
-				],
+				'callback' => [__CLASS__, 'get_events'],
 
 				'permission_callback' => '__return_true',
 
@@ -35,51 +35,33 @@ class TMV_EM_REST_API {
 					'start' => [
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => [
-							__CLASS__,
-							'validate_datetime_parameter',
-						],
+						'validate_callback' => [__CLASS__,'validate_datetime_parameter'],
 					],
 		
 					'end' => [
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => [
-							__CLASS__,
-							'validate_datetime_parameter',
-						],
+						'validate_callback' => [__CLASS__, 'validate_datetime_parameter'],
 					],
 
 					'institution' => [
 						'required'          => false,
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 
 					'format' => [
 						'required'          => false,
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 
 					'research_area' => [
 						'required'          => false,
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 
 					'event_type' => [
 						'required'          => false,
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 				],
 			]
@@ -92,10 +74,7 @@ class TMV_EM_REST_API {
 			[
 				'methods' => WP_REST_Server::READABLE,
 		
-				'callback' => [
-					__CLASS__,
-					'get_archive_events',
-				],
+				'callback' => [__CLASS__, 'get_archive_events'],
 		
 				'permission_callback' => '__return_true',
 		
@@ -104,10 +83,7 @@ class TMV_EM_REST_API {
 						'required'          => false,
 						'default'           => 1,
 						'sanitize_callback' => 'absint',
-		
-						'validate_callback' => static function (
-							$param
-						): bool {
+						'validate_callback' => static function ($param): bool {
 							return absint($param) > 0;
 						},
 					],
@@ -116,10 +92,7 @@ class TMV_EM_REST_API {
 						'required'          => false,
 						'default'           => 20,
 						'sanitize_callback' => 'absint',
-		
-						'validate_callback' => static function (
-							$param
-						): bool {
+						'validate_callback' => static function ($param): bool {
 							$value = absint($param);
 		
 							return $value >= 1 && $value <= 100;
@@ -128,38 +101,22 @@ class TMV_EM_REST_API {
 		
 					'institution' => [
 						'required' => false,
-		
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 		
 					'format' => [
 						'required' => false,
-		
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 		
 					'research_area' => [
 						'required' => false,
-		
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 		
 					'event_type' => [
 						'required' => false,
-		
-						'sanitize_callback' => [
-							__CLASS__,
-							'sanitize_slug_list',
-						],
+						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
 					],
 				],
 			]
@@ -172,22 +129,15 @@ class TMV_EM_REST_API {
 			[
 				'methods' => WP_REST_Server::READABLE,
 
-				'callback' => [
-					__CLASS__,
-					'get_single_event',
-				],
+				'callback' => [__CLASS__, 'get_single_event'],
 
 				'permission_callback' => '__return_true',
 
 				'args' => [
 					'id' => [
 						'required' => true,
-
 						'sanitize_callback' => 'absint',
-
-						'validate_callback' => static function (
-							$param
-						): bool {
+						'validate_callback' => static function ($param): bool {
 							return absint($param) > 0;
 						},
 					],
@@ -202,10 +152,7 @@ class TMV_EM_REST_API {
 			[
 				'methods' => WP_REST_Server::READABLE,
 
-				'callback' => [
-					__CLASS__,
-					'get_event_relationship_candidates',
-				],
+				'callback' => [__CLASS__, 'get_event_relationship_candidates'],
 
 				'permission_callback' => static function (): bool {
 					return current_user_can('edit_posts');
@@ -222,17 +169,8 @@ class TMV_EM_REST_API {
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_key',
 
-						'validate_callback' => static function (
-							mixed $value
-						): bool {
-							return in_array(
-								$value,
-								[
-									'container',
-									'contained',
-								],
-								true
-							);
+						'validate_callback' => static function (mixed $value): bool {
+							return in_array($value, ['container', 'contained'], true);
 						},
 					],
 
@@ -254,64 +192,30 @@ class TMV_EM_REST_API {
 
 
 	/* Return relationship candidates for autocomplete */
-	public static function get_event_relationship_candidates(
-		WP_REST_Request $request
-	): WP_REST_Response {
-		$role = sanitize_key(
-			(string) $request->get_param('role')
-		);
+	public static function get_event_relationship_candidates(WP_REST_Request $request): WP_REST_Response {
+		$role = sanitize_key((string) $request->get_param('role'));
+		$event_type_slug = sanitize_title((string) $request->get_param('event_type'));
+		$current_event_id = absint($request->get_param('current_event_id'));
 
-		$event_type_slug = sanitize_title(
-			(string) $request->get_param('event_type')
-		);
-
-		$current_event_id = absint(
-			$request->get_param('current_event_id')
-		);
-
-		if (
-			$current_event_id > 0
-			&& get_post_type($current_event_id)
-				=== TMV_EM_Event_Types::CPT
-			&& !current_user_can(
-				'edit_post',
-				$current_event_id
-			)
+		if ($current_event_id > 0
+			&& get_post_type($current_event_id) === TMV_EM_Event_Types::CPT
+			&& !current_user_can('edit_post', $current_event_id)
 		) {
 			return new WP_REST_Response(
 				[
-					'code' =>
-						'tmv_relationship_event_forbidden',
-		
-					'message' =>
-						'You are not allowed to edit this event.',
+					'code' => 'tmv_relationship_event_forbidden',
+					'message' => 'You are not allowed to edit this event.',
 				],
 				403
 			);
 		}
 
-		$search = sanitize_text_field(
-			(string) $request->get_param('search')
-		);
+		$search = sanitize_text_field((string) $request->get_param('search'));
 
-		$candidates =
-			TMV_EM_Event_Relationships::get_candidates(
-				$role,
-				$event_type_slug,
-				$current_event_id,
-				get_current_user_id()
-			);
+		$candidates = TMV_EM_Event_Relationships::get_candidates($role, $event_type_slug, $current_event_id, get_current_user_id());
+		$candidates = TMV_EM_Event_Search::rank_candidates($candidates, $search, 20);
 
-		$candidates = TMV_EM_Event_Search::rank_candidates(
-			$candidates,
-			$search,
-			20
-		);
-
-		return new WP_REST_Response(
-			$candidates,
-			200
-		);
+		return new WP_REST_Response($candidates, 200);
 	}
 
 	/* Return published events as FullCalendar-compatible JSON */
@@ -386,21 +290,18 @@ class TMV_EM_REST_API {
 					'relation' => 'OR',
 
 					[
-						'key'     =>
-							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
 						'compare' => 'NOT EXISTS',
 					],
 
 					[
-						'key'     =>
-							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
 						'value'   => '',
 						'compare' => '=',
 					],
 
 					[
-						'key'     =>
-							TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
 						'value'   => 0,
 						'compare' => '=',
 						'type'    => 'NUMERIC',
@@ -430,53 +331,34 @@ class TMV_EM_REST_API {
 			}
 		
 			$event_data[$event_id] = [
-				'id' => $data['id'],
-		
-				'slug' => $data['slug'],
-		
-				'title' => $data['title'],
-		
-				'url' => $data['url'],
+				'id'	=> $data['id'],
+				'slug'	=> $data['slug'],
+				'title'	=> $data['title'],
+				'url'	=> $data['url'],
 		
 				'institutions' => $data['institutions'],
-		
-				'event_types' => $data['event_types'],
-		
+				'event_types'  => $data['event_types'],
+				
 				'event_relationships' => [
-					'container' =>
-						$data['event_relationships']['container']
-						?? [],
+					'container' => $data['event_relationships']['container'] ?? [],
 				],
 		
-				'format' => $data['format'],
+				'format'			=> $data['format'],
+				'research_areas'	=> $data['research_areas'],
+				
+				'speakers'		=> $data['speakers'],
+				'organizers'	=> $data['organizers'],
 		
-				'research_areas' =>
-					$data['research_areas'],
+				'venue'		=> $data['venue'],
+				'online'	=> $data['online'],
 		
-				'speakers' => $data['speakers'],
-		
-				'organizers' => $data['organizers'],
-		
-				'venue' => $data['venue'],
-		
-				'online' => $data['online'],
-		
-				'contact_email' =>
-					$data['contact_email'],
-		
-				'notes' => $data['notes'],
+				'contact_email'	=> $data['contact_email'],
+				'notes'			=> $data['notes'],
 			];
 		
-			$calendar_occurrences =
-				self::prepare_calendar_occurrences(
-					$event_id,
-					$range,
-					$data
-				);
+			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range, $data);
 		
-			foreach (
-				$calendar_occurrences as $occurrence
-			) {
+			foreach ($calendar_occurrences as $occurrence) {
 				$occurrences[] = $occurrence;
 			}
 		}
@@ -488,35 +370,18 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return contained events overlapping one container occurrence */
-	private static function prepare_public_contained_events_for_occurrence(
-	    int $container_event_id,
-	    string $container_start,
-	    string $container_end
-	): array {
-	    $contained_event_ids =
-	        TMV_EM_Event_Relationships::get_contained_event_ids(
-	            $container_event_id
-	        );
-	
+	private static function prepare_public_contained_events_for_occurrence(int $container_event_id, string $container_start, string $container_end): array {
+	    $contained_event_ids = TMV_EM_Event_Relationships::get_contained_event_ids($container_event_id);
 	    $contained_events = [];
 	
 	    foreach ($contained_event_ids as $contained_event_id) {
-	        $contained_event_id = absint(
-	            $contained_event_id
-	        );
+	        $contained_event_id = absint($contained_event_id);
 	
-	        if (
-	            $contained_event_id <= 0
-	            || get_post_status($contained_event_id)
-	                !== 'publish'
-	        ) {
+	        if ($contained_event_id <= 0 || get_post_status($contained_event_id) !== 'publish') {
 	            continue;
 	        }
 	
-	        $contained_event =
-	            TMV_EM_Event_Data::get(
-	                $contained_event_id
-	            );
+	        $contained_event = TMV_EM_Event_Data::get($contained_event_id);
 	
 	        if (empty($contained_event)) {
 	            continue;
@@ -524,34 +389,19 @@ class TMV_EM_REST_API {
 	
 	        $matching_occurrences = [];
 	
-	        foreach (
-	            $contained_event['occurrences'] ?? []
-	            as $contained_occurrence
-	        ) {
-	            $contained_start = (string) (
-	                $contained_occurrence['start'] ?? ''
-	            );
+	        foreach ($contained_event['occurrences'] ?? [] as $contained_occurrence) {
+	            $contained_start = (string) ($contained_occurrence['start'] ?? '');
+	            $contained_end = (string) ($contained_occurrence['end'] ?? '');
 	
-	            $contained_end = (string) (
-	                $contained_occurrence['end'] ?? ''
-	            );
-	
-	            if (
-	                $contained_start === ''
-	                || $contained_end === ''
-	            ) {
+	            if ($contained_start === '' || $contained_end === '') {
 	                continue;
 	            }
 	
-	            if (
-	                $contained_start >= $container_end
-	                || $contained_end <= $container_start
-	            ) {
+	            if ($contained_start >= $container_end || $contained_end <= $container_start) {
 	                continue;
 	            }
 	
-	            $matching_occurrences[] =
-	                $contained_occurrence;
+	            $matching_occurrences[] = $contained_occurrence;
 	        }
 	
 	        if (empty($matching_occurrences)) {
@@ -559,33 +409,14 @@ class TMV_EM_REST_API {
 	        }
 	
 	        $contained_events[] = [
-	            'id' => (int) $contained_event['id'],
-	
-	            'title' => (string) (
-	                $contained_event['title'] ?? ''
-	            ),
-	
-	            'url' => (string) (
-	                $contained_event['url'] ?? ''
-	            ),
-	
-	            'occurrences' =>
-	                self::serialize_occurrences(
-	                    $matching_occurrences
-	                ),
-	
-	            'event_types' =>
-	                $contained_event['event_types'] ?? [],
-	
-	            'format' =>
-	                $contained_event['format'] ?? [],
-	
-	            'speakers' =>
-	                $contained_event['speakers'] ?? [],
-	
-	            'venue' => self::serialize_venue(
-	                $contained_event['venue'] ?? []
-	            ),
+	            'id'			=> (int) $contained_event['id'],
+	            'title'			=> (string) ($contained_event['title'] ?? ''),
+	            'url'			=> (string) ($contained_event['url'] ?? ''),
+	            'occurrences'	=> self::serialize_occurrences($matching_occurrences),
+	            'event_types'	=> $contained_event['event_types'] ?? [],
+	            'format'		=> $contained_event['format'] ?? [],
+	            'speakers'		=> $contained_event['speakers'] ?? [],
+	            'venue'			=> self::serialize_venue($contained_event['venue'] ?? []),
 	        ];
 	    }
 	
@@ -593,88 +424,44 @@ class TMV_EM_REST_API {
 	}
 	
 	/* Return the calendar occurrences of one event */
-	private static function prepare_calendar_occurrences(
-		int $event_id,
-		array $range,
-		array $data
-	): array {
+	private static function prepare_calendar_occurrences(int $event_id, array $range, array $data): array {
 		$event = TMV_EM_Event_Data::get($event_id);
 	
 		if (empty($event)) {
 			return [];
 		}
 	
-		$event_occurrences =
-			$event['occurrences'] ?? [];
-	
+		$event_occurrences = $event['occurrences'] ?? [];
 		$calendar_occurrences = [];
 	
-		foreach (
-			$event_occurrences as $occurrence_index => $occurrence
-		) {
+		foreach ($event_occurrences as $occurrence_index => $occurrence) {
 			if (!is_array($occurrence)) {
 				continue;
 			}
 	
-			$start = (string) (
-				$occurrence['start'] ?? ''
-			);
-	
-			$end = (string) (
-				$occurrence['end'] ?? ''
-			);
+			$start = (string) ($occurrence['start'] ?? '');
+			$end = (string) ($occurrence['end'] ?? '');
 	
 			if ($start === '' || $end === '') {
 				continue;
 			}
 	
-			if (
-				$start >= $range['end']
-				|| $end < $range['start']
-			) {
+			if ($start >= $range['end'] || $end < $range['start']) {
 				continue;
 			}
 	
-			$all_day =
-				TMV_EM_Event_Datetime::is_all_day(
-					$start,
-					$end
-				);
+			$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
 	
-			$contained_events =
-			    self::prepare_public_contained_events_for_occurrence(
-			        $event_id,
-			        $start,
-			        $end
-			    );
+			$contained_events = self::prepare_public_contained_events_for_occurrence($event_id, $start, $end);
 	
 			$calendar_occurrences[] = [
-				'id' =>
-					$event_id
-					. '-occurrence-'
-					. $occurrence_index,
-	
-				'event_id' => $event_id,
-	
-				'occurrence_index' =>
-					(int) $occurrence_index,
-	
-				'start' =>
-					TMV_EM_Event_Datetime::for_calendar_start(
-						$start,
-						$all_day
-					),
-	
-				'end' =>
-					TMV_EM_Event_Datetime::for_calendar_end(
-						$end,
-						$all_day
-					),
-	
-				'allDay' => $all_day,
-	
-				'contained_events' =>
-					$contained_events,
+				'id'				=> $event_id . '-occurrence-' . $occurrence_index,
+				'event_id'			=> $event_id,
+				'occurrence_index'	=> (int) $occurrence_index,
+				'start'				=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
+				'end'				=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
+				'allDay'			=> $all_day,
+				'contained_events'	=> $contained_events,
 			];
 		}
 	
@@ -683,10 +470,7 @@ class TMV_EM_REST_API {
 
 	/* Return the archive cutoff as a UTC MySQL datetime */
 	private static function get_archive_cutoff(): string {
-		$today = new DateTimeImmutable(
-			'today',
-			wp_timezone()
-		);
+		$today = new DateTimeImmutable('today', wp_timezone());
 	
 		return TMV_EM_Event_Datetime::local_to_utc_mysql(
 			$today
@@ -696,26 +480,9 @@ class TMV_EM_REST_API {
 	}
 
 	/* Check whether the archive request contains taxonomy filters */
-	private static function archive_has_filters(
-		WP_REST_Request $request
-	): bool {
-		foreach (
-			[
-				'institution',
-				'format',
-				'research_area',
-				'event_type',
-			]
-			as $parameter
-		) {
-			if (
-				!empty(
-					self::get_slug_list_parameter(
-						$request,
-						$parameter
-					)
-				)
-			) {
+	private static function archive_has_filters(WP_REST_Request $request): bool {
+		foreach (['institution', 'format', 'research_area', 'event_type'] as $parameter) {
+			if (!empty(self::get_slug_list_parameter($request, $parameter))) {
 				return true;
 			}
 		}
@@ -724,9 +491,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return published event IDs matching the archive taxonomy filters */
-	private static function get_archive_filter_match_ids(
-		WP_REST_Request $request
-	): array {
+	private static function get_archive_filter_match_ids(WP_REST_Request $request): array {
 		$tax_query = self::build_tax_query($request);
 
 		if (empty($tax_query)) {
@@ -742,39 +507,20 @@ class TMV_EM_REST_API {
 			'tax_query'      => $tax_query,
 		]);
 
-		return array_values(
-			array_unique(
-				array_filter(
-					array_map(
-						'absint',
-						$event_ids
-					)
-				)
-			)
-		);
+		return array_values(array_unique(array_filter(array_map('absint', $event_ids))));
 	}
 
 	/* Return visible archive IDs matching directly or through one of their contained events */
-	private static function get_archive_display_match_ids(
-		WP_REST_Request $request
-	): array {
-		$direct_match_ids =
-			self::get_archive_filter_match_ids($request);
-
+	private static function get_archive_display_match_ids(WP_REST_Request $request): array {
+		$direct_match_ids = self::get_archive_filter_match_ids($request);
 		$display_match_ids = [];
 
 		foreach ($direct_match_ids as $event_id) {
-			$container_event_id =
-				TMV_EM_Event_Relationships::
-					get_container_event_id($event_id);
+			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 
 			if ($container_event_id > 0) {
-				if (
-					get_post_status($container_event_id)
-						=== 'publish'
-				) {
-					$display_match_ids[] =
-						$container_event_id;
+				if (get_post_status($container_event_id) === 'publish') {
+					$display_match_ids[] = $container_event_id;
 				}
 
 				continue;
@@ -783,45 +529,19 @@ class TMV_EM_REST_API {
 			$display_match_ids[] = $event_id;
 		}
 
-		return array_values(
-			array_unique(
-				array_filter(
-					array_map(
-						'absint',
-						$display_match_ids
-					)
-				)
-			)
-		);
+		return array_values(array_unique(array_filter(array_map('absint', $display_match_ids))));
 	}
 
 	/* Return paginated archived events */
-	public static function get_archive_events(
-		WP_REST_Request $request
-	): WP_REST_Response {
-		$page = max(
-			1,
-			absint($request->get_param('page'))
-		);
-	
-		$per_page = min(
-			100,
-			max(
-				1,
-				absint($request->get_param('per_page'))
-			)
-		);
+	public static function get_archive_events(WP_REST_Request $request): WP_REST_Response {
+		$page = max(1, absint($request->get_param('page')));
+		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
 	
 		$cutoff = self::get_archive_cutoff();
 
-		$has_filters =
-			self::archive_has_filters($request);
+		$has_filters = self::archive_has_filters($request);
 
-		$display_match_ids = $has_filters
-			? self::get_archive_display_match_ids(
-				$request
-			)
-			: [];
+		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($request) : [];
 	
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
@@ -931,41 +651,24 @@ class TMV_EM_REST_API {
 				);
 			}
 
-			$query_args['post__in'] =
-				$display_match_ids;
+			$query_args['post__in'] = $display_match_ids;
 		}
 	
 		$query = new WP_Query($query_args);
 	
 		$events = [];
 
-		$direct_filter_match_ids = $has_filters
-			? self::get_archive_filter_match_ids(
-				$request
-			)
-			: [];
+		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
 	
 		foreach ($query->posts as $event_id) {
 			$event_id = (int) $event_id;
-		
 			$allowed_contained_event_ids = [];
 		
-			if (
-				$has_filters
-				&& !in_array(
-					$event_id,
-					$direct_filter_match_ids,
-					true
-				)
-			) {
-				$allowed_contained_event_ids =
-					$direct_filter_match_ids;
+			if ($has_filters && !in_array($event_id, $direct_filter_match_ids, true)) {
+				$allowed_contained_event_ids = $direct_filter_match_ids;
 			}
 		
-			$data = self::prepare_event_data(
-				$event_id,
-				$allowed_contained_event_ids
-			);
+			$data = self::prepare_event_data($event_id, $allowed_contained_event_ids);
 		
 			if (empty($data)) {
 				continue;
@@ -990,27 +693,20 @@ class TMV_EM_REST_API {
 	}
 
 	/* Build the public event taxonomy query */
-	private static function build_tax_query(
-		WP_REST_Request $request
-	): array {
+	private static function build_tax_query(WP_REST_Request $request): array {
 		$taxonomy_parameters = [
-			'institution' => TMV_EM_Event_Types::TAX_INSTITUTION,
-			'format' => TMV_EM_Event_Types::TAX_FORMAT,
-			'research_area' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
-			'event_type' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+			'institution'	=> TMV_EM_Event_Types::TAX_INSTITUTION,
+			'format'		=> TMV_EM_Event_Types::TAX_FORMAT,
+			'research_area'	=> TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+			'event_type'	=> TMV_EM_Event_Types::TAX_EVENT_TYPE,
 		];
 	
 		$tax_query = [
 			'relation' => 'AND',
 		];
 	
-		foreach (
-			$taxonomy_parameters as $parameter => $taxonomy
-		) {
-			$slugs = self::get_slug_list_parameter(
-				$request,
-				$parameter
-			);
+		foreach ($taxonomy_parameters as $parameter => $taxonomy) {
+			$slugs = self::get_slug_list_parameter($request, $parameter);
 	
 			if (empty($slugs)) {
 				continue;
@@ -1024,29 +720,21 @@ class TMV_EM_REST_API {
 			];
 		}
 	
-		return count($tax_query) > 1
-			? $tax_query
-			: [];
+		return count($tax_query) > 1 ? $tax_query : [];
 	}
 
 	/* Check whether an event can be exposed publicly */
-	private static function event_is_publicly_accessible(
-		int $event_id
-	): bool {
+	private static function event_is_publicly_accessible(int $event_id): bool {
 		$post = get_post($event_id);
 	
-		if (
-			!$post instanceof WP_Post
+		if (!$post instanceof WP_Post
 			|| $post->post_type !== TMV_EM_Event_Types::CPT
 			|| $post->post_status !== 'publish'
 		) {
 			return false;
 		}
 	
-		$container_event_id =
-			TMV_EM_Event_Relationships::get_container_event_id(
-				$event_id
-			);
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 	
 		if ($container_event_id <= 0) {
 			return true;
@@ -1056,25 +744,13 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return one publicly accessible event as JSON */
-	public static function get_single_event(
-		WP_REST_Request $request
-	) {
-		$event_id = absint(
-			$request->get_param('id')
-		);
+	public static function get_single_event(WP_REST_Request $request) {
+		$event_id = absint($request->get_param('id'));
 	
-		if (
-			$event_id <= 0
-			|| !self::event_is_publicly_accessible(
-				$event_id
-			)
-		) {
+		if ($event_id <= 0 || !self::event_is_publicly_accessible($event_id)) {
 			return new WP_Error(
 				'tmv_event_not_public',
-				__(
-					'Event not available.',
-					'tmv-event-manager'
-				),
+				__('Event not available.', 'tmv-event-manager'),
 				[
 					'status' => 404,
 				]
@@ -1086,10 +762,7 @@ class TMV_EM_REST_API {
 		if (empty($data)) {
 			return new WP_Error(
 				'tmv_event_not_found',
-				__(
-					'Event not found.',
-					'tmv-event-manager'
-				),
+				__('Event not found.', 'tmv-event-manager'),
 				[
 					'status' => 404,
 				]
@@ -1100,138 +773,63 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return published contained events for the public REST response */
-	private static function prepare_public_contained_events(
-		int $container_event_id,
-		array $allowed_contained_event_ids = []
-	): array {
-		if (
-			$container_event_id <= 0
-			|| !TMV_EM_Event_Relationships::event_is_container(
-				$container_event_id
-			)
-		) {
+	private static function prepare_public_contained_events(int $container_event_id, array $allowed_contained_event_ids = []): array {
+		if ($container_event_id <= 0 || !TMV_EM_Event_Relationships::event_is_container($container_event_id)) {
 			return [];
 		}
 
-		$contained_event_ids =
-			TMV_EM_Event_Relationships::get_contained_event_ids(
-				$container_event_id
-			);
-
+		$contained_event_ids = TMV_EM_Event_Relationships::get_contained_event_ids($container_event_id);
 		$contained_events = [];
 
 		foreach ($contained_event_ids as $contained_event_id) {
-			$contained_event_id = absint(
-				$contained_event_id
-			);
+			$contained_event_id = absint($contained_event_id);
 
-			if (
-				$contained_event_id <= 0
-				|| get_post_status($contained_event_id)
-					!== 'publish'
+			if ($contained_event_id <= 0 || get_post_status($contained_event_id) !== 'publish') {
+				continue;
+			}
+
+			if (!empty($allowed_contained_event_ids) && !in_array($contained_event_id, $allowed_contained_event_ids, true)
 			) {
 				continue;
 			}
 
-			if (
-				!empty($allowed_contained_event_ids)
-				&& !in_array(
-					$contained_event_id,
-					$allowed_contained_event_ids,
-					true
-				)
-			) {
-				continue;
-			}
-
-			$contained_event =
-				TMV_EM_Event_Data::get(
-					$contained_event_id
-				);
+			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
 
 			if (empty($contained_event)) {
 				continue;
 			}
 
-			$occurrences =
-				$contained_event['occurrences'] ?? [];
-			
-			$first_occurrence =
-				$occurrences[0] ?? [];
-			
-			$sort_start = (string) (
-				$first_occurrence['start'] ?? ''
-			);
+			$occurrences = $contained_event['occurrences'] ?? [];
+			$first_occurrence = $occurrences[0] ?? [];
+			$sort_start = (string) ($first_occurrence['start'] ?? '');
 			
 			if ($sort_start === '') {
 				continue;
 			}
 
 			$contained_events[] = [
-				'id' => (int) $contained_event['id'],
-
-				'title' => (string) (
-					$contained_event['title']
-					?? ''
-				),
-
-				'url' => (string) (
-					$contained_event['url']
-					?? ''
-				),
-
-				'occurrences' =>
-					self::serialize_occurrences(
-						$contained_event['occurrences'] ?? []
-					),
-
-				'_sort_start' => $sort_start,
-
-				'event_types' => $contained_event[
-					'event_types'
-				] ?? [],
-
-				'format' => $contained_event[
-					'format'
-				] ?? [],
-
-				'speakers' => $contained_event[
-					'speakers'
-				] ?? [],
-
-				'venue' => self::serialize_venue(
-					$contained_event['venue'] ?? []
-				),
+				'id'			=> (int) $contained_event['id'],
+				'title'			=> (string) ($contained_event['title'] ?? ''),
+				'url'			=> (string) ($contained_event['url'] ?? ''),
+				'occurrences'	=> self::serialize_occurrences($contained_event['occurrences'] ?? []),
+				'_sort_start'	=> $sort_start,
+				'event_types'	=> $contained_event['event_types'] ?? [],
+				'format'		=> $contained_event['format'] ?? [],
+				'speakers'		=> $contained_event['speakers'] ?? [],
+				'venue'			=> self::serialize_venue($contained_event['venue'] ?? []),
 			];
 		}
 
 		usort(
 			$contained_events,
-			static function (
-				array $first_event,
-				array $second_event
-			): int {
-				$start_comparison = strcmp(
-					(string) (
-						$first_event['_sort_start'] ?? ''
-					),
-					(string) (
-						$second_event['_sort_start'] ?? ''
-					)
-				);
+			static function (array $first_event, array $second_event): int {
+				$start_comparison = strcmp((string) ($first_event['_sort_start'] ?? ''), (string) ( $second_event['_sort_start'] ?? ''));
 
 				if ($start_comparison !== 0) {
 					return $start_comparison;
 				}
 
-				return strcasecmp(
-					(string) (
-						$first_event['title'] ?? ''
-					),
-					(string) (
-						$second_event['title'] ?? ''
-					)
-				);
+				return strcasecmp((string) ($first_event['title'] ?? ''), (string) ($second_event['title'] ?? ''));
 			}
 		);
 
@@ -1245,9 +843,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Serialize event occurrences for public REST responses */
-	private static function serialize_occurrences(
-		array $occurrences
-	): array {
+	private static function serialize_occurrences(array $occurrences): array {
 		$serialized_occurrences = [];
 	
 		foreach ($occurrences as $occurrence_index => $occurrence) {
@@ -1255,40 +851,20 @@ class TMV_EM_REST_API {
 				continue;
 			}
 	
-			$start = (string) (
-				$occurrence['start'] ?? ''
-			);
-	
-			$end = (string) (
-				$occurrence['end'] ?? ''
-			);
+			$start = (string) ($occurrence['start'] ?? '');
+			$end = (string) ($occurrence['end'] ?? '');
 	
 			if ($start === '' || $end === '') {
 				continue;
 			}
 	
-			$all_day =
-				TMV_EM_Event_Datetime::is_all_day(
-					$start,
-					$end
-				);
+			$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
 	
 			$serialized_occurrences[] = [
-				'index' => (int) $occurrence_index,
-	
-				'start' =>
-					TMV_EM_Event_Datetime::for_calendar_start(
-						$start,
-						$all_day
-					),
-	
-				'end' =>
-					TMV_EM_Event_Datetime::for_calendar_end(
-						$end,
-						$all_day
-					),
-	
-				'allDay' => $all_day,
+				'index'		=> (int) $occurrence_index,
+				'start'		=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
+				'end'		=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
+				'allDay'	=> $all_day,
 			];
 		}
 	
@@ -1296,17 +872,8 @@ class TMV_EM_REST_API {
 	}
 
 	/* Serialize normalized event data for the public API */
-	private static function prepare_event_data(
-		int $event_id,
-		array $allowed_contained_event_ids = [],
-		bool $check_public_access = false
-	): array {
-		if (
-			$check_public_access
-			&& !self::event_is_publicly_accessible(
-				$event_id
-			)
-		) {
+	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = [], bool $check_public_access = false): array {
+		if ($check_public_access && !self::event_is_publicly_accessible($event_id)) {
 			return [];
 		}
 		
@@ -1319,10 +886,7 @@ class TMV_EM_REST_API {
 		$start = $event['datetime']['start'];
 		$end   = $event['datetime']['end'];
 
-		$all_day = TMV_EM_Event_Datetime::is_all_day(
-			$start,
-			$end
-		);
+		$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
 
 		return [
 			'id'           => $event['id'],
@@ -1332,84 +896,42 @@ class TMV_EM_REST_API {
 			'published_at' => $event['published_at'],
 			'updated_at'   => $event['updated_at'],
 
-			'occurrences' =>
-				self::serialize_occurrences(
-					$event['occurrences'] ?? []
-				),
-
-			'abstract' => wp_kses_post(
-				$event['abstract']
-			),
-
+			'occurrences'  => self::serialize_occurrences($event['occurrences'] ?? []),
+			'abstract'	   => wp_kses_post($event['abstract']),
 			'institutions' => $event['institutions'],
-
-			'event_types' => $event['event_types'],
+			'event_types'  => $event['event_types'],
 
 			'event_relationships' => [
 
 				'container' => (
-					!empty(
-						$event[
-							'event_relationships'
-						]['container']['id']
-					)
-					&& get_post_status(
-						absint(
-							$event[
-								'event_relationships'
-							]['container']['id']
-						)
-					) === 'publish'
-				)
-					? $event[
-						'event_relationships'
-					]['container']
-					: [],
+					!empty($event['event_relationships']['container']['id'])
+					&& get_post_status(absint($event['event_relationships']['container']['id'])) === 'publish'
+				) ? $event['event_relationships']['container'] : [],
 			
-				'contained_events' =>
-					self::prepare_public_contained_events(
-						$event_id,
-						$allowed_contained_event_ids
-					),
+				'contained_events' => self::prepare_public_contained_events($event_id, $allowed_contained_event_ids),
 			],
 
-			'format' => $event['format'],
-
+			'format' 		 => $event['format'],
 			'research_areas' => $event['research_areas'],
+			
+			'speakers'		 => $event['speakers'],
+			'organizers'	 => $event['organizers'],
 
-			'speakers' => $event['speakers'],
-
-			'organizers' => $event['organizers'],
-
-			'venue' => self::serialize_venue(
-				$event['venue']
-			),
-
-			'online' => [
+			'venue'			 => self::serialize_venue($event['venue']),
+			'online' 		 => [
 				'platform' => $event['online']['platform'],
 				'url'      => $event['online']['url'],
-
-				'notes' => wp_kses_post(
-					$event['online']['notes']
-				),
+				'notes' => wp_kses_post($event['online']['notes']),
 			],
 
 			'contact_email' => $event['contact_email'],
-
-			'notes' => wp_kses_post(
-				$event['notes']
-			),
+			'notes' => wp_kses_post($event['notes']),
 		];
 	}
 
 	/* Resolve the requested range and enforce calendar limits */
-	private static function get_requested_range(
-		WP_REST_Request $request
-	): array {
-		$today = new DateTimeImmutable(
-			'today',
-			wp_timezone()
-		);
+	private static function get_requested_range(WP_REST_Request $request): array {
+		$today = new DateTimeImmutable('today', wp_timezone());
 	
 		$minimum_start_local = $today
 			->modify('-180 days')
@@ -1419,29 +941,20 @@ class TMV_EM_REST_API {
 			->modify('+365 days')
 			->format('Y-m-d H:i:s');
 	
-		$minimum_start = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$minimum_start_local
-		);
-	
-		$maximum_end = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$maximum_end_local
-		);
+		$minimum_start = TMV_EM_Event_Datetime::local_to_utc_mysql($minimum_start_local);
+		$maximum_end = TMV_EM_Event_Datetime::local_to_utc_mysql($maximum_end_local);
 	
 		$requested_start = $request->get_param('start');
 		$requested_end   = $request->get_param('end');
 	
 		$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
 			is_string($requested_start)
-			&& trim($requested_start) !== ''
-				? $requested_start
-				: $minimum_start_local
+			&& trim($requested_start) !== '' ? $requested_start : $minimum_start_local
 		);
 	
 		$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
 			is_string($requested_end)
-			&& trim($requested_end) !== ''
-				? $requested_end
-				: $maximum_end_local
+			&& trim($requested_end) !== '' ? $requested_end : $maximum_end_local
 		);
 	
 		if ($start === '' || $start < $minimum_start) {
@@ -1460,51 +973,29 @@ class TMV_EM_REST_API {
 	}
 
 	/* Sanitize a comma-separated list of term slugs */
-	public static function sanitize_slug_list(
-		mixed $value
-	): string {
+	public static function sanitize_slug_list(mixed $value): string {
 		if (!is_string($value)) {
 			return '';
 		}
 	
-		$slugs = array_filter(
-			array_map(
-				'sanitize_title',
-				explode(',', $value)
-			)
-		);
+		$slugs = array_filter(array_map('sanitize_title', explode(',', $value)));
 	
-		return implode(
-			',',
-			array_unique($slugs)
-		);
+		return implode(',', array_unique($slugs));
 	}
 	
 	/* Return a REST parameter as an array of term slugs */
-	private static function get_slug_list_parameter(
-		WP_REST_Request $request,
-		string $parameter
-	): array {
+	private static function get_slug_list_parameter(WP_REST_Request $request, string $parameter): array {
 		$value = $request->get_param($parameter);
 	
 		if (!is_string($value) || trim($value) === '') {
 			return [];
 		}
 	
-		return array_values(
-			array_filter(
-				array_map(
-					'sanitize_title',
-					explode(',', $value)
-				)
-			)
-		);
+		return array_values(array_filter(array_map('sanitize_title', explode(',', $value))));
 	}
 
 	/* Validate an optional datetime parameter */
-	public static function validate_datetime_parameter(
-		mixed $value
-	): bool {
+	public static function validate_datetime_parameter(mixed $value): bool {
 		if ($value === null || $value === '') {
 			return true;
 		}
@@ -1513,39 +1004,18 @@ class TMV_EM_REST_API {
 			return false;
 		}
 	
-		return TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$value
-		) !== '';
+		return TMV_EM_Event_Datetime::local_to_utc_mysql($value) !== '';
 	}
 
 	/* Preserve the existing public venue response structure */
-	private static function serialize_venue(
-		array $venue
-	): array {
+	private static function serialize_venue(array $venue): array {
 		return [
-			'slug' => (string) (
-				$venue['slug'] ?? ''
-			),
-
-			'name' => (string) (
-				$venue['name'] ?? ''
-			),
-
-			'building' => (string) (
-				$venue['building'] ?? ''
-			),
-
-			'room' => (string) (
-				$venue['room'] ?? ''
-			),
-
-			'address' => (string) (
-				$venue['address'] ?? ''
-			),
-
-			'notes' => (string) (
-				$venue['notes'] ?? ''
-			),
+			'slug'		=> (string) ($venue['slug'] ?? ''),
+			'name'		=> (string) ($venue['name'] ?? ''),
+			'building'	=> (string) ($venue['building'] ?? ''),
+			'room'		=> (string) ($venue['room'] ?? ''),
+			'address'	=> (string) ($venue['address'] ?? ''),
+			'notes'		=> (string) ($venue['notes'] ?? ''),
 		];
 	}
 }
