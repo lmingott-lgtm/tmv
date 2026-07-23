@@ -85,7 +85,7 @@
 
 /* Header wrapper */
 .tmv-wrapper-header {
-	background-color: var(--tmv-color-light-1);
+	background-color: var(--tmv-color-light-1) !important;
 	border-radius: var(--tmv-radius-s);
 	color: var(--tmv-color-dark);
 	font-weight: var(--tmv-font-weight-l);
