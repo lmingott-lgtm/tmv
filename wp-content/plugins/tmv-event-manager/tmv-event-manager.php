@@ -1,5 +1,5 @@
 <?php
-/**
+/*
  * Plugin Name: TMV Event Manager
  * Description: Plugin for the creation and management of events within the Trieste Math Village.
  * Version: 1.0.0
