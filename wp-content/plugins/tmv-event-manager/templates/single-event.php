@@ -84,33 +84,14 @@ if (have_posts()) :
 				</div>
 			<?php endif; ?>
 
+			<!-- Container event -->
 			<?php if (!empty($container_event)) : ?>
-
-				<div class="tmv-se-container-reference">
-
-					<?php
-					esc_html_e(
-						'This event is part of ',
-						'tmv-event-manager'
-					);
-					?>
-
-					<a
-						href="<?php
-						echo esc_url(
-							$container_event['url']
-						);
-						?>"
-					>
-						<?php
-						echo esc_html(
-							$container_event['title']
-						);
-						?>
+				<div class="tmv-wrapper tmv-wrapper--small">
+					<?php esc_html_e( 'This event is part of ', 'tmv-event-manager');?>
+					<a href="<?php echo esc_url($container_event['url']);?>">
+						<?php echo esc_html($container_event['title']);?>
 					</a>
-
 				</div>
-
 			<?php endif; ?>
 
 			<div class="tmv-se-columns">
