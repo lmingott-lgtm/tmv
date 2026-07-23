@@ -1,53 +1,29 @@
-document.addEventListener('DOMContentLoaded', function () {
-	const archive = document.querySelector(
-		'.tmv-public-archive'
-	);
+/* ======================================================================
+   PUBLIC ARCHIVE JAVASCRIPT
+-------------------------------------------------------------------------
+   Loads, filters, paginates, and renders the public TMV event archive
+====================================================================== */
 
-	if (
-		!archive ||
-		typeof TMVEventArchive === 'undefined' ||
-		typeof TMVEventUI === 'undefined'
-	) {
+document.addEventListener('DOMContentLoaded', function () {
+	
+	/* -------- INITIALIZATION -------- */
+
+	const archive = document.querySelector('.tmv-public-archive');
+
+	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
 		return;
 	}
 
-	const form = document.getElementById(
-		'tmv-archive-filters'
-	);
+	const form		= document.getElementById('tmv-archive-filters');
+	const status	= document.getElementById('tmv-archive-status');
+	const list		= document.getElementById('tmv-archive-list');
 
-	const status = document.getElementById(
-		'tmv-archive-status'
-	);
+	const pagination		= document.getElementById('tmv-archive-pagination');
+	const previousButton	= document.getElementById('tmv-archive-previous');
+	const nextButton		= document.getElementById('tmv-archive-next');
+	const pageInfo			= document.getElementById('tmv-archive-page-info');
 
-	const list = document.getElementById(
-		'tmv-archive-list'
-	);
-
-	const pagination = document.getElementById(
-		'tmv-archive-pagination'
-	);
-
-	const previousButton = document.getElementById(
-		'tmv-archive-previous'
-	);
-
-	const nextButton = document.getElementById(
-		'tmv-archive-next'
-	);
-
-	const pageInfo = document.getElementById(
-		'tmv-archive-page-info'
-	);
-
-	if (
-		!form ||
-		!status ||
-		!list ||
-		!pagination ||
-		!previousButton ||
-		!nextButton ||
-		!pageInfo
-	) {
+	if (!form || !status || !list || !pagination || !previousButton || !nextButton || !pageInfo) {
 		return;
 	}
 
@@ -55,22 +31,16 @@ document.addEventListener('DOMContentLoaded', function () {
 		window.location.search
 	);
 	
-	let currentPage = Math.max(
-		1,
-		parseInt(
-			initialParameters.get('page'),
-			10
-		) || 1
-	);
-	
+	let currentPage = Math.max(1, parseInt(initialParameters.get('page'), 10) || 1);
 	let totalPages = 1;
+
+	/* -------- EVENT RENDERING -------- */
 
 	function renderEvents(events) {
 		list.replaceChildren();
 
 		if (!events.length) {
-			status.textContent =
-				TMVEventArchive.labels.empty;
+			status.textContent = TMVEventArchive.labels.empty;
 
 			return;
 		}
@@ -78,165 +48,95 @@ document.addEventListener('DOMContentLoaded', function () {
 		status.textContent = '';
 
 		events.forEach(function (event) {
-			const article = document.createElement(
-				'article'
+			const article = document.createElement('article');
+		
+			article.className = ['tmv-archive-event', 'tmv-modal', 'tmv-modal-content'].join(' ');
+			article.innerHTML = TMVEventUI.getEventSummaryHtml(event,
+				{
+					headingLevel: 'h2',
+					showAction: true
+				}
 			);
-		
-			article.className = [
-				'tmv-archive-event',
-				'tmv-modal',
-				'tmv-modal-content'
-			].join(' ');
-		
-			article.innerHTML =
-				TMVEventUI.getEventSummaryHtml(
-					event,
-					{
-						headingLevel: 'h2',
-						showAction: true
-					}
-				);
 		
 			list.appendChild(article);
 		});
 	}
 
+	/* Update the archive pagination controls */
 	function renderPagination(data) {
 		currentPage = Number(data.page || 1);
 		totalPages = Number(data.total_pages || 1);
 	
 		pagination.hidden = totalPages <= 1;
+		previousButton.hidden = currentPage <= 1;
+		nextButton.hidden = currentPage >= totalPages;
 	
-		previousButton.hidden =
-			currentPage <= 1;
-	
-		nextButton.hidden =
-			currentPage >= totalPages;
-	
-		pageInfo.textContent =
-			`${TMVEventArchive.labels.page} ` +
-			`${currentPage} ` +
-			`${TMVEventArchive.labels.of} ` +
-			`${totalPages}`;
+		pageInfo.textContent = `${TMVEventArchive.labels.page} ` + `${currentPage} ` + `${TMVEventArchive.labels.of} ` + `${totalPages}`;
 	}
+
+	/* -------- REQUEST PARAMETERS -------- */
 
 	function getParameters() {
 		const parameters = new URLSearchParams();
 	
-		parameters.set(
-			'institution',
-			TMVEventUI.getSelectedValues(
-				form,
-				'institution'
-			)
-		);
+		parameters.set('institution', TMVEventUI.getSelectedValues(form, 'institution'));	
+		parameters.set('format', TMVEventUI.getSelectedValues(form, 'format'));
+		parameters.set('research_area', TMVEventUI.getSelectedValues(form, 'research_area'));
+		parameters.set('event_type', TMVEventUI.getSelectedValues(form, 'event_type'));
 	
-		parameters.set(
-			'format',
-			TMVEventUI.getSelectedValues(
-				form,
-				'format'
-			)
-		);
-	
-		parameters.set(
-			'research_area',
-			TMVEventUI.getSelectedValues(
-				form,
-				'research_area'
-			)
-		);
-	
-		parameters.set(
-			'event_type',
-			TMVEventUI.getSelectedValues(
-				form,
-				'event_type'
-			)
-		);
-	
-		parameters.set(
-			'page',
-			currentPage
-		);
-	
-		parameters.set(
-			'per_page',
-			TMVEventArchive.perPage || 20
-		);
+		parameters.set('page', currentPage);
+		parameters.set('per_page', TMVEventArchive.perPage || 20);
 	
 		return parameters;
 	}
 
+	/* Synchronize the current archive page with the URL */
 	function updatePageUrl() {
 		const url = new URL(window.location.href);
 	
 		if (currentPage > 1) {
-			url.searchParams.set(
-				'page',
-				currentPage
-			);
+			url.searchParams.set('page', currentPage);
 		} else {
-			url.searchParams.delete(
-				'page'
-			);
+			url.searchParams.delete('page');
 		}
 	
-		window.history.replaceState(
-			{},
-			'',
-			url.pathname + url.search + url.hash
-		);
+		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 	}
 
+	/* -------- DATA LOADING -------- */
+
 	async function loadEvents() {
-		status.textContent =
-			TMVEventArchive.labels.loading;
+		status.textContent = TMVEventArchive.labels.loading;
 	
 		list.replaceChildren();
 	
-		pagination.hidden = true;
-		previousButton.hidden = true;
-		nextButton.hidden = true;
+		pagination.hidden		= true;
+		previousButton.hidden	= true;
+		nextButton.hidden		= true;
 	
 		try {
-			const response = await fetch(
-				`${TMVEventArchive.endpoint}?${getParameters()}`
-			);
+			const response = await fetch(`${TMVEventArchive.endpoint}?${getParameters()}`);
 	
 			if (!response.ok) {
-				throw new Error(
-					`HTTP ${response.status}`
-				);
+				throw new Error(`HTTP ${response.status}`);
 			}
 	
 			const data = await response.json();
 	
-			renderEvents(
-				Array.isArray(data.events)
-					? data.events
-					: []
-			);
-	
-			renderPagination(
-				data.pagination || {}
-			);
-	
+			renderEvents(Array.isArray(data.events) ? data.events : []);
+			renderPagination(data.pagination || {});
 			updatePageUrl();
 	
 			status.textContent = '';
+			
 		} catch (error) {
-			console.error(
-				'TMV archive request failed:',
-				error
-			);
-	
-			status.textContent =
-				TMVEventArchive.labels.error;
-	
+			console.error('TMV archive request failed:', error);
+			status.textContent = TMVEventArchive.labels.error;
 			pagination.hidden = true;
 		}
 	}
+
+	/* -------- USER INTERACTIONS -------- */
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
@@ -252,29 +152,23 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 
-	previousButton.addEventListener(
-		'click',
-		function () {
-			if (currentPage <= 1) {
-				return;
-			}
-
-			currentPage--;
-			loadEvents();
+	previousButton.addEventListener('click', function () {
+		if (currentPage <= 1) {
+			return;
 		}
-	);
 
-	nextButton.addEventListener(
-		'click',
-		function () {
-			if (currentPage >= totalPages) {
-				return;
-			}
+		currentPage--;
+		loadEvents();
+	});
 
-			currentPage++;
-			loadEvents();
+	nextButton.addEventListener('click', function () {
+		if (currentPage >= totalPages) {
+			return;
 		}
-	);
+
+		currentPage++;
+		loadEvents();
+	});
 
 	loadEvents();
 });
