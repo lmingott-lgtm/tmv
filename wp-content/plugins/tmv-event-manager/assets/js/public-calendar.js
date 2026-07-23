@@ -1,10 +1,19 @@
+/* =============================================================================================
+   PUBLIC CALENDAR JAVASCRIPT
+------------------------------------------------------------------------------------------------
+   Initializes the public FullCalendar interface, filters, responsive views, and event modals
+============================================================================================= */
+
 document.addEventListener('DOMContentLoaded', function() {
-    const calendarEl = document.getElementById('tmv-calendar');
-    const modalEl = document.getElementById('tmv-event-modal');
-    const modalBodyEl = document.getElementById('tmv-event-modal-body');
-    const modalCloseEl = document.getElementById('tmv-event-modal-close');
-    const filtersForm = document.getElementById('tmv-calendar-filters');
-    const filtersResetButton = document.getElementById('tmv-calendar-filters-reset');
+    
+    /* -------- INITIALIZATION -------- */
+
+    const calendarEl            = document.getElementById('tmv-calendar');
+    const modalEl               = document.getElementById('tmv-event-modal');
+    const modalBodyEl           = document.getElementById('tmv-event-modal-body');
+    const modalCloseEl          = document.getElementById('tmv-event-modal-close');
+    const filtersForm           = document.getElementById('tmv-calendar-filters');
+    const filtersResetButton    = document.getElementById('tmv-calendar-filters-reset');
 
     if (!calendarEl || typeof FullCalendar === 'undefined') {
         return;
@@ -16,9 +25,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const viewMap = {
         month: 'dayGridMonth',
-        week: mobileMediaQuery.matches
-            ? 'timeGridDay'
-            : 'timeGridWeek',
+        week: mobileMediaQuery.matches ? 'timeGridDay' : 'timeGridWeek',
         list: 'listMonth'
     };
 
@@ -28,22 +35,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const requestedView = urlParams.get('view');
 
-    /*
-     * When no view is specified:
-     * - desktop/tablet: Month View
-     * - mobile: List View
-     */
+    /* -------- RESPONSIVE VIEW MANAGEMENT -------- */
+    
+    /* When no view is specified:
+       - desktop/tablet: Month View
+       - mobile: List View
+    */
+
     function getResponsiveDefaultView() {
-        return mobileMediaQuery.matches
-            ? 'listMonth'
-            : 'dayGridMonth';
+        return mobileMediaQuery.matches ? 'listMonth' : 'dayGridMonth';
     }
 
-    const initialView = viewMap[requestedView]
-        || getResponsiveDefaultView();
+    const initialView = viewMap[requestedView] || getResponsiveDefaultView();
 
     let isAutomaticView = !viewMap[requestedView];
-
     let previouslyFocusedElement = null;
 
     /* Update the URL according to the current view */
@@ -73,11 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        window.history.replaceState(
-            {},
-            '',
-            url.pathname + url.search + url.hash
-        );
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
     }
 
     /* Get a local YYYY-MM-DD key */
@@ -86,29 +87,22 @@ document.addEventListener('DOMContentLoaded', function() {
             return '';
         }
 
-        const year = date.getFullYear();
-
-        const month = String(
-            date.getMonth() + 1
-        ).padStart(2, '0');
-
-        const day = String(
-            date.getDate()
-        ).padStart(2, '0');
+        const year  = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day   = String(date.getDate()).padStart(2, '0');
 
         return `${year}-${month}-${day}`;
     }
+   
+    /* -------- MODAL MANAGEMENT -------- */
 
-    // Open the shared event modal
+    /* Open the shared event modal */
     function openTmvModal() {
         if (!modalEl) {
             return;
         }
 
-        previouslyFocusedElement =
-            document.activeElement instanceof HTMLElement
-                ? document.activeElement
-                : null;
+        previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
         modalEl.classList.add('is-open');
         modalEl.setAttribute('aria-hidden', 'false');
@@ -120,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Close the shared event modal
+    /* Close the shared event modal */
     function closeTmvModal() {
         if (!modalEl) {
             return;
@@ -138,65 +132,33 @@ document.addEventListener('DOMContentLoaded', function() {
         previouslyFocusedElement = null;
     }
 
-    /*
-     * Apply cascading widths to overlapping events
-     * in TimeGrid views.
-     */
+    /* -------- OVERLAPPING EVENT LAYOUT -------- */
+
+    /* Apply cascading widths to overlapping events in TimeGrid views */
     function applyCascadingEventWidths() {
-        const calendarView = calendarEl.querySelector(
-            '.fc-timegrid'
-        );
+        const calendarView = calendarEl.querySelector('.fc-timegrid');
 
         if (!calendarView) {
             return;
         }
 
-        const harnesses = Array.from(
-            calendarView.querySelectorAll(
-                '.fc-timegrid-event-harness[data-tmv-start]'
-            )
-        );
+        const harnesses = Array.from(calendarView.querySelectorAll('.fc-timegrid-event-harness[data-tmv-start]'));
 
-        /*
-         * Save FullCalendar's original horizontal positioning
-         * once, then restore it before recalculating widths.
-         */
+        /* Save FullCalendar's original horizontal positioning once, then restore it before recalculating widths */
         harnesses.forEach(function(harness) {
             if (!harness.dataset.tmvOriginalPositionSaved) {
-                harness.dataset.tmvOriginalLeft =
-                    harness.style.getPropertyValue('left');
-
-                harness.dataset.tmvOriginalRight =
-                    harness.style.getPropertyValue('right');
-
-                harness.dataset.tmvOriginalWidth =
-                    harness.style.getPropertyValue('width');
-
-                harness.dataset.tmvOriginalZIndex =
-                    harness.style.getPropertyValue('z-index');
-
+                harness.dataset.tmvOriginalLeft   = harness.style.getPropertyValue('left');
+                harness.dataset.tmvOriginalRight  = harness.style.getPropertyValue('right');
+                harness.dataset.tmvOriginalWidth  = harness.style.getPropertyValue('width');
+                harness.dataset.tmvOriginalZIndex = harness.style.getPropertyValue('z-index');
+                
                 harness.dataset.tmvOriginalPositionSaved = 'true';
             }
 
-            harness.style.setProperty(
-                'left',
-                harness.dataset.tmvOriginalLeft || ''
-            );
-
-            harness.style.setProperty(
-                'right',
-                harness.dataset.tmvOriginalRight || ''
-            );
-
-            harness.style.setProperty(
-                'width',
-                harness.dataset.tmvOriginalWidth || ''
-            );
-
-            harness.style.setProperty(
-                'z-index',
-                harness.dataset.tmvOriginalZIndex || ''
-            );
+            harness.style.setProperty('left', harness.dataset.tmvOriginalLeft || '');
+            harness.style.setProperty('right', harness.dataset.tmvOriginalRight || '');
+            harness.style.setProperty('width', harness.dataset.tmvOriginalWidth || '');
+            harness.style.setProperty('z-index', harness.dataset.tmvOriginalZIndex || '');
         });
 
         const eventsByDay = {};
@@ -206,11 +168,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const start = Number(harness.dataset.tmvStart);
             const end = Number(harness.dataset.tmvEnd);
 
-            if (
-                !day ||
-                !Number.isFinite(start) ||
-                !Number.isFinite(end)
-            ) {
+            if (!day || !Number.isFinite(start) || !Number.isFinite(end)) {
                 return;
             }
 
@@ -240,16 +198,9 @@ document.addEventListener('DOMContentLoaded', function() {
             let currentGroupEnd = 0;
 
             dayEvents.forEach(function(eventData) {
-                if (
-                    currentGroup.length === 0 ||
-                    eventData.start < currentGroupEnd
-                ) {
+                if (currentGroup.length === 0 || eventData.start < currentGroupEnd) {
                     currentGroup.push(eventData);
-
-                    currentGroupEnd = Math.max(
-                        currentGroupEnd,
-                        eventData.end
-                    );
+                    currentGroupEnd = Math.max(currentGroupEnd, eventData.end);
 
                     return;
                 }
@@ -273,34 +224,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     const cascadeLevel = index % 6;
                     const offset = cascadeLevel * 8;
 
-                    eventData.element.style.setProperty(
-                        'left',
-                        `${offset}%`,
-                        'important'
-                    );
-
-                    eventData.element.style.setProperty(
-                        'right',
-                        '0',
-                        'important'
-                    );
-
-                    eventData.element.style.setProperty(
-                        'width',
-                        'auto',
-                        'important'
-                    );
-
-                    eventData.element.style.setProperty(
-                        'z-index',
-                        String(cascadeLevel + 1),
-                        'important'
-                    );
+                    eventData.element.style.setProperty('left', `${offset}%`, 'important');
+                    eventData.element.style.setProperty('right', '0', 'important');
+                    eventData.element.style.setProperty('width', 'auto', 'important');
+                    eventData.element.style.setProperty('z-index', String(cascadeLevel + 1), 'important');
                 });
             });
         });
     }
 
+    /* Schedule cascading event-width recalculation after rendering */
     function scheduleCascadingEventWidths() {
         window.requestAnimationFrame(function() {
             window.requestAnimationFrame(function() {
@@ -308,16 +241,15 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
+    
+    /* -------- MOBILE MONTH VIEW -------- */
 
-    // Check whether the current view is the mobile Month View
+    /* Check whether the current view is the mobile Month View */
     function isMobileMonthView(viewType) {
-        return (
-            mobileMediaQuery.matches &&
-            viewType === 'dayGridMonth'
-        );
+        return (mobileMediaQuery.matches && viewType === 'dayGridMonth');
     }
 
-    // Return all calendar events occurring during a given day
+    /* Return all calendar events occurring during a given day */
     function getEventsForDay(date) {
         const dayStart = new Date(date);
         dayStart.setHours(0, 0, 0, 0);
@@ -325,79 +257,54 @@ document.addEventListener('DOMContentLoaded', function() {
         const dayEnd = new Date(dayStart);
         dayEnd.setDate(dayEnd.getDate() + 1);
 
-        return calendar.getEvents()
-            .filter(function(event) {
-                if (!event.start) {
-                    return false;
-                }
+        return calendar.getEvents().filter(function(event) {
+            if (!event.start) {
+                return false;
+            }
 
-                const eventStart = event.start;
+            const eventStart = event.start;
+            let eventEnd;
 
-                let eventEnd;
-
-                if (event.end) {
-                    eventEnd = event.end;
-                } else if (event.allDay) {
-                    eventEnd = new Date(eventStart);
-                    eventEnd.setDate(eventEnd.getDate() + 1);
-                } else {
-                    eventEnd = new Date(
-                        eventStart.getTime() + 1
-                    );
-                }
-
-                return (
-                    eventStart < dayEnd &&
-                    eventEnd > dayStart
+            if (event.end) {
+                eventEnd = event.end;
+            } else if (event.allDay) {
+                eventEnd = new Date(eventStart);
+                eventEnd.setDate(eventEnd.getDate() + 1);
+            } else {
+                eventEnd = new Date(
+                    eventStart.getTime() + 1
                 );
-            })
-            .sort(function(a, b) {
+            }
+
+            return (eventStart < dayEnd && eventEnd > dayStart);
+            }).sort(function(a, b) {
                 return a.start - b.start;
             });
     }
 
-    // Open a modal containing all events of one day
+    /* Open a modal containing all events of one day */
     function openTmvDayModal(date, events) {
-        if (
-            !modalEl ||
-            !modalBodyEl ||
-            !events.length
-        ) {
+        if (!modalEl || !modalBodyEl || !events.length) {
             return;
         }
 
         const formattedDate = TMVEventUI.formatDateOnly(date);
 
-        const eventsHtml = events
-            .map(function(event) {
+        const eventsHtml = events.map(function(event) {
                 const props = event.extendedProps || {};
-
-                const eventTypes = TMVEventUI.getTermNames(
-                    props.event_types
-                );
-
-                const format = TMVEventUI.getTermNames(
-                    props.format
-                );
-
-                const venue = TMVEventUI.getVenueText(
-                    props.venue
-                );
-
-                const eventUrl = TMVEventUI.getSafeUrl(
-                    event.url
-                );
+            
+                const eventTypes = TMVEventUI.getTermNames(props.event_types);
+                const format     = TMVEventUI.getTermNames(props.format);
+                const venue      = TMVEventUI.getVenueText(props.venue);
+                const eventUrl   = TMVEventUI.getSafeUrl(event.url);
 
                 let timeLabel = 'All day';
 
                 if (!event.allDay && event.start) {
-                    timeLabel = TMVEventUI.formatTimeOnly(
-                        event.start
-                    );
+                    timeLabel = TMVEventUI.formatTimeOnly(event.start);
 
                     if (event.end) {
-                        timeLabel +=
-                            `–${TMVEventUI.formatTimeOnly(event.end)}`;
+                        timeLabel += `–${TMVEventUI.formatTimeOnly(event.end)}`;
                     }
                 }
 
@@ -465,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function() {
         openTmvModal();
     }
 
-    // Show or hide Month View events according to the mobile layout
+    /* Show or hide Month View events according to the mobile layout */
     function updateMonthEventVisibility() {
         const shouldHideEvents = isMobileMonthView(
             calendar.view.type
@@ -480,7 +387,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Add one event dot to every occupied day in mobile Month View
+    /* Add one event dot to every occupied day in mobile Month View */
     function updateMobileMonthDots() {
         const currentView = calendar.view;
     
@@ -494,14 +401,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const dayCells = calendarEl.querySelectorAll(
-            '.fc-dayGridMonth-view .fc-daygrid-day[data-date]'
-        );
+        const dayCells = calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]');
 
         dayCells.forEach(function(dayCell) {
-            const oldDot = dayCell.querySelector(
-                '.tmv-mobile-month-event-dot'
-            );
+            const oldDot = dayCell.querySelector('.tmv-mobile-month-event-dot');
 
             if (oldDot) {
                 oldDot.remove();
@@ -513,53 +416,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            /*
-             * Adding T00:00:00 prevents YYYY-MM-DD from being
-             * interpreted as UTC in some browsers.
-             */
-            const date = new Date(
-                `${dateValue}T00:00:00`
-            );
-
+            /* Adding T00:00:00 prevents YYYY-MM-DD from being interpreted as UTC in some browsers */
+            const date = new Date(`${dateValue}T00:00:00`);
             const dayEvents = getEventsForDay(date);
 
             if (!dayEvents.length) {
                 return;
             }
 
-            const eventsContainer = dayCell.querySelector(
-                '.fc-daygrid-day-events'
-            );
+            const eventsContainer = dayCell.querySelector('.fc-daygrid-day-events');
 
             if (!eventsContainer) {
                 return;
             }
 
-            const dotButton = document.createElement(
-                'button'
-            );
+            const dotButton = document.createElement('button');
 
             dotButton.type = 'button';
-            dotButton.className =
-                'tmv-mobile-month-event-dot';
+            dotButton.className = 'tmv-mobile-month-event-dot';
 
             dotButton.setAttribute(
                 'aria-label',
-                dayEvents.length === 1
-                    ? `Open 1 event on ${dateValue}`
-                    : `Open ${dayEvents.length} events on ${dateValue}`
+                dayEvents.length === 1 ? `Open 1 event on ${dateValue}` : `Open ${dayEvents.length} events on ${dateValue}`
             );
 
-            dotButton.addEventListener(
-                'click',
-                function(event) {
-                    event.preventDefault();
-                    event.stopPropagation();
+            dotButton.addEventListener('click', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
 
-                    openTmvDayModal(
-                        date,
-                        dayEvents
-                    );
+                openTmvDayModal(date, dayEvents);
                 }
             );
 
@@ -567,6 +452,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    /* Schedule mobile Month View indicator rendering */
     function scheduleMobileMonthDots() {
         window.requestAnimationFrame(function() {
             window.requestAnimationFrame(function() {
@@ -575,25 +461,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Open modal when clicking an event
+    
+    /* -------- EVENT MODAL -------- */
+
+    /* Open modal when clicking an event */
     function openTmvEventModal(event) {
     	if (!modalEl || !modalBodyEl) {
     		return;
     	}
     
-    	modalBodyEl.innerHTML =
-    		TMVEventUI.getEventSummaryHtml(
-    			event,
-    			{
-    				headingLevel: 'h2',
-    				showAction: true
-    			}
-    		);
+    	modalBodyEl.innerHTML = TMVEventUI.getEventSummaryHtml(event,
+    		{
+    			headingLevel: 'h2',
+    			showAction: true
+    		}
+    	);
     
     	openTmvModal();
     }
 
-    // Create FullCalendar
+    
+    /* -------- FULLCALENDAR CONFIGURATION -------- */
+
+    /* Create FullCalendar */
     const calendar = new FullCalendar.Calendar(
         calendarEl,
         {
@@ -604,9 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
-                right: mobileMediaQuery.matches
-                    ? 'dayGridMonth,timeGridDay,listMonth'
-                    : 'dayGridMonth,timeGridWeek,listMonth'
+                right: mobileMediaQuery.matches ? 'dayGridMonth,timeGridDay,listMonth' : 'dayGridMonth,timeGridWeek,listMonth'
             },
 
             buttonText: {
@@ -633,22 +521,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     arg.view.type === 'dayGridMonth'
                 ) {
                     return {
-                        html: arg.date.toLocaleDateString(
-                            'en-GB',
-                            {
-                                weekday: 'narrow'
-                            }
-                        )
+                        html: arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'})
                     };
                 }
 
                 const weekday =
-                    arg.date.toLocaleDateString(
-                        'en-GB',
-                        {
-                            weekday: 'short'
-                        }
-                    );
+                    html: arg.date.toLocaleDateString('en-GB', {weekday: 'short'})
 
                 if (arg.view.type === 'dayGridMonth') {
                     return {
@@ -657,13 +535,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 const date =
-                    arg.date.toLocaleDateString(
-                        'en-GB',
-                        {
-                            day: '2-digit',
-                            month: '2-digit'
-                        }
-                    );
+                    arg.date.toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: '2-digit'
+                    });
 
                 return {
                     html: `
@@ -708,237 +583,103 @@ document.addEventListener('DOMContentLoaded', function() {
             slotEventOverlap: true,
             eventMaxStack: 6,
 
-            events:
-                typeof tmvPublicCalendar !== 'undefined'
-                    ? function(
-                        fetchInfo,
-                        successCallback,
-                        failureCallback
-                    ) {
-                        const requestUrl = new URL(
-                            tmvPublicCalendar.eventsEndpoint,
-                            window.location.origin
-                        );
+            events: typeof tmvPublicCalendar !== 'undefined' ? function(fetchInfo, successCallback, failureCallback) {
+                const requestUrl = new URL(tmvPublicCalendar.eventsEndpoint, window.location.origin);
+                
+                requestUrl.searchParams.set('start', fetchInfo.startStr);
+                requestUrl.searchParams.set('end', fetchInfo.endStr);
             
-                        requestUrl.searchParams.set(
-                            'start',
-                            fetchInfo.startStr
-                        );
+                const filterParameters = {
+                    institution: TMVEventUI.getSelectedValues(filtersForm, 'institution'),
+                    format: TMVEventUI.getSelectedValues(filtersForm, 'format'),
+                    research_area: TMVEventUI.getSelectedValues(filtersForm, 'research_area'),
+                    event_type: TMVEventUI.getSelectedValues(filtersForm, 'event_type')
+                };
             
-                        requestUrl.searchParams.set(
-                            'end',
-                            fetchInfo.endStr
-                        );
-            
-                        const filterParameters = {
-                            institution:
-                                TMVEventUI.getSelectedValues(
-                                    filtersForm,
-                                    'institution'
-                                ),
-            
-                            format:
-                                TMVEventUI.getSelectedValues(
-                                    filtersForm,
-                                    'format'
-                                ),
-            
-                            research_area:
-                                TMVEventUI.getSelectedValues(
-                                    filtersForm,
-                                    'research_area'
-                                ),
-            
-                            event_type:
-                                TMVEventUI.getSelectedValues(
-                                    filtersForm,
-                                    'event_type'
-                                )
-                        };
-            
-                        Object.entries(filterParameters).forEach(
-                            function([parameter, value]) {
-                                if (value) {
-                                    requestUrl.searchParams.set(
-                                        parameter,
-                                        value
-                                    );
-                                }
-                            }
-                        );
-            
-                        fetch(requestUrl.toString(), {
-                            method: 'GET',
-                            headers: {
-                                Accept: 'application/json'
-                            }
-                        })
-                            .then(function(response) {
-                                if (!response.ok) {
-                                    throw new Error(
-                                        'Events could not be loaded.'
-                                    );
-                                }
-            
-                                return response.json();
-                            })
-                            .then(function(responseData) {
-                                const commonEvents =
-                                    responseData.event_data || {};
-            
-                                const occurrences =
-                                    Array.isArray(
-                                        responseData.occurrences
-                                    )
-                                        ? responseData.occurrences
-                                        : [];
-            
-                                const calendarEvents =
-                                    occurrences.map(
-                                        function(occurrence) {
-                                            const eventId =
-                                                occurrence.event_id;
-            
-                                            const commonData =
-                                                commonEvents[eventId]
-                                                || commonEvents[
-                                                    String(eventId)
-                                                ]
-                                                || {};
-            
-                                            const commonRelationships =
-                                                commonData
-                                                    .event_relationships
-                                                || {};
-            
-                                            return {
-                                                id: occurrence.id,
-            
-                                                title:
-                                                    commonData.title
-                                                    || '',
-            
-                                                start:
-                                                    occurrence.start,
-            
-                                                end:
-                                                    occurrence.end,
-            
-                                                allDay:
-                                                    Boolean(
-                                                        occurrence.allDay
-                                                    ),
-            
-                                                url:
-                                                    commonData.url
-                                                    || '',
-            
-                                                extendedProps: {
-                                                    event_id:
-                                                        eventId,
-            
-                                                    occurrence_index:
-                                                        occurrence
-                                                            .occurrence_index,
-            
-                                                    slug:
-                                                        commonData.slug
-                                                        || '',
-            
-                                                    institutions:
-                                                        commonData
-                                                            .institutions
-                                                        || [],
-            
-                                                    event_types:
-                                                        commonData
-                                                            .event_types
-                                                        || [],
-            
-                                                    event_relationships: {
-                                                        container:
-                                                            commonRelationships
-                                                                .container
-                                                            || [],
-            
-                                                        contained_events:
-                                                            occurrence
-                                                                .contained_events
-                                                            || []
-                                                    },
-            
-                                                    format:
-                                                        commonData.format
-                                                        || [],
-            
-                                                    research_areas:
-                                                        commonData
-                                                            .research_areas
-                                                        || [],
-            
-                                                    speakers:
-                                                        commonData.speakers
-                                                        || [],
-            
-                                                    organizers:
-                                                        commonData.organizers
-                                                        || [],
-            
-                                                    venue:
-                                                        commonData.venue
-                                                        || {},
-            
-                                                    online:
-                                                        commonData.online
-                                                        || {},
-            
-                                                    contact_email:
-                                                        commonData
-                                                            .contact_email
-                                                        || '',
-            
-                                                    notes:
-                                                        commonData.notes
-                                                        || ''
-                                                }
-                                            };
-                                        }
-                                    );
-            
-                                successCallback(calendarEvents);
-                            })
-                            .catch(function(error) {
-                                failureCallback(error);
-                            });
+                Object.entries(filterParameters).forEach(function([parameter, value]) {
+                    if (value) {
+                        requestUrl.searchParams.set(parameter, value);
                     }
-                    : [],
+                });
+            
+                fetch(requestUrl.toString(), {
+                    method: 'GET',
+                    headers: {
+                        Accept: 'application/json'
+                    }
+                })
+                    
+                    .then(function(response) {
+                        if (!response.ok) {
+                            throw new Error('Events could not be loaded.');
+                        }
+            
+                        return response.json();
+                    })
+                    
+                    .then(function(responseData) {
+                        const commonEvents = responseData.event_data || {};
+                        const occurrences = Array.isArray(responseData.occurrences) ? responseData.occurrences : [];
+                        
+                        const calendarEvents = occurrences.map(function(occurrence) {
+                            const eventId = occurrence.event_id;
+                            const commonData = commonEvents[eventId] || commonEvents[String(eventId)] || {};
+                            const commonRelationships = commonData .event_relationships || {};
+            
+                            return {
+                                id: occurrence.id,
+                                title: commonData.title || '',
+                                
+                                start: occurrence.start,
+                                end: occurrence.end,
+                                allDay: Boolean(occurrence.allDay),
+            
+                                url: commonData.url || '',
+            
+                                extendedProps: {
+                                    event_id: eventId,
+                                    occurrence_index: occurrence.occurrence_index,
+                                    slug: commonData.slug || '',
+                                    
+                                    institutions: commonData.institutions || [],
+                                    event_types: commonData.event_types || [],
+                                    
+                                    event_relationships: {
+                                        container: commonRelationships.container || [],
+                                        contained_events: occurrence.contained_events || []
+                                    },
+            
+                                    format: commonData.format || [],
+                                    research_areas: commonData.research_areas || [],
+                                    
+                                    speakers: commonData.speakers || [],
+                                    organizers: commonData.organizers || [],
+            
+                                    venue: commonData.venue || {},
+                                    online: commonData.online || {},
+            
+                                    contact_email: commonData.contact_email || '',
+                                    notes: commonData.notes || ''
+                                }
+                            };
+                        }
+                    );
+            
+                    successCallback(calendarEvents);
+                })
+                .catch(function(error) {
+                    failureCallback(error);
+                });
+            } : [],
 
             eventContent: function(arg) {
-                const props =
-                    arg.event.extendedProps || {};
+                const props = arg.event.extendedProps || {};
+                const eventTypes = TMVEventUI.getTermNames(props.event_types);
+                const format = TMVEventUI.getTermNames(props.format);
+                const venue = TMVEventUI.getVenueText(props.venue);
 
-                const eventTypes = TMVEventUI.getTermNames(
-                    props.event_types
-                );
-
-                const format = TMVEventUI.getTermNames(
-                    props.format
-                );
-
-                const venue = TMVEventUI.getVenueText(
-                    props.venue
-                );
-
-                const isListView =
-                    arg.view.type.startsWith('list');
-
-                const metaParts = isListView
-                    ? [
-                        eventTypes,
-                        format,
-                        venue
-                    ].filter(Boolean)
-                    : [];
+                const isListView = arg.view.type.startsWith('list');
+                const metaParts = isListView ? [eventTypes, format, venue].filter(Boolean): [];
 
                 return {
                     html: `
@@ -949,9 +690,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                             ${metaParts.length ? `
                                 <div class="tmv-calendar-event-meta">
-                                    ${TMVEventUI.escapeHtml(
-                                        metaParts.join(' · ')
-                                    )}
+                                    ${TMVEventUI.escapeHtml(metaParts.join(' · '))}
                                 </div>
                             ` : ''}
                         </div>
@@ -960,26 +699,19 @@ document.addEventListener('DOMContentLoaded', function() {
             },
 
             eventDidMount: function(info) {
-                info.el.addEventListener(
-                    'click',
-                    function(event) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        event.stopImmediatePropagation();
+                info.el.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
             
-                        openTmvEventModal(info.event);
-                    },
-                    true
-                );
+                    openTmvEventModal(info.event);
+                }, true);
             
                 if (info.view.type === 'dayGridMonth') {
-                    const dayGridHarness = info.el.closest(
-                        '.fc-daygrid-event-harness'
-                    );
+                    const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
                 
                     if (dayGridHarness) {
-                        dayGridHarness.hidden =
-                            isMobileMonthView(info.view.type);
+                        dayGridHarness.hidden = isMobileMonthView(info.view.type);
                     }
                 
                     if (isMobileMonthView(info.view.type)) {
@@ -988,31 +720,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             
-                const harness = info.el.closest(
-                    '.fc-timegrid-event-harness'
-                );
+                const harness = info.el.closest('.fc-timegrid-event-harness');
             
                 if (harness && info.event.start) {
-                    const fallbackEnd = new Date(
-                        info.event.start.getTime() +
-                        60 * 60 * 1000
-                    );
+                    const fallbackEnd = new Date(info.event.start.getTime() + 60 * 60 * 1000);
             
-                    harness.dataset.tmvDay =
-                        getLocalDateKey(
-                            info.event.start
-                        );
-            
-                    harness.dataset.tmvStart = String(
-                        info.event.start.getTime()
-                    );
-            
-                    harness.dataset.tmvEnd = String(
-                        (
-                            info.event.end ||
-                            fallbackEnd
-                        ).getTime()
-                    );
+                    harness.dataset.tmvDay   = getLocalDateKey(info.event.start);
+                    harness.dataset.tmvStart = String(info.event.start.getTime());
+                    harness.dataset.tmvEnd   = String((info.event.end || fallbackEnd).getTime());
             
                     scheduleCascadingEventWidths();
                 }
@@ -1020,132 +735,90 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     );
 
-    /*
-     * Capture toolbar clicks before FullCalendar changes view,
-     * so they are recognised as explicit user selections.
-     */
-    calendarEl.addEventListener(
-        'click',
-        function(event) {
-            const viewButton = event.target.closest(
-                [
-                    '.fc-dayGridMonth-button',
-                    '.fc-timeGridWeek-button',
-                    '.fc-timeGridDay-button',
-                    '.fc-listMonth-button'
-                ].join(', ')
-            );
+    /* -------- CALENDAR INTERACTIONS -------- */
 
-            if (viewButton) {
-                isAutomaticView = false;
-            }
-        },
-        true
-    );
+    /* Capture toolbar clicks before FullCalendar changes view, so they are recognized as explicit user selections */
+    calendarEl.addEventListener('click', function(event) {
+        const viewButton = event.target.closest(
+            [
+                '.fc-dayGridMonth-button',
+                '.fc-timeGridWeek-button',
+                '.fc-timeGridDay-button',
+                '.fc-listMonth-button'
+            ].join(', ')
+        );
+
+        if (viewButton) {
+            isAutomaticView = false;
+        }
+    }, true);
 
     calendar.render();
 
-    // Reload events when filters are applied
+    /* Reload events when filters are applied */
     if (filtersForm) {
-        filtersForm.addEventListener(
-            'submit',
-            function(event) {
-                event.preventDefault();
-                calendar.refetchEvents();
-            }
-        );
+        filtersForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            calendar.refetchEvents();
+        });
     }
 
-    // Reset calendar and filters
+    /* Reset calendar and filters */
     if (filtersForm && filtersResetButton) {
-        filtersResetButton.addEventListener(
-            'click',
-            function() {
-                filtersForm.reset();
-                calendar.refetchEvents();
-            }
-        );
+        filtersResetButton.addEventListener('click', function() {
+            filtersForm.reset();
+            calendar.refetchEvents();
+        });
     }
 
-    /*
-     * Update the toolbar and convert Week/Day when crossing
-     * the mobile breakpoint.
-     */
-    mobileMediaQuery.addEventListener(
-        'change',
-        function(event) {
-            const currentView = calendar.view.type;
+    /* Update the toolbar and convert Week/Day when crossing the mobile breakpoint */
+    mobileMediaQuery.addEventListener('change', function(event) {
+        const currentView = calendar.view.type;
 
-            calendar.setOption('headerToolbar', {
-                left: 'prev,next today',
-                center: 'title',
-                right: event.matches
-                    ? 'dayGridMonth,timeGridDay,listMonth'
-                    : 'dayGridMonth,timeGridWeek,listMonth'
-            });
+        calendar.setOption('headerToolbar', {
+            left: 'prev,next today',
+            center: 'title',
+            right: event.matches ? 'dayGridMonth,timeGridDay,listMonth' : 'dayGridMonth,timeGridWeek,listMonth'
+        });
 
-            if (
-                event.matches &&
-                currentView === 'timeGridWeek'
-            ) {
-                calendar.changeView('timeGridDay');
-                return;
-            }
-
-            if (
-                !event.matches &&
-                currentView === 'timeGridDay'
-            ) {
-                calendar.changeView('timeGridWeek');
-                return;
-            }
-
-            if (isAutomaticView) {
-                calendar.changeView(
-                    event.matches
-                        ? 'listMonth'
-                        : 'dayGridMonth'
-                );
-
-                return;
-            }
-
-            calendar.rerenderEvents();
-            scheduleMobileMonthDots();
+        if (event.matches && currentView === 'timeGridWeek') {
+            calendar.changeView('timeGridDay');
+            return;
         }
-    );
 
-    // Close modal with close button
+        if (!event.matches && currentView === 'timeGridDay') {
+            calendar.changeView('timeGridWeek');
+            return;
+        }
+
+        if (isAutomaticView) {
+            calendar.changeView(event.matches ? 'listMonth' : 'dayGridMonth');
+
+            return;
+        }
+
+        calendar.rerenderEvents();
+        scheduleMobileMonthDots();
+    });
+
+    /* Close modal with close button */
     if (modalCloseEl && modalEl) {
-        modalCloseEl.addEventListener(
-            'click',
-            closeTmvModal
-        );
+        modalCloseEl.addEventListener('click', closeTmvModal);
     }
 
-    // Close modal by clicking outside its content
+    /* Close modal by clicking outside its content */
     if (modalEl) {
-        modalEl.addEventListener(
-            'click',
-            function(event) {
-                if (event.target === modalEl) {
-                    closeTmvModal();
-                }
-            }
-        );
-    }
-
-    // Close modal by pressing Escape
-    document.addEventListener(
-        'keydown',
-        function(event) {
-            if (
-                event.key === 'Escape' &&
-                modalEl &&
-                modalEl.classList.contains('is-open')
-            ) {
+        modalEl.addEventListener('click', function(event) {
+            if (event.target === modalEl) {
                 closeTmvModal();
             }
+        });
+    }
+
+    /* Close modal by pressing Escape */
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modalEl && modalEl.classList.contains('is-open')) {
+            closeTmvModal();
         }
-    );
+    });
 });
