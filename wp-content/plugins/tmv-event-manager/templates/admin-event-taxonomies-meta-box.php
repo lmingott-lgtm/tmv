@@ -5,13 +5,16 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+<!-----------------------------------------------------
+  TEMPLATE: EVENT TAXONOIES BOX IN ADMIN EVENT EDITOR
+------------------------------------------------------>
+
 <!-- Event taxonomy fields -->
 <?php foreach ($taxonomies as $taxonomy_data) : ?>
 	<?php
 
 	/* Determine whether the taxonomy is mandatory */
-	$is_required_taxonomy = in_array(
-		$taxonomy_data['taxonomy'],
+	$is_required_taxonomy = in_array($taxonomy_data['taxonomy'],
 		[
 			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			TMV_EM_Event_Types::TAX_INSTITUTION,
@@ -28,7 +31,6 @@ if (!defined('ABSPATH')) {
 		<p class="tmv-admin-taxonomy-title">
 			<strong>
 				<?php echo esc_html($taxonomy_data['label']); ?>
-
 				<?php if ($is_required_taxonomy) : ?>
 					<span class="tmv-admin-required">*</span>
 				<?php endif; ?>
@@ -43,15 +45,8 @@ if (!defined('ABSPATH')) {
 		<?php else : ?>
 			<div class="tmv-admin-options">
 				<?php foreach ($taxonomy_data['terms'] as $term) : ?>
-					<?php
-					$checked = in_array(
-						(int) $term->term_id,
-						$taxonomy_data['current_terms'],
-						true
-					);
-
-					$has_data_slug = in_array(
-						$taxonomy_data['taxonomy'],
+					<?php $checked = in_array((int) $term->term_id, $taxonomy_data['current_terms'], true);
+					$has_data_slug = in_array($taxonomy_data['taxonomy'],
 						[
 							TMV_EM_Event_Types::TAX_EVENT_TYPE,
 							TMV_EM_Event_Types::TAX_FORMAT,
@@ -74,28 +69,16 @@ if (!defined('ABSPATH')) {
 							<?php endif; ?>
 
 							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) : ?>
-								data-event-role="<?php
-									echo esc_attr(
-										TMV_EM_Event_Relationships::is_single_event_type(
-												$term->slug
-											)
-											? 'single'
-											: (
-												TMV_EM_Event_Relationships::is_container_event_type(
-														$term->slug
-													)
-												? 'container'
-												: ''
-											)
-									);
-								?>"
+								data-event-role="<?php echo esc_attr(
+									TMV_EM_Event_Relationships::is_single_event_type($term->slug) ? 'single' : (
+										TMV_EM_Event_Relationships::is_container_event_type($term->slug) ? 'container' : ''
+									)
+								);?>"
 							<?php endif; ?>
 						>
-
-						<span>
-							<?php echo esc_html($term->name); ?>
-						</span>
+						<span><?php echo esc_html($term->name); ?></span>
 					</label>
+		
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
@@ -109,9 +92,7 @@ if (!defined('ABSPATH')) {
 >
 
 	<!-- Container-event relationship heading -->
-	<p class="tmv-admin-taxonomy-title">
-		<strong>Container event</strong>
-	</p>
+	<p class="tmv-admin-taxonomy-title"><strong>Container event</strong></p>
 
 	<!-- Container-event autocomplete -->
 	<div
@@ -131,10 +112,7 @@ if (!defined('ABSPATH')) {
 		<!-- Container-event search results -->
 		<div
 			id="tmv-admin-container-event-results"
-			class="
-				tmv-event-autocomplete-results
-				tmv-hidden
-			"
+			class="tmv-event-autocomplete-results tmv-hidden"
 		></div>
 
 		<!-- Selected container event -->
@@ -163,9 +141,7 @@ if (!defined('ABSPATH')) {
 >
 
 	<!-- Contained-events relationship heading -->
-	<p class="tmv-admin-taxonomy-title">
-		<strong>Contained events</strong>
-	</p>
+	<p class="tmv-admin-taxonomy-title"><strong>Contained events</strong></p>
 
 	<!-- Contained-events autocomplete -->
 	<div
@@ -185,10 +161,7 @@ if (!defined('ABSPATH')) {
 		<!-- Contained-events search results -->
 		<div
 			id="tmv-admin-contained-events-results"
-			class="
-				tmv-event-autocomplete-results
-				tmv-hidden
-			"
+			class="tmv-event-autocomplete-results tmv-hidden"
 		></div>
 
 		<!-- Selected contained events -->
@@ -207,6 +180,7 @@ if (!defined('ABSPATH')) {
 		<p class="description">
 			Start typing and select one or more compatible single events.
 		</p>
+		
 	</div>
 </div>
 
@@ -220,44 +194,20 @@ if (!defined('ABSPATH')) {
 	/* Prepare the currently selected container event */
 	$current_container_event = [];
 
-	if (
-		!empty(
-			$relationship_data['current_container_event_id']
-		)
-	) {
-		$current_container_event =
-			TMV_EM_Event_Relationships::get_event_reference(
-				(int) $relationship_data[
-					'current_container_event_id'
-				]
-			);
+	if (!empty($relationship_data['current_container_event_id'])) {
+		$current_container_event = TMV_EM_Event_Relationships::get_event_reference((int) $relationship_data['current_container_event_id']);
 	}
 
 	/* Prepare the currently selected contained events */
-	$current_contained_events =
-		TMV_EM_Event_Relationships::get_event_references(
-			$relationship_data[
-				'current_contained_event_ids'
-			] ?? []
-		);
+	$current_contained_events = TMV_EM_Event_Relationships::get_event_references($relationship_data['current_contained_event_ids'] ?? []);
 
 	/* Output the autocomplete configuration */
 	echo wp_json_encode([
-		'endpoint' => rest_url(
-			'v1/event-relationship-candidates'
-		),
-
+		'endpoint' => rest_url('v1/event-relationship-candidates'),
 		'nonce' => wp_create_nonce('wp_rest'),
-
 		'current_event_id' => get_the_ID(),
-
-		'selected_container_items' =>
-			!empty($current_container_event)
-				? [$current_container_event]
-				: [],
-
-		'selected_contained_items' =>
-			$current_contained_events,
+		'selected_container_items' => !empty($current_container_event) ? [$current_container_event] : [],
+		'selected_contained_items' => $current_contained_events,
 	]);
 	?>
 </script>
