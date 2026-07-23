@@ -117,14 +117,18 @@
 }
 
 /* -------- TEXT -------- */
+
+/* Headings */
 .tmv-heading {
 	color: var(--tmv-color-dark);
 	font-size: var(--tmv-font-size-l);
 	font-weight: var(--tmv-font-weight-l);
 }
 
-.tmv-heading--large {
-	font-size: var(--tmv-font-size-xl) !important;
+.tmv-heading-large {
+	color: var(--tmv-color-dark);
+	font-size: var(--tmv-font-size-xl);
+	font-weight: var(--tmv-font-weight-xl);
 }
 
 /* -------- BADGES -------- */
