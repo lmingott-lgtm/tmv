@@ -525,8 +525,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     };
                 }
 
-                const weekday =
-                    html: arg.date.toLocaleDateString('en-GB', {weekday: 'short'})
+                const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
 
                 if (arg.view.type === 'dayGridMonth') {
                     return {
