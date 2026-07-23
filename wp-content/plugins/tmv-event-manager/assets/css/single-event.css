@@ -1,3 +1,18 @@
 /* =============================
- * SINGLE EVENT PAGE
+ * SINGLE EVENT PAGE CSS
  * ============================ */
+
+/* Two-column layout */
+.tmv-se-columns {
+	display: flex;
+	gap: var(--tmv-space-l);
+	margin: var(--tmv-space-xl) 0;
+}
+
+.tmv-se-column-left {
+	flex: 0 0 calc(30% - (var(--tmv-space-l) / 2));
+}
+
+.tmv-se-column-right {
+	flex: 0 0 calc(70% - (var(--tmv-space-l) / 2));
+}
