@@ -6,78 +6,40 @@ if (have_posts()) :
 	while (have_posts()) :
 		the_post();
 
-		$event = TMV_EM_Event_Data::get(
-			get_the_ID()
-		);
+		$event = TMV_EM_Event_Data::get(get_the_ID());
 
 		if (empty($event)) {
 			continue;
 		}
 
 		$event_type = $event['event_types'][0]['name'] ?? '';
+		$event_type_slug = $event['event_types'][0]['slug'] ?? '';
 
-		$event_type_slug =
-			$event['event_types'][0]['slug'] ?? '';
+		$is_single_event = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
+		$is_container_event = TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
 
-		$is_single_event =
-			TMV_EM_Event_Relationships::is_single_event_type(
-				$event_type_slug
-			);
-
-		$is_container_event =
-			TMV_EM_Event_Relationships::is_container_event_type(
-				$event_type_slug
-			);
-
-		$container_event = $is_single_event
-			? TMV_EM_Public_Templates::get_public_container_event(
-				(int) $event['id']
-			)
-			: [];
-
-		$contained_events = $is_container_event
-			? TMV_EM_Public_Templates::get_public_contained_events(
-				(int) $event['id']
-			)
-			: [];
+		$container_event = $is_single_event ? TMV_EM_Public_Templates::get_public_container_event((int) $event['id']): [];
+		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']): [];
 
 		$contained_events_by_date = [];
 		
 		foreach ($contained_events as $contained_event) {
-			$contained_occurrences =
-				is_array(
-					$contained_event['occurrences']
-						?? null
-				)
-					? $contained_event['occurrences']
-					: [];
+			$contained_occurrences = is_array($contained_event['occurrences'] ?? null) ? $contained_event['occurrences'] : [];
 		
-			foreach (
-				$contained_occurrences
-				as $contained_occurrence
-			) {
-				$start_raw = (string) (
-					$contained_occurrence['start']
-						?? ''
-				);
+			foreach ($contained_occurrences as $contained_occurrence) {
+				$start_raw = (string) ($contained_occurrence['start'] ?? '');
 		
 				if ($start_raw === '') {
 					continue;
 				}
 		
-				$date_key =
-					TMV_EM_Event_Datetime::utc_to_local(
-						$start_raw,
-						'Y-m-d'
-					);
+				$date_key = TMV_EM_Event_Datetime::utc_to_local($start_raw, 'Y-m-d');
 		
 				if ($date_key === '') {
 					continue;
 				}
 		
-				$contained_events_by_date[
-					$date_key
-				][] = [
+				$contained_events_by_date[$date_key][] = [
 					'event' => $contained_event,
 					'occurrence' => $contained_occurrence,
 				];
@@ -86,23 +48,11 @@ if (have_posts()) :
 		
 		ksort($contained_events_by_date);
 
-		$institutions = wp_list_pluck(
-			$event['institutions'],
-			'name'
-		);
+		$institutions      = wp_list_pluck($event['institutions'], 'name');
+		$research_areas    = wp_list_pluck($event['research_areas'], 'name');
+		$event_occurrences = is_array($event['occurrences'] ?? null) ? $event['occurrences'] : [];
 
-		$research_areas = wp_list_pluck(
-			$event['research_areas'],
-			'name'
-		);
-
-		$event_occurrences = is_array(
-			$event['occurrences'] ?? null
-		)
-			? $event['occurrences']
-			: [];
-
-		$has_venue_fields = $event['has_venue'];
+		$has_venue_fields  = $event['has_venue'];
 		$has_online_fields = $event['has_online'];
 
 		$venue_name_display = $event['venue']['full_name'];
@@ -113,10 +63,7 @@ if (have_posts()) :
 
 		$online_platform = $event['online']['platform'];
 
-		$online_url_display =
-			TMV_EM_Public_Templates::normalize_url(
-				$event['online']['url']
-			);
+		$online_url_display = TMV_EM_Public_Templates::normalize_url($event['online']['url']);
 
 		$abstract      = $event['abstract'];
 		$notes         = $event['notes'];
@@ -127,12 +74,12 @@ if (have_posts()) :
 
 		<main class="tmv-se-wrapper">
 
-			<h1>
-				<?php echo esc_html($event['title']); ?>
-			</h1>
+			<!-- Event title -->
+			<h1><?php echo esc_html($event['title']); ?></h1>
 
+			<!-- Event type -->
 			<?php if ($event_type !== '') : ?>
-				<div class="tmv-se-badge tmv-se-badge--type">
+				<div class="tmv-badge tmv-badge--event-type">
 					<?php echo esc_html($event_type); ?>
 				</div>
 			<?php endif; ?>
