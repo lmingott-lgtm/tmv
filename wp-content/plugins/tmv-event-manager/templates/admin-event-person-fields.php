@@ -4,44 +4,27 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-/* Renders the fields for a single speaker or organizer.
- *
- * @param string     $type   Person type: speaker or organizer.
- * @param int|string $index  Row index or JavaScript template placeholder.
- * @param array      $person Stored person data.
- */
-function tmv_em_render_single_person_fields(
-	string $type,
-	$index,
-	array $person
-): void {
+/* Renders the fields for a single speaker or organizer */
+function tmv_em_render_single_person_fields(string $type, $index, array $person): void {
 	$label = ucfirst($type);
+	$name_prefix = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
+?>
 
-	$name_prefix = $type === 'speaker'
-		? 'tmv_speakers_admin'
-		: 'tmv_organizers_admin';
-	?>
+<!---------------------------------------------------
+  TEMPLATE: PERSON FIELDS BOX IN ADMIN EVENT EDITOR
+---------------------------------------------------->
 
 	<!-- Person card -->
-	<div
-		class="
-			tmv-admin-person
-			tmv-admin-<?php echo esc_attr($type); ?>-block
-		"
-	>
+	<div class="tmv-admin-person tmv-admin-<?php echo esc_attr($type); ?>-block">
 
 		<!-- Person card header -->
 		<div class="tmv-admin-person-header">
 			<h4 class="tmv-admin-person-title">
 				<?php echo esc_html($label); ?>
 			</h4>
-
 			<button
 				type="button"
-				class="
-					button
-					tmv-admin-remove-<?php echo esc_attr($type); ?>
-				"
+				class="button tmv-admin-remove-<?php echo esc_attr($type); ?>"
 				aria-label="Remove <?php echo esc_attr(strtolower($label)); ?>"
 			>−</button>
 		</div>
@@ -54,10 +37,8 @@ function tmv_em_render_single_person_fields(
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_first_name"
 					class="tmv-admin-label"
-				>
-					First name*
+				>First name*
 				</label>
-
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_first_name"
@@ -73,10 +54,8 @@ function tmv_em_render_single_person_fields(
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_last_name"
 					class="tmv-admin-label"
-				>
-					Last name*
+				>Last name*
 				</label>
-
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_last_name"
@@ -86,6 +65,7 @@ function tmv_em_render_single_person_fields(
 					required
 				>
 			</p>
+			
 		</div>
 
 		<!-- Person affiliation and e-mail -->
@@ -96,10 +76,8 @@ function tmv_em_render_single_person_fields(
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
 					class="tmv-admin-label"
-				>
-					Affiliation
+				>Affiliation
 				</label>
-
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
@@ -114,10 +92,8 @@ function tmv_em_render_single_person_fields(
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_email"
 					class="tmv-admin-label"
-				>
-					Email
+				>Email
 				</label>
-
 				<input
 					type="email"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_email"
@@ -133,10 +109,8 @@ function tmv_em_render_single_person_fields(
 			<label
 				for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
 				class="tmv-admin-label"
-			>
-				Personal website
+			>Personal website
 			</label>
-
 			<input
 				type="url"
 				id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
@@ -155,10 +129,8 @@ function tmv_em_render_single_person_fields(
 					<label
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
 						class="tmv-admin-label"
-					>
-						In Trieste from
+					>In Trieste from
 					</label>
-
 					<input
 						type="date"
 						id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
@@ -173,10 +145,8 @@ function tmv_em_render_single_person_fields(
 					<label
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
 						class="tmv-admin-label"
-					>
-						In Trieste until
+					>In Trieste until
 					</label>
-
 					<input
 						type="date"
 						id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
@@ -185,6 +155,7 @@ function tmv_em_render_single_person_fields(
 						class="tmv-admin-control"
 					>
 				</p>
+				
 			</div>
 		<?php endif; ?>
 
