@@ -1,112 +1,72 @@
-document.addEventListener('DOMContentLoaded', function () {
+/* ====================================================================================
+   SUBMISSION FORM JAVASCRIPT
+---------------------------------------------------------------------------------------
+   Initialises validation and interactive fields in the public event submission form
+==================================================================================== */
 
-	/* =============================
-	 * CHARACTER COUNTERS
-	 * ============================= */
+document.addEventListener('DOMContentLoaded', function () {
+	
+	/* -------- CHARACTER COUNTERS -------- */
 
 	TMVEventUI.initCharacterCounters();
 	
+	/* -------- EVENT RELATIONSHIPS -------- */
 
-	/* =============================
-	 * EVENT RELATIONSHIPS
-	 * ============================= */
-
-	const relationshipDateTimeRestrictions =
-		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
-			containerId: 'tmv-occurrences-container',
-			blockSelector: '.tmv-occurrence-block',
-	
-			singleErrorMessage:
-				'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
-	
-			containerErrorMessage:
-				'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
-		});
+	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
+		containerId: 'tmv-occurrences-container',
+		blockSelector: '.tmv-occurrence-block',
+		singleErrorMessage: 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
+		containerErrorMessage: 'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
+	});
 
 	TMVEventUI.initEventRelationshipFields({
 		eventTypeSelector: '#tmv_event_type',
 		eventTypeMode: 'select',
 
-		singleRelationshipBlockId:
-			'tmv-single-event-relationship',
+		singleRelationshipBlockId: 'tmv-single-event-relationship',
+		containerRelationshipBlockId: 'tmv-container-event-relationship',
 
-		containerRelationshipBlockId:
-			'tmv-container-event-relationship',
-
-		configElementId:
-			'tmv-relationship-autocomplete-config',
-
-		hiddenClass:
-			'tmv-hidden',
+		configElementId: 'tmv-relationship-autocomplete-config',
+		hiddenClass: 'tmv-hidden',
 
 		onContainerSelectionChange:
 			function (items) {
-				if (
-					relationshipDateTimeRestrictions
-				) {
-					relationshipDateTimeRestrictions
-						.setContainerItems(items);
+				if (relationshipDateTimeRestrictions) {
+					relationshipDateTimeRestrictions.setContainerItems(items);
 				}
 			},
 
 		onContainedSelectionChange:
 			function (items) {
-				if (
-					relationshipDateTimeRestrictions
-				) {
-					relationshipDateTimeRestrictions
-						.setContainedItems(items);
+				if (relationshipDateTimeRestrictions) {
+					relationshipDateTimeRestrictions.setContainedItems(items);
 				}
 			},
 
 		containerAutocomplete: {
-			rootId:
-				'tmv-container-event-autocomplete',
-
-			inputId:
-				'tmv_container_event_search',
-
-			resultsId:
-				'tmv-container-event-results',
-
-			selectedContainerId:
-				'tmv-container-event-selected',
-
-			hiddenInputsContainerId:
-				'tmv-container-event-hidden-inputs',
-
-			hiddenInputName:
-				'tmv_container_event_id'
+			rootId: 'tmv-container-event-autocomplete',
+			inputId: 'tmv_container_event_search',
+			resultsId: 'tmv-container-event-results',
+			selectedContainerId: 'tmv-container-event-selected',
+			hiddenInputsContainerId: 'tmv-container-event-hidden-inputs',
+			hiddenInputName: 'tmv_container_event_id'
 		},
 
 		containedAutocomplete: {
-			rootId:
-				'tmv-contained-events-autocomplete',
-
-			inputId:
-				'tmv_contained_events_search',
-
-			resultsId:
-				'tmv-contained-events-results',
-
-			selectedContainerId:
-				'tmv-contained-events-selected',
-
-			hiddenInputsContainerId:
-				'tmv-contained-events-hidden-inputs',
-
-			hiddenInputName:
-				'tmv_contained_event_ids[]'
+			rootId: 'tmv-contained-events-autocomplete',
+			inputId: 'tmv_contained_events_search',
+			resultsId: 'tmv-contained-events-results',
+			selectedContainerId: 'tmv-contained-events-selected',
+			hiddenInputsContainerId: 'tmv-contained-events-hidden-inputs',
+			hiddenInputName: 'tmv_contained_event_ids[]'
 		}
 	});
-
-
-	/* =============================
-	 * REQUIRED INSTITUTIONS
-	 * ============================= */
+	
+	/* -------- REQUIRED INSTITUTIONS -------- */
 
 	const institutionInputs = document.querySelectorAll('input[name="tmv_institutions[]"]');
 
+	/* Require at least one organizing institution */
 	function validateInstitutions() {
 		if (!institutionInputs.length) {
 			return true;
@@ -117,9 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 
 		institutionInputs.forEach(function (input) {
-			input.setCustomValidity(
-				hasInstitution ? '' : 'Please select at least one organizing institution.'
-			);
+			input.setCustomValidity(hasInstitution ? '' : 'Please select at least one organizing institution.');
 		});
 
 		return hasInstitution;
@@ -140,10 +98,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	validateInstitutions();
-
-	/* =============================
-	 * DATE AND TIME
-	 * ============================= */
+	
+	/* -------- DATE AND TIME -------- */
 
 	TMVEventUI.initOccurrenceGroup({
 		containerId: 'tmv-occurrences-container',
@@ -158,10 +114,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (relationshipDateTimeRestrictions) {
 		relationshipDateTimeRestrictions.update();
 	}
-
-	/* =============================
-	 * FORMAT
-	 * ============================= */
+	
+	/* -------- FORMAT -------- */
 
 	TMVEventUI.initFormatToggle({
 		inputSelector: 'input[name="tmv_format"]',
@@ -170,11 +124,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		venueRequiredFieldId: 'tmv_venue_name',
 		hiddenClass: 'tmv-hidden'
 	});
-
-
-	/* =============================
-	 * SPEAKERS AND ORGANIZERS
-	 * ============================= */
+	
+	/* -------- SPEAKERS AND ORGANIZERS -------- */
 
 	TMVEventUI.initRepeatableGroup({
 		containerId: 'tmv-speakers-container',
@@ -203,22 +154,20 @@ document.addEventListener('DOMContentLoaded', function () {
 		insertPosition: 'beforeend',
 		ensureOne: true
 	});
+	
+	/* -------- VENUE -------- */
 
-	/* =============================
-	 * VENUE
-	 * ============================= */
+	const venueFields		= document.getElementById('tmv_venue_fields');
+	const venueSelect		= document.getElementById('tmv_venue_name');
+	const knownVenueFields	= document.getElementById('tmv_known_venue_fields');
+	const otherVenueFields	= document.getElementById('tmv_other_venue_fields');
 
-	const venueFields = document.getElementById('tmv_venue_fields');
-	const venueSelect = document.getElementById('tmv_venue_name');
-	const knownVenueFields = document.getElementById('tmv_known_venue_fields');
-	const otherVenueFields = document.getElementById('tmv_other_venue_fields');
+	const buildingSelect	= document.getElementById('tmv_venue_building');
+	const roomSelect		= document.getElementById('tmv_venue_room');
 
-	const buildingSelect = document.getElementById('tmv_venue_building');
-	const roomSelect = document.getElementById('tmv_venue_room');
+	const customVenueName	= document.getElementById('tmv_venue_custom_name');
 
-	const customVenueName = document.getElementById('tmv_venue_custom_name');
-
-	const venueDataElement = document.getElementById('tmv_venue_data');
+	const venueDataElement	= document.getElementById('tmv_venue_data');
 
 	let venueData = {};
 
@@ -232,6 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	let venueManuallyChanged = !!(venueSelect && venueSelect.value);
 
+	/* Return the value of the first selected institution */
 	function getFirstSelectedInstitution() {
 		const selected = Array.from(institutionInputs).find(function (input) {
 			return input.checked;
@@ -244,17 +194,16 @@ document.addEventListener('DOMContentLoaded', function () {
 		return selected.getAttribute('data-slug') || selected.value || '';
 	}
 
+	/* Update placeholder styling for a select field */
 	function updateSelectPlaceholder(select) {
 		if (!select) {
 			return;
 		}
 
-		select.classList.toggle(
-			'tmv-placeholder',
-			!select.value && document.activeElement !== select
-		);
+		select.classList.toggle('tmv-placeholder', !select.value && document.activeElement !== select);
 	}
 
+	/* Initialise placeholder styling listeners for a select field */
 	function initPlaceholderSelect(select) {
 		if (!select) {
 			return;
@@ -275,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
+	/* Reset a select field and restore its placeholder option */
 	function resetSelect(select, placeholder) {
 		if (!select) {
 			return;
@@ -294,6 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateSelectPlaceholder(select);
 	}
 
+	/* Select a value only when the corresponding option exists */
 	function setSelectValueIfAvailable(select, value) {
 		if (!select || !value) {
 			return;
@@ -310,6 +261,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateSelectPlaceholder(select);
 	}
 
+	/* Return the previously submitted value stored on a select field */
 	function getOldSelectValue(select) {
 		if (!select) {
 			return '';
@@ -318,6 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		return select.getAttribute('data-old-value') || '';
 	}
 
+	/* Populate the building options for the selected venue */
 	function populateBuildings(venue, restoreOldValue) {
 		if (!buildingSelect || !roomSelect) {
 			return;
@@ -351,6 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateSelectPlaceholder(roomSelect);
 	}
 
+	/* Populate the room options for the selected venue and building */
 	function populateRooms(venue, building, restoreOldValue) {
 		if (!roomSelect) {
 			return;
@@ -358,11 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		resetSelect(roomSelect, 'Select room');
 
-		if (
-			!venueData[venue] ||
-			!venueData[venue].buildings ||
-			!venueData[venue].buildings[building]
-		) {
+		if (!venueData[venue] || !venueData[venue].buildings || !venueData[venue].buildings[building]) {
 			return;
 		}
 
@@ -382,13 +332,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		updateSelectPlaceholder(roomSelect);
 	}
 
+	/* Update venue field visibility, requirements, and available options */
 	function updateVenueFields(restoreOldValues) {
-		if (
-			!venueSelect ||
-			!knownVenueFields ||
-			!otherVenueFields ||
-			!customVenueName
-		) {
+		if (!venueSelect || !knownVenueFields || !otherVenueFields || !customVenueName) {
 			return;
 		}
 
@@ -398,15 +344,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		updateSelectPlaceholder(venueSelect);
 
-		knownVenueFields.classList.toggle(
-			'tmv-hidden',
-			!isKnownVenue
-		);
-
-		otherVenueFields.classList.toggle(
-			'tmv-hidden',
-			!isOtherVenue
-		);
+		knownVenueFields.classList.toggle('tmv-hidden', !isKnownVenue);
+		otherVenueFields.classList.toggle('tmv-hidden', !isOtherVenue);
 
 		const shouldRequireCustomVenue = isOtherVenue && venueFields && !venueFields.classList.contains('tmv-hidden');
 		
@@ -433,6 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+	/* Preselect the venue from the first selected institution */
 	function preselectVenueFromInstitution() {
 		if (!venueSelect || venueManuallyChanged) {
 			return;
@@ -460,12 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	if (buildingSelect) {
 		buildingSelect.addEventListener('change', function () {
-			populateRooms(
-				venueSelect.value,
-				buildingSelect.value,
-				false
-			);
-
+			populateRooms(venueSelect.value, buildingSelect.value, false);
 			updateSelectPlaceholder(buildingSelect);
 			updateSelectPlaceholder(roomSelect);
 		});
@@ -487,10 +422,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		preselectVenueFromInstitution();
 		updateVenueFields(false);
 	}
-
-	/* =============================
-	 * DATE AND TIME PLACEHOLDERS
-	 * ============================= */
+	
+	/* -------- DATE AND TIME PLACEHOLDERS -------- */
 
 	const eventForm = document.querySelector('.tmv-public-event-form');
 
