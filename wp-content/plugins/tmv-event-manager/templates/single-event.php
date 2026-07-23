@@ -129,7 +129,7 @@ if (have_posts()) :
 
 								<!-- Occurrence dates -->
 								<?php if ($occurrence_date_start !== '') : ?>
-									<div class="tmv-heading tmv-heading--large">
+									<div class="tmv-heading-large">
 										<?php echo esc_html($occurrence_date_start);
 										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
 											echo esc_html(' to ' . $occurrence_date_end);
