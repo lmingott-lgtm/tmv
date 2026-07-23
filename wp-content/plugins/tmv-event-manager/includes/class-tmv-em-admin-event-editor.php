@@ -730,10 +730,10 @@ final class TMV_EM_Admin_Event_Editor {
 			[
 				'venue_name' => isset($_POST['tmv_venue_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin'])) : '',
 				'venue_custom_name' => isset($_POST['tmv_venue_custom_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin'])) : '',
-				'venue_building' => isset($_POST['tmv_venue_building_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']) : '',
+				'venue_building' => isset($_POST['tmv_venue_building_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin'])) : '',
 				'venue_room' => isset($_POST['tmv_venue_room_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin'])) : '',
 				'venue_address' => isset($_POST['tmv_venue_address_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin'])) : '',
-				'venue_notes' => isset($_POST['tmv_venue_notes_admin'])? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin'])) : '',
+				'venue_notes' => isset($_POST['tmv_venue_notes_admin']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin'])) : '',
 			],
 			$has_venue_fields
 		);
