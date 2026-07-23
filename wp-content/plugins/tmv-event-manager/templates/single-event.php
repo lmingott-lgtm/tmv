@@ -94,125 +94,57 @@ if (have_posts()) :
 				</div>
 			<?php endif; ?>
 
+			<!-------- COLUMNS -------->
 			<div class="tmv-se-columns">
 
+				<!----- LEFT COLUMN ----->
 				<div class="tmv-se-column-left">
 
+					<!-- Dates and times -->
 					<div class="tmv-se-datetime">
-					
-						<?php foreach (
-							$event_occurrences as $event_occurrence
-						) : ?>
-					
+		
+						<?php foreach ($event_occurrences as $event_occurrence) : ?>
 							<?php
-							$occurrence_start_raw = (string) (
-								$event_occurrence['start'] ?? ''
-							);
+							$occurrence_start_raw = (string) ($event_occurrence['start'] ?? '');
+							$occurrence_end_raw   = (string) ($event_occurrence['end'] ?? '');
 					
-							$occurrence_end_raw = (string) (
-								$event_occurrence['end'] ?? ''
-							);
-					
-							if (
-								$occurrence_start_raw === ''
-								|| $occurrence_end_raw === ''
-							) {
+							if ($occurrence_start_raw === '' || $occurrence_end_raw === '') {
 								continue;
 							}
 					
-							$occurrence_start =
-								TMV_EM_Event_Datetime::for_display(
-									$occurrence_start_raw
-								);
+							$occurrence_start = TMV_EM_Event_Datetime::for_display($occurrence_start_raw);
+							$occurrence_end   = TMV_EM_Event_Datetime::for_display($occurrence_end_raw);
 					
-							$occurrence_end =
-								TMV_EM_Event_Datetime::for_display(
-									$occurrence_end_raw
-								);
+							$occurrence_date_start = $occurrence_start['date'] ?? '';
+							$occurrence_date_end   = $occurrence_end['date'] ?? '';
+							$occurrence_time_start = $occurrence_start['time'] ?? '';
+							$occurrence_time_end   = $occurrence_end['time'] ?? '';
 					
-							$occurrence_date_start =
-								$occurrence_start['date'] ?? '';
-					
-							$occurrence_date_end =
-								$occurrence_end['date'] ?? '';
-					
-							$occurrence_time_start =
-								$occurrence_start['time'] ?? '';
-					
-							$occurrence_time_end =
-								$occurrence_end['time'] ?? '';
-					
-							$occurrence_is_multi_day =
-								TMV_EM_Event_Datetime::is_multi_day(
-									$occurrence_start_raw,
-									$occurrence_end_raw
-								);
-					
-							$occurrence_has_time =
-								TMV_EM_Event_Datetime::has_time(
-									$occurrence_start_raw,
-									$occurrence_end_raw
-								);
+							$occurrence_is_multi_day = TMV_EM_Event_Datetime::is_multi_day($occurrence_start_raw, $occurrence_end_raw);
+							$occurrence_has_time = TMV_EM_Event_Datetime::has_time($occurrence_start_raw, $occurrence_end_raw);
 							?>
-					
+
+							<!-- Single occurrence -->
 							<div class="tmv-se-datetime-occurrence">
-					
-								<div class="tmv-se-date">
-					
-									<?php if (
-										$occurrence_date_start !== ''
-									) : ?>
-					
-										<span class="tmv-se-date-start">
-											<?php
-											echo esc_html(
-												$occurrence_date_start
-											);
-											?>
-										</span>
-					
-									<?php endif; ?>
-					
-									<?php if (
-										$occurrence_is_multi_day
-										&& $occurrence_date_end !== ''
-									) : ?>
-					
-										<span class="tmv-se-date-end">
-											<?php
-											echo esc_html(
-												' to '
-												. $occurrence_date_end
-											);
-											?>
-										</span>
-					
-									<?php endif; ?>
-					
-								</div>
-					
-								<?php if ($occurrence_has_time) : ?>
-					
-									<div class="tmv-se-time">
-										<?php
-										echo esc_html(
-											'from '
-											. $occurrence_time_start
-										);
-					
-										if (
-											$occurrence_time_end !== ''
-											&& $occurrence_time_end
-												!== $occurrence_time_start
-										) {
-											echo esc_html(
-												' to '
-												. $occurrence_time_end
-											);
-										}
-										?>
+
+								<!-- Occurrence dates -->
+								<?php if ($occurrence_date_start !== '') : ?>
+									<div class="tmv-heading tmv-heading--large">
+										<?php echo esc_html($occurrence_date_start;
+										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
+											echo esc_html(' to ' . $occurrence_date_end);
+										}?>
 									</div>
-					
+								<?php endif; ?>
+
+								<!-- Occurrence times -->
+								<?php if ($occurrence_has_time) : ?>
+									<div class="tmv-heading">
+										<?php echo esc_html('from ' . $occurrence_time_start);
+										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
+											echo esc_html(' to ' . $occurrence_time_end);
+										}?>
+									</div>
 								<?php endif; ?>
 					
 							</div>
