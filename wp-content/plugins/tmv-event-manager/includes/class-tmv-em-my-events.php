@@ -4,10 +4,17 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* ===================================================================================
+   TMV EM MY EVENTS
+--------------------------------------------------------------------------------------
+   Manages the front-end page "My Events" and the user's operations on their events
+=================================================================================== */
+
 final class TMV_EM_My_Events {
 	const SHORTCODE = 'tmv_my_events';
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
 
+	/* Register all the necessary hooks */
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 	}
@@ -45,7 +52,7 @@ final class TMV_EM_My_Events {
 		return ob_get_clean();
 	}
 
-	/* Enqueue CSS/JS */
+	/* Enqueue CSS */
 	private static function enqueue_assets(): void {
 		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
 		$css_file        = TMV_EM_PATH . 'assets/css/my-events.css';
@@ -98,10 +105,7 @@ final class TMV_EM_My_Events {
 				continue;
 			}
 	
-			$container_event_id =
-				TMV_EM_Event_Relationships::get_container_event_id(
-					$owned_event_id
-				);
+			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event_id);
 	
 			if ($container_event_id <= 0) {
 				continue;
@@ -111,8 +115,7 @@ final class TMV_EM_My_Events {
 				$contained_by_container[$container_event_id] = [];
 			}
 	
-			$contained_by_container[$container_event_id][] =
-				$owned_event_id;
+			$contained_by_container[$container_event_id][] = $owned_event_id;
 		}
 	
 		$processed_event_ids = [];
@@ -121,36 +124,21 @@ final class TMV_EM_My_Events {
 		foreach ($owned_event_ids as $owned_event_id) {
 			$owned_event_id = absint($owned_event_id);
 	
-			if (
-				$owned_event_id <= 0
-				|| isset($processed_event_ids[$owned_event_id])
-			) {
+			if ($owned_event_id <= 0 || isset($processed_event_ids[$owned_event_id])) {
 				continue;
 			}
 	
-			$container_event_id =
-				TMV_EM_Event_Relationships::get_container_event_id(
-					$owned_event_id
-				);
+			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event_id);
+			$group_parent_id = $container_event_id > 0 ? $container_event_id : $owned_event_id;
 	
-			$group_parent_id = $container_event_id > 0
-				? $container_event_id
-				: $owned_event_id;
-	
-			if (
-				isset($processed_container_ids[$group_parent_id])
-			) {
+			if (isset($processed_container_ids[$group_parent_id])) {
 				$processed_event_ids[$owned_event_id] = true;
 				continue;
 			}
 	
 			$group_parent = get_post($group_parent_id);
 	
-			if (
-				!$group_parent instanceof WP_Post
-				|| $group_parent->post_type
-					!== TMV_EM_Event_Types::CPT
-			) {
+			if (!$group_parent instanceof WP_Post || $group_parent->post_type !== TMV_EM_Event_Types::CPT) {
 				$group_parent_id = $owned_event_id;
 				$group_parent = get_post($owned_event_id);
 			}
@@ -159,9 +147,7 @@ final class TMV_EM_My_Events {
 				continue;
 			}
 	
-			$child_event_ids =
-				$contained_by_container[$group_parent_id]
-					?? [];
+			$child_event_ids = $contained_by_container[$group_parent_id] ?? [];
 	
 			$children = [];
 	
@@ -174,35 +160,21 @@ final class TMV_EM_My_Events {
 	
 				$child_post = get_post($child_event_id);
 	
-				if (
-					!$child_post instanceof WP_Post
-					|| $child_post->post_type
-						!== TMV_EM_Event_Types::CPT
-				) {
+				if (!$child_post instanceof WP_Post || $child_post->post_type !== TMV_EM_Event_Types::CPT) {
 					continue;
 				}
 	
-				$children[] = self::prepare_event_row(
-					$child_event_id,
-					true
-				);
+				$children[] = self::prepare_event_row($child_event_id, true);
 	
 				$processed_event_ids[$child_event_id] = true;
 			}
 	
 			$group = [
-				'parent' => self::prepare_event_row(
-					$group_parent_id,
-					false
-				),
-	
+				'parent' => self::prepare_event_row($group_parent_id, false),
 				'children' => $children,
 			];
 	
-			$section =
-				$group_parent->post_status === 'trash'
-					? 'deleted'
-					: 'active';
+			$section = $group_parent->post_status === 'trash' ? 'deleted' : 'active';
 	
 			$groups[$section][] = $group;
 	
@@ -214,10 +186,7 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Prepare one event row for the My Events template */
-	private static function prepare_event_row(
-		int $event_id,
-		bool $is_contained
-	): array {
+	private static function prepare_event_row(int $event_id, bool $is_contained): array {
 		$post = get_post($event_id);
 	
 		if (!$post instanceof WP_Post) {
@@ -234,13 +203,8 @@ final class TMV_EM_My_Events {
 			'trash_url'    => self::get_trash_url($event_id),
 			'restore_url'  => self::get_restore_url($event_id),
 			'is_contained' => $is_contained,
-			'is_owned'     =>
-				(int) $post->post_author
-					=== get_current_user_id(),
-			'flag_label'   =>
-				self::get_frontend_editorial_flag_label(
-					$event_id
-				),
+			'is_owned'     => (int) $post->post_author === get_current_user_id(),
+			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
 		];
 	}
 
@@ -285,9 +249,9 @@ final class TMV_EM_My_Events {
 		$post = get_post($event_id);
 
 		return (
-			$post instanceof WP_Post &&
-			$post->post_type === TMV_EM_Event_Types::CPT &&
-			(int) $post->post_author === get_current_user_id()
+			$post instanceof WP_Post
+			&& $post->post_type === TMV_EM_Event_Types::CPT
+			&& (int) $post->post_author === get_current_user_id()
 		);
 	}
 
@@ -368,13 +332,8 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Return all event occurrence dates */
-	public static function get_event_date(
-		int $event_id
-	): string {
-		$occurrences =
-			TMV_EM_Event_Datetime::get_event_occurrences(
-				$event_id
-			);
+	public static function get_event_date(int $event_id): string {
+		$occurrences = TMV_EM_Event_Datetime::get_event_occurrences($event_id);
 	
 		if (empty($occurrences)) {
 			return '—';
@@ -387,59 +346,34 @@ final class TMV_EM_My_Events {
 				continue;
 			}
 	
-			$start = (string) (
-				$occurrence['start'] ?? ''
-			);
-	
-			$end = (string) (
-				$occurrence['end'] ?? ''
-			);
+			$start = (string) ($occurrence['start'] ?? '');
+			$end = (string) ($occurrence['end'] ?? '');
 	
 			if ($start === '') {
 				continue;
 			}
 	
-			$start_date =
-				TMV_EM_Event_Datetime::get_date_parts(
-					$start
-				);
-	
-			$end_date = $end !== ''
-				? TMV_EM_Event_Datetime::get_date_parts(
-					$end
-				)
-				: null;
+			$start_date = TMV_EM_Event_Datetime::get_date_parts($start);
+			$end_date = $end !== '' ? TMV_EM_Event_Datetime::get_date_parts($end) : null;
 	
 			if (!$start_date) {
 				continue;
 			}
 	
-			if (
-				!$end_date
-				|| $start_date['full']
-					=== $end_date['full']
-			) {
-				$formatted_occurrences[] =
-					$start_date['full'];
+			if (!$end_date || $start_date['full'] === $end_date['full']) {
+				$formatted_occurrences[] = $start_date['full'];
 	
 				continue;
 			}
 	
-			$formatted_occurrences[] =
-				self::format_date_range(
-					$start_date,
-					$end_date
-				);
+			$formatted_occurrences[] = self::format_date_range($start_date, $end_date);
 		}
 	
 		if (empty($formatted_occurrences)) {
 			return '—';
 		}
 	
-		return implode(
-			',<br>',
-			$formatted_occurrences
-		);
+		return implode(',<br>', $formatted_occurrences);
 	}
 		
 	/* Format a date range compactly */
@@ -473,31 +407,19 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Build the public or preview URL for an event */
-	public static function get_event_view_url(
-		int $event_id
-	): string {
+	public static function get_event_view_url(int $event_id): string {
 		$post = get_post($event_id);
 	
-		if (
-			!$post instanceof WP_Post
-			|| $post->post_type !== TMV_EM_Event_Types::CPT
-		) {
+		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
 			return '';
 		}
 	
-		$is_publicly_accessible =
-			$post->post_status === 'publish';
+		$is_publicly_accessible = $post->post_status === 'publish';
 	
 		if ($is_publicly_accessible) {
-			$container_event_id =
-				TMV_EM_Event_Relationships::get_container_event_id(
-					$event_id
-				);
+			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 	
-			if (
-				$container_event_id > 0
-				&& get_post_status($container_event_id) !== 'publish'
-			) {
+			if ($container_event_id > 0 && get_post_status($container_event_id) !== 'publish') {
 				$is_publicly_accessible = false;
 			}
 		}
@@ -508,18 +430,12 @@ final class TMV_EM_My_Events {
 	
 		$preview_url = get_preview_post_link($post);
 	
-		return is_string($preview_url)
-			? $preview_url
-			: '';
+		return is_string($preview_url) ? $preview_url : '';
 	}
 
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
-		return add_query_arg(
-			'tmv_event_id',
-			$event_id,
-			home_url(TMV_EM_Auth::REDIRECT_URL)
-		);
+		return add_query_arg('tmv_event_id', $event_id, home_url(TMV_EM_Auth::REDIRECT_URL));
 	}
 
 	/* Build a nonce-protected trash URL */
