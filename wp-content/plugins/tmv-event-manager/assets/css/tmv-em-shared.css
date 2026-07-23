@@ -123,6 +123,7 @@
 	color: white;
 	font-weight: var(--tmv-font-weight-l);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
+	width: fit-content;
 }
 
 /* Event Type badge */
