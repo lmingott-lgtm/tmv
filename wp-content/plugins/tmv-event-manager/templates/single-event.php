@@ -148,84 +148,59 @@ if (have_posts()) :
 								<?php endif; ?>
 					
 							</div>
-					
 						<?php endforeach; ?>
-					
 					</div>
 
-					<?php
-					if (
-						$has_venue_fields
-						&& $venue_name_display !== ''
-					) :
-						?>
-
-						<div class="tmv-se-card tmv-se-card--pad">
-
-							<div class="tmv-se-card-header">
+					<!-- Venue fields -->
+					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
+						<div class="tmv-wrapper tmv-wrapper--small">
+							<div class="tmv-wrapper-header">
 								Venue info
 							</div>
 
-							<div class="tmv-bold">
-								<?php
-								echo esc_html(
-									$venue_name_display
-								);
-								?>
+							<!-- Venue name -->
+							<div>
+								<?php echo esc_html($venue_name_display);?>
 							</div>
 
+							<!-- Building -->
 							<?php if ($venue_building !== '') : ?>
-								<div class="tmv-se-card-label">
+								<div class="tmv-badge tmv-badge--format">
 									Building
 								</div>
-
-								<div>
-									<?php
-									echo esc_html(
-										$venue_building
-									);
-									?>
+								<div class="tmv-description">
+									<?php echo esc_html($venue_building);?>
 								</div>
 							<?php endif; ?>
 
+							<!-- Room -->
 							<?php if ($venue_room !== '') : ?>
-								<div class="tmv-se-card-label">
+								<div class="tmv-badge tmv-badge--format">
 									Room
 								</div>
-
-								<div>
-									<?php
-									echo esc_html($venue_room);
-									?>
+								<div class="tmv-description">
+									<?php echo esc_html($venue_room);?>
 								</div>
 							<?php endif; ?>
 
+							<!-- Address -->
 							<?php if ($venue_address !== '') : ?>
-								<div class="tmv-se-card-label">
+								<div class="tmv-badge tmv-badge--format">
 									Address
 								</div>
-
-								<div>
-									<?php
-									echo esc_html(
-										$venue_address
-									);
-									?>
+								<div class="tmv-description">
+									<?php echo esc_html($venue_address);?>
 								</div>
 							<?php endif; ?>
 
+							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') : ?>
-								<div class="tmv-small">
-									<?php
-									echo wp_kses_post(
-										wpautop($venue_notes)
-									);
-									?>
+								<div class="tmv-description tmv-description--small">
+									<?php echo wp_kses_post(wpautop($venue_notes));?>
 								</div>
 							<?php endif; ?>
 
 						</div>
-
 					<?php endif; ?>
 
 					<?php
