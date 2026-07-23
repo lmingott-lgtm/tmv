@@ -4,61 +4,37 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* ========================================================================================================
+   TMV EM ADMIN COLUMNS
+-----------------------------------------------------------------------------------------------------------
+   Manages templates, shortcodes, and resources for the public calendar, archive, and single-event pages
+======================================================================================================== */
+
 class TMV_EM_Public_Templates {
 
 	/* Register hooks */
 	public static function register(): void {
-		add_filter(
-			'single_template',
-			[__CLASS__, 'load_single_event_template']
-		);
-
-		add_action(
-			'wp_enqueue_scripts',
-			[__CLASS__, 'enqueue_assets']
-		);
+		add_filter('single_template', [__CLASS__, 'load_single_event_template']);
+		add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
 	}
 
 	/* Register shortcodes */
 	public static function register_shortcodes(): void {
-		add_shortcode(
-			'tmv_public_calendar',
-			[__CLASS__, 'render_events_calendar']
-		);
-
-		add_shortcode(
-			'tmv_event_archive',
-			[__CLASS__, 'render_event_archive']
-		);
+		add_shortcode('tmv_public_calendar', [__CLASS__, 'render_events_calendar']);
+		add_shortcode('tmv_event_archive', [__CLASS__, 'render_event_archive']);
 	}
 
 	/* Load the custom single-event template */
-	public static function load_single_event_template(
-		string $template
-	): string {
+	public static function load_single_event_template(string $template): string {
 		if (!is_singular(TMV_EM_Event_Types::CPT)) {
 			return $template;
 		}
 	
 		$event_id = get_queried_object_id();
 	
-		$is_authorized_preview =
-			is_preview()
-			&& is_user_logged_in()
-			&& current_user_can(
-				'edit_post',
-				$event_id
-			);
+		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
 		
-		if (
-			$event_id <= 0
-			|| (
-				!$is_authorized_preview
-				&& !self::event_is_publicly_accessible(
-					$event_id
-				)
-			)
-		) {
+		if ($event_id <= 0 || (!$is_authorized_preview && !self::event_is_publicly_accessible($event_id))) {
 			global $wp_query;
 	
 			$wp_query->set_404();
@@ -68,13 +44,10 @@ class TMV_EM_Public_Templates {
 	
 			$template_404 = get_404_template();
 	
-			return $template_404 !== ''
-				? $template_404
-				: $template;
+			return $template_404 !== '' ? $template_404 : $template;
 		}
 	
-		$plugin_template = TMV_EM_PATH
-			. 'templates/single-event.php';
+		$plugin_template = TMV_EM_PATH . 'templates/single-event.php';
 	
 		if (file_exists($plugin_template)) {
 			return $plugin_template;
@@ -84,23 +57,17 @@ class TMV_EM_Public_Templates {
 	}
 
 	/* Check whether an event can be viewed on the public front end */
-	private static function event_is_publicly_accessible(
-		int $event_id
-	): bool {
+	private static function event_is_publicly_accessible(int $event_id): bool {
 		$post = get_post($event_id);
 	
-		if (
-			!$post instanceof WP_Post
+		if (!$post instanceof WP_Post
 			|| $post->post_type !== TMV_EM_Event_Types::CPT
 			|| $post->post_status !== 'publish'
 		) {
 			return false;
 		}
 	
-		$container_event_id =
-			TMV_EM_Event_Relationships::get_container_event_id(
-				$event_id
-			);
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 	
 		if ($container_event_id <= 0) {
 			return true;
@@ -111,17 +78,11 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
-		$shared_css_file = TMV_EM_PATH
-			. 'assets/css/tmv-em-shared.css';
-	
-		$calendar_css_file = TMV_EM_PATH
-			. 'assets/css/public-templates.css';
-
-		$shared_js_file = TMV_EM_PATH
-			. 'assets/js/tmv-event-ui-shared.js';
-	
-		$calendar_js_file = TMV_EM_PATH
-			. 'assets/js/public-calendar.js';
+		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$calendar_css_file = TMV_EM_PATH . 'assets/css/public-templates.css';
+		
+		$shared_js_file = TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$calendar_js_file = TMV_EM_PATH . 'assets/js/public-calendar.js';
 	
 		wp_enqueue_style(
 			'tmv-fullcalendar',
@@ -134,18 +95,14 @@ class TMV_EM_Public_Templates {
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			file_exists($shared_css_file)
-				? (string) filemtime($shared_css_file)
-				: null
+			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
 		);
 	
 		wp_enqueue_style(
 			'tmv-public-calendar',
 			TMV_EM_URL . 'assets/css/public-templates.css',
 			['tmv-em-shared'],
-			file_exists($calendar_css_file)
-				? (string) filemtime($calendar_css_file)
-				: null
+			file_exists($calendar_css_file) ? (string) filemtime($calendar_css_file) : null
 		);
 	
 		wp_enqueue_script(
@@ -166,12 +123,9 @@ class TMV_EM_Public_Templates {
 
 		wp_enqueue_script(
 			'tmv-event-ui-shared',
-			plugin_dir_url(__DIR__)
-				. 'assets/js/tmv-event-ui-shared.js',
+			plugin_dir_url(__DIR__) . 'assets/js/tmv-event-ui-shared.js',
 			[],
-			file_exists($shared_js_file)
-				? (string) filemtime($shared_js_file)
-				: null,
+			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
 			true
 		);
 	
@@ -183,9 +137,7 @@ class TMV_EM_Public_Templates {
 				'tmv-fullcalendar-locales',
 				'tmv-event-ui-shared',
 			],
-			file_exists($calendar_js_file)
-				? (string) filemtime($calendar_js_file)
-				: null,
+			file_exists($calendar_js_file) ? (string) filemtime($calendar_js_file) : null,
 			true
 		);
 
@@ -199,8 +151,7 @@ class TMV_EM_Public_Templates {
 	
 		ob_start();
 	
-		$template = TMV_EM_PATH
-			. 'templates/public-calendar.php';
+		$template = TMV_EM_PATH . 'templates/public-calendar.php';
 	
 		if (file_exists($template)) {
 			include $template;
@@ -211,40 +162,29 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public event archive */
 	public static function render_event_archive(): string {
-		$shared_css_file = TMV_EM_PATH
-			. 'assets/css/tmv-em-shared.css';
-		
-		$calendar_css_file = TMV_EM_PATH
-			. 'assets/css/public-templates.css';
+		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$calendar_css_file = TMV_EM_PATH . 'assets/css/public-templates.css';
 		
 		wp_enqueue_style(
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			file_exists($shared_css_file)
-				? (string) filemtime($shared_css_file)
-				: null
+			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
 		);
 		
 		wp_enqueue_style(
 			'tmv-public-calendar',
 			TMV_EM_URL . 'assets/css/public-templates.css',
 			['tmv-em-shared'],
-			file_exists($calendar_css_file)
-				? (string) filemtime($calendar_css_file)
-				: null
+			file_exists($calendar_css_file) ? (string) filemtime($calendar_css_file) : null
 		);
 		
 		wp_enqueue_script(
 			'tmv-event-ui-shared',
 			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
-			file_exists(
-				TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js'
-			)
-				? (string) filemtime(
-					TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js'
-				)
+			file_exists(TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js')
+				? (string) filemtime(TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js')
 				: null,
 			true
 		);
@@ -255,12 +195,8 @@ class TMV_EM_Public_Templates {
 			[
 				'tmv-event-ui-shared',
 			],
-			file_exists(
-				TMV_EM_PATH . 'assets/js/public-archive.js'
-			)
-				? (string) filemtime(
-					TMV_EM_PATH . 'assets/js/public-archive.js'
-				)
+			file_exists(TMV_EM_PATH . 'assets/js/public-archive.js')
+				? (string) filemtime(TMV_EM_PATH . 'assets/js/public-archive.js')
 				: null,
 			true
 		);
@@ -288,8 +224,7 @@ class TMV_EM_Public_Templates {
 			]
 		);
 	
-		$template_path = TMV_EM_PATH
-			. 'templates/public-archive.php';
+		$template_path = TMV_EM_PATH . 'templates/public-archive.php';
 	
 		if (!file_exists($template_path)) {
 			return '';
@@ -338,70 +273,38 @@ class TMV_EM_Public_Templates {
 	
 		$event_id = get_queried_object_id();
 	
-		$is_authorized_preview =
-			is_preview()
-			&& is_user_logged_in()
-			&& current_user_can(
-				'edit_post',
-				$event_id
-			);
+		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
 		
-		if (
-			$event_id <= 0
-			|| (
-				!$is_authorized_preview
-				&& !self::event_is_publicly_accessible(
-					$event_id
-				)
-			)
-		) {
+		if ($event_id <= 0 || (!$is_authorized_preview && !self::event_is_publicly_accessible($event_id))) {
 			return;
 		}
 	
 		wp_enqueue_style('dashicons');
 
-		$shared_css_file = TMV_EM_PATH
-			. 'assets/css/tmv-em-shared.css';
-
-		$css_file = TMV_EM_PATH
-			. 'assets/css/single-event.css';
+		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$css_file = TMV_EM_PATH . 'assets/css/single-event.css';
 
 		wp_enqueue_style(
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			file_exists($shared_css_file)
-				? filemtime($shared_css_file)
-				: false
+			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
 		);
 
 		wp_enqueue_style(
 			'tmv-em-single-event',
 			TMV_EM_URL . 'assets/css/single-event.css',
 			['tmv-em-shared'],
-			file_exists($css_file)
-				? filemtime($css_file)
-				: false
+			file_exists($css_file) ? filemtime($css_file) : false
 		);
 	}
 
 	/* Return the published container event associated with a single event */
-	public static function get_public_container_event(
-		int $event_id
-	): array {
-		$container_event =
-			TMV_EM_Event_Relationships::get_container_event(
-				$event_id
-			);
+	public static function get_public_container_event(int $event_id): array {
+		$container_event = TMV_EM_Event_Relationships::get_container_event($event_id);
+		$container_event_id = absint($container_event['id'] ?? 0);
 
-		$container_event_id = absint(
-			$container_event['id'] ?? 0
-		);
-
-		if (
-			$container_event_id <= 0
-			|| get_post_status($container_event_id) !== 'publish'
-		) {
+		if ($container_event_id <= 0 || get_post_status($container_event_id) !== 'publish') {
 			return [];
 		}
 
@@ -413,32 +316,18 @@ class TMV_EM_Public_Templates {
 	}
 
 	/* Return published contained events ordered by starting datetime */
-	public static function get_public_contained_events(
-		int $event_id
-	): array {
-		$event_references =
-			TMV_EM_Event_Relationships::get_contained_events(
-				$event_id
-			);
-
+	public static function get_public_contained_events(int $event_id): array {
+		$event_references = TMV_EM_Event_Relationships::get_contained_events($event_id);
 		$contained_events = [];
 
 		foreach ($event_references as $event_reference) {
-			$contained_event_id = absint(
-				$event_reference['id'] ?? 0
-			);
+			$contained_event_id = absint($event_reference['id'] ?? 0);
 
-			if (
-				$contained_event_id <= 0
-				|| get_post_status($contained_event_id)
-					!== 'publish'
-			) {
+			if ($contained_event_id <= 0 || get_post_status($contained_event_id) !== 'publish') {
 				continue;
 			}
 
-			$contained_event = TMV_EM_Event_Data::get(
-				$contained_event_id
-			);
+			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
 
 			if (empty($contained_event)) {
 				continue;
@@ -449,43 +338,20 @@ class TMV_EM_Public_Templates {
 
 		usort(
 			$contained_events,
-			static function (
-				array $first_event,
-				array $second_event
-			): int {
-				$first_occurrence =
-					$first_event['occurrences'][0]
-						?? [];
+			static function (array $first_event, array $second_event): int {
+				$first_occurrence = $first_event['occurrences'][0] ?? [];
+				$second_occurrence = $second_event['occurrences'][0] ?? [];
 		
-				$second_occurrence =
-					$second_event['occurrences'][0]
-						?? [];
+				$first_start = (string) ($first_occurrence['start'] ?? '');
+				$second_start = (string) ($second_occurrence['start'] ?? '');
 		
-				$first_start = (string) (
-					$first_occurrence['start'] ?? ''
-				);
-		
-				$second_start = (string) (
-					$second_occurrence['start'] ?? ''
-				);
-		
-				$start_comparison = strcmp(
-					$first_start,
-					$second_start
-				);
+				$start_comparison = strcmp($first_start, $second_start);
 		
 				if ($start_comparison !== 0) {
 					return $start_comparison;
 				}
 		
-				return strcasecmp(
-					(string) (
-						$first_event['title'] ?? ''
-					),
-					(string) (
-						$second_event['title'] ?? ''
-					)
-				);
+				return strcasecmp((string) ($first_event['title'] ?? ''), (string) ($second_event['title'] ?? ''));
 			}
 		);
 
@@ -493,9 +359,7 @@ class TMV_EM_Public_Templates {
 	}
 
 	/* Normalize URLs used by front-end links */
-	public static function normalize_url(
-		string $url
-	): string {
+	public static function normalize_url(string $url): string {
 		$url = trim($url);
 
 		if ($url === '') {
@@ -510,23 +374,11 @@ class TMV_EM_Public_Templates {
 	}
 
 	/* Render speaker or organizer links */
-	public static function render_person_links(
-		array $person,
-		string $person_name = ''
-	): void {
-		$email = !empty($person['email'])
-			? sanitize_email($person['email'])
-			: '';
+	public static function render_person_links(array $person, string $person_name = ''): void {
+		$email = !empty($person['email']) ? sanitize_email($person['email']) : '';
+		$website = !empty($person['website']) ? self::normalize_url((string) $person['website']) : '';
 
-		$website = !empty($person['website'])
-			? self::normalize_url(
-				(string) $person['website']
-			)
-			: '';
-
-		$person_label = $person_name !== ''
-			? $person_name
-			: __('this person', 'tmv-event-manager');
+		$person_label = $person_name !== '' ? $person_name : __('this person', 'tmv-event-manager');
 
 		if ($email === '' && $website === '') {
 			return;
@@ -540,27 +392,8 @@ class TMV_EM_Public_Templates {
 					class="tmv-se-icon-link"
 					href="mailto:<?php echo esc_attr($email); ?>"
 					aria-label="<?php
-					echo esc_attr(
-						sprintf(
-							__(
-								'Send an email to %s',
-								'tmv-event-manager'
-							),
-							$person_label
-						)
-					);
-					?>"
-					title="<?php
-					echo esc_attr(
-						sprintf(
-							__(
-								'Send an email to %s',
-								'tmv-event-manager'
-							),
-							$person_label
-						)
-					);
-					?>"
+					echo esc_attr(sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label));?>"
+					title="<?php echo esc_attr(sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label));?>"
 				>
 					<span
 						class="dashicons dashicons-email-alt"
@@ -575,28 +408,8 @@ class TMV_EM_Public_Templates {
 					href="<?php echo esc_url($website); ?>"
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label="<?php
-					echo esc_attr(
-						sprintf(
-							__(
-								'Open personal website of %s',
-								'tmv-event-manager'
-							),
-							$person_label
-						)
-					);
-					?>"
-					title="<?php
-					echo esc_attr(
-						sprintf(
-							__(
-								'Open personal website of %s',
-								'tmv-event-manager'
-							),
-							$person_label
-						)
-					);
-					?>"
+					aria-label="<?php echo esc_attr(sprintf(__('Open personal website of %s', 'tmv-event-manager'), $person_label));?>"
+					title="<?php echo esc_attr(sprintf(__('Open personal website of %s', 'tmv-event-manager'), $person_label));?>"
 				>
 					<span
 						class="dashicons dashicons-admin-site-alt3"
