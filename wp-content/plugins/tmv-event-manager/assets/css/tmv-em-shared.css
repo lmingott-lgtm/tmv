@@ -131,6 +131,16 @@
 	font-weight: var(--tmv-font-weight-xl);
 }
 
+/* Paragraphs */
+.tmv-description {
+	font-weight: var(--tmv-font-weight-s);
+}
+
+.tmv-description--small {
+	font-size: var(--tmv-font-size-s);
+}
+	
+
 /* -------- BADGES -------- */
 .tmv-badge {
 	border-radius: var(--tmv-radius-pill);
