@@ -116,6 +116,16 @@
 	color: var(--tmv-color-warning);
 }
 
+/* -------- TEXT -------- */
+.tmv-heading {
+	color: var(--tmv-color-dark);
+	font-size: var(--tmv-font-size-l);
+	font-weight: var(--tmv-font-weight-l);
+}
+
+.tmv-heading--large {
+	font-size: var(--tmv-font-size-xl) !important;
+}
 
 /* -------- BADGES -------- */
 .tmv-badge {
