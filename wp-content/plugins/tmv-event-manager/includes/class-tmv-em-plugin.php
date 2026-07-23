@@ -4,7 +4,15 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* =================================================================================
+   TMV EM ADMIN COLUMNS
+------------------------------------------------------------------------------------
+   Coordinates the plugin components initialization, activation, and deactivation
+================================================================================= */
+
 final class TMV_EM_Plugin {
+	
+	/* Register all necessary hooks */
 	public static function init(): void {
 		add_action('init', [TMV_EM_Event_Types::class, 'register']);
 		add_action('init', [TMV_EM_Event_Types::class, 'register_meta']);
@@ -20,6 +28,7 @@ final class TMV_EM_Plugin {
 		TMV_EM_REST_API::init();
 	}
 
+	/* Run all the operations needed for plugin activation */
 	public static function activate(): void {
 		TMV_EM_Event_Types::register();
 		TMV_EM_Event_Types::register_meta();
@@ -31,6 +40,7 @@ final class TMV_EM_Plugin {
 		flush_rewrite_rules();
 	}
 
+	/* Run all the operations needed for plugin deactivation */
 	public static function deactivate(): void {
 		flush_rewrite_rules();
 	}
