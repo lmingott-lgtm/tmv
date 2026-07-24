@@ -330,24 +330,27 @@ if (have_posts()) :
 
 								<!-- Speaker block -->
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
+									<div class="tmv-se-speaker-content">
 
-									<!-- Name and Surname -->
-									<?php if ($speaker_name !== '') :?>
-										<span class="tmv-highlight">
-											<?php echo esc_html($speaker_name);?>
-										</span>
-									<?php endif; ?>
+										<!-- Name and Surname -->
+										<?php if ($speaker_name !== '') :?>
+											<span class="tmv-highlight">
+												<?php echo esc_html($speaker_name);?>
+											</span>
+										<?php endif; ?>
+	
+										<!-- Affiliation -->
+										<?php if (!empty($speaker['affiliation'])) :?>
+											<br>
+											<span class="tmv-description">
+												<?php echo esc_html($speaker['affiliation']);?>
+											</span>
+										<?php endif; ?>
+	
+										<!-- E-mail and Website -->
+										<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
 
-									<!-- Affiliation -->
-									<?php if (!empty($speaker['affiliation'])) :?>
-										<br>
-										<span class="tmv-description">
-											<?php echo esc_html($speaker['affiliation']);?>
-										</span>
-									<?php endif; ?>
-
-									<!-- E-mail and Website -->
-									<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
+									</div>
 
 									<!-- Presence dates -->
 									<?php if ($speaker_presence !== '') : ?>
