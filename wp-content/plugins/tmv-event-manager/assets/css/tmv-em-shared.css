@@ -75,11 +75,13 @@
 
 .tmv-wrapper--large {
 	border-radius: var(--tmv-radius-l);
+	margin-bottom: var(--tmv-space-xl);
 	padding: var(--tmv-space-l);
 }
 
 .tmv-wrapper--small {
 	border-radius: var(--tmv-radius-m);
+	margin-bottom: var(--tmv-space-l);
 	padding: var(--tmv-space-m);
 }
 
@@ -206,8 +208,8 @@
 
 /* Occurrences block */
 .tmv-occurrences {
-	border-left: var(--tmv-thick-m) solid var(--tmv-color-dark);
-	margin-bottom: var(--tmv-space-m);
+	border-left: var(--tmv-thick-l) solid var(--tmv-color-dark);
+	margin-bottom: var(--tmv-space-l);
 	padding-left: var(--tmv-space-s);
 }
 
