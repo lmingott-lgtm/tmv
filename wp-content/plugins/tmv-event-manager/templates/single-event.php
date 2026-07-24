@@ -431,27 +431,25 @@ if (have_posts()) :
 
 											<!-- Event type -->
 											<?php if ($contained_event_type !== '') : ?>
-												<div class="tmv-se-contained-event-type">
-													<span class="tmv-badge tmv-badge--event-type">
-														<?php echo esc_html($contained_event_type); ?>
-													</span>
+												<div class="tmv-badge tmv-badge--event-type">
+													<?php echo esc_html($contained_event_type); ?>
 												</div>
 											<?php endif; ?>
 
 											<!-- Format and venue -->
 											<?php if ($contained_format !== '' || $contained_venue !== '') : ?>
-												<div class="tmv-se-contained-event-location">
+												<div class="tmv-contained-event-format-venue">
 
 													<!-- Format -->
 													<?php if ($contained_format !== '') : ?>
-														<span class="tmv-se-card-label">
+														<span class="tmv-badge tmv-badge--format">
 															<?php echo esc_html($contained_format);?>
 														</span>
 													<?php endif; ?>
 
 													<!-- Venue -->
 													<?php if ($contained_venue !== '') : ?>
-														<span class="tmv-se-contained-event-venue">
+														<span class="tmv-description">
 															<?php echo esc_html($contained_venue);?>
 														</span>
 													<?php endif; ?>
