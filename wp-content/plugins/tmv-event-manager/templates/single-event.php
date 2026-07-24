@@ -165,7 +165,7 @@ if (have_posts()) :
 
 							<!-- Building -->
 							<?php if ($venue_building !== '') : ?>
-								<div class="tmv-wrapper-header">
+								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									Building
 								</div>
 								<div class="tmv-description">
@@ -175,7 +175,7 @@ if (have_posts()) :
 
 							<!-- Room -->
 							<?php if ($venue_room !== '') : ?>
-								<div class="tmv-wrapper-header">
+								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									Room
 								</div>
 								<div class="tmv-description">
@@ -185,7 +185,7 @@ if (have_posts()) :
 
 							<!-- Address -->
 							<?php if ($venue_address !== '') : ?>
-								<div class="tmv-wrapper-header">
+								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									Address
 								</div>
 								<div class="tmv-description">
@@ -195,7 +195,7 @@ if (have_posts()) :
 
 							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') : ?>
-								<div class="tmv-wrapper-header">
+								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									Notes
 								</div>
 								<div class="tmv-description tmv-description--small">
