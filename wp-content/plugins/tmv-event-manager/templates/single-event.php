@@ -129,7 +129,7 @@ if (have_posts()) :
 
 								<!-- Occurrence dates -->
 								<?php if ($occurrence_date_start !== '') : ?>
-									<div class="tmv-heading-large">
+									<div class="tmv-heading-large tmv-text-spaced">
 										<?php echo esc_html($occurrence_date_start);
 										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
 											echo esc_html(' to ' . $occurrence_date_end);
@@ -139,7 +139,7 @@ if (have_posts()) :
 
 								<!-- Occurrence times -->
 								<?php if ($occurrence_has_time) : ?>
-									<div class="tmv-heading">
+									<div class="tmv-heading tmv-text-spaced">
 										<?php echo esc_html('from ' . $occurrence_time_start);
 										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
 											echo esc_html(' to ' . $occurrence_time_end);
@@ -159,7 +159,7 @@ if (have_posts()) :
 							</div>
 
 							<!-- Venue name -->
-							<div>
+							<div class="tmv-text-spaced">
 								<?php echo esc_html($venue_name_display);?>
 							</div>
 
@@ -168,7 +168,7 @@ if (have_posts()) :
 								<div class="tmv-wrapper-header">
 									Building
 								</div>
-								<div class="tmv-description">
+								<div class="tmv-description tmv-text-spaced">
 									<?php echo esc_html($venue_building);?>
 								</div>
 							<?php endif; ?>
@@ -178,7 +178,7 @@ if (have_posts()) :
 								<div class="tmv-wrapper-header">
 									Room
 								</div>
-								<div class="tmv-description">
+								<div class="tmv-description tmv-text-spaced">
 									<?php echo esc_html($venue_room);?>
 								</div>
 							<?php endif; ?>
@@ -188,14 +188,14 @@ if (have_posts()) :
 								<div class="tmv-wrapper-header">
 									Address
 								</div>
-								<div class="tmv-description">
+								<div class="tmv-description tmv-text-spaced">
 									<?php echo esc_html($venue_address);?>
 								</div>
 							<?php endif; ?>
 
 							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') : ?>
-								<div class="tmv-description tmv-description--small">
+								<div class="tmv-description tmv-description--small tmv-text-spaced">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
 								</div>
 							<?php endif; ?>
