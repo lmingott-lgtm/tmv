@@ -346,11 +346,11 @@ if (have_posts()) :
 												<?php echo esc_html($speaker['affiliation']);?>
 											</span>
 										<?php endif; ?>
-	
-										<!-- E-mail and Website -->
-										<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
 
 									</div>
+
+									<!-- E-mail and Website -->
+									<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
 
 									<!-- Presence dates -->
 									<?php if ($speaker_presence !== '') : ?>
