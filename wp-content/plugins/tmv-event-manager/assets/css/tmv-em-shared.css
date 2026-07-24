@@ -187,6 +187,7 @@
 /* Research Area badge */
 .tmv-badge--research-area {
 	background-color: var(--tmv-color-soft-1);
+	font-size: var(--tmv-font-size-s);
 }
 
 /* Status badges */
