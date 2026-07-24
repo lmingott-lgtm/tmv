@@ -140,7 +140,11 @@
 .tmv-description--small {
 	font-size: var(--tmv-font-size-s);
 }
-	
+
+/* Text with bottom space */
+.tmv-text-spaced {
+	margin-bottom: var(--tmv-space-m);
+}
 
 /* -------- BADGES -------- */
 .tmv-badge {
