@@ -387,7 +387,7 @@ if (have_posts()) :
 									</div>
 
 									<!-- Event list -->
-									<div class="tmv-se-contained-day-events">
+									<div class="tmv-contained-events">
 										<?php foreach ($date_events as $contained_event_item) :
 											$contained_event = $contained_event_item['event'] ?? [];
 											$contained_occurrence = $contained_event_item['occurrence'] ?? [];
