@@ -11,26 +11,28 @@
 	width: 100%;
 }
 
-/* Two-column layout */
+/* -------- TWO-COLUMN LAYOUT -------- */
 .tmv-se-columns {
 	display: flex;
 	gap: var(--tmv-space-l);
 	margin: var(--tmv-space-xl) 0;
 }
 
+/* Left column */
 .tmv-se-column-left {
 	flex: 0 0 calc(33% - (var(--tmv-space-l) / 2));
 }
 
+/* Right column */
 .tmv-se-column-right {
 	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
 
-/* Speakers grid */
-.tmv-se-speakers {
+/* -------- SPEAKERS AND ORGANIZERS GRIDS -------- */
+.tmv-se-speakers,
+.tmv-se-organizers {
 	display: grid;
 	gap: var(--tmv-space-m);
-	grid-template-columns: repeat(2, minmax(0, 1fr));
 	margin-bottom: var(--tmv-space-l);
 }
 
@@ -38,9 +40,12 @@
 	margin-bottom: 0 !important;
 }
 
+/* Speakers grid */
+.tmv-se-speakers {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* Organizers grid */
 .tmv-se-organizers {
-	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--tmv-space-m);
 }
