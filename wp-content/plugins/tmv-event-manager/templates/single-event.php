@@ -258,23 +258,21 @@ if (have_posts()) :
 
 					<!-- Contact e-mail -->
 					<?php if ($contact_email !== '') : ?>
-						<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
-							<div class="tmv-se-speaker-content">
-								<span class="tmv-highlight">
-									<?php esc_html_e('Contact email', 'tmv-event-manager');?>
-								</span>
-								<a
-									class="tmv-icon"
-									href="mailto:<?php echo esc_attr($contact_email);?>"
-									aria-label="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
-									title="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
-								>
-									<span
-										class="dashicons dashicons-email-alt"
-										aria-hidden="true"
-									></span>
-								</a>
-							</div>
+						<div class="tmv-wrapper tmv-wrapper--small">
+							<span class="tmv-highlight">
+								<?php esc_html_e('Contact email', 'tmv-event-manager');?>
+							</span>
+							<a
+								class="tmv-icon"
+								href="mailto:<?php echo esc_attr($contact_email);?>"
+								aria-label="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
+								title="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
+							>
+								<span
+									class="dashicons dashicons-email-alt"
+									aria-hidden="true"
+								></span>
+							</a>
 						</div>
 					<?php endif; ?>
 
