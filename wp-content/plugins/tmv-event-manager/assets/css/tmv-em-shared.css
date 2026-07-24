@@ -307,5 +307,6 @@
 	align-items: baseline;
 	display: flex;
 	flex-wrap: wrap;
+	gap: var(--tmv-space-s);
 	grid-area: location;
 }
