@@ -347,16 +347,18 @@ if (have_posts()) :
 											</span>
 										<?php endif; ?>
 
-										<!-- Presence dates -->
-										<?php if ($speaker_presence !== '') : ?>
-											<br>
-											<span class="tmv-description tmv-text-small">
-												<?php echo esc_html($speaker_presence);?>
-											</span>
-										<?php endif; ?>
-
 									</div>
+
 									<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
+
+									<!-- Presence dates -->
+									<?php if ($speaker_presence !== '') : ?>
+										<br>
+										<span class="tmv-description tmv-text-small">
+											<?php echo esc_html($speaker_presence);?>
+										</span>
+									<?php endif; ?>
+			
 								</div>
 
 							<?php endforeach; ?>
