@@ -204,9 +204,13 @@
 
 /* -------- CUSTOM BLOCKS -------- */
 
-/* Occurrences */
+/* Occurrences block */
 .tmv-occurrences {
 	border-left: var(--tmv-thick-m) solid var(--tmv-color-dark);
 	margin-bottom: var(--tmv-space-m);
 	padding-left: var(--tmv-space-s);
+}
+
+.tmv-occurrence {
+	margin-bottom: var(--tmv-space-s);
 }
