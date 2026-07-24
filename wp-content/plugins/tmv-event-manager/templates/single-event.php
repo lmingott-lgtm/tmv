@@ -382,7 +382,7 @@ if (have_posts()) :
 								<section class="tmv-se-contained-day">
 
 									<!-- Day -->
-									<div class="tmv-header-wrapper">
+									<div class="tmv-wrapper-header">
 										<?php echo esc_html($contained_date_label);?>
 									</div>
 
