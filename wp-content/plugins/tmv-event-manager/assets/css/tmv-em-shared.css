@@ -91,7 +91,7 @@
 }
 
 .tmv-wrapper--small:has(.tmv-icon) {
-	align-items: flex-end;
+	align-items: center;
 	display: flex;
 	gap: var(--tmv-space-s);
 }
