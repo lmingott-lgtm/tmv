@@ -19,9 +19,9 @@
 }
 
 .tmv-se-column-left {
-	flex: 0 0 calc(30% - (var(--tmv-space-l) / 2));
+	flex: 0 0 calc(33% - (var(--tmv-space-l) / 2));
 }
 
 .tmv-se-column-right {
-	flex: 0 0 calc(70% - (var(--tmv-space-l) / 2));
+	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
