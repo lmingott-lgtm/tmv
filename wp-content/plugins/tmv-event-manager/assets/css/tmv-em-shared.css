@@ -38,8 +38,8 @@
 	--tmv-font-weight-xl: 600;
 	
 	/* Icons */
-	--tmv-icon-size-m: 12px;
-	--tmv-icon-size-l: 16px;
+	--tmv-icon-size-m: 1rem;
+	--tmv-icon-size-l: 2rem;
 
 	/* Radii */
 	--tmv-radius-xs: 4px;
@@ -220,4 +220,42 @@
 
 .tmv-occurrence {
 	margin-bottom: var(--tmv-space-s);
+}
+
+/* -------- ICONS -------- */
+
+/* General icons (Dashicons) */
+.tmv-icon {
+	align-items: center;
+	border-radius: var(--tmv-radius-xs);
+	display: inline-flex;
+	height: var(--tmv-icon-size-l);
+	justify-content: center;
+	line-height: 1;
+	text-decoration: none;
+	width: var(--tmv-icon-size-l);
+}
+
+.tmv-icon:hover,
+.tmv-icon:focus {
+	background-color: var(--tmv-color-light-1);
+	text-decoration: none;
+}
+
+.tmv-icon .dashicons {
+	color: var(--tmv-color-dark-1);
+	font-size: var(--tmv-font-size-l);
+	height: auto;
+	line-height: 1;
+	width: auto;
+}
+
+/* E-mail Dashicon */
+.tmv-icon .dashicons.dashicons-email-alt {
+	transform: translateX(-1px);
+}
+
+/* Website Dashicon */
+.tmv-icon .dashicons.dashicons-admin-site-alt3 {
+	transform: translate(1px, 1px);
 }
