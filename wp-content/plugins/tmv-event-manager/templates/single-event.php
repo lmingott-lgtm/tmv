@@ -165,7 +165,7 @@ if (have_posts()) :
 
 							<!-- Building -->
 							<?php if ($venue_building !== '') : ?>
-								<div class="tmv-badge tmv-badge--format">
+								<div class="tmv-wrapper-header">
 									Building
 								</div>
 								<div class="tmv-description">
@@ -175,7 +175,7 @@ if (have_posts()) :
 
 							<!-- Room -->
 							<?php if ($venue_room !== '') : ?>
-								<div class="tmv-badge tmv-badge--format">
+								<div class="tmv-wrapper-header">
 									Room
 								</div>
 								<div class="tmv-description">
