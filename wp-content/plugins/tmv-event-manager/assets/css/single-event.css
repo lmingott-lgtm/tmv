@@ -79,11 +79,11 @@
 	"presence presence";
 }
 
-.tmv-se-speaker > .tmv-se-sepaker-content {
+.tmv-se-speaker > .tmv-se-speaker-content {
 	grid-area: content;
 }
 
-.tmv-se-speaker > .tmv-se-sepaker-links {
+.tmv-se-speaker > .tmv-se-speaker-links {
 	grid-area: links;
 }
 
