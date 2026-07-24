@@ -246,7 +246,7 @@ if (have_posts()) :
 
 					<!-- General notes about the event -->
 					<?php if ($notes !== '') : ?>
-						<div class="tmv-wrapper">
+						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header">
 								Notes about the event
 							</div>
