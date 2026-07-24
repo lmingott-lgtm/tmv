@@ -80,6 +80,6 @@
 
 .tmv-se-speaker .tmv-text-small {
 	display: block;
-	line-height: 1;
+	line-height: 1.2;
 	margin-top: var(--tmv-space-xs);
 }
