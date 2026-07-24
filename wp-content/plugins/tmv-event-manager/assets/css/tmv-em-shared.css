@@ -316,7 +316,9 @@
 	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
 }
 
-.tmv-wrapper .tmv-contained-events > .tmv-contained-event:not(:last-child) {
+.tmv-wrapper .tmv-contained-events:has(~ .tmv-contained-events) > .tmv-contained-event,
+.tmv-wrapper .tmv-contained-events:not(:has(~ .tmv-contained-events))
+	> .tmv-contained-event:not(:last-child) {
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	margin-bottom: var(--tmv-space-m);
 	padding-bottom: var(--tmv-space-m);
