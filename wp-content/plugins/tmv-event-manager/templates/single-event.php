@@ -100,7 +100,7 @@ if (have_posts()) :
 				<!----- LEFT COLUMN ----->
 				<div class="tmv-se-column-left">
 
-					<!-- Dates and times -->
+					<!-- Occurrences -->
 					<div class="tmv-occurrences">
 		
 						<?php foreach ($event_occurrences as $event_occurrence) : ?>
@@ -206,85 +206,42 @@ if (have_posts()) :
 						</div>
 					<?php endif; ?>
 
-					<?php
-					if (
-						$has_online_fields
-						&& (
-							$online_platform !== ''
-							|| $online_url_display !== ''
-						)
-					) :
-						?>
-
-						<div class="tmv-se-card tmv-se-card--pad">
-
-							<div class="tmv-se-card-header">
+					<!-- Online fields -->
+					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
+						<div class="tmv-wrapper tmv-wrapper--small">
+							<div class="tmv-wrapper-header">
 								Videoconference info
 							</div>
 
+							<!-- Videoconference platform (+ URL) -->
 							<div>
-
-								<?php
-								if ($online_url_display !== '') :
-									?>
-
-									<span>
-										<?php
-										esc_html_e(
-											'The event will be available',
-											'tmv-event-manager'
-										);
-										?>
+			
+								<!-- Platform & URL / URL only -->
+								<?php if ($online_url_display !== '') :?>
+									<span class="tmv-description">
+										<?php esc_html_e('The event will be available', 'tmv-event-manager');?>
 									</span>
-
 									<a
-										class="tmv-bold"
-										href="<?php
-										echo esc_url(
-											$online_url_display
-										);
-										?>"
+										class="tmv-highlight"
+										href="<?php echo esc_url($online_url_display);?>"
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										<?php
-										echo $online_platform !== ''
-											? esc_html(
-												'on '
-												. $online_platform
-											)
-											: esc_html__(
-												'here',
-												'tmv-event-manager'
-											);
-										?>
+										<?php echo $online_platform !== '' ? esc_html('on ' . $online_platform) : esc_html__('here', 'tmv-event-manager');?>
 									</a>
-
+								
+								<!-- Platform only -->
 								<?php elseif ($online_platform !== '') : ?>
-
-									<span>
-										<?php
-										esc_html_e(
-											'The event will be available on',
-											'tmv-event-manager'
-										);
-										?>
+									<span class="tmv-description">
+										<?php esc_html_e('The event will be available on', 'tmv-event-manager');?>
 									</span>
-
-									<span class="tmv-bold">
-										<?php
-										echo esc_html(
-											$online_platform
-										);
-										?>
+									<span class="tmv-highlight">
+										<?php echo esc_html($online_platform);?>
 									</span>
-
 								<?php endif; ?>
-
 							</div>
 
 						</div>
-
 					<?php endif; ?>
 
 					<?php if ($notes !== '') : ?>
