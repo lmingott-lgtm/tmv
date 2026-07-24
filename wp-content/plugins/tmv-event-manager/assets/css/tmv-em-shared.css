@@ -320,7 +320,7 @@
 }
 
 .tmv-wrapper .tmv-contained-events > .tmv-contained-event:not(:last-child) {
-	margin-bottom: var(--tmv-space-m);
+	
 }
 
 /* Event content block (title, type, format, venue) */
