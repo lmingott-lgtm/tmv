@@ -101,7 +101,7 @@ if (have_posts()) :
 				<div class="tmv-se-column-left">
 
 					<!-- Dates and times -->
-					<div class="tmv-se-datetime">
+					<div class="tmv-occurrences">
 		
 						<?php foreach ($event_occurrences as $event_occurrence) : ?>
 							<?php
@@ -125,7 +125,7 @@ if (have_posts()) :
 							?>
 
 							<!-- Single occurrence -->
-							<div class="tmv-se-datetime-occurrence">
+							<div class="tmv-occurrence">
 
 								<!-- Occurrence dates -->
 								<?php if ($occurrence_date_start !== '') : ?>
@@ -196,7 +196,7 @@ if (have_posts()) :
 							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') : ?>
 								<div class="tmv-wrapper-header">
-									Notes about the venue
+									Notes
 								</div>
 								<div class="tmv-description tmv-description--small">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
