@@ -198,7 +198,7 @@ if (have_posts()) :
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									Notes
 								</div>
-								<div class="tmv-description tmv-description--small">
+								<div class="tmv-description tmv-text-small">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
 								</div>
 							<?php endif; ?>
@@ -250,7 +250,7 @@ if (have_posts()) :
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								Notes about the event
 							</div>
-							<div class="tmv-description tmv-description--small">
+							<div class="tmv-description tmv-text-small">
 								<?php echo wp_kses_post(wpautop($notes));?>
 							</div>
 						</div>
@@ -350,7 +350,7 @@ if (have_posts()) :
 										<!-- Presence dates -->
 										<?php if ($speaker_presence !== '') : ?>
 											<br>
-											<span class="tmv-description tmv-description--small tmv-compact">
+											<span class="tmv-description tmv-text-small tmv-compact">
 												<?php echo esc_html($speaker_presence);?>
 											</span>
 										<?php endif; ?>
@@ -496,7 +496,7 @@ if (have_posts()) :
 
 									<!-- Name -->
 									<?php if ($organizer_name !== '') : ?>
-										<span class="tmv-bold">
+										<span class="tmv-highlight tmv-text-small">
 											<?php echo esc_html($organizer_name);?>
 										</span>
 									<?php endif; ?>
@@ -504,7 +504,9 @@ if (have_posts()) :
 									<!-- Affiliation -->
 									<?php if (!empty($organizer['affiliation'])) :?>
 										<br>
-										<?php echo esc_html($organizer['affiliation']);?>
+										<span class="tmv-description tmv-text-small">
+											<?php echo esc_html($organizer['affiliation']);?>
+										</span>
 									<?php endif; ?>
 
 								</div>
