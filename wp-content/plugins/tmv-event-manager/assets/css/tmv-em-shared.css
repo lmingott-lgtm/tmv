@@ -290,8 +290,8 @@
 }
 
 .tmv-contained-event-content {
+	column-gap: gap: var(--tmv-space-s);
 	display: grid;
-	gap: var(--tmv-space-s);
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-areas:
 		"title title"
