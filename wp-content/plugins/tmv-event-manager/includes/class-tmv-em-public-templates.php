@@ -389,7 +389,7 @@ class TMV_EM_Public_Templates {
 
 			<?php if ($email !== '') : ?>
 				<a
-					class="tmv-se-icon-link"
+					class="tmv-icon"
 					href="mailto:<?php echo esc_attr($email); ?>"
 					aria-label="<?php
 					echo esc_attr(sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label));?>"
@@ -404,7 +404,7 @@ class TMV_EM_Public_Templates {
 
 			<?php if ($website !== '') : ?>
 				<a
-					class="tmv-se-icon-link"
+					class="tmv-icon"
 					href="<?php echo esc_url($website); ?>"
 					target="_blank"
 					rel="noopener noreferrer"
