@@ -373,7 +373,7 @@ if (have_posts()) :
 						<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
 
 						<!----- CONTAINED EVENTS LIST ----->
-						<div class="tmv-se-contained-events-list">
+						<div class="tmv-wrapper tmv-wrapper--small">
 							<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :
 								$contained_date_object = DateTimeImmutable::createFromFormat('!Y-m-d',$contained_date_key);
 								$contained_date_label = $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;?>
@@ -382,7 +382,7 @@ if (have_posts()) :
 								<section class="tmv-se-contained-day">
 
 									<!-- Day -->
-									<div class="tmv-se-contained-day-title">
+									<div class="tmv-header-wrapper">
 										<?php echo esc_html($contained_date_label);?>
 									</div>
 
