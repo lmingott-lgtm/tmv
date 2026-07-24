@@ -157,6 +157,14 @@
 }
 
 /* -------- BADGES -------- */
+
+/* General badges */
+.tmv-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tmv-space-s);
+}
+
 .tmv-badge {
 	border-radius: var(--tmv-radius-pill);
 	color: white;
