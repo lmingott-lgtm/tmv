@@ -25,3 +25,18 @@
 .tmv-se-column-right {
 	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
+
+/* Speakers grid */
+.tmv-se-speakers {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: var(--tmv-space-l);
+	row-gap: var(--tmv-space-m);
+}
+
+/* Organizers grid */
+.tmv-se-organizers {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--tmv-space-m);
+}
