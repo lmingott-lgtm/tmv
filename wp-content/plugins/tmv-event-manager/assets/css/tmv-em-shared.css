@@ -366,7 +366,7 @@
 
 /* Button */
 .tmv-contained-event-button {
-	align-self: end;
+	align-self: center;
 	grid-area: action;
 	justify-self: end;
 }
