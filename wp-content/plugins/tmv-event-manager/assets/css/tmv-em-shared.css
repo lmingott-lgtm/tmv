@@ -68,10 +68,9 @@
 
 /* -------- WRAPPERS -------- */
 
-/* Regular wrappers */
+/* Regular wrapper */
 .tmv-wrapper {
 	background-color: var(--tmv-color-xlight);
-	display: flex;
 }
 
 .tmv-wrapper--large {
@@ -80,14 +79,21 @@
 	padding: var(--tmv-space-l);
 }
 
+.tmv-wrapper p {
+	margin-bottom: 0 !important;
+}
+
+/* Small wrapper */
 .tmv-wrapper--small {
 	border-radius: var(--tmv-radius-m);
 	margin-bottom: var(--tmv-space-l);
 	padding: var(--tmv-space-m);
 }
 
-.tmv-wrapper p {
-	margin-bottom: 0 !important;
+.tmv-wrapper--small:has(.tmv-icon) {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-s);
 }
 
 /* Header wrapper */
