@@ -329,8 +329,8 @@ if (have_posts()) :
 								$speaker_presence = !empty($presence_parts) ? 'In Trieste ' . implode(' ', $presence_parts) : '';?>
 
 								<!-- Speaker block -->
-								<div class="tmv-wrapper tmv-wrapper--small">
-									<div class="tmv-se-person-content">
+								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
+									<div class="tmv-se-speaker-content">
 
 										<!-- Name and Surname -->
 										<?php if ($speaker_name !== '') :?>
