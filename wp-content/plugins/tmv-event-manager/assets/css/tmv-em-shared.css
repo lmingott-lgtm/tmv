@@ -11,7 +11,7 @@
 	--tmv-color-soft-1: hsl(206, 60%, 60%);
 	--tmv-color-soft-2: hsl(344, 60%, 60%);
 
-	--tmv-color-light-1: #ffff00;
+	--tmv-color-light-1: hsl(206, 60%, 85%);
 	--tmv-color-light-2: hsl(344, 60%, 85%);
 
 	--tmv-color-xlight: hsl(206, 60%, 95%);
