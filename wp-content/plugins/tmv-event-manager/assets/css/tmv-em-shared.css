@@ -1,6 +1,6 @@
-/* =============================
+/* ==================================
  * TMV EVENT MANAGER SHARED STYLES
- * ============================ */
+ * =============================== */
 
 :root {
 
@@ -81,6 +81,10 @@
 .tmv-wrapper--small {
 	border-radius: var(--tmv-radius-m);
 	padding: var(--tmv-space-m);
+}
+
+.tmv-wrapper p {
+	margin-bottom: 0 !important;
 }
 
 /* Header wrapper */
