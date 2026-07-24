@@ -155,12 +155,12 @@
 	font-weight: var(--tmv-font-weight-s);
 }
 
-.tmv-description--small {
-	font-size: var(--tmv-font-size-s);
-}
-
 .tmv-highlight {
 	font-weight: var(--tmv-font-weight-l);
+}
+
+.tmv-text-small {
+	font-size: var(--tmv-font-size-s);
 }
 
 /* -------- BADGES -------- */
