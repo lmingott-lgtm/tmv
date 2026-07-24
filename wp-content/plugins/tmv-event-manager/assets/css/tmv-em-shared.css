@@ -90,16 +90,6 @@
 	padding: var(--tmv-space-m);
 }
 
-.tmv-wrapper--small:has(.tmv-icon) {
-	align-items: center;
-	display: flex;
-	gap: var(--tmv-space-s);
-}
-
-.tmv-wrapper--small:has(.tmv-icon) .tmv-icon {
-	margin-left: auto;
-}
-
 /* Header wrapper */
 .tmv-wrapper-header {
 	background-color: var(--tmv-color-light-1) !important;
