@@ -289,6 +289,7 @@
 	margin-bottom: var(--tmv-space-m);
 }
 
+/* Event content block (title, type, format, venue) */
 .tmv-contained-event-content {
 	display: grid;
 	gap: var(--tmv-space-s);
@@ -299,11 +300,29 @@
 		"location action";	
 }
 
+.tmv-contained-event-content > .tmv-heading {
+	grid-area: title;
+}
+
+.tmv-contained-event-content > .tmv-badge--event-type {
+	grid-area: type;
+}
+
+.tmv-contained-event-content > .tmv-format-venue {
+	grid-area: location;
+}
+
+.tmv-contained-event-content > .tmv-contained-event-action {
+	grid-area: location;
+}
+
+/* Event Type */
 .tmv-contained-event-content .tmv-badge {
 	font-size: var(--tmv-font-size-s);
 }
 
-.tmv-contained-event-format-venue {
+/* Format and venue */
+.tmv-format-venue {
 	align-items: baseline;
 	display: flex;
 	flex-wrap: wrap;
@@ -311,7 +330,7 @@
 	grid-area: location;
 }
 
-
+/* Button */
 .tmv-contained-event-action {
 	align-self: end;
 	grid-area: action;
