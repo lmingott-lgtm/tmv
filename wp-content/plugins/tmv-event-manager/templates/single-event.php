@@ -86,7 +86,7 @@ if (have_posts()) :
 
 			<!-- Container event -->
 			<?php if (!empty($container_event)) : ?>
-				<div class="tmv-wrapper tmv-wrapper--small">
+				<div class="tmv-wrapper tmv-wrapper--small tmv-se-container">
 					<?php esc_html_e( 'This event is part of ', 'tmv-event-manager');?>
 					<a href="<?php echo esc_url($container_event['url']);?>">
 						<?php echo esc_html($container_event['title']);?>
