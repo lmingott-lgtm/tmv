@@ -292,7 +292,7 @@
 .tmv-contained-event-content {
 	display: grid;
 	gap: var(--tmv-space-s);
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: 1fr;
 	grid-template-areas:
 		"title title"
 		"type type"
