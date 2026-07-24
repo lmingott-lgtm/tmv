@@ -163,6 +163,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--tmv-space-s);
+	margin-bottom: var(--tmv-space-l);
 }
 
 .tmv-badge {
