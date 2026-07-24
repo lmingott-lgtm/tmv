@@ -28,6 +28,11 @@
 	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
 
+.tmv-se-column-left > .tmv-wrapper:last-child,
+.tmv-se-column-right > .tmv-wrapper:last-child {
+	margin-bottom: 0 !important;
+}
+
 /* -------- SPEAKERS AND ORGANIZERS -------- */
 
 /* Speakers and Organizers grids */
