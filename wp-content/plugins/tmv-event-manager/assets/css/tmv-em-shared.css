@@ -243,7 +243,7 @@
 }
 
 .tmv-icon .dashicons {
-	color: var(--tmv-color-dark-1);
+	color: var(--tmv-color-xdark);
 	font-size: var(--tmv-font-size-l);
 	height: auto;
 	line-height: 1;
