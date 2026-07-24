@@ -39,6 +39,20 @@
 	margin-bottom: 0 !important;
 }
 
+/* -------- CONTACT E-MAIL -------- */
+
+/* Contact e-mail wrapper */
+.tmv-se-contact-email {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-s);
+}
+
+/* Contact e-mail icon */
+.tmv-se-contact-email .tmv-icon {
+	margin-left: auto;
+}
+
 /* -------- SPEAKERS AND ORGANIZERS -------- */
 
 /* Speakers and Organizers grids */
