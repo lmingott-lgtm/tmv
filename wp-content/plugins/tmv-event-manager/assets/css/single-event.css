@@ -11,6 +11,12 @@
 	width: 100%;
 }
 
+/* Container event */
+.tmv-container {
+	font-style: italic;
+	margin-top: var(--tmv-space-m);
+}
+
 /* -------- TWO-COLUMN LAYOUT -------- */
 .tmv-se-columns {
 	display: flex;
