@@ -195,6 +195,9 @@ if (have_posts()) :
 
 							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') : ?>
+								<div class="tmv-wrapper-header">
+									Notes about the venue
+								</div>
 								<div class="tmv-description tmv-description--small">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
 								</div>
