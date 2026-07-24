@@ -105,4 +105,51 @@
 	grid-area: presence;
 }
 
+/* ====================
+   RESPONSIVE DESIGN
+==================== */
 
+/* -------- TABLET -------- */
+
+@media (max-width: 1024px) {
+
+	/* Speakers grid */
+	.tmv-se-speakers {
+		grid-template-columns: 1fr;
+	}
+
+	/* Organizers grid */
+	.tmv-se-organizers {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* -------- MOBILE -------- */
+
+@media (max-width: 640px) {
+
+	/* Two-column layout */
+	.tmv-se-columns {
+		flex-direction: column;
+		gap: var(--tmv-space-l);
+	}
+
+	.tmv-se-column-left,
+	.tmv-se-column-right {
+		flex: none;
+		width: 100%;
+	}
+
+	.tmv-se-column-right {
+		order: 1;
+	}
+
+	.tmv-se-column-left {
+		order: 2;
+	}
+
+	/* Organizers grid */
+	.tmv-se-organizers {
+		grid-template-columns: 1fr;
+	}
+}
