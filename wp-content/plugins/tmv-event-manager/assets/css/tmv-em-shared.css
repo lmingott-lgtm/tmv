@@ -276,3 +276,11 @@
 .tmv-icon .dashicons.dashicons-admin-site-alt3 {
 	transform: translate(1px, 1px);
 }
+
+/* -------- CONTAINED EVENTS BLOCK -------- */
+
+.tmv-contained-event {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
+}
