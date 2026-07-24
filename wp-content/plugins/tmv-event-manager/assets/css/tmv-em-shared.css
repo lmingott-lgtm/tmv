@@ -288,3 +288,13 @@
 .tmv-wrapper .tmv-contained-events > .tmv-contained-event:not(:last-child) {
 	margin-bottom: var(--tmv-space-m);
 }
+
+.tmv-contained-event-content {
+	display: grid;
+	gap: var(--tmv-space-s);
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"title title"
+		"type type"
+		"location action";	
+}
