@@ -309,6 +309,7 @@
 
 /* -------- CONTAINED EVENTS BLOCK -------- */
 
+/* Event block (time + content) */
 .tmv-contained-event {
 	display: grid;
 	gap: var(--tmv-space-m);
@@ -368,4 +369,20 @@
 	align-self: center;
 	grid-area: action;
 	justify-self: end;
+}
+
+/* ====================
+   RESPONSIVE DESIGN
+==================== */
+
+/* -------- MOBILE -------- */
+
+@media (max-width: 640px) {
+
+	/* Event block (time + content) */
+	.tmv-contained-event {
+		gap: var(--tmv-space-s);
+		grid-template-columns: 1fr;
+	}
+	
 }
