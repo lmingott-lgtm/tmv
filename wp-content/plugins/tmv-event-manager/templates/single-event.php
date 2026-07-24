@@ -154,7 +154,7 @@ if (have_posts()) :
 					<!-- Venue fields -->
 					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
-							<div class="tmv-wrapper-header">
+							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								Venue
 							</div>
 
@@ -209,7 +209,7 @@ if (have_posts()) :
 					<!-- Online fields -->
 					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
-							<div class="tmv-wrapper-header">
+							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								Videoconference
 							</div>
 
@@ -247,7 +247,7 @@ if (have_posts()) :
 					<!-- General notes about the event -->
 					<?php if ($notes !== '') : ?>
 						<div class="tmv-wrapper tmv-wrapper--small">
-							<div class="tmv-wrapper-header">
+							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								Notes about the event
 							</div>
 							<div class="tmv-description tmv-description--small">
