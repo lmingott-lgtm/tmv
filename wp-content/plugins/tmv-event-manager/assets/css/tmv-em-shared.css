@@ -226,6 +226,39 @@
 	font-size: var(--tmv-font-size-xs);
 }
 
+/* -------- BUTTONS -------- */
+
+/* Generic button */
+.tmv-button {
+	align-items: center;
+	background-color: var(--tmv-color-base-2);
+	border-radius: var(--tmv-radius-pill);
+	color: white;
+	justify-content: center;
+}
+
+.tmv-button:hover {
+	background-color: var(--tmv-color-soft-2);
+	color: white;
+}
+
+/* Small button */
+.tmv-button--small {
+	display: inline-flex;
+	padding: var(--tmv-space-s);
+}
+
+/* VIEW button */
+.tmv-button--view::after {
+	box-sizing: border-box;
+	border-right: 2px solid currentColor;
+	border-top: 2px solid currentColor;
+	content: "";
+	height: 0.45rem;
+	transform: rotate(45deg) translate(-1px,1px);
+	width: 0.45rem;
+}
+
 /* -------- CUSTOM BLOCKS -------- */
 
 /* Occurrences block */
@@ -332,34 +365,8 @@
 }
 
 /* Button */
-.tmv-contained-event-action {
+.tmv-contained-event-button {
 	align-self: end;
 	grid-area: action;
 	justify-self: end;
-	margin-bottom: 4px;
-}
-
-.tmv-contained-event-link {
-	align-items: center;
-	background-color: var(--tmv-color-accent-1);
-	border-radius: var(--tmv-radius-pill);
-	color: white;
-	display: inline-flex;
-	justify-content: center;
-	padding: var(--tmv-space-s);
-}
-
-.tmv-contained-event-link:hover {
-	background-color: var(--tmv-color-accent-2);
-	color: white;
-}
-
-.tmv-contained-event-link::after {
-	box-sizing: border-box;
-	border-right: 2px solid currentColor;
-	border-top: 2px solid currentColor;
-	content: "";
-	height: 0.45rem;
-	transform: rotate(45deg) translate(-1px,1px);
-	width: 0.45rem;
 }
