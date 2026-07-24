@@ -298,3 +298,10 @@
 		"type type"
 		"location action";	
 }
+
+.tmv-contained-event-format-venue {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	grid-area: location;
+}
