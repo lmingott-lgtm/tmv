@@ -322,7 +322,7 @@ if (have_posts()) :
 									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
 								
 									if ($end_date) {
-										$presence_parts[] = 'to ' . $end_date->format('d/m/Y');
+										$presence_parts[] = 'until ' . $end_date->format('d/m/Y');
 									}
 								}
 								
@@ -350,7 +350,7 @@ if (have_posts()) :
 										<!-- Presence dates -->
 										<?php if ($speaker_presence !== '') : ?>
 											<br>
-											<span class="tmv-description tmv-description--small">
+											<span class="tmv-description tmv-description--small tmv-compact">
 												<?php echo esc_html($speaker_presence);?>
 											</span>
 										<?php endif; ?>
