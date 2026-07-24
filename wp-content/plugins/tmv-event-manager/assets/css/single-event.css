@@ -12,7 +12,7 @@
 }
 
 /* Container event */
-.tmv-container {
+.tmv-se-container-event {
 	font-style: italic;
 	margin-top: var(--tmv-space-m);
 }
