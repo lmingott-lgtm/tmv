@@ -55,6 +55,7 @@
 /* Organizers grid */
 .tmv-se-organizers {
 	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-top: var(--tmv-space-m);
 }
 
 /* Speaker and Organizer wrappers */
