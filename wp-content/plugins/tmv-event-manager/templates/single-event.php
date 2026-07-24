@@ -413,7 +413,7 @@ if (have_posts()) :
 											?>
 
 											<!-- Event -->
-											<article class="tmv-se-contained-event">
+											<article class="tmv-contained-event">
 
 												<!-- Start/end time -->
 												<div class="tmv-se-contained-event-datetime">
