@@ -438,7 +438,7 @@ if (have_posts()) :
 
 											<!-- Format and venue -->
 											<?php if ($contained_format !== '' || $contained_venue !== '') : ?>
-												<div class="tmv-contained-event-format-venue">
+												<div class="tmv-format-venue">
 
 													<!-- Format -->
 													<?php if ($contained_format !== '') : ?>
