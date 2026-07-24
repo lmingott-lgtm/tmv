@@ -94,6 +94,10 @@
 	text-transform: uppercase;
 }
 
+.tmv-wrapper > .tmv-wrapper-header:not(:first-child) {
+	margin-top: var(--tmv-space-m);
+}
+
 /* Notice wrappers */
 .tmv-wrapper-notice {
 	border-radius: var(--tmv-radius-m);
@@ -139,11 +143,6 @@
 
 .tmv-description--small {
 	font-size: var(--tmv-font-size-s);
-}
-
-/* Text with bottom space */
-.tmv-text-spaced {
-	margin-bottom: var(--tmv-space-m);
 }
 
 /* -------- BADGES -------- */
