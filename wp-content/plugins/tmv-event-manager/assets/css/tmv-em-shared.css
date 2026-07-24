@@ -313,14 +313,15 @@
 /* -------- CONTAINED EVENTS BLOCK -------- */
 
 .tmv-contained-event {
-	border-bottom: 1px solid red;
 	display: grid;
 	gap: var(--tmv-space-m);
 	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
 }
 
 .tmv-wrapper .tmv-contained-events > .tmv-contained-event:not(:last-child) {
-	
+	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
+	margin-bottom: var(--tmv-space-m);
+	padding-bottom: var(--tmv-space-m);
 }
 
 /* Event content block (title, type, format, venue) */
