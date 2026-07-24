@@ -71,6 +71,7 @@
 /* Regular wrappers */
 .tmv-wrapper {
 	background-color: var(--tmv-color-xlight);
+	display: flex;
 }
 
 .tmv-wrapper--large {
