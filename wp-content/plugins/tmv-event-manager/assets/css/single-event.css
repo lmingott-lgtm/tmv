@@ -28,7 +28,9 @@
 	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
 
-/* -------- SPEAKERS AND ORGANIZERS GRIDS -------- */
+/* -------- SPEAKERS AND ORGANIZERS -------- */
+
+/* Speakers and Organizers grids */
 .tmv-se-speakers,
 .tmv-se-organizers {
 	display: grid;
@@ -48,4 +50,18 @@
 /* Organizers grid */
 .tmv-se-organizers {
 	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Speaker and Organizer wrappers */
+.tmv-se-speaker,
+.tmv-se-organizer {
+	display: flex;
+	align-items: center;
+	gap: var(--tmv-space-s);
+}
+
+.tmv-se-speaker-content,
+.tmv-se-organizer-content {
+	flex: 1;
+	min-width: 0;
 }
