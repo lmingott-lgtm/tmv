@@ -67,19 +67,17 @@
 /* Speaker and Organizer wrappers */
 .tmv-se-speaker,
 .tmv-se-organizer {
-	display: flex;
 	align-items: center;
+	display: grid;
 	gap: var(--tmv-space-s);
+	grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .tmv-se-speaker-content,
 .tmv-se-organizer-content {
-	flex: 1;
 	min-width: 0;
 }
 
-.tmv-se-speaker .tmv-text-small {
-	display: block;
-	line-height: 1.2;
-	margin-top: var(--tmv-space-xs);
+.tmv-se-speaker > .tmv-description {
+	grid-column: 1 / -1;
 }
