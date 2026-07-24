@@ -353,7 +353,6 @@ if (have_posts()) :
 
 									<!-- Presence dates -->
 									<?php if ($speaker_presence !== '') : ?>
-										<br>
 										<span class="tmv-description tmv-text-small">
 											<?php echo esc_html($speaker_presence);?>
 										</span>
