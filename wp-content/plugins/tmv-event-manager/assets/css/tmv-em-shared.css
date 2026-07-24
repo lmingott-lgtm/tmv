@@ -312,14 +312,14 @@
 }
 
 
-.tmv-se-contained-event-action {
+.tmv-contained-event-action {
 	align-self: end;
 	grid-area: action;
 	justify-self: end;
 	margin-bottom: 4px;
 }
 
-.tmv-se-contained-event-link {
+.tmv-contained-event-link {
 	align-items: center;
 	background-color: var(--tmv-color-accent-1);
 	border-radius: var(--tmv-radius-pill);
@@ -329,12 +329,12 @@
 	padding: var(--tmv-space-s);
 }
 
-.tmv-se-contained-event-link:hover {
+.tmv-contained-event-link:hover {
 	background-color: var(--tmv-color-accent-2);
 	color: white;
 }
 
-.tmv-se-contained-event-link::after {
+.tmv-contained-event-link::after {
 	box-sizing: border-box;
 	border-right: 2px solid currentColor;
 	border-top: 2px solid currentColor;
