@@ -412,19 +412,17 @@ if (have_posts()) :
 									<article class="tmv-contained-event">
 
 										<!-- Start/end time -->
-										<div class="tmv-se-contained-event-datetime">
+										<div class="tmv-highlight">
 											<?php if ($contained_has_time) : ?>
-												<div class="tmv-highlight">
-													<?php echo esc_html($contained_time_start);
-													if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
-														echo esc_html('–' . $contained_time_end);
-													} ?>
-												</div>
+												<?php echo esc_html($contained_time_start);
+												if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
+													echo esc_html('–' . $contained_time_end);
+												} ?>
 											<?php endif; ?>
 										</div>
 
 										<!-- Event title, type, format, venue -->
-										<div class="tmv-se-contained-event-content">
+										<div class="tmv-contained-event-content">
 
 											<!-- Event title -->
 											<div class="tmv-heading">
