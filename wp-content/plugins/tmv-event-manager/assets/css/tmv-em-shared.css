@@ -144,6 +144,10 @@
 }
 
 /* Paragraphs */
+.tmv-compact {
+	line-height: 1 !important;
+}
+
 .tmv-description {
 	font-weight: var(--tmv-font-weight-s);
 }
