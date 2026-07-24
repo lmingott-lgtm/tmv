@@ -258,7 +258,7 @@ if (have_posts()) :
 
 					<!-- Contact e-mail -->
 					<?php if ($contact_email !== '') : ?>
-						<div class="tmv-wrapper tmv-wrapper--small">
+						<div class="tmv-wrapper tmv-wrapper--small tmv-se-contact-email">
 							<span class="tmv-highlight">
 								<?php esc_html_e('Contact email', 'tmv-event-manager');?>
 							</span>
