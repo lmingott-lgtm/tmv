@@ -278,40 +278,25 @@ if (have_posts()) :
 
 				</div>
 
+				<!----- RIGHT COLUMN ----->
 				<div class="tmv-se-column-right">
 
+					<!-- Abstract -->
 					<?php if ($abstract !== '') : ?>
-						<div>
-							<?php
-							echo wp_kses_post(
-								wpautop($abstract)
-							);
-							?>
+						<div class="tmv-description">
+							<?php echo wp_kses_post(wpautop($abstract));?>
 						</div>
 					<?php endif; ?>
 
+					<!-- Research Areas -->
 					<?php if (!empty($research_areas)) : ?>
-
-						<div class="tmv-se-badge-wrapper">
-
-							<?php
-							foreach (
-								$research_areas as $research_area
-							) :
-								?>
-
-								<span class="tmv-se-badge tmv-se-badge--area">
-									<?php
-									echo esc_html(
-										$research_area
-									);
-									?>
+						<div class="tmv-badges">
+							<?php foreach ($research_areas as $research_area) :?>
+								<span class="tmv-badge tmv-badge--research-area">
+									<?php echo esc_html($research_area);?>
 								</span>
-
 							<?php endforeach; ?>
-
 						</div>
-
 					<?php endif; ?>
 
 					<?php if (!empty($speakers)) : ?>
