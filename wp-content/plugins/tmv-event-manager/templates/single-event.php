@@ -368,213 +368,158 @@ if (have_posts()) :
 
 			<!-------- CONTAINED EVENTS -------->
 			<?php if (!empty($contained_events)) : ?>
-				<section class="tmv-se-lower-section">
-					<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
+				<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
 
-					<!----- CONTAINED EVENTS LIST ----->
-					<div class="tmv-wrapper tmv-wrapper--small">
-						<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :
-							$contained_date_object = DateTimeImmutable::createFromFormat('!Y-m-d',$contained_date_key);
-							$contained_date_label = $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;?>
+				<!----- CONTAINED EVENTS LIST ----->
+				<div class="tmv-wrapper tmv-wrapper--small">
+					<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :
+						$contained_date_object = DateTimeImmutable::createFromFormat('!Y-m-d',$contained_date_key);
+						$contained_date_label = $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;?>
 
-							<!-- Day -->
-							<div class="tmv-wrapper-header">
-								<?php echo esc_html($contained_date_label);?>
-							</div>
+						<!-- Day -->
+						<div class="tmv-wrapper-header">
+							<?php echo esc_html($contained_date_label);?>
+						</div>
 
-							<!-- Event list -->
-							<div class="tmv-contained-events">
-								<?php foreach ($date_events as $contained_event_item) :
-									$contained_event = $contained_event_item['event'] ?? [];
-									$contained_occurrence = $contained_event_item['occurrence'] ?? [];
-									
-									if (empty($contained_event) || empty($contained_occurrence)) {
-										continue;
-									}
+						<!-- Event list -->
+						<div class="tmv-contained-events">
+							<?php foreach ($date_events as $contained_event_item) :
+								$contained_event = $contained_event_item['event'] ?? [];
+								$contained_occurrence = $contained_event_item['occurrence'] ?? [];
+								
+								if (empty($contained_event) || empty($contained_occurrence)) {
+									continue;
+								}
 
-									$contained_start_raw = (string) ($contained_occurrence['start'] ?? '');
-									$contained_end_raw = (string) ($contained_occurrence['end'] ?? '');
-									
-									$contained_start = TMV_EM_Event_Datetime::for_display($contained_start_raw);
-									$contained_end = TMV_EM_Event_Datetime::for_display($contained_end_raw);
-									
-									$contained_time_start = $contained_start['time'] ?? '';
-									$contained_time_end = $contained_end['time'] ?? '';
-									
-									$contained_has_time = TMV_EM_Event_Datetime::has_time($contained_start_raw, $contained_end_raw);
+								$contained_start_raw = (string) ($contained_occurrence['start'] ?? '');
+								$contained_end_raw = (string) ($contained_occurrence['end'] ?? '');
+								
+								$contained_start = TMV_EM_Event_Datetime::for_display($contained_start_raw);
+								$contained_end = TMV_EM_Event_Datetime::for_display($contained_end_raw);
+								
+								$contained_time_start = $contained_start['time'] ?? '';
+								$contained_time_end = $contained_end['time'] ?? '';
+								
+								$contained_has_time = TMV_EM_Event_Datetime::has_time($contained_start_raw, $contained_end_raw);
+						
+								$contained_event_type = $contained_event['event_types'][0]['name'] ?? '';
+								$contained_format = $contained_event['format'][0]['name'] ?? '';
+								$contained_venue = !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
+								?>
+
+								<!-- Event -->
+								<article class="tmv-contained-event">
+
+									<!-- Start/end time -->
+									<div class="tmv-highlight">
+										<?php if ($contained_has_time) : ?>
+											<?php echo esc_html($contained_time_start);
+											if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
+												echo esc_html('–' . $contained_time_end);
+											} ?>
+										<?php endif; ?>
+									</div>
+
+									<!-- Event title, type, format, venue -->
+									<div class="tmv-contained-event-content">
+
+										<!-- Event title -->
+										<div class="tmv-heading">
+											<?php echo esc_html($contained_event['title']); ?>
+										</div>
+
+										<!-- Event type -->
+										<?php if ($contained_event_type !== '') : ?>
+											<div class="tmv-badge tmv-badge--event-type">
+												<?php echo esc_html($contained_event_type); ?>
+											</div>
+										<?php endif; ?>
+
+										<!-- Format and venue -->
+										<?php if ($contained_format !== '' || $contained_venue !== '') : ?>
+											<div class="tmv-format-venue">
+
+												<!-- Format -->
+												<?php if ($contained_format !== '') : ?>
+													<span class="tmv-badge tmv-badge--format">
+														<?php echo esc_html($contained_format);?>
+													</span>
+												<?php endif; ?>
+
+												<!-- Venue -->
+												<?php if ($contained_venue !== '') : ?>
+													<span class="tmv-description">
+														<?php echo esc_html($contained_venue);?>
+													</span>
+												<?php endif; ?>
+										
+											</div>
+										<?php endif; ?>
+
+										<!-- Button -->
+										<div class="tmv-contained-event-button">
+											<a
+												class="tmv-button tmv-button--small tmv-button--view"
+												href="<?php echo esc_url($contained_event['url']); ?>"
+												aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
+											></a>
+										</div>
 							
-									$contained_event_type = $contained_event['event_types'][0]['name'] ?? '';
-									$contained_format = $contained_event['format'][0]['name'] ?? '';
-									$contained_venue = !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
-									?>
-
-									<!-- Event -->
-									<article class="tmv-contained-event">
-
-										<!-- Start/end time -->
-										<div class="tmv-highlight">
-											<?php if ($contained_has_time) : ?>
-												<?php echo esc_html($contained_time_start);
-												if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
-													echo esc_html('–' . $contained_time_end);
-												} ?>
-											<?php endif; ?>
-										</div>
-
-										<!-- Event title, type, format, venue -->
-										<div class="tmv-contained-event-content">
-
-											<!-- Event title -->
-											<div class="tmv-heading">
-												<?php echo esc_html($contained_event['title']); ?>
-											</div>
-
-											<!-- Event type -->
-											<?php if ($contained_event_type !== '') : ?>
-												<div class="tmv-badge tmv-badge--event-type">
-													<?php echo esc_html($contained_event_type); ?>
-												</div>
-											<?php endif; ?>
-
-											<!-- Format and venue -->
-											<?php if ($contained_format !== '' || $contained_venue !== '') : ?>
-												<div class="tmv-format-venue">
-
-													<!-- Format -->
-													<?php if ($contained_format !== '') : ?>
-														<span class="tmv-badge tmv-badge--format">
-															<?php echo esc_html($contained_format);?>
-														</span>
-													<?php endif; ?>
-
-													<!-- Venue -->
-													<?php if ($contained_venue !== '') : ?>
-														<span class="tmv-description">
-															<?php echo esc_html($contained_venue);?>
-														</span>
-													<?php endif; ?>
-											
-												</div>
-											<?php endif; ?>
-
-											<!-- Button -->
-											<div class="tmv-contained-event-button">
-												<a
-													class="tmv-button tmv-button--small tmv-button--view"
-													href="<?php echo esc_url($contained_event['url']); ?>"
-													aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
-												></a>
-											</div>
-								
-										</div>
-									</article>
-								
-								<?php endforeach; ?>
-							</div>
+									</div>
+								</article>
+							
+							<?php endforeach; ?>
+						</div>
+					
+					<?php endforeach; ?>
+				</div>
 						
-						<?php endforeach; ?>
-					</div>
-						
-				</section>
 			<?php endif; ?>
 
+			<!-------- ORGANIZATION BLOCK -------->
+			<h3><?php esc_html_e('Organized by', 'tmv-event-manager');?></h3>
 
+			<!-- Organizing Institutions -->
+			<span>
+				<?php echo !empty($institutions) ? esc_html(implode(' ⋅ ', $institutions)) : '';?>
+			</span>
 
+			<!-- Organizers -->
+			<?php if (!empty($organizers)) : ?>
+				<div class="tmv-se-organizers">
+					<?php foreach ($organizers as $organizer) :
+						$organizer_name = TMV_EM_Event_Data::get_person_name($organizer);?>
 
-			
-		
-			<div class="tmv-se-bottom">
+							<!-- Organizer block -->
+							<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
+								<div class="tmv-se-organizer-content">
 
-				<div>
-
-					<h3>Organized by</h3>
-
-					<span class="tmv-regular">
-						<?php
-						echo !empty($institutions)
-							? esc_html(
-								implode(
-									' ⋅ ',
-									$institutions
-								)
-							)
-							: '';
-						?>
-					</span>
-
-				</div>
-
-				<?php if (!empty($organizers)) : ?>
-
-					<div class="tmv-se-organizers">
-
-						<?php
-						foreach ($organizers as $organizer) :
-							$organizer_name =
-								TMV_EM_Event_Data::get_person_name(
-									$organizer
-								);
-							?>
-
-							<div class="tmv-se-card tmv-se-person tmv-small">
-
-								<div class="tmv-se-person-content">
-
+									<!-- Name -->
 									<?php if ($organizer_name !== '') : ?>
 										<span class="tmv-bold">
-											<?php
-											echo esc_html(
-												$organizer_name
-											);
-											?>
+											<?php echo esc_html($organizer_name);?>
 										</span>
 									<?php endif; ?>
 
-									<?php
-									if (
-										!empty(
-											$organizer['affiliation']
-										)
-									) :
-										?>
-
-										<?php
-										if ($organizer_name !== '') :
-											?>
-											<br>
-										<?php endif; ?>
-
-										<?php
-										echo esc_html(
-											$organizer['affiliation']
-										);
-										?>
-
+									<!-- Affiliation -->
+									<?php if (!empty($organizer['affiliation'])) :?>
+										<br>
+										<?php echo esc_html($organizer['affiliation']);?>
 									<?php endif; ?>
 
 								</div>
-
-								<?php
-								TMV_EM_Public_Templates::render_person_links(
-									$organizer,
-									$organizer_name
-								);
-								?>
-
+								<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
 							</div>
 
 						<?php endforeach; ?>
-
 					</div>
-
 				<?php endif; ?>
 
 			</div>
-
+			
 		</main>
 
-		<?php
-	endwhile;
+		<?php endwhile;
 endif;
 
 get_footer();
