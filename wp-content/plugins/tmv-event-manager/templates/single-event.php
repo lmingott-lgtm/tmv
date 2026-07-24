@@ -458,9 +458,9 @@ if (have_posts()) :
 											<?php endif; ?>
 
 											<!-- Button -->
-											<div class="tmv-contained-event-action">
+											<div class="tmv-contained-event-button">
 												<a
-													class="tmv-contained-event-link"
+													class="tmv-button tmv-button--small tmv-button--view"
 													href="<?php echo esc_url($contained_event['url']); ?>"
 													aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
 												></a>
