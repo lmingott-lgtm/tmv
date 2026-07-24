@@ -322,7 +322,7 @@ if (have_posts()) :
 									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
 								
 									if ($end_date) {
-										$presence_parts[] = 'until ' . $end_date->format('d/m/Y');
+										$presence_parts[] = 'to ' . $end_date->format('d/m/Y');
 									}
 								}
 								
