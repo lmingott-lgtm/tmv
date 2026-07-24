@@ -155,7 +155,7 @@ if (have_posts()) :
 					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header">
-								Venue info
+								Venue
 							</div>
 
 							<!-- Venue name -->
@@ -185,7 +185,7 @@ if (have_posts()) :
 
 							<!-- Address -->
 							<?php if ($venue_address !== '') : ?>
-								<div class="tmv-badge tmv-badge--format">
+								<div class="tmv-wrapper-header">
 									Address
 								</div>
 								<div class="tmv-description">
