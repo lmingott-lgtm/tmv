@@ -316,9 +316,10 @@
 	grid-area: location;
 }
 
-/* Event Type */
+/* Badges */
 .tmv-contained-event-content .tmv-badge {
 	font-size: var(--tmv-font-size-s);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 /* Format and venue */
