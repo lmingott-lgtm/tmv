@@ -299,126 +299,71 @@ if (have_posts()) :
 						</div>
 					<?php endif; ?>
 
+					<!-- Speakers -->
 					<?php if (!empty($speakers)) : ?>
-
 						<h2>Speakers</h2>
-
 						<div class="tmv-se-speakers">
-
-							<?php foreach ($speakers as $speaker) : ?>
-
-								<?php
-								$speaker_name =
-									TMV_EM_Event_Data::get_person_name(
-										$speaker
-									);
-								
+							<?php foreach ($speakers as $speaker) :
+								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
+			
 								$presence_parts = [];
-								
-								$presence_date_start =
-									$speaker['presence_date_start'] ?? '';
-								
-								$presence_date_end =
-									$speaker['presence_date_end'] ?? '';
+								$presence_date_start = $speaker['presence_date_start'] ?? '';
+								$presence_date_end = $speaker['presence_date_end'] ?? '';
 								
 								if ($presence_date_start !== '') {
-									$start_date = DateTimeImmutable::createFromFormat(
-										'!Y-m-d',
-										$presence_date_start
-									);
+									$start_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_start);
 								
 									if ($start_date) {
-										$presence_parts[] =
-											'from ' . $start_date->format('d/m/Y');
+										$presence_parts[] = 'from ' . $start_date->format('d/m/Y');
 									}
 								}
 								
 								if ($presence_date_end !== '') {
-									$end_date = DateTimeImmutable::createFromFormat(
-										'!Y-m-d',
-										$presence_date_end
-									);
+									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
 								
 									if ($end_date) {
-										$presence_parts[] =
-											'until ' . $end_date->format('d/m/Y');
+										$presence_parts[] = 'until ' . $end_date->format('d/m/Y');
 									}
 								}
 								
-								$speaker_presence = !empty($presence_parts)
-									? 'In Trieste ' . implode(' ', $presence_parts)
-									: '';
-								?>
+								$speaker_presence = !empty($presence_parts) ? 'In Trieste ' . implode(' ', $presence_parts) : '';?>
 
-								<div class="tmv-se-card tmv-se-person">
-
+								<!-- Speaker block -->
+								<div class="tmv-wrapper tmv-wrapper--small">
 									<div class="tmv-se-person-content">
 
-										<?php if ($speaker_name !== '') : ?>
-											<span class="tmv-bold">
-												<?php
-												echo esc_html(
-													$speaker_name
-												);
-												?>
+										<!-- Name and Surname -->
+										<?php if ($speaker_name !== '') :?>
+											<span class="tmv-highlight">
+												<?php echo esc_html($speaker_name);?>
 											</span>
 										<?php endif; ?>
 
-										<?php
-										if (
-											!empty(
-												$speaker['affiliation']
-											)
-										) :
-											?>
-
-											<?php
-											if ($speaker_name !== '') :
-												?>
-												<br>
-											<?php endif; ?>
-
-											<?php
-											echo esc_html(
-												$speaker['affiliation']
-											);
-											?>
-
-										<?php endif; ?>
-
-										<?php if ($speaker_presence !== '') : ?>
-
+										<!-- Affiliation -->
+										<?php if (!empty($speaker['affiliation'])) :?>
 											<br>
-										
-											<span class="tmv-small">
-												<?php
-												echo esc_html(
-													$speaker_presence
-												);
-												?>
+											<span class="tmv-description">
+												<?php echo esc_html($speaker['affiliation']);?>
 											</span>
-										
+										<?php endif; ?>
+
+										<!-- Presence dates -->
+										<?php if ($speaker_presence !== '') : ?>
+											<br>
+											<span class="tmv-description tmv-description--small">
+												<?php echo esc_html($speaker_presence);?>
+											</span>
 										<?php endif; ?>
 
 									</div>
-
-									<?php
-									TMV_EM_Public_Templates::render_person_links(
-										$speaker,
-										$speaker_name
-									);
-									?>
-
+									<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
 								</div>
 
 							<?php endforeach; ?>
-
 						</div>
-
 					<?php endif; ?>
 
 				</div>
-
 			</div>
 
 			<?php if (!empty($contained_events)) : ?>
