@@ -210,7 +210,7 @@ if (have_posts()) :
 					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header">
-								Videoconference info
+								Videoconference
 							</div>
 
 							<!-- Videoconference platform (+ URL) -->
@@ -244,24 +244,16 @@ if (have_posts()) :
 						</div>
 					<?php endif; ?>
 
+					<!-- General notes about the event -->
 					<?php if ($notes !== '') : ?>
-
-						<div class="tmv-se-card tmv-se-card--pad">
-
-							<div class="tmv-se-card-header">
+						<div class="tmv-wrapper">
+							<div class="tmv-wrapper-header">
 								Notes about the event
 							</div>
-
-							<div class="tmv-small">
-								<?php
-								echo wp_kses_post(
-									wpautop($notes)
-								);
-								?>
+							<div class="tmv-description tmv-description--small">
+								<?php echo wp_kses_post(wpautop($notes));?>
 							</div>
-
 						</div>
-
 					<?php endif; ?>
 
 					<?php if ($contact_email !== '') : ?>
