@@ -284,3 +284,7 @@
 	gap: var(--tmv-space-m);
 	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
 }
+
+.tmv-wrapper .tmv-contained-events > .tmv-contained-event:not(:last-child) {
+	margin-bottom: var(--tmv-space-m);
+}
