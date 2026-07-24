@@ -299,6 +299,10 @@
 		"location action";	
 }
 
+.tmv-contained-event-content .tmv-badge {
+	font-size: var(--tmv-font-size-s);
+}
+
 .tmv-contained-event-format-venue {
 	align-items: baseline;
 	display: flex;
