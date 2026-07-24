@@ -91,9 +91,13 @@
 }
 
 .tmv-wrapper--small:has(.tmv-icon) {
-	align-items: center;
+	align-items: flex-end;
 	display: flex;
 	gap: var(--tmv-space-s);
+}
+
+.tmv-wrapper--small:has(.tmv-icon) .tmv-icon {
+	margin-left: auto;
 }
 
 /* Header wrapper */
