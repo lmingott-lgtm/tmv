@@ -94,7 +94,6 @@
 	background-color: var(--tmv-color-light-1) !important;
 	border-radius: var(--tmv-radius-xs);
 	color: var(--tmv-color-dark);
-	font-size: var(--tmv-font-size-s);
 	font-weight: var(--tmv-font-weight-l);
 	margin-bottom: var(--tmv-space-s);
 	text-align: center;
@@ -103,6 +102,10 @@
 
 .tmv-wrapper > .tmv-wrapper-header:not(:first-child) {
 	margin-top: var(--tmv-space-m);
+}
+
+.tmv-wrapper-header--small {
+	font-size: var(--tmv-font-size-s);
 }
 
 /* Notice wrappers */
