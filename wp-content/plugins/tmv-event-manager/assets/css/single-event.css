@@ -73,11 +73,22 @@
 	grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.tmv-se-speaker-content,
-.tmv-se-organizer-content {
-	min-width: 0;
+.tmv-se-speaker {
+	grid-template-areas:
+	"content links"
+	"presence presence";
+}
+
+.tmv-se-speaker > .tmv-se-sepaker-content {
+	grid-area: content;
+}
+
+.tmv-se-speaker > .tmv-se-sepaker-links {
+	grid-area: links;
 }
 
 .tmv-se-speaker > .tmv-description {
-	grid-column: 1 / -1;
+	grid-area: presence;
 }
+
+
