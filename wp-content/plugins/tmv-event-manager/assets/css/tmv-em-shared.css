@@ -201,3 +201,12 @@
 	background-color: var(--tmv-color-grey);
 	font-size: var(--tmv-font-size-xs);
 }
+
+/* -------- CUSTOM BLOCKS -------- */
+
+/* Occurrences */
+.tmv-occurrences {
+	border-left: var(--tmv-thick-m) solid var(--tmv-color-dark);
+	margin-bottom: var(--tmv-space-m);
+	padding-left: var(--tmv-space-s);
+}
