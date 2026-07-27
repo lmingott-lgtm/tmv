@@ -27,6 +27,7 @@
 /* Header row */
 .tmv-me-table thead {
 	background-color: var(--tmv-color-light-1);
+	border-radius: var(--tmv-radius-m);
 }
 
 /* Columns */
