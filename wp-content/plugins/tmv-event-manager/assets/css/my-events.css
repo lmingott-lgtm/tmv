@@ -191,58 +191,55 @@
 	white-space: nowrap;
 }
 
+/* ====================
+   RESPONSIVE DESIGN
+==================== */
 
+/* -------- TABLET -------- */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Tablet */
 @media (max-width: 1024px) {
+
+	/* Columns */
 	.tmv-me-col-title {
 		width: 45%;
 	}
+	
 	.tmv-me-col-status {
 		width: 25%;
 	}
-}
 
-@media (max-width: 1024px) {
+	/* Date range separator */
 	.tmv-me-dates-separator::before {
 		content: "\A";
 		white-space: pre;
 	}
 }
 
-/* Mobile */
+/* -------- MOBILE -------- */
+
 @media (max-width: 640px) {
-	.tmv-my-events-table {
+
+	/* Table */
+	.tmv-me-table {
 		width: 250%;
 		min-width: 250%;
 	}
-	.tmv-col-title {
+
+	/* Columns */
+	.tmv-me-col-title {
 		width: 40%;
 	}
-	.tmv-col-status {
+	
+	.tmv-me-col-status {
 		width: 30%;
 	}
-}
 
-@media (max-width: 768px) {
-	.tmv-event-title {
+	/* Event title */
+	.tmv-me-event-title {
 		display: inline-block;
 		max-width: 180px;
 		overflow: hidden;
-		white-space: nowrap;
 		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 }
