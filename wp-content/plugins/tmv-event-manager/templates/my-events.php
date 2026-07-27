@@ -36,7 +36,6 @@ if (!defined('ABSPATH')) {
 			<tbody>
 				<?php foreach ($active_events as $event_group) : ?>
 					<?php $rows = array_merge([$event_group['parent']], $event_group['children']);?>
-				
 					<?php foreach ($rows as $event) : ?>
 						<?php if (empty($event)) {
 							continue;
@@ -138,53 +137,36 @@ if (!defined('ABSPATH')) {
 								</div>
 							</td>
 
-							
-				
-							<td class="tmv-col-date">
-								<?php
-								echo wp_kses_post(
-									$event['date']
-								);
-								?>
+							<!-- 2nd column: Event date -->
+							<td class="tmv-me-col-date">
+								<?php echo wp_kses_post($event['date']);?>
 							</td>
-				
-							<td class="tmv-col-status">
-								<div class="tmv-status-stack">
-									<span
-										class="tmv-status-badge tmv-status-badge--<?php
-										echo esc_attr($status);
-										?>"
-									>
-										<?php
-										echo esc_html(
-											TMV_EM_My_Events::
-												get_status_label(
-													$status
-												)
-										);
-										?>
+
+							<!-- 3rd column: event status -->
+							<td class="tmv-me-col-status">
+								<div class="tmv-me-status-stack">
+
+									<!-- Status (Pending, Publish, Draft, Trash) -->
+									<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
+										<?php echo esc_html(TMV_EM_My_Events::get_status_label($status));?>
 									</span>
-				
-									<?php if (
-										$event['flag_label'] !== ''
-									) : ?>
-										<span class="tmv-event-flag tmv-event-flag-needs-correction">
-											<?php
-											echo esc_html(
-												$event[
-													'flag_label'
-												]
-											);
-											?>
+
+									<!-- Flag (Needs Corrections) -->
+									<?php if ($event['flag_label'] !== '') : ?>
+										<span class="tmv-badge--flag">
+											<?php echo esc_html($event['flag_label']);?>
 										</span>
 									<?php endif; ?>
+	
 								</div>
 							</td>
+							
 						</tr>
 				
 					<?php endforeach; ?>
 				<?php endforeach; ?>
 			</tbody>
+	
 		</table>
 	</div>
 
