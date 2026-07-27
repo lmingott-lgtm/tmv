@@ -81,6 +81,7 @@
 
 /* Cell layout for contained events */
 .tmv-me-contained .tmv-me-event-title-cell {
+	padding-left: var(--tmv-space-l);
 	position: relative;
 }
 
@@ -90,7 +91,6 @@
 	border-left: var(--tmv-thick-m) solid var(--tmv-color-soft-1);
 	height: var(--tmv-icon-size-s);
 	left: var(--tmv-icon-size-s);
-	padding-left: var(--tmv-space-l);
 	position: absolute;
 	top: var(--tmv-icon-size-xs);
 	width: var(--tmv-icon-size-xs);
