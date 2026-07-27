@@ -139,14 +139,15 @@
 /* Edit, Restore */
 .tmv-me-action--edit,
 .tmv-me-action--restore {
-	color: var(--tmv-color-dark);
+	color: var(--tmv-color-xdark);
 }
 
 .tmv-me-action--edit:focus,
 .tmv-me-action--edit:hover,
 .tmv-me-action--restore:focus,
 .tmv-me-action--restore:hover {
-	background-color: var(--tmv-color-light);
+	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-xdark);
 }
 
 /* Delete */
@@ -164,27 +165,20 @@
 
 /* Action tooltips */
 .tmv-my-events-action::after {
-	background-color: var(--tmv-color-light);
-	border-radius: var(--tmv-radius-xs);
-	color: var(--tmv-color-dark);
-	content: attr(data-tooltip);
-	position: absolute;
-	
-	left: 50%;
+	background-color: white;
+	border: var(--tmv-thick-xs) solid var(--tmv-color-xdark);
 	bottom: calc(100% + 0.4rem);
-	z-index: 10;
-	transform: translateX(-50%);
-	padding: 0.25rem 0.45rem;
-	
-	
-	
-	font-size: 0.75rem;
-	font-weight: 500;
-	line-height: 1;
-	white-space: nowrap;
-	opacity: 0;
+	color: var(--tmv-color-xdark);
+	content: attr(data-tooltip);
+	font-size: var(--tmv-font-size-xs);
+	left: 50%;
+	padding: 0.2rem 0.4rem;
 	pointer-events: none;
+	position: absolute;
+	transform: translateX(-50%);
 	transition: opacity 0.2s ease;
+	white-space: nowrap;
+	z-index: 10;
 }
 
 .tmv-my-events-action:hover::after,
