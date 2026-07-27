@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 ?>
 
-<div class="tmv-my-events">
+
 
 	<h2>Active Events</h2>
 
@@ -416,7 +416,7 @@ if (!defined('ABSPATH')) {
 					<?php endforeach; ?>
 				</tbody>
 			</table>
-		</div>
+
 
 	<?php endif; ?>
 
