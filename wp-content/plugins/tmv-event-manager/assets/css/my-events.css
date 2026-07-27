@@ -87,8 +87,8 @@
 
 .tmv-me-contained .tmv-me-event-title-cell::before {
 	content: "";
-	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-xdark);
-	border-left: var(--tmv-thick-m) solid var(--tmv-color-xdark);
+	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-xdark);
+	border-left: var(--tmv-thick-s) solid var(--tmv-color-xdark);
 	height: var(--tmv-icon-size-s);
 	left: 0.25rem;
 	position: absolute;
