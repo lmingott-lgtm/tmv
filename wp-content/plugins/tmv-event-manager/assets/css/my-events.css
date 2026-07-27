@@ -57,6 +57,7 @@
 /* Cells (head & body) */
 .tmv-me-table th,
 .tmv-me-table td {
+	border-bottom: none;
 	border-right: var(--tmv-thick-s) solid var(--tmv-color-gray);
 	padding: var(--tmv-space-s) var(--tmv-space-m);
 	text-align: left;
