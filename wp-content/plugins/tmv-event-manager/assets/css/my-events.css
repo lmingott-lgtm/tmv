@@ -161,10 +161,8 @@
 	color: white;
 }
 
-
-
 /* Action tooltips */
-.tmv-my-events-action::after {
+.tmv-me-action::after {
 	background-color: white;
 	border: var(--tmv-thick-xs) solid var(--tmv-color-xdark);
 	bottom: calc(100% + 0.4rem);
@@ -181,8 +179,8 @@
 	z-index: 10;
 }
 
-.tmv-my-events-action:hover::after,
-.tmv-my-events-action:focus::after {
+.tmv-me-action:focus::after,
+.tmv-me-action:hover::after {
 	opacity: 1;
 }
 
