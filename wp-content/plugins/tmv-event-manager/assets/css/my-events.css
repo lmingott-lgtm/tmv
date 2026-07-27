@@ -70,6 +70,10 @@
 	border-right: 0;
 }
 
+.tmv-me-table tbody tr:not(:last-child) {
+	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-gray);
+}
+
 /* -------- EVENT TITLE CELL -------- */
 
 /* Cell layout */
