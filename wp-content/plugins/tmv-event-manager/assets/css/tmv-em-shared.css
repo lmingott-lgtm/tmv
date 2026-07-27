@@ -209,6 +209,7 @@
 /* Status badges */
 .tmv-status-badge {
 	font-size: var(--tmv-font-size-s);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
 	text-transform: uppercase;
 }
 
@@ -230,8 +231,9 @@
 
 /* Editorial flags badges */
 .tmv-badge--flag {
-	background-color: var(--tmv-color-grey);
+	background-color: var(--tmv-color-dark);
 	font-size: var(--tmv-font-size-xs);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 /* -------- BUTTONS -------- */
