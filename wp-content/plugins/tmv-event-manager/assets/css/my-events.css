@@ -27,7 +27,14 @@
 /* Header row */
 .tmv-me-table thead {
 	background-color: var(--tmv-color-light-1);
-	border-radius: var(--tmv-radius-m);
+}
+
+.tmv-me-table thead th:first-child {
+	border-top-left-radius: var(--tmv-radius-m);
+}
+
+.tmv-me-table thead th:last-child {
+	border-top-right-radius: var(--tmv-radius-m);
 }
 
 /* Columns */
