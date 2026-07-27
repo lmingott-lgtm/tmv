@@ -58,7 +58,7 @@
 .tmv-me-table th,
 .tmv-me-table td {
 	border-right: var(--tmv-thick-s) solid var(--tmv-color-gray);
-	padding: var(--tmv-space-s);
+	padding: var(--tmv-space-s) var(--tmv-space-m);
 	text-align: left;
 	vertical-align: middle;
 	white-space: nowrap;
