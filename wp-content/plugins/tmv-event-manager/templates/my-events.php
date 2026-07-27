@@ -153,7 +153,7 @@ if (!defined('ABSPATH')) {
 
 									<!-- Flag (Needs Corrections) -->
 									<?php if ($event['flag_label'] !== '') : ?>
-										<span class="tmv-badge--flag">
+										<span class="tmv-badge tmv-badge--flag">
 											<?php echo esc_html($event['flag_label']);?>
 										</span>
 									<?php endif; ?>
