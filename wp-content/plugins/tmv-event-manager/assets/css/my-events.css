@@ -17,7 +17,7 @@
 	background-color: var(--tmv-color-xlight);
 	border: none;
 	border-collapse: collapse;
-	border-radius: var(--tmv-radius-m);
+	
 	margin-bottom: var(--tmv-space-s);
 	min-width: 100%;
 	table-layout: fixed;
