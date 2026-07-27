@@ -137,25 +137,25 @@
 }
 
 /* Edit, Restore */
-.tmv-my-events-action--edit,
-.tmv-my-events-action--restore {
+.tmv-me-action--edit,
+.tmv-me-action--restore {
 	color: var(--tmv-color-dark);
 }
 
-.tmv-my-events-action--edit:hover,
-.tmv-my-events-action--edit:focus,
-.tmv-my-events-action--restore:hover,
-.tmv-my-events-action--restore:focus {
+.tmv-me-action--edit:focus,
+.tmv-me-action--edit:hover,
+.tmv-me-action--restore:focus,
+.tmv-me-action--restore:hover {
 	background-color: var(--tmv-color-light);
 }
 
 /* Delete */
-.tmv-my-events-action--delete {
+.tmv-me-action--delete {
 	color: var(--tmv-color-error);
 }
 
-.tmv-my-events-action--delete:hover,
-.tmv-my-events-action--delete:focus {
+.tmv-me-action--delete:hover,
+.tmv-me-action--delete:hover {
 	background-color: var(--tmv-color-error);
 	color: white;
 }
