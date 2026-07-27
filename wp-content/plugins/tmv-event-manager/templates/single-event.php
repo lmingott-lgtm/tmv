@@ -1,5 +1,9 @@
 <?php
 
+/* ===============================
+   TEMPLATE: SINGLE-EVENT PAGES
+=============================== */
+
 get_header();
 
 if (have_posts()) :
