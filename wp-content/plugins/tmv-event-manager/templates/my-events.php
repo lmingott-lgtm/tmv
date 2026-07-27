@@ -144,7 +144,7 @@ if (!defined('ABSPATH')) {
 
 							<!-- 3rd column: event status -->
 							<td class="tmv-me-col-status">
-								<div class="tmv-me-status-stack">
+								<div class="tmv-badges-stack">
 
 									<!-- Status (Pending, Publish, Draft, Trash) -->
 									<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
