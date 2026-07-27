@@ -51,39 +51,33 @@
 	width: 20%;
 }
 
+/* -------- EVENT TITLE CELL -------- */
 
-
-/* Title cell */
-.tmv-event-title-cell {
-	display: flex;
+/* Cell layout */
+.tmv-me-event-title-cell {
 	align-items: center;
-	justify-content: space-between;
+	display: flex;
 	gap: var(--tmv-space-s);
+	justify-content: space-between;
 }
 
-.tmv-event-title {
+/* Event title */
+.tmv-me-event-title {
+	font-weight: var(--tmv-font-weight-l);
 	min-width: 0;
-	font-weight: 500;
 	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
-.tmv-my-events-actions {
-	display: inline-flex;
+/* Actions (edit, delete, restore) */
+.tmv-me-actions {
 	align-items: center;
+	display: inline-flex;
 	flex: 0 0 auto;
 	gap: 0;
 }
 
-@media (max-width: 768px) {
-	.tmv-event-title {
-		display: inline-block;
-		max-width: 180px;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-}
+
 
 /* Regular cells */
 .tmv-my-events-table th,
@@ -280,5 +274,15 @@
 	}
 	.tmv-col-status {
 		width: 30%;
+	}
+}
+
+@media (max-width: 768px) {
+	.tmv-event-title {
+		display: inline-block;
+		max-width: 180px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 }
