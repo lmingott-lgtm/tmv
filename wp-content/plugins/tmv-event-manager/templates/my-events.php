@@ -147,7 +147,7 @@ if (!defined('ABSPATH')) {
 								<div class="tmv-badges-stack">
 
 									<!-- Status (Pending, Publish, Draft, Trash) -->
-									<span class="tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
+									<span class="tmv-badge tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
 										<?php echo esc_html(TMV_EM_My_Events::get_status_label($status));?>
 									</span>
 
