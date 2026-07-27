@@ -18,23 +18,11 @@
 	border: 0;
 	border-collapse: collapse;
 	border-radius: var(--tmv-radius-m);
+	color: var(--tmv-color-xdark);
 	margin-bottom: var(--tmv-space-s);
 	min-width: 100%;
 	table-layout: fixed;
 	width: 100%;
-}
-
-/* Header row */
-.tmv-me-table thead {
-	background-color: var(--tmv-color-light-1);
-}
-
-.tmv-me-table thead th:first-child {
-	border-top-left-radius: var(--tmv-radius-m);
-}
-
-.tmv-me-table thead th:last-child {
-	border-top-right-radius: var(--tmv-radius-m);
 }
 
 /* Columns */
@@ -49,6 +37,36 @@
 
 .tmv-me-col-status {
 	width: 20%;
+}
+
+/* Header row */
+.tmv-me-table thead {
+	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-dark);
+	font-weight: var(--tmv-font-weight-xl);
+}
+
+.tmv-me-table thead th:first-child {
+	border-top-left-radius: var(--tmv-radius-m);
+}
+
+.tmv-me-table thead th:last-child {
+	border-top-right-radius: var(--tmv-radius-m);
+}
+
+/* Cells (head & body) */
+.tmv-me-table th,
+.tmv-me-table td {
+	border-right: var(--tmv-thick-s) solid var(--tmv-color-gray);
+	padding: var(--tmv-space-s);
+	text-align: left;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.tmv-me-table th:last-child,
+.tmv-me-table td:last-child {
+	border-right: 0;
 }
 
 /* -------- EVENT TITLE CELL -------- */
@@ -101,31 +119,11 @@
 
 
 
-/* Regular cells */
-.tmv-my-events-table th,
-.tmv-my-events-table td {
-	padding: 0.75rem;
-	border-bottom: 0;
-	border-right: 1px solid var(--tmv-color-neutral);
-	font-family: var(--tmv-font-family);
-	text-align: left;
-	vertical-align: middle;
-	white-space: nowrap;
-}
 
-.tmv-my-events-table th:last-child,
-.tmv-my-events-table td:last-child {
-	border-right: 0;
-}
 
-.tmv-my-events-table th {
-	color: var(--tmv-color-dark-2);
-	font-weight: 700;
-}
 
-.tmv-my-events-table td {
-	color: var(--tmv-color-dark-1);
-}
+
+
 
 /* Allow long titles to wrap */
 .tmv-my-events-table td.tmv-col-title {
