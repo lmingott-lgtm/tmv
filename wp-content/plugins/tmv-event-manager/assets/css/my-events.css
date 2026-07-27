@@ -170,6 +170,7 @@
 	content: attr(data-tooltip);
 	font-size: var(--tmv-font-size-xs);
 	left: 50%;
+	opacity: 0;
 	padding: 0.2rem 0.4rem;
 	pointer-events: none;
 	position: absolute;
