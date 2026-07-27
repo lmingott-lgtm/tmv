@@ -38,7 +38,8 @@
 	--tmv-font-weight-xl: 600;
 	
 	/* Icons */
-	--tmv-icon-size-s: 0.7rem;
+	--tmv-icon-size-xs: 0.65rem;
+	--tmv-icon-size-s: 0.75rem;
 	--tmv-icon-size-m: 1rem;
 	--tmv-icon-size-l: 2rem;
 
