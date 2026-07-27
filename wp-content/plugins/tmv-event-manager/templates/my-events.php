@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
    TEMPLATE: "MY EVENTS" PAGE
 ============================= -->
 
+<!------ ACTIVE EVENTS ------>
 <h2>Active Events</h2>
 
 <?php if (empty($active_events)) : ?>
@@ -18,8 +19,11 @@ if (!defined('ABSPATH')) {
 
 <?php else : ?>
 
+	<!---- ACTIVE EVENTS TABLE ---->
 	<div class="tmv-me-table-wrapper">
 		<table class="tmv-me-table">
+
+			<!-- Header row -->
 			<thead>
 				<tr>
 					<th class="tmv-me-col-title">Event title</th>
@@ -28,79 +32,54 @@ if (!defined('ABSPATH')) {
 				</tr>
 			</thead>
 
+			<!-- Body -->
 			<tbody>
 				<?php foreach ($active_events as $event_group) : ?>
-					<?php
-					$rows = array_merge(
-						[$event_group['parent']],
-						$event_group['children']
-					);
-					?>
+					<?php $rows = array_merge([$event_group['parent']], $event_group['children']);?>
 				
 					<?php foreach ($rows as $event) : ?>
-						<?php
-						if (empty($event)) {
+						<?php if (empty($event)) {
 							continue;
 						}
 				
 						$event_id = (int) $event['id'];
 						$status = (string) $event['status'];
-						$is_contained = !empty(
-							$event['is_contained']
-						);
+						$is_contained = !empty($event['is_contained']);
 						?>
-				
-						<tr
-							class="
-								tmv-my-events-row
-								tmv-my-events-row--<?php
-									echo esc_attr($status);
-								?>
-								<?php
-								echo $is_contained
-									? ' tmv-my-events-row--contained'
-									: ' tmv-my-events-row--parent';
-								?>
+
+						<!-- New row -->
+						<tr class="
+							tmv-my-events-row
+							tmv-my-events-row--<?php echo esc_attr($status);?>
+								<?php echo $is_contained ? ' tmv-my-events-row--contained' : ' tmv-my-events-row--parent';?>
 							"
 						>
-							<td class="tmv-col-title">
-								<div class="tmv-event-title-cell">
-				
+							<!-- 1st column: Event title -->
+							<td class="tmv-me-col-title">
+								<div class="tmv-me-event-title-cell">
+
+									<!-- Event title (+ link) -->
 									<a
-										class="tmv-event-title"
+										class="tmv-me-event-title"
 										href="<?php
-										echo esc_url(
-											$event['view_url']
-										);
-										?>"
-										<?php if (
-											$status !== 'publish'
-										) : ?>
+										echo esc_url($event['view_url']);?>"
+										<?php if ($status !== 'publish') : ?>
 											target="_blank"
 											rel="noopener"
 										<?php endif; ?>
 									>
-										<?php
-										echo esc_html(
-											$event['title']
-										);
-										?>
+										<?php echo esc_html($event['title']);?>
 									</a>
-				
-									<?php if (
-										!empty($event['is_owned'])
-									) : ?>
-										<span class="tmv-my-events-actions">
-				
-											<?php if (
-												$status !== 'trash'
-											) : ?>
+
+									<!-- Actions -->
+									<?php if (!empty($event['is_owned'])) : ?>
+										<span class="tmv-me-actions">
+											<?php if ($status !== 'trash') : ?>
+
+												<!-- Edit action -->
 												<a
 													href="<?php
-													echo esc_url(
-														$event['edit_url']
-													);
-													?>"
+													echo esc_url($event['edit_url']);?>"
 													class="tmv-my-events-action tmv-my-events-action--edit"
 													aria-label="Edit event"
 													data-tooltip="Edit"
@@ -115,13 +94,11 @@ if (!defined('ABSPATH')) {
 														<path d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path>
 													</svg>
 												</a>
-												
+
+												<!-- Delete action -->
 												<a
 													href="<?php
-													echo esc_url(
-														$event['trash_url']
-													);
-													?>"
+													echo esc_url($event['trash_url']);?>"
 													class="tmv-my-events-action tmv-my-events-action--delete"
 													aria-label="Delete event"
 													data-tooltip="Delete"
@@ -137,13 +114,13 @@ if (!defined('ABSPATH')) {
 														<path d="M8 4l1-1h6l1 1h4v2H4V4h4z"></path>
 													</svg>
 												</a>
+											
 											<?php else : ?>
+
+												<!-- Restore action -->
 												<a
 													href="<?php
-													echo esc_url(
-														$event['restore_url']
-													);
-													?>"
+													echo esc_url($event['restore_url']);?>"
 													class="tmv-my-events-action tmv-my-events-action--restore"
 													aria-label="Restore event"
 													data-tooltip="Restore"
@@ -157,13 +134,15 @@ if (!defined('ABSPATH')) {
 														<path d="M12 5a7 7 0 1 1-6.32 4H3l4-4 4 4H8.1A5 5 0 1 0 12 7V5z"></path>
 													</svg>
 												</a>
+											
 											<?php endif; ?>
-				
 										</span>
 									<?php endif; ?>
 				
 								</div>
 							</td>
+
+							
 				
 							<td class="tmv-col-date">
 								<?php
