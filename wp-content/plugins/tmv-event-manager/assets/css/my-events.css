@@ -164,23 +164,27 @@
 
 /* Action tooltips */
 .tmv-my-events-action::after {
+	background-color: var(--tmv-color-light);
+	border-radius: var(--tmv-radius-xs);
+	color: var(--tmv-color-dark);
 	content: attr(data-tooltip);
 	position: absolute;
+	
 	left: 50%;
 	bottom: calc(100% + 0.4rem);
 	z-index: 10;
 	transform: translateX(-50%);
 	padding: 0.25rem 0.45rem;
-	border-radius: var(--tmv-radius-xs);
-	background-color: var(--tmv-color-dark-1);
-	color: white;
+	
+	
+	
 	font-size: 0.75rem;
 	font-weight: 500;
 	line-height: 1;
 	white-space: nowrap;
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity 0.15s ease;
+	transition: opacity 0.2s ease;
 }
 
 .tmv-my-events-action:hover::after,
