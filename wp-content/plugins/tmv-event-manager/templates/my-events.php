@@ -95,7 +95,7 @@ if (!defined('ABSPATH')) {
 												<a
 													href="<?php
 													echo esc_url($event['trash_url']);?>"
-													class="tmv-my-events-action tmv-my-events-action--delete"
+													class="tmv-me-action tmv-me-action--delete"
 													aria-label="Delete event"
 													data-tooltip="Delete"
 													onclick="return confirm('Are you sure you want to delete this event?');"
@@ -117,7 +117,7 @@ if (!defined('ABSPATH')) {
 												<a
 													href="<?php
 													echo esc_url($event['restore_url']);?>"
-													class="tmv-my-events-action tmv-my-events-action--restore"
+													class="tmv-me-action tmv-me-action--restore"
 													aria-label="Restore event"
 													data-tooltip="Restore"
 												>
