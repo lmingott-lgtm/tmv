@@ -48,12 +48,8 @@ if (!defined('ABSPATH')) {
 						?>
 
 						<!-- New row -->
-						<tr class="
-							tmv-my-events-row
-							tmv-my-events-row--<?php echo esc_attr($status);?>
-								<?php echo $is_contained ? ' tmv-my-events-row--contained' : ' tmv-my-events-row--parent';?>
-							"
-						>
+						<tr class="<?php echo $is_contained ? 'tmv-me-contained' : '';?>">
+							
 							<!-- 1st column: Event title -->
 							<td class="tmv-me-col-title">
 								<div class="tmv-me-event-title-cell">
@@ -80,7 +76,7 @@ if (!defined('ABSPATH')) {
 												<a
 													href="<?php
 													echo esc_url($event['edit_url']);?>"
-													class="tmv-my-events-action tmv-my-events-action--edit"
+													class="tmv-me-action tmv-me-action--edit"
 													aria-label="Edit event"
 													data-tooltip="Edit"
 												>
