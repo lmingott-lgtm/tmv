@@ -164,7 +164,7 @@
 /* Action tooltips */
 .tmv-me-action::after {
 	background-color: white;
-	border: var(--tmv-thick-xs) solid var(--tmv-color-xdark);
+	border: var(--tmv-thick-s) solid var(--tmv-color-xdark);
 	bottom: calc(100% + 0.4rem);
 	color: var(--tmv-color-xdark);
 	content: attr(data-tooltip);
