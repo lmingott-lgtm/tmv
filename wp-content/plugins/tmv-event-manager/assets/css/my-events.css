@@ -213,11 +213,6 @@
 		width: 25%;
 	}
 
-	/* Date range separator */
-	.tmv-me-dates-separator::before {
-		content: "\A";
-		white-space: pre;
-	}
 }
 
 /* -------- MOBILE -------- */
