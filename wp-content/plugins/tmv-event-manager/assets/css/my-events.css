@@ -105,7 +105,9 @@
 	white-space: normal;
 }
 
-/* Actions (edit, delete, restore) */
+/* -------- ACTIONS (EDIT, DELETE, RESTORE) -------- */
+
+/* Actions wrapper */
 .tmv-me-actions {
 	align-items: center;
 	display: inline-flex;
@@ -113,27 +115,87 @@
 	gap: 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-/* Allow long titles to wrap */
-.tmv-my-events-table td.tmv-col-title {
-	white-space: normal;
+/* Action buttons */
+.tmv-me-action {
+	align-items: center;
+	border-radius: var(--tmv-radius-xs);
+	display: inline-flex;
+	height: var(--tmv-icon-size-l);
+	justify-content: center;
+	position: relative;
+	text-decoration: none;
+	transition: all 0.2s ease;
+	width: var(--tmv-icon-size-l);
 }
 
-/* Text in title column */
-.tmv-my-events-table tbody .tmv-col-title {
+/* Action icons */
+.tmv-me-action svg {
+	display: block;
+	fill: currentColor;
+	height: var(--tmv-icon-size-m);
+	width: var(--tmv-icon-size-m);
+}
+
+/* Edit, Restore */
+.tmv-my-events-action--edit,
+.tmv-my-events-action--restore {
+	color: var(--tmv-color-dark);
+}
+
+.tmv-my-events-action--edit:hover,
+.tmv-my-events-action--edit:focus,
+.tmv-my-events-action--restore:hover,
+.tmv-my-events-action--restore:focus {
+	background-color: var(--tmv-color-light);
+}
+
+/* Delete */
+.tmv-my-events-action--delete {
+	color: var(--tmv-color-error);
+}
+
+.tmv-my-events-action--delete:hover,
+.tmv-my-events-action--delete:focus {
+	background-color: var(--tmv-color-error);
+	color: white;
+}
+
+
+
+/* Action tooltips */
+.tmv-my-events-action::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 0.4rem);
+	z-index: 10;
+	transform: translateX(-50%);
+	padding: 0.25rem 0.45rem;
+	border-radius: var(--tmv-radius-xs);
+	background-color: var(--tmv-color-dark-1);
+	color: white;
+	font-size: 0.75rem;
 	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
 }
+
+.tmv-my-events-action:hover::after,
+.tmv-my-events-action:focus::after {
+	opacity: 1;
+}
+
+
+
+
+
+
+
+
+
 
 /* Date range separator */
 .tmv-date-range-separator {
@@ -203,74 +265,7 @@
 	color: white;
 }
 
-/* Actions */
-.tmv-my-events-action {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 2rem;
-	height: 2rem;
-	border-radius: var(--tmv-radius-pill);
-	text-decoration: none;
-	transition: background-color 0.15s ease, color 0.15s ease;
-}
 
-.tmv-my-events-action svg {
-	display: block;
-	width: var(--tmv-icon-size-l);
-	height: var(--tmv-icon-size-l);
-	fill: currentColor;
-}
-
-.tmv-my-events-action--edit,
-.tmv-my-events-action--restore {
-	color: var(--tmv-color-primary-1);
-}
-
-.tmv-my-events-action--edit:hover,
-.tmv-my-events-action--edit:focus,
-.tmv-my-events-action--restore:hover,
-.tmv-my-events-action--restore:focus {
-	background-color: var(--tmv-color-primary-1);
-	color: white;
-}
-
-.tmv-my-events-action--delete {
-	color: var(--tmv-color-notice-error);
-}
-
-.tmv-my-events-action--delete:hover,
-.tmv-my-events-action--delete:focus {
-	background-color: var(--tmv-color-notice-error);
-	color: white;
-}
-
-/* Action tooltips */
-.tmv-my-events-action::after {
-	content: attr(data-tooltip);
-	position: absolute;
-	left: 50%;
-	bottom: calc(100% + 0.4rem);
-	z-index: 10;
-	transform: translateX(-50%);
-	padding: 0.25rem 0.45rem;
-	border-radius: var(--tmv-radius-xs);
-	background-color: var(--tmv-color-dark-1);
-	color: white;
-	font-size: 0.75rem;
-	font-weight: 500;
-	line-height: 1;
-	white-space: nowrap;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.15s ease;
-}
-
-.tmv-my-events-action:hover::after,
-.tmv-my-events-action:focus::after {
-	opacity: 1;
-}
 
 
 /* Tablet */
