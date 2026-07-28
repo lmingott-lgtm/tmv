@@ -244,6 +244,7 @@
 	background-color: var(--tmv-color-base-2);
 	border-radius: var(--tmv-radius-xs);
 	color: white;
+	font-family: var(--tmv-font-family);
 	justify-content: center;
 }
 
