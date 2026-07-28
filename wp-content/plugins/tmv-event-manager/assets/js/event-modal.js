@@ -17,42 +17,75 @@ window.TMVEventModal = window.TMVEventModal || {};
     let modalCloseElement = null;
     let previouslyFocusedElement = null;
 
+    function init() {
+    	modalElement = document.getElementById('tmv-event-modal');
+    	modalBodyElement = document.getElementById('tmv-event-modal-body');
+    	modalCloseElement = document.getElementById('tmv-event-modal-close');
+    
+    	if (!modalElement || !modalBodyElement) {
+    		return false;
+    	}
+
+        /* Close modal with close button */
+        if (modalCloseElement && modalElement) {
+            modalCloseElement.addEventListener('click', closeTmvModal);
+        }
+    
+        /* Close modal by clicking outside its content */
+        if (modalElement) {
+            modalElement.addEventListener('click', function(event) {
+                if (event.target === modalElement) {
+                    close();
+                }
+            });
+        }
+    
+        /* Close modal by pressing Escape */
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modalElement && modalElement.classList.contains('is-open')) {
+                close();
+            }
+        });
+    
+    	return true;
+    }
+
+    /* Get the HTML template for a single event */
     function getEventHtml(event, options = {}) {
-        // Attuale TMVEventUI.getEventSummaryHtml()
+    	return TMVEventUI.getEventSummaryHtml(event, {
+    		headingLevel: options.headingLevel || 'h2',
+    		showAction: options.showAction !== false
+    	});
     }
-
-    function getDayHtml(date, events) {
-        // Attuale contenuto di openTmvDayModal()
-    }
-
-    /* -------- OPEN AND CLOSE -------- */
 
     /* Open the event modal (pop-up in public calendar) */
     function openHtml(html) {
-        if (!modalEl) {
+        if (!modalElement) {
             return;
         }
 
+        modalBodyElement.innerHTML = html;
+
         previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-        modalEl.classList.add('is-open');
-        modalEl.setAttribute('aria-hidden', 'false');
+        modalElement.classList.add('is-open');
+        modalElement.setAttribute('aria-hidden', 'false');
 
         document.body.classList.add('tmv-modal-open');
 
-        if (modalCloseEl) {
-            modalCloseEl.focus();
+        if (modalCloseElement) {
+            modalCloseElement.focus();
         }
     }
 
     /* Close the event modal */
     function close() {
-        if (!modalEl) {
+        if (!modalElement) {
             return;
         }
 
-        modalEl.classList.remove('is-open');
-        modalEl.setAttribute('aria-hidden', 'true');
+        modalElement.classList.remove('is-open');
+        modalElement.setAttribute('aria-hidden', 'true');
 
         document.body.classList.remove('tmv-modal-open');
 
@@ -65,7 +98,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
     /* Open all events of one day in the modal */
     function openDay(date, events) {
-        if (!modalEl || !modalBodyEl || !events.length) {
+        if (!modalElement || !modalBodyElement || !events.length) {
             return;
         }
 
@@ -142,34 +175,28 @@ window.TMVEventModal = window.TMVEventModal || {};
             })
             .join('');
 
-        modalBodyEl.innerHTML = `
+        openHtml(`
             <h2>${TMVEventUI.escapeHtml(formattedDate)}</h2>
-
             <div class="tmv-modal-day-events">
                 ${eventsHtml}
             </div>
-        `;
-
-        open();
+        `);
     }
 
     /* Open the content of a single event in the modal */
     function openEvent(event) {
-    	if (!modalEl || !modalBodyEl) {
+    	if (!modalElement || !modalBodyElement) {
     		return;
     	}
-    
-    	modalBodyEl.innerHTML = TMVEventUI.getEventSummaryHtml(event,
-    		{
-    			headingLevel: 'h2',
-    			showAction: true
-    		}
-    	);
-    
-    	open();
+
+        const html = getEventHtml(event, options);
+        
+        openHtml(html);
     }
 
-    api.getEventHtml = getEventHtml;
+    api.init = init;
+    api.openEvent = openEvent;
+    api.openDay = openDay;
     api.close = close;
 
 })(window.TMVEventModal);
