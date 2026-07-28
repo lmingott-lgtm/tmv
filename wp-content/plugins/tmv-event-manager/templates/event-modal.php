@@ -115,12 +115,12 @@ if (!defined('ABSPATH')) {
 
 		<!-- Research Areas -->
 		<div
-			class="tmv-modal-section tmv-badges"
+			class="tmv-modal-section"
 			data-tmv-event-areas-section
 			hidden
 		>
 			<div
-				class="tmv-badge tmv-badge--research-area"
+				class="tmv-badges"
 				data-tmv-event-areas
 			></div>
 		</div>
@@ -155,36 +155,25 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!-- Event occurrence -->
+<!------ SINGLE OCCURRENCE ------>
 <template id="tmv-event-occurrence-template">
-	<div class="tmv-modal-datetime-occurrence">
-		<span data-tmv-occurrence-start-date></span>
+	<div class="tmv-occurrence">
 
-		<span
-			data-tmv-occurrence-end-date-wrapper
-			hidden
-		>
+		<!-- Start/End Date -->
+		<div class="tmv-heading-large">
+			<span data-tmv-occurrence-start-date></span>
 			<span data-tmv-label-to></span>
 			<span data-tmv-occurrence-end-date></span>
-		</span>
+		</div>
 
-		<span
-			data-tmv-occurrence-time-wrapper
-			hidden
-		>
-			<br>
-
+		<!-- Start/End Time -->
+		<div data-tmv-occurrence-time-wrapper>
 			<span data-tmv-label-from></span>
 			<span data-tmv-occurrence-start-time></span>
-
-			<span
-				data-tmv-occurrence-end-time-wrapper
-				hidden
-			>
-				<span data-tmv-label-to></span>
-				<span data-tmv-occurrence-end-time></span>
-			</span>
-		</span>
+			<span data-tmv-label-to></span>
+			<span data-tmv-occurrence-end-time></span>
+		</div>
+		
 	</div>
 </template>
 
@@ -202,10 +191,10 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!-- Research area -->
+<!------ RESEARCH AREA ------>
 <template id="tmv-event-area-template">
 	<span
-		class="tmv-modal-badge-area"
+		class="tmv-badge tmv-badge--research-area"
 		data-tmv-event-area
 	></span>
 </template>
