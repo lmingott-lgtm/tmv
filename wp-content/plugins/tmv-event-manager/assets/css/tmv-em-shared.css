@@ -143,6 +143,12 @@
 	font-weight: var(--tmv-font-weight-l);
 }
 
+/* Headings above filters */
+.tmv-filter .tmv-heading {
+	margin-bottom: var(--tmv-space-s);
+}
+
+/* Large headings */
 .tmv-heading-large {
 	color: var(--tmv-color-dark);
 	font-size: var(--tmv-font-size-xl);
