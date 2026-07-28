@@ -203,7 +203,7 @@ class TMV_EM_Public_Templates {
 
 		wp_enqueue_style(
 			'tmv-event-modal',
-			TMV_EM_URL . 'assets/css/tmv-event-modal.css',
+			TMV_EM_URL . 'assets/css/event-modal.css',
 			['tmv-em-shared'],
 			file_exists($modal_css_file) ? (string) filemtime($modal_css_file) : null
 		);
