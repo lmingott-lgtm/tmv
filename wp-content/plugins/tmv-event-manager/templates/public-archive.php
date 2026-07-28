@@ -168,7 +168,10 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 					>
 						<?php esc_html_e('Apply filters', 'tmv-event-manager');?>
 					</button>
-					<button type="reset">
+					<button
+						type="reset"
+						class="tmv-button"
+					>
 						<?php esc_html_e('Reset filters', 'tmv-event-manager');?>
 					</button>
 				</div>
