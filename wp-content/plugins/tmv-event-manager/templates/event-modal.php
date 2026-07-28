@@ -74,10 +74,11 @@ if (!defined('ABSPATH')) {
 			data-tmv-event-datetime-section
 			hidden
 		>
-		<div
-			class="tmv-heading-large"
-			data-tmv-event-datetime
-		></div>
+			<div
+				class="tmv-heading-large"
+				data-tmv-event-datetime
+			></div>
+		</div>
 
 		<div
 			class="tmv-modal-section"
