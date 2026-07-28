@@ -12,14 +12,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const filtersForm           = document.getElementById('tmv-calendar-filters');
     const filtersResetButton    = document.getElementById('tmv-calendar-filters-reset');
 
-    if (!calendarEl || typeof FullCalendar === 'undefined') {
-        return;
-    }
-
     if (!calendarEl || typeof FullCalendar === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
         return;
     }
 
+   /* Initialize the shared event modal */
     if (!TMVEventModal.init()) {
     	return;
     }
@@ -39,8 +36,6 @@ document.addEventListener('DOMContentLoaded', function() {
     );
 
     const requestedView = urlParams.get('view');
-
-   TMVEventModal.init();
 
     /* -------- RESPONSIVE VIEW MANAGEMENT -------- */
     
@@ -323,8 +318,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 event.stopPropagation();
 
                 TMVEventModal.openDay(date, dayEvents);
-                }
-            );
+            });
 
             eventsContainer.appendChild(dotButton);
         });
@@ -481,7 +475,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const calendarEvents = occurrences.map(function(occurrence) {
                             const eventId = occurrence.event_id;
                             const commonData = commonEvents[eventId] || commonEvents[String(eventId)] || {};
-                            const commonRelationships = commonData .event_relationships || {};
+                            const commonRelationships = commonData.event_relationships || {};
             
                             return {
                                 id: occurrence.id,
