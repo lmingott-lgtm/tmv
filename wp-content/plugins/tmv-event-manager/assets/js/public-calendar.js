@@ -9,14 +9,19 @@ document.addEventListener('DOMContentLoaded', function() {
     /* -------- INITIALIZATION -------- */
 
     const calendarEl            = document.getElementById('tmv-calendar');
-    const modalEl               = document.getElementById('tmv-event-modal');
-    const modalBodyEl           = document.getElementById('tmv-event-modal-body');
-    const modalCloseEl          = document.getElementById('tmv-event-modal-close');
     const filtersForm           = document.getElementById('tmv-calendar-filters');
     const filtersResetButton    = document.getElementById('tmv-calendar-filters-reset');
 
     if (!calendarEl || typeof FullCalendar === 'undefined') {
         return;
+    }
+
+    if (!calendarEl || typeof FullCalendar === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
+        return;
+    }
+
+    if (!TMVEventModal.init()) {
+    	return;
     }
 
     const mobileMediaQuery = window.matchMedia(
@@ -35,6 +40,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const requestedView = urlParams.get('view');
 
+   TMVEventModal.init();
+
     /* -------- RESPONSIVE VIEW MANAGEMENT -------- */
     
     /* When no view is specified:
@@ -49,7 +56,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const initialView = viewMap[requestedView] || getResponsiveDefaultView();
 
     let isAutomaticView = !viewMap[requestedView];
-    let previouslyFocusedElement = null;
 
     /* Update the URL according to the current view */
     function updateViewUrl(viewType) {
@@ -316,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 event.preventDefault();
                 event.stopPropagation();
 
-                openTmvDayModal(date, dayEvents);
+                TMVEventModal.openDay(date, dayEvents);
                 }
             );
 
@@ -555,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     event.stopPropagation();
                     event.stopImmediatePropagation();
             
-                    openTmvEventModal(info.event);
+                    TMVEventModal.openEvent(info.event);
                 }, true);
             
                 if (info.view.type === 'dayGridMonth') {
@@ -650,26 +656,5 @@ document.addEventListener('DOMContentLoaded', function() {
 
         calendar.rerenderEvents();
         scheduleMobileMonthDots();
-    });
-
-    /* Close modal with close button */
-    if (modalCloseEl && modalEl) {
-        modalCloseEl.addEventListener('click', closeTmvModal);
-    }
-
-    /* Close modal by clicking outside its content */
-    if (modalEl) {
-        modalEl.addEventListener('click', function(event) {
-            if (event.target === modalEl) {
-                closeTmvModal();
-            }
-        });
-    }
-
-    /* Close modal by pressing Escape */
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && modalEl && modalEl.classList.contains('is-open')) {
-            closeTmvModal();
-        }
     });
 });
