@@ -78,11 +78,13 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$calendar_css_file = TMV_EM_PATH . 'assets/css/public-templates.css';
+		$shared_css_file	= TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
+		$calendar_css_file	= TMV_EM_PATH . 'assets/css/public-templates.css';
 		
-		$shared_js_file = TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
-		$calendar_js_file = TMV_EM_PATH . 'assets/js/public-calendar.js';
+		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
+		$calendar_js_file	= TMV_EM_PATH . 'assets/js/public-calendar.js';
 	
 		wp_enqueue_style(
 			'tmv-fullcalendar',
@@ -96,6 +98,13 @@ class TMV_EM_Public_Templates {
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
 			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
+		);
+
+		wp_enqueue_style(
+			'tmv-event-modal',
+			TMV_EM_URL . 'assets/css/event-modal.css',
+			[],
+			file_exists($modal_css_file) ? (string) filemtime($modal_css_file) : null
 		);
 	
 		wp_enqueue_style(
@@ -123,9 +132,17 @@ class TMV_EM_Public_Templates {
 
 		wp_enqueue_script(
 			'tmv-event-ui-shared',
-			plugin_dir_url(__DIR__) . 'assets/js/tmv-event-ui-shared.js',
+			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
 			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
+			true
+		);
+
+		wp_enqueue_script(
+			'tmv-event-modal',
+			TMV_EM_URL . 'assets/js/event-modal.js',
+			[],
+			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
 	
@@ -135,6 +152,7 @@ class TMV_EM_Public_Templates {
 			[
 				'tmv-fullcalendar',
 				'tmv-fullcalendar-locales',
+				'tmv-event-modal',
 				'tmv-event-ui-shared',
 			],
 			file_exists($calendar_js_file) ? (string) filemtime($calendar_js_file) : null,
@@ -162,14 +180,26 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public event archive */
 	public static function render_event_archive(): string {
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$calendar_css_file = TMV_EM_PATH . 'assets/css/public-templates.css';
+		$shared_css_file	= TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
+		$archive_css_file	= TMV_EM_PATH . 'assets/css/public-templates.css';
+		
+		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
+		$archive_js_file	= TMV_EM_PATH . 'assets/js/public-archive.js';
 		
 		wp_enqueue_style(
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
 			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
+		);
+
+		wp_enqueue_style(
+			'tmv-event-modal',
+			TMV_EM_URL . 'assets/css/tmv-event-modal.css',
+			[],
+			file_exists($modal_css_file) ? (string) filemtime($modal_css_file) : null
 		);
 		
 		wp_enqueue_style(
@@ -183,9 +213,15 @@ class TMV_EM_Public_Templates {
 			'tmv-event-ui-shared',
 			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
 			[],
-			file_exists(TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js')
-				? (string) filemtime(TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js')
-				: null,
+			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
+			true
+		);
+
+		wp_enqueue_script(
+			'tmv-event-modal',
+			TMV_EM_URL . 'assets/js/event-modal.js',
+			[],
+			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
 		
@@ -193,11 +229,10 @@ class TMV_EM_Public_Templates {
 			'tmv-public-archive',
 			TMV_EM_URL . 'assets/js/public-archive.js',
 			[
+				'tmv-event-modal',
 				'tmv-event-ui-shared',
 			],
-			file_exists(TMV_EM_PATH . 'assets/js/public-archive.js')
-				? (string) filemtime(TMV_EM_PATH . 'assets/js/public-archive.js')
-				: null,
+			file_exists($archive_js_file) ? (string) filemtime($archive_js_file) : null,
 			true
 		);
 	
