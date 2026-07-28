@@ -125,17 +125,15 @@ if (!defined('ABSPATH')) {
 			></div>
 		</div>
 
+		<!-- Contained events -->
 		<div
-			class="tmv-modal-section tmv-modal-contained-events-section tmv-se-contained-events"
+			class="tmv-modal-section"
 			data-tmv-contained-events-section
 			hidden
 		>
-			<h3>
-				<?php esc_html_e('Events', 'tmv-event-manager'); ?>
-			</h3>
-
+			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
 			<div
-				class="tmv-se-contained-events-list tmv-modal-contained-events"
+				class=""
 				data-tmv-contained-events
 			></div>
 		</div>
@@ -199,79 +197,88 @@ if (!defined('ABSPATH')) {
 	></span>
 </template>
 
-<!-- Contained-event day -->
+<!------ CONTAINED EVENTS SINGLE DAY ------>
 <template id="tmv-contained-day-template">
-	<section class="tmv-se-contained-day tmv-modal-contained-day">
+	<div class="tmv-wrapper tmv-wrapper--small">
+
+		<!-- Day -->
 		<div
-			class="tmv-se-contained-day-title tmv-modal-contained-day-title"
+			class="tmv-wrapper-header"
 			data-tmv-contained-day-title
 		></div>
 
+		<!-- Event list -->
 		<div
-			class="tmv-se-contained-day-events tmv-modal-contained-day-events"
+			class="tmv-contained-events"
 			data-tmv-contained-day-events
 		></div>
-	</section>
+	</div>
 </template>
 
-<!-- Contained event -->
+<!------ CONTAINED EVENT ------>
 <template id="tmv-contained-event-template">
-	<article class="tmv-se-contained-event tmv-modal-contained-event">
-		<div class="tmv-se-contained-event-datetime tmv-modal-contained-event-datetime">
-			<div
-				class="tmv-bold"
-				data-tmv-contained-time
-				hidden
-			></div>
-		</div>
+	<article class="tmv-contained-event">
 
-		<div class="tmv-se-contained-event-content tmv-modal-contained-event-content">
-			<h4
-				class="tmv-se-contained-event-title tmv-modal-contained-event-title"
+		<!-- Start/end time -->
+		<div
+			class="tmv-highlight"
+			data-tmv-contained-time
+			hidden
+		></div>
+
+		<!-- Event title, type, format, venue -->
+		<div class="tmv-contained-event-content">
+
+			<!-- Event title -->
+			<div
+				class="tmv-heading"
 				data-tmv-contained-title
-			></h4>
+			></div>
 
+			<!-- Event type -->
 			<div
-				class="tmv-se-contained-event-type tmv-modal-contained-event-type"
-				data-tmv-contained-type-wrapper
-				hidden
-			>
-				<span
-					class="tmv-se-badge tmv-se-badge--type"
-					data-tmv-contained-type
-				></span>
-			</div>
+				class="tmv-badge tmv-badge--event-type"
+				data-tmv-contained-type
+			></div>
 
+			<!-- Format and Venue -->
 			<div
-				class="tmv-se-contained-event-location tmv-modal-contained-event-location"
+				class="tmv-format-venue"
 				data-tmv-contained-location
 				hidden
 			>
+				
+				<!-- Format -->
 				<span
-					class="tmv-se-card-label tmv-modal-contained-event-format"
+					class="tmv-badge tmv-badge--format"
 					data-tmv-contained-format
 					hidden
 				></span>
 
+				<!-- Venue -->
 				<span
-					class="tmv-se-contained-event-venue tmv-modal-contained-event-venue"
+					class=""
 					data-tmv-contained-venue
 					hidden
 				></span>
+				
 			</div>
 
+			<!-- Button -->
 			<div
-				class="tmv-se-contained-event-action tmv-modal-contained-event-action"
+				class="tmv-contained-event-button"
 				data-tmv-contained-action
 				hidden
 			>
 				<a
-					class="tmv-se-contained-event-link tmv-modal-contained-event-link"
+					class="tmv-button tmv-button--small tmv-button--view"
 					data-tmv-contained-link
 					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
 				></a>
 			</div>
+			
 		</div>
+		
 	</article>
 </template>
 
