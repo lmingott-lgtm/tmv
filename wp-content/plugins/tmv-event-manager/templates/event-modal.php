@@ -80,7 +80,7 @@ if (!defined('ABSPATH')) {
 			></div>
 		</div>
 
-		<!-- Format and venue -->
+		<!-- Format and Venue -->
 		<div
 			class="tmv-modal-section tmv-format-venue"
 			data-tmv-event-format-section
@@ -100,28 +100,27 @@ if (!defined('ABSPATH')) {
 			></span>
 		</div>
 
+		<!-- Speakers -->
 		<div
 			class="tmv-modal-section"
 			data-tmv-event-speakers-section
 			hidden
 		>
-			<h3>
-				<?php esc_html_e('Speakers', 'tmv-event-manager'); ?>
-			</h3>
-
+			<h3><?php esc_html_e('Speakers', 'tmv-event-manager'); ?></h3>
 			<div
 				class="tmv-modal-people"
 				data-tmv-event-speakers
 			></div>
 		</div>
 
+		<!-- Research Areas -->
 		<div
-			class="tmv-modal-section"
+			class="tmv-modal-section tmv-badges"
 			data-tmv-event-areas-section
 			hidden
 		>
 			<div
-				class="tmv-modal-badges"
+				class="tmv-badge tmv-badge--research-area"
 				data-tmv-event-areas
 			></div>
 		</div>
