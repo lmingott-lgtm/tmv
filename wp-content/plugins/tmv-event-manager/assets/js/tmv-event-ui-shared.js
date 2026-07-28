@@ -446,7 +446,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			};
 		}
 
-		/* Clear relationship-based field limits and validation messages. */
+		/* Clear relationship-based field limits and validation messages */
 		function clearLimits() {
 			startDate.removeAttribute('min');
 			startDate.removeAttribute('max');
@@ -464,7 +464,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			endTime.setCustomValidity('');
 		}
 
-		/* Apply the selected container limits to a single event. */
+		/* Apply the selected container limits to a single event */
 		function applySingleLimits(containerRange) {
 			const containerStartDate = getDatePart(containerRange.start);
 			const containerEndDate = getDatePart(containerRange.end);
@@ -1667,7 +1667,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 
 			return config.eventTypeMode === 'select'
-				? selectedInput.dataset .eventTypeSlug || ''
+				? selectedInput.dataset.eventTypeSlug || ''
 				: selectedInput.dataset.slug || '';
 		}
 
@@ -1675,7 +1675,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function getSelectedEventTypeRole() {
 			const selectedInput = getSelectedEventTypeInput();
 
-			return selectedInput ? selectedInput.dataset .eventRole || '' : '';
+			return selectedInput ? selectedInput.dataset.eventRole || '' : '';
 		}
 
 		const containerAutocomplete =
