@@ -242,7 +242,7 @@
 .tmv-button {
 	align-items: center;
 	background-color: var(--tmv-color-base-2);
-	border-radius: var(--tmv-radius-pill);
+	border-radius: var(--tmv-radius-xs);
 	color: white;
 	justify-content: center;
 }
@@ -254,6 +254,7 @@
 
 /* Small button */
 .tmv-button--small {
+	border-radius: var(--tmv-radius-pill);
 	display: inline-flex;
 	padding: var(--tmv-space-s);
 }
