@@ -263,7 +263,7 @@
 .tmv-button--small {
 	border-radius: var(--tmv-radius-pill);
 	display: inline-flex;
-	padding: var(--tmv-space-s);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 /* VIEW button */
