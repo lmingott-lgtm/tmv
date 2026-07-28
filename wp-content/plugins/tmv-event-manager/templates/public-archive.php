@@ -32,6 +32,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 			<!---- PAGINATION ---->
 			<nav
 				id="tmv-archive-pagination"
+				class="tmv-archive-pagination"
 				aria-label="<?php esc_attr_e('Event archive pagination', 'tmv-event-manager'); ?>"
 				hidden
 			>
@@ -39,6 +40,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 				<button
 					type="button"
 					id="tmv-archive-previous"
+					class="tmv-button tmv-button--small tmv-button--pagination"
 					aria-label="<?php esc_attr_e('Previous page', 'tmv-event-manager'); ?>"
 				>
 					<span aria-hidden="true">&#9664;&#xfe0e;</span>
@@ -51,6 +53,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 				<button
 					type="button"
 					id="tmv-archive-next"
+					class="tmv-button tmv-button--small tmv-button--pagination"
 					aria-label="<?php esc_attr_e('Next page', 'tmv-event-manager'); ?>"
 				>
 					<span aria-hidden="true">&#9654;&#xfe0e;</span>
