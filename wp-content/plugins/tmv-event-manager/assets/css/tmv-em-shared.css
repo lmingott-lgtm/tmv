@@ -271,6 +271,26 @@
 	width: 0.45rem;
 }
 
+/* -------- CHECKBOXES AND RADIO BUTTONS -------- */
+
+/* Options wrapper */
+.tmv-options {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Event Type filter */
+.tmv-options--type {
+	columns: 4;
+	column-gap: var(--tmv-space-m);
+	display: block;
+}
+
+.tmv-options--type .tmv-option {
+	break-inside: avoid;
+	display: block;
+}
+
 /* -------- CUSTOM BLOCKS -------- */
 
 /* Occurrences block */
