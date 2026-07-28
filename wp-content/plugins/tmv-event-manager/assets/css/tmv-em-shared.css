@@ -251,6 +251,7 @@
 	border-radius: var(--tmv-radius-xs);
 	color: white;
 	font-family: var(--tmv-font-family);
+	font-weight: var(--tmv-font-weight-xl);
 	justify-content: center;
 }
 
