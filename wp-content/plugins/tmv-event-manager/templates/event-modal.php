@@ -42,7 +42,8 @@ if (!defined('ABSPATH')) {
 	</div>
 </div>
 
-<!-- Localized labels used by event-modal.js -->
+
+<!------ LOCALIZED LABELS ------>
 <div
 	id="tmv-event-modal-config"
 	hidden
@@ -53,32 +54,30 @@ if (!defined('ABSPATH')) {
 	data-event-details="<?php echo esc_attr__('Event details', 'tmv-event-manager'); ?>"
 ></div>
 
-<!-- Complete event summary -->
+
+<!------ COMPLETE EVENT SUMMARY ------>
 <template id="tmv-event-summary-template">
 	<div class="tmv-event-summary">
+
+		<!-- Event title -->
 		<h2 data-tmv-event-title></h2>
 
+		<!-- Event type -->
 		<div
-			class="tmv-modal-section"
-			data-tmv-event-type-section
-			hidden
-		>
-			<div
-				class="tmv-modal-badge-type"
-				data-tmv-event-type
-			></div>
-		</div>
+			class="tmv-badge tmv-badge--event-type"
+			data-tmv-event-type
+		></div>
 
+		<!-- Occurrences -->
 		<div
-			class="tmv-modal-section"
+			class="tmv-occurrences"
 			data-tmv-event-datetime-section
 			hidden
 		>
-			<div
-				class="tmv-modal-datetime"
-				data-tmv-event-datetime
-			></div>
-		</div>
+		<div
+			class="tmv-heading-large"
+			data-tmv-event-datetime
+		></div>
 
 		<div
 			class="tmv-modal-section"
