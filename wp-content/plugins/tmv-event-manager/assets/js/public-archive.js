@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	const archive = document.querySelector('.tmv-public-archive');
 
-	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
+	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
 		return;
 	}
 
@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- EVENT RENDERING -------- */
 
+	/* Render the current archive event page */
 	function renderEvents(events) {
 		list.replaceChildren();
 
@@ -50,13 +51,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		events.forEach(function (event) {
 			const article = document.createElement('article');
 		
-			article.className = ['tmv-archive-event', 'tmv-modal', 'tmv-modal-content'].join(' ');
-			article.innerHTML = TMVEventUI.getEventSummaryHtml(event,
-				{
-					headingLevel: 'h2',
-					showAction: true
-				}
-			);
+			article.className = 'tmv-archive-event tmv-modal-content';
+			article.innerHTML = TMVEventModal.getEventHtml(event, {
+				headingLevel: 'h2',
+				showAction: true
+			});
 		
 			list.appendChild(article);
 		});
@@ -71,11 +70,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		previousButton.hidden = currentPage <= 1;
 		nextButton.hidden = currentPage >= totalPages;
 	
-		pageInfo.textContent = `${TMVEventArchive.labels.page} ` + `${currentPage} ` + `${TMVEventArchive.labels.of} ` + `${totalPages}`;
+		pageInfo.textContent =
+			`${TMVEventArchive.labels.page} ${currentPage} `
+			+ `${TMVEventArchive.labels.of} ${totalPages}`;
 	}
 
 	/* -------- REQUEST PARAMETERS -------- */
 
+	/* Return the REST request parameters for the current filters and page */
 	function getParameters() {
 		const parameters = new URLSearchParams();
 	
@@ -105,6 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- DATA LOADING -------- */
 
+	/* Load and render the current archive page */
 	async function loadEvents() {
 		status.textContent = TMVEventArchive.labels.loading;
 	
@@ -125,10 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 			renderEvents(Array.isArray(data.events) ? data.events : []);
 			renderPagination(data.pagination || {});
-			updatePageUrl();
-	
-			status.textContent = '';
-			
+			updatePageUrl();			
 		} catch (error) {
 			console.error('TMV archive request failed:', error);
 			status.textContent = TMVEventArchive.labels.error;
