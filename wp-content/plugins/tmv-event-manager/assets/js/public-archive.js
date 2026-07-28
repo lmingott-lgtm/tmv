@@ -52,10 +52,17 @@ document.addEventListener('DOMContentLoaded', function () {
 			const article = document.createElement('article');
 		
 			article.className = 'tmv-archive-event tmv-modal-content';
-			article.innerHTML = TMVEventModal.getEventHtml(event, {
+
+			const eventElement = TMVEventModal.getEventElement(event, {
 				headingLevel: 'h2',
 				showAction: true
 			});
+			
+			if (!eventElement) {
+				return;
+			}
+			
+			article.appendChild(eventElement);
 		
 			list.appendChild(article);
 		});
