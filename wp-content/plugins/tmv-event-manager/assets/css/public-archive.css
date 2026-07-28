@@ -74,7 +74,7 @@
 
 /* Pagination buttons */
 .tmv-button--pagination {
-    background-color: var(--tmv-color-base-1) !important;
+    background-color: var(--tmv-color-base-1);
 }
 
 tmv-button--pagination:hover {
@@ -82,7 +82,7 @@ tmv-button--pagination:hover {
 }
 
 tmv-button--pagination:disabled {
-	background-color: var(--tmv-color-gray);
+	background-color: var(--tmv-color-gray) !important;
 	cursor: default;
 }
 
