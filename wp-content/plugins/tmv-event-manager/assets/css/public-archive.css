@@ -2,58 +2,7 @@
    STYLE: PUBLIC EVENT ARCHIVE
  * =========================== */
 
-/* -------- ARCHIVE LAYOUT (DESKTOP ONLY) -------- */
 
-@media(min-width: 1025px) {
-
-  /* Archive layout */
-	.tmv-archive-layout {
-		align-items: start;
-		display: grid;
-		gap: var(--tmv-space-xl);
-		grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
-	}
-
-  /* Archive main (event list & pagination) */
-	.tmv-archive-main {
-		min-width: 0;
-	}
-
-  /* Sidebar (filters) */
-	.tmv-archive-sidebar {
-		min-width: 0;
-		padding-top: var(--tmv-space-m);
-	}
-
-	.tmv-archive-sidebar .tmv-filters {
-		margin-top: 0;
-		position: sticky;
-		top: var(--tmv-space-l);
-	}
-
-    /* Filter wrapper */
-	.tmv-archive-sidebar .tmv-filter-wrapper {
-		display: grid;
-        gap: var(--tmv-space-s);
-		grid-template-columns: 1fr;
-	}
-
-    /* Event Type options */
-	.tmv-archive-sidebar .tmv-filter-options--type {
-		columns: 1;
-	}
-
-    /* Acions (APPLY and RESET buttons) */
-	.tmv-archive-sidebar .tmv-filter-actions {
-        gap: var(--tmv-space-s);
-		grid-template-columns: 1fr;
-	}
-
-    /* Buttons */
-	.tmv-archive-sidebar .tmv-button {
-		width: 100%;
-	}
-}
 
 /* -------- PAGINATION -------- */
 
