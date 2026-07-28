@@ -167,7 +167,7 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!-- Start/End Time -->
-		<div data-tmv-occurrence-time-wrapper>
+		<div class="tmv-heading">
 			<span data-tmv-label-from></span>
 			<span data-tmv-occurrence-start-time></span>
 			<span data-tmv-label-to></span>
