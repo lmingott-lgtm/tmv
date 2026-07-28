@@ -27,7 +27,7 @@ window.TMVEventModal = window.TMVEventModal || {};
         modalBodyElement = document.getElementById('tmv-event-modal-body');
         modalCloseElement = document.getElementById('tmv-event-modal-close');
 
-        if (!modalElement || !modalBodyElement) {
+        if (typeof TMVEventUI === 'undefined' || !modalElement || !modalBodyElement) {
         	return false;
         }
 
@@ -65,9 +65,11 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const props		   = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
         
-		const headingLevel = options.headingLevel || 'h2';
+		const allowedHeadingLevels = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+		const headingLevel = allowedHeadingLevels.includes(options.headingLevel) ? options.headingLevel : 'h2';
 		const showAction   = options.showAction !== false;
 		
+		const eventTitle = event.title || props.title || '';
 		const eventTypes = TMVEventUI.getTermNames(props.event_types);
 		const format	 = TMVEventUI.getTermNames(props.format);
 		const venue		 = TMVEventUI.getVenueText(props.venue);
@@ -76,7 +78,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		
 		const occurrencesHtml = occurrences.map(function (occurrence) {
 			const startDateObject = TMVEventUI.getEventDate(occurrence.start);
-			const endDateObject = TMVEventUI.getEventDate(occurrence.end);
+			const endDateObject   = TMVEventUI.getEventDate(occurrence.end);
 		
 			if (!startDateObject) {
 				return '';
@@ -108,7 +110,7 @@ window.TMVEventModal = window.TMVEventModal || {};
             const showEndDate = Boolean(startDateKey && endDateKey && startDateKey !== endDateKey);
     
             const startTime = !allDay ? TMVEventUI.formatTimeOnly(startDateObject) : '';
-            const endTime = !allDay && endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
+            const endTime   = !allDay && endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
     
             return `
                 <div class="tmv-modal-datetime-occurrence">
@@ -310,7 +312,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		return `
 			<${headingLevel}>
-				${TMVEventUI.escapeHtml(event.title || '')}
+				${TMVEventUI.escapeHtml(eventTitle)}
 			</${headingLevel}>
 
 			${eventTypes ? `
@@ -430,7 +432,7 @@ window.TMVEventModal = window.TMVEventModal || {};
         previouslyFocusedElement = null;
     }
 
-    /* Open all events occurring on one day */
+    /* Render and open all events occurring on one day */
     function openDay(date, events) {
         if (!(date instanceof Date) || !Array.isArray(events) || !events.length) {
         	return;
@@ -439,12 +441,17 @@ window.TMVEventModal = window.TMVEventModal || {};
         const formattedDate = TMVEventUI.formatDateOnly(date);
 
         const eventsHtml = events.map(function (event) {
-            const props = event.extendedProps || {};
-        
+			if (!event || typeof event !== 'object') {
+				return '';
+			}
+
+			const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
+
+			const eventTitle = event.title || props.title || '';
             const eventTypes = TMVEventUI.getTermNames(props.event_types);
             const format     = TMVEventUI.getTermNames(props.format);
             const venue      = TMVEventUI.getVenueText(props.venue);
-            const eventUrl   = TMVEventUI.getSafeUrl(event.url);
+            const eventUrl   = TMVEventUI.getSafeUrl(event.url || props.url || props.link);
 
             let timeLabel = 'All day';
 
@@ -466,7 +473,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
                     <div class="tmv-modal-section">
                         <h3 class="tmv-modal-day-event-title">
-                            ${TMVEventUI.escapeHtml(event.title)}
+                            ${TMVEventUI.escapeHtml(eventTitle)}
                         </h3>
                     </div>
 
@@ -507,6 +514,7 @@ window.TMVEventModal = window.TMVEventModal || {};
                 </article>
             `;
         })
+		.filter(Boolean)
         .join('');
 
         openHtml(`
