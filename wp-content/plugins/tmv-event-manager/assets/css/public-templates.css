@@ -282,42 +282,6 @@ body.tmv-modal-open {
 	overflow: hidden;
 }
 
-#tmv-event-modal {
-	background: rgba(0, 0, 0, 0.45);
-	display: none;
-	font-family: var(--tmv-font-family);
-	inset: 0;
-	overflow-y: auto;
-	position: fixed;
-	z-index: 9999;
-}
-
-#tmv-event-modal.is-open {
-	align-items: center;
-	display: flex;
-	justify-content: center;
-}
-
-#tmv-event-modal .tmv-modal-content {
-	background: white;
-	border-radius: var(--tmv-radius-l);
-	max-height: calc(100vh - 2 * var(--tmv-space-l));
-	max-width: 700px;
-	overflow-y: auto;
-	padding: var(--tmv-space-l);
-	position: relative;
-	width: calc(100% - 2 * var(--tmv-space-m));
-}
-
-#tmv-archive-list .tmv-modal-content {
-	border-bottom: 2px solid var(--tmv-color-light-2);
-	padding: var(--tmv-space-l) 0;
-}
-
-#tmv-archive-list .tmv-modal-content:first-child {
-	padding-top: 0 !important;
-}
-
 .tmv-modal-content h2 {
 	color: var(--tmv-color-dark-2);
 	font-size: 1.8em;
@@ -425,23 +389,7 @@ body.tmv-modal-open {
 	outline-offset: 2px;
 }
 
-#tmv-event-modal .tmv-modal-close {
-	background: none;
-	border: none;
-	border-radius: var(--tmv-radius-s);
-	color: var(--tmv-color-dark-1);
-	cursor: pointer;
-	font-size: 1.8em;
-	padding: var(--tmv-space-s) var(--tmv-space-m) !important;
-	position: absolute;
-	right: var(--tmv-space-m);
-	top: var(--tmv-space-m);
-}
 
-#tmv-event-modal .tmv-modal-close:hover {
-	background-color: var(--tmv-color-notice-error);
-	color: white;
-}
 
 /* =============================
  * CONTAINED EVENTS IN MODAL
