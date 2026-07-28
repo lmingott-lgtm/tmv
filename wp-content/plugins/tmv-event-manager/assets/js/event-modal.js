@@ -513,7 +513,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		);
 
 		/* Render format and venue */
-		const locationSection	= getElement(element, '[data-tmv-event-location-section]');
+		const formatSection	= getElement(element, '[data-tmv-event-format-section]');
 		const formatElement		= getElement(element, '[data-tmv-event-format]');
 		const venueElement		= getElement(element, '[data-tmv-event-venue]');
 
@@ -525,7 +525,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setText(venueElement, venue);
 		}
 
-		setVisible(locationSection, Boolean(format || venue));
+		setVisible(formatSection, Boolean(format || venue));
 
 		/* Render speakers */
 		const speakersSection = getElement(element, '[data-tmv-event-speakers-section]');
@@ -642,7 +642,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setVisible(typeSection, true);
 		}
 
-		const locationSection	= getElement(element, '[data-tmv-day-event-location-section]');
+		const formatSection	= getElement(element, '[data-tmv-day-event-location-section]');
 		const formatElement		= getElement(element, '[data-tmv-day-event-format]');
 		const venueElement		= getElement(element, '[data-tmv-day-event-venue]');
 
@@ -654,7 +654,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setText(venueElement, venue);
 		}
 
-		setVisible(locationSection, Boolean(format || venue)
+		setVisible(formatSection, Boolean(format || venue)
 		);
 
 		const actionsElement	= getElement(element, '[data-tmv-day-event-actions]');
