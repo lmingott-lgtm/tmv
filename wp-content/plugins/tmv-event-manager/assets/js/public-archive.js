@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	/* -------- INITIALIZATION -------- */
 
-	const archive = document.querySelector('.tmv-public-archive');
+	const archive = document.querySelector('.tmv-archive');
 
 	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
 		return;
