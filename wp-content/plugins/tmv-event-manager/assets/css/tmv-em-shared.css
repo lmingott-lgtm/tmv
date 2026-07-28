@@ -253,6 +253,9 @@
 	font-family: var(--tmv-font-family);
 	font-weight: var(--tmv-font-weight-xl);
 	justify-content: center;
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+	text-decoration: none;
+	width: fit-content;
 }
 
 .tmv-button:hover {
