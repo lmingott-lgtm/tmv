@@ -297,40 +297,7 @@
 	display: block;
 }
 
-/* Checkboxes */
-.tmv-filter {
-	appearance: none;
-	-webkit-appearance: none;
-	background-color: var(--tmv-color-light);
-	border: var(--tmv-thick-s) solid var(--tmv-color-gray);
-	border-radius: var(--tmv-radius-xs);
-	cursor: pointer;
-	flex-shrink: 0;
-	height: var(--tmv-icon-size-l);
-	margin-right: var(--tmv-space-xs);
-	position: relative;
-	top: 2px;
-	transition: all 0.2s ease;
-	width: var(--tmv-icon-size-l);
-}
 
-.tmv-filter:checked {
-	background-color: var(--tmv-color-soft-1);
-	border-color: var(--tmv-color-base-1);
-}
-
-.tmv-filter:checked::before {
-	border: solid var(--tmv-color-xlight);
-	border-width: 0 2px 2px 0;
-	content: "";
-	height: 8px;
-	left: 5px;
-	pointer-events: none;
-	position: absolute;
-	top: 2px;
-	transform: rotate(45deg);
-	width: 5px;
-}
 
 /* -------- CUSTOM BLOCKS -------- */
 
