@@ -64,13 +64,13 @@ if (!defined('ABSPATH')) {
 
 		<!-- Event type -->
 		<div
-			class="tmv-badge tmv-badge--event-type"
+			class="tmv-modal-section tmv-badge tmv-badge--event-type"
 			data-tmv-event-type
 		></div>
 
 		<!-- Occurrences -->
 		<div
-			class="tmv-occurrences"
+			class="tmv-modal-section tmv-occurrences"
 			data-tmv-event-datetime-section
 			hidden
 		>
@@ -80,24 +80,24 @@ if (!defined('ABSPATH')) {
 			></div>
 		</div>
 
+		<!-- Format and venue -->
 		<div
-			class="tmv-modal-section"
-			data-tmv-event-location-section
+			class="tmv-modal-section tmv-format-venue"
+			data-tmv-event-format-section
 			hidden
 		>
-			<div class="tmv-modal-format-line">
-				<span
-					class="tmv-modal-badge-format"
-					data-tmv-event-format
-					hidden
-				></span>
-
-				<span
-					class="tmv-modal-venue"
-					data-tmv-event-venue
-					hidden
-				></span>
-			</div>
+			<!-- Format -->
+			<span
+				class="tmv-badge tmv-badge--format"
+				data-tmv-event-format
+				hidden
+			></span>
+			
+			<!-- Venue -->
+			<span
+				data-tmv-event-venue
+				hidden
+			></span>
 		</div>
 
 		<div
