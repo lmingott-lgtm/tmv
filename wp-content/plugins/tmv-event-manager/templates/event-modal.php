@@ -1,19 +1,23 @@
 <?php
-/**
- * Public event modal and reusable event-summary templates.
- *
- * @package TMV_Event_Manager
- */
 
-defined('ABSPATH') || exit;
+if (!defined('ABSPATH')) {
+	exit;
+}
 ?>
 
-<!-- Event modal -->
+<!-- =======================
+   TEMPLATE: EVENT MODAL
+======================== -->
+
+<!------ MODAL LAYOUT ------>
+
 <div
 	id="tmv-event-modal"
 	class="tmv-modal"
 	aria-hidden="true"
 >
+
+	<!---- MODAL CONTENT ---->
 	<div
 		id="tmv-event-modal-dialog"
 		class="tmv-modal-content"
@@ -21,6 +25,8 @@ defined('ABSPATH') || exit;
 		aria-modal="true"
 		aria-label="<?php esc_attr_e('Event details', 'tmv-event-manager'); ?>"
 	>
+
+		<!-- Close button -->
 		<button
 			id="tmv-event-modal-close"
 			class="tmv-modal-close"
@@ -30,7 +36,9 @@ defined('ABSPATH') || exit;
 			&times;
 		</button>
 
+		<!-- Modal body -->
 		<div id="tmv-event-modal-body"></div>
+		
 	</div>
 </div>
 
