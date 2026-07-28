@@ -138,18 +138,20 @@ if (!defined('ABSPATH')) {
 			></div>
 		</div>
 
+		<!-- Button -->
 		<div
-			class="tmv-modal-actions"
+			class="tmv-modal-section"
 			data-tmv-event-actions
 			hidden
 		>
 			<a
-				class="tmv-modal-button"
+				class="tmv-button"
 				data-tmv-event-link
 			>
 				<?php esc_html_e('Go to event page', 'tmv-event-manager'); ?>
 			</a>
 		</div>
+		
 	</div>
 </template>
 
