@@ -1,0 +1,93 @@
+/* ============================
+ * PUBLIC EVENT ARCHIVE STYLES
+ * ========================= */
+
+/* -------- ARCHIVE LAYOUT (DESKTOP ONLY) -------- */
+
+@media(min-width: 1025px) {
+
+  /* Archive layout */
+	.tmv-archive-layout {
+		align-items: start;
+		display: grid;
+		gap: var(--tmv-space-xl);
+		grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+	}
+
+  /* Archive main (event list & pagination) */
+	.tmv-archive-main {
+		min-width: 0;
+	}
+
+  /* Sidebar (filters) */
+	.tmv-archive-sidebar {
+		min-width: 0;
+		padding-top: var(--tmv-space-m);
+	}
+
+	.tmv-archive-sidebar .tmv-filters {
+		margin-top: 0;
+		position: sticky;
+		top: var(--tmv-space-l);
+	}
+
+    /* Filter wrapper */
+	.tmv-archive-sidebar .tmv-filter-wrapper {
+		display: grid;
+        gap: var(--tmv-space-m);
+		grid-template-columns: 1fr;
+	}
+
+    /* Event Type options */
+	.tmv-archive-sidebar .tmv-filter-options--type {
+		columns: 1;
+	}
+
+    /* Acions (APPLY and RESET buttons) */
+	.tmv-archive-sidebar .tmv-filter-actions {
+        gap: var(--tmv-space-s);
+		grid-template-columns: 1fr;
+	}
+
+    /* Buttons */
+	.tmv-archive-sidebar .tmv-button {
+		width: 100%;
+	}
+}
+
+/* -------- PAGINATION -------- */
+
+/* Pagination layout */
+.tmv-archive-pagination {
+	align-items: center;
+	display: inline-flex;
+	gap: var(--tmv-space-s);
+	justify-content: center;
+	padding: var(--tmv-space-l) var(--tmv-space-m);
+	width: 100%;
+}
+
+/* Pagination buttons */
+.tmv-button--pagination {
+    background-color: var(--tmv-color-base-1);
+    padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+tmv-button--pagination:hover {
+	background-color: var(--tmv-color-soft-2);
+}
+
+tmv-button--pagination:disabled {
+	background-color: var(--tmv-color-gray);
+	cursor: default;
+}
+
+/* PREVIOUS button */
+#tmv-archive-previous span {
+	transform: translateX(-1px);
+}
+
+/* NEXT button */
+#tmv-archive-next span {
+	transform: translateX(1px);
+}
