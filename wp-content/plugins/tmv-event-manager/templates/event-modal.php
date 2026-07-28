@@ -70,12 +70,12 @@ if (!defined('ABSPATH')) {
 
 		<!-- Occurrences -->
 		<div
-			class="tmv-modal-section tmv-occurrences"
+			class="tmv-modal-section"
 			data-tmv-event-datetime-section
 			hidden
 		>
 			<div
-				class="tmv-heading-large"
+				class="tmv-occurrences"
 				data-tmv-event-datetime
 			></div>
 		</div>
