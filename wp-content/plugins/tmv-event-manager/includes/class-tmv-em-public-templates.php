@@ -141,7 +141,7 @@ class TMV_EM_Public_Templates {
 		wp_enqueue_script(
 			'tmv-event-modal',
 			TMV_EM_URL . 'assets/js/event-modal.js',
-			[],
+			['tmv-event-ui-shared'],
 			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
@@ -169,10 +169,16 @@ class TMV_EM_Public_Templates {
 	
 		ob_start();
 	
-		$template = TMV_EM_PATH . 'templates/public-calendar.php';
+		$calendar_template_path = TMV_EM_PATH . 'templates/public-calendar.php';
 	
-		if (file_exists($template)) {
-			include $template;
+		if (file_exists($calendar_template_path)) {
+			include $calendar_template_path;
+		}
+
+		$modal_template_path = TMV_EM_PATH . 'templates/event-modal.php';
+		
+		if (file_exists($modal_template_path)) {
+			include $modal_template_path;
 		}
 	
 		return (string) ob_get_clean();
@@ -220,7 +226,7 @@ class TMV_EM_Public_Templates {
 		wp_enqueue_script(
 			'tmv-event-modal',
 			TMV_EM_URL . 'assets/js/event-modal.js',
-			[],
+			['tmv-event-ui-shared'],
 			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
@@ -258,13 +264,7 @@ class TMV_EM_Public_Templates {
 				],
 			]
 		);
-	
-		$template_path = TMV_EM_PATH . 'templates/public-archive.php';
-	
-		if (!file_exists($template_path)) {
-			return '';
-		}
-	
+			
 		$institutions = get_terms(
 			[
 				'taxonomy'   => 'tmv_institution',
@@ -294,8 +294,18 @@ class TMV_EM_Public_Templates {
 		);
 	
 		ob_start();
+
+		$archive_template_path = TMV_EM_PATH . 'templates/public-archive.php';
 	
-		include $template_path;
+		if (file_exists($calendar_template_path)) {
+			include $calendar_template_path;
+		}
+
+		$modal_template_path = TMV_EM_PATH . 'templates/event-modal.php';
+		
+		if (file_exists($modal_template_path)) {
+			include $modal_template_path;
+		}
 	
 		return (string) ob_get_clean();
 	}
