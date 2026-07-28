@@ -206,7 +206,7 @@ class TMV_EM_Public_Templates {
 			'tmv-public-calendar',
 			TMV_EM_URL . 'assets/css/public-templates.css',
 			['tmv-em-shared'],
-			file_exists($calendar_css_file) ? (string) filemtime($calendar_css_file) : null
+			file_exists($archive_css_file) ? (string) filemtime($archive_css_file) : null
 		);
 		
 		wp_enqueue_script(
