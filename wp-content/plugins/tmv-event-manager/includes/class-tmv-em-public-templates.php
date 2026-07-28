@@ -297,8 +297,8 @@ class TMV_EM_Public_Templates {
 
 		$archive_template_path = TMV_EM_PATH . 'templates/public-archive.php';
 	
-		if (file_exists($calendar_template_path)) {
-			include $calendar_template_path;
+		if (file_exists($archive_template_path)) {
+			include $archive_template_path;
 		}
 
 		$modal_template_path = TMV_EM_PATH . 'templates/event-modal.php';
