@@ -2,6 +2,62 @@
    STYLE: PUBLIC EVENT ARCHIVE
  * =========================== */
 
+/* -------- ARCHIVE LAYOUT -------- */
+
+@media(min-width: 1025px) {
+
+  /* Archive layout (Desktop only) */
+	.tmv-archive-layout {
+		align-items: start;
+		display: grid;
+		gap: var(--tmv-space-xl);
+		grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+	}
+
+}
+
+
+/* -------- ARCHIVE SIDEBAR -------- */
+
+/* Event Type options */
+.tmv-archive-sidebar .tmv-options--type {
+	columns: 1;
+}
+
+/* Actions (APPLY and RESET buttons) */
+.tmv-archive-sidebar .tmv-filter-actions {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: 1fr;
+	justify-self: center;
+	width: fit-content;
+}
+
+/* ---- DESKTOP ONLY ---- */
+@media(min-width: 1025px) {
+
+	/* Filters in sidebar */
+	.tmv-archive-sidebar .tmv-filters {
+		margin-top: var(--tmv-space-l);
+	}
+
+	/* Filter wrappers */
+	.tmv-archive-sidebar .tmv-filter-wrapper {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+
+}
+
+/* ---- TABLET ONLY ---- */
+@media(min-width: 641px) and (max-width: 1024px) {
+
+	/* Filter boxes */
+	.tmv-archive-sidebar .tmv-wrapper {
+		width: 60%;
+	}
+	
+}
 
 
 /* -------- PAGINATION -------- */
