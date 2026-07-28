@@ -40,6 +40,8 @@
 	padding-top: 0 !important;
 }
 
+/* -------- MODAL ELEMENTS -------- */
+
 /* Close button */
 .tmv-modal-close {
 	background: none;
@@ -57,4 +59,9 @@
 .tmv-modal-close:hover {
 	background-color: var(--tmv-color-error);
 	color: white;
+}
+
+/* Modal section */
+.tmv-modal-section {
+	margin-bottom: var(--tmv-space-l);
 }
