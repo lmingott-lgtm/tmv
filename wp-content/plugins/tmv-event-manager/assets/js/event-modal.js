@@ -7,7 +7,9 @@
 window.TMVEventModal = window.TMVEventModal || {};
 
 (function (api) {
-    'use strict';
+   'use strict';
+
+    /* -------- INITIALIZATION -------- */
 
     let modalElement = null;
     let modalBodyElement = null;
@@ -51,6 +53,8 @@ window.TMVEventModal = window.TMVEventModal || {};
         return true;
     }
 
+    /* -------- RENDERING -------- */
+
     /* Return the rendered HTML for a single event */
     function getEventHtml(event, options = {}) {
         if (typeof TMVEventUI === 'undefined' || typeof TMVEventUI.getEventSummaryHtml !== 'function') {
@@ -62,6 +66,8 @@ window.TMVEventModal = window.TMVEventModal || {};
     		showAction: options.showAction !== false
     	});
     }
+
+    /* -------- OPEN AND CLOSE -------- */
 
     /* Insert HTML content and open the modal */
     function openHtml(html) {
@@ -202,6 +208,8 @@ window.TMVEventModal = window.TMVEventModal || {};
         
         openHtml(html);
     }
+
+    /* -------- PUBLIC API -------- */
 
     api.init = init;
     api.openEvent = openEvent;
