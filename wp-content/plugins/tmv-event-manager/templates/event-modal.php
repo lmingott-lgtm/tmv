@@ -257,7 +257,7 @@ if (!defined('ABSPATH')) {
 
 				<!-- Venue -->
 				<span
-					class="tmv-description"
+					class="tmv-description tmv-text-small"
 					data-tmv-contained-venue
 					hidden
 				></span>
