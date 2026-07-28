@@ -34,7 +34,7 @@
     /* Filter wrapper */
 	.tmv-archive-sidebar .tmv-filter-wrapper {
 		display: grid;
-        gap: var(--tmv-space-m);
+        gap: var(--tmv-space-s);
 		grid-template-columns: 1fr;
 	}
 
