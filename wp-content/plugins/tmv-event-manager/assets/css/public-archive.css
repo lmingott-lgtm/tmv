@@ -77,12 +77,12 @@
     background-color: var(--tmv-color-base-1);
 }
 
-tmv-button--pagination:hover {
-	background-color: var(--tmv-color-soft-1) !important;
+.tmv-button--pagination:hover {
+	background-color: var(--tmv-color-soft-1);
 }
 
-tmv-button--pagination:disabled {
-	background-color: var(--tmv-color-gray) !important;
+.tmv-button--pagination:disabled {
+	background-color: var(--tmv-color-gray);
 	cursor: default;
 }
 
