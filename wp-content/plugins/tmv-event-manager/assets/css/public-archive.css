@@ -75,6 +75,7 @@
 /* Pagination buttons */
 .tmv-button--pagination {
     background-color: var(--tmv-color-base-1);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 .tmv-button--pagination:hover {
