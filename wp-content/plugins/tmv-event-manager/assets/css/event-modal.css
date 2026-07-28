@@ -1,0 +1,60 @@
+/* =====================
+   STYLE: EVENT MODAL
+ * ================== */
+
+/* -------- MODAL LAYOUT -------- */
+
+/* Modal layout */
+.tmv-modal {
+	background: rgba(0, 0, 0, 0.5);
+	display: none;
+	inset: 0;
+	overflow-y: auto;
+	position: fixed;
+	z-index: 9999;
+}
+
+.tmv-modal.is-open {
+	align-items: center;
+	display: flex;
+	justify-content: center;
+}
+
+/* Modal content */
+.tmv-modal-content {
+	background: white;
+	border-radius: var(--tmv-radius-l);
+	max-height: calc(100vh - 2 * var(--tmv-space-l));
+	max-width: calc(100% - 2 * var(--tmv-space-m));
+	overflow-y: auto;
+	padding: var(--tmv-space-l);
+	position: relative;
+}
+
+.tmv-archive-main .tmv-modal-content {
+	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
+	padding: var(--tmv-space-l) 0;
+}
+
+.tmv-archive-main .tmv-modal-content:first-child {
+	padding-top: 0 !important;
+}
+
+/* Close button */
+.tmv-modal-close {
+	background: none;
+	border: none;
+	border-radius: var(--tmv-radius-s);
+	color: var(--tmv-color-xdark);
+	cursor: pointer;
+	font-size: var(--tmv-font-size-xl);
+	padding: var(--tmv-space-s) var(--tmv-space-m) !important;
+	position: absolute;
+	right: var(--tmv-space-m);
+	top: var(--tmv-space-m);
+}
+
+.tmv-modal-close:hover {
+	background-color: var(--tmv-color-error);
+	color: white;
+}
