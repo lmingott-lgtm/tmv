@@ -654,25 +654,6 @@ body.tmv-modal-open {
 	grid-template-columns: 1fr;
 }
 
-.tmv-calendar-filter-options {
-	background-color: var(--tmv-color-light-1);
-	border-radius: var(--tmv-radius-l);
-	display: flex;
-	flex-direction: column;
-	padding: var(--tmv-space-m);
-}
-
-.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
-	columns: 4;
-	column-gap: var(--tmv-space-m);
-	display: block;
-}
-
-.tmv-calendar-filter-options--type .tmv-calendar-filter-option {
-	break-inside: avoid;
-	display: block;
-}
-
 .tmv-calendar-filters fieldset {
 	border: none;
 	min-width: 0;
