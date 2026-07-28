@@ -80,7 +80,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 						<legend class="tmv-heading">
 							<?php esc_html_e('Institution', 'tmv-event-manager');?>
 						</legend>
-						<div class="tmv-wrapper tmv-filter-options">
+						<div class="tmv-wrapper tmv-wrapper--small tmv-filter-options">
 							<?php foreach ($institutions as $institution) : ?>
 								<label class="tmv-option">
 									<input
@@ -101,7 +101,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 						<legend class="tmv-heading">
 							<?php esc_html_e('Format', 'tmv-event-manager');?>
 						</legend>
-						<div class="tmv-wrapper tmv-filter-options">
+						<div class="tmv-wrapper tmv-wrapper--small tmv-filter-options">
 							<?php foreach ($formats as $format) : ?>
 								<label class="tmv-option">
 									<input
@@ -122,7 +122,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 						<legend class="tmv-heading">
 							<?php esc_html_e('Research Area', 'tmv-event-manager');?>
 						</legend>
-						<div class="tmv-wrapper tmv-filter-options">
+						<div class="tmv-wrapper tmv-wrapper--small tmv-filter-options">
 							<?php foreach ($research_areas as $research_area) : ?>
 								<label class="tmv-option">
 									<input
@@ -146,7 +146,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 						<legend class="tmv-heading">
 							<?php esc_html_e('Event Type', 'tmv-event-manager');?>
 						</legend>
-						<div class="tmv-wrapper tmv-filter-options tmv-filter-options--type">
+						<div class="tmv-wrapper tmv-wrapper--small tmv-filter-options tmv-filter-options--type">
 							<?php foreach ($event_types as $event_type) : ?>
 								<label class="tmv-option">
 									<input
