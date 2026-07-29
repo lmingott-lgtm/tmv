@@ -504,13 +504,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setHeading(element, '[data-tmv-event-title]', options.headingLevel, eventTitle);
 
 		/* Render Event Type */
-		const eventTypeSection = getElement(element, '[data-tmv-event-type-section]');
 		const eventTypeElement = getElement(element, '[data-tmv-event-type]');
 
-		if (eventTypes) {
-			setText(eventTypeElement, eventTypes);
-			setVisible(eventTypeSection, true);
-		}
+		setText(eventTypeElement, eventTypes);
 
 		/* Render occurrences */
 		const datetimeSection = getElement(element, '[data-tmv-event-datetime-section]');
