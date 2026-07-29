@@ -29,8 +29,8 @@
 
 	--tmv-font-size-xs: 0.8rem;
 	--tmv-font-size-s: 0.9rem;
-	--tmv-font-size-l: 1.2rem;
-	--tmv-font-size-xl: 1.4rem;
+	--tmv-font-size-l: 1.1rem;
+	--tmv-font-size-xl: 1.2rem;
 	
 	--tmv-font-weight-s: 300;
 	--tmv-font-weight-m: 400;
@@ -371,7 +371,7 @@
 
 .tmv-icon .dashicons {
 	color: var(--tmv-color-xdark);
-	font-size: var(--tmv-font-size-l);
+	font-size: var(--tmv-font-size-xl);
 	height: auto;
 	line-height: 1;
 	width: auto;
