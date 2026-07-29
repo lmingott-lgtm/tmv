@@ -217,56 +217,54 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const showEndDate = Boolean(startDateKey && endDateKey && startDateKey !== endDateKey);
 
 		const startDateElement	= getElement(element, '[data-tmv-occurrence-start-date]');
-		const endDateGroup		= getElement(element, '[data-tmv-occurrence-end-date-wrapper]');
+		const endDateGroup		= getElement(element, '[data-tmv-occurrence-end-date-group]');
 		const endDateElement	= getElement(element, '[data-tmv-occurrence-end-date]');
-		const timeGroup			= getElement(element, '[data-tmv-occurrence-time-wrapper]');
+		const dateToLabel		= getElement(element, '[data-tmv-label-date-to]');
+				
+		const timeGroup			= getElement(element, '[data-tmv-occurrence-time-group]');
+		const fromLabel			= getElement(element, '[data-tmv-label-from]');
 		const startTimeElement	= getElement(element, '[data-tmv-occurrence-start-time]');
-		const endTimeGroup		= getElement(element, '[data-tmv-occurrence-end-time-wrapper]');
+		const endTimeGroup		= getElement(element, '[data-tmv-occurrence-end-time-group]');
+		const timeToLabel		= getElement(element, '[data-tmv-label-time-to]');
 		const endTimeElement	= getElement(element, '[data-tmv-occurrence-end-time]');
-		
-		const endDateToLabel	= getElement(endDateGroup,'[data-tmv-label-to]');
-		const fromLabel			= getElement(timeGroup, '[data-tmv-label-from]');
-		const endTimeToLabel	= getElement(endTimeGroup, '[data-tmv-label-to]');
 
 		setText(startDateElement, startDate);
-
+		
+		/* Render the optional end date */
 		if (showEndDate) {
-			if (endDateToLabel) {
-				endDateToLabel.textContent = ` ${labels.to} `;
+			if (dateToLabel) {
+				dateToLabel.textContent = ` ${labels.to} `;
 			}
+		
 			setText(endDateElement, endDate);
 			setVisible(endDateGroup, true);
-			
-		} else {
-			setVisible(endDateGroup, false);
 		}
-
+		
+		/* Render the optional event times */
 		if (!allDay) {
-			const startTime = TMVEventUI.formatTimeOnly(startDateObject);
-			const endTime   = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
-
+			const startTime = TMVEventUI.formatTimeOnly(
+				startDateObject
+			);
+		
+			const endTime = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
+		
 			if (startTime) {
 				if (fromLabel) {
 					fromLabel.textContent = `${labels.from} `;
 				}
+		
 				setText(startTimeElement, startTime);
 				setVisible(timeGroup, true);
 			}
-			
+		
 			if (startTime && endTime) {
-				if (endTimeToLabel) {
-					endTimeToLabel.textContent = ` ${labels.to} `;
+				if (timeToLabel) {
+					timeToLabel.textContent = ` ${labels.to} `;
 				}
+		
 				setText(endTimeElement, endTime);
 				setVisible(endTimeGroup, true);
-				
-			} else {
-				setVisible(endTimeGroup, false);
 			}
-			
-		} else {
-			setVisible(timeGroup, false);
-			setVisible(endTimeGroup, false);
 		}
 
 		return element;
