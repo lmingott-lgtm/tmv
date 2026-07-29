@@ -282,12 +282,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		const nameElement = getElement(element, '[data-tmv-speaker-name]');
+		const lineBreakElement = getElement(element, '[data-tmv-speaker-line-break]');
 		const affiliationElement = getElement(element, '[data-tmv-speaker-affiliation]');
 
 		setText(nameElement, name);
 
 		if (speaker.affiliation) {
-			setText(affiliationElement, ` (${speaker.affiliation})`);
+			setText(affiliationElement, speaker.affiliation);
+			setVisible(lineBreakElement, true);
 		}
 
 		return element;
