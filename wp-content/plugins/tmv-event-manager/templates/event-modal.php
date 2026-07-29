@@ -184,6 +184,7 @@ if (!defined('ABSPATH')) {
 			class="tmv-highlight"
 			data-tmv-speaker-name
 		></span>
+		<br data-tmv-speaker-line-break hidden>
 		<span
 			class="tmv-description"
 			data-tmv-speaker-affiliation
