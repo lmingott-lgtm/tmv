@@ -102,6 +102,11 @@
 
 /* -------- CALENDAR ELEMENTS (GENERAL) -------- */
 
+/* Today */
+.tmv-calendar .fc-day-today {
+	background-color: var(--tmv-color-light-2) !important;
+}
+
 /* Events */
 .tmv-calendar-event {
 	min-width: 0;
@@ -147,11 +152,6 @@
 .tmv-calendar .fc-daygrid-day {
 	border-color: var(--tmv-color-xdark);
 	padding: 2px var(--tmv-space-xs);
-}
-
-/* Today */
-.tmv-calendar .fc-day-today {
-	background-color: var(--tmv-color-light-2);
 }
 
 /* Day numbers */
@@ -248,52 +248,6 @@
 	background-color: var(--tmv-color-soft-1);
 }
 
-
-
-
-
-
-/* -------- FILTERS LAYOUT -------- */
-
-/* Filters wrapper (whole block) */
-.tmv-calendar-wrapper .tmv-filters {
-	margin-top: var(--tmv-space-l);
-}
-
-/* Filters wrapper (Institution, Format, Research Areas) */
-.tmv-calendar-wrapper .tmv-filter-wrapper {
-	display: grid;
-	gap: var(--tmv-space-m);
-	grid-template-columns:
-		minmax(200px, 300px)
-		minmax(160px, 300px)
-		minmax(300px, 1fr);
-	margin-bottom: 0;
-}
-
-/* Filters wrapper (Event Type) */
-.tmv-calendar-wrapper .tmv-filter-wrapper--type {
-	grid-template-columns: 1fr;
-}
-
-/* Buttons wrapper */
-.tmv-calendar-wrapper .tmv-filter-actions {
-	display: grid;
-	gap: var(--tmv-space-m);
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	padding-top: var(--tmv-space-m);
-}
-
-/* APPLY button */
-.tmv-calendar-wrapper .tmv-filter-actions > :first-child {
-	justify-self: end;
-}
-
-/* RESET button */
-.tmv-calendar-wrapper .tmv-filter-actions > :last-child {
-	justify-self: start;
-}
-
 /* -------- LIST VIEW -------- */
 
 /* Borders */
@@ -339,6 +293,47 @@
 /* Event title */
 .tmv-calendar .fc-listMonth-view .tmv-calendar-event-title {
 	color: var(--tmv-color-xdark) !important;
+}
+
+/* -------- FILTERS LAYOUT -------- */
+
+/* Filters wrapper (whole block) */
+.tmv-calendar-wrapper .tmv-filters {
+	margin-top: var(--tmv-space-l);
+}
+
+/* Filters wrapper (Institution, Format, Research Areas) */
+.tmv-calendar-wrapper .tmv-filter-wrapper {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns:
+		minmax(200px, 300px)
+		minmax(160px, 300px)
+		minmax(300px, 1fr);
+	margin-bottom: 0;
+}
+
+/* Filters wrapper (Event Type) */
+.tmv-calendar-wrapper .tmv-filter-wrapper--type {
+	grid-template-columns: 1fr;
+}
+
+/* Buttons wrapper */
+.tmv-calendar-wrapper .tmv-filter-actions {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-top: var(--tmv-space-m);
+}
+
+/* APPLY button */
+.tmv-calendar-wrapper .tmv-filter-actions > :first-child {
+	justify-self: end;
+}
+
+/* RESET button */
+.tmv-calendar-wrapper .tmv-filter-actions > :last-child {
+	justify-self: start;
 }
 
 
