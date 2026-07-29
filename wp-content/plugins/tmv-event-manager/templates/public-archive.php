@@ -77,7 +77,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 
 					<!-- Institution -->
 					<fieldset class="tmv-filter">
-						<legend class="tmv-heading">
+						<legend class="tmv-heading-large">
 							<?php esc_html_e('Institution', 'tmv-event-manager');?>
 						</legend>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-options">
@@ -98,7 +98,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 			
 					<!-- Format -->
 					<fieldset class="tmv-filter">
-						<legend class="tmv-heading">
+						<legend class="tmv-heading-large">
 							<?php esc_html_e('Format', 'tmv-event-manager');?>
 						</legend>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-options">
@@ -119,7 +119,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 			
 					<!-- Research Area -->
 					<fieldset class="tmv-filter">
-						<legend class="tmv-heading">
+						<legend class="tmv-heading-large">
 							<?php esc_html_e('Research Area', 'tmv-event-manager');?>
 						</legend>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-options">
@@ -143,7 +143,7 @@ $research_areas	= is_wp_error($research_areas) ? [] : $research_areas;
 				<!---- Event Type ---->
 				<div class="tmv-filter-wrapper tmv-filter-wrapper--type">
 					<fieldset class="tmv-filter">
-						<legend class="tmv-heading">
+						<legend class="tmv-heading-large">
 							<?php esc_html_e('Event Type', 'tmv-event-manager');?>
 						</legend>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-options tmv-options--type">
