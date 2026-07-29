@@ -390,21 +390,23 @@
 /* -------- CONTAINED EVENTS BLOCK -------- */
 
 /* Event block (time + content) */
-.tmv-contained-event {
+.tmv-contained-event,
+.tmv-contained-event-short {
 	display: grid;
 	gap: var(--tmv-space-m);
 	grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
 }
 
 .tmv-wrapper .tmv-contained-events:has(~ .tmv-contained-events) > .tmv-contained-event,
-.tmv-wrapper .tmv-contained-events:not(:has(~ .tmv-contained-events))
-	> .tmv-contained-event:not(:last-child) {
+.tmv-wrapper .tmv-contained-events:has(~ .tmv-contained-events) > .tmv-contained-event-short,
+.tmv-wrapper .tmv-contained-events:not(:has(~ .tmv-contained-events)) > .tmv-contained-event:not(:last-child),
+.tmv-wrapper .tmv-contained-events:not(:has(~ .tmv-contained-events)) > .tmv-contained-event-short:not(:last-child) {
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	margin-bottom: var(--tmv-space-m);
 	padding-bottom: var(--tmv-space-m);
 }
 
-/* Event content block (title, type, format, venue) */
+/* Event content block - standard (title, type, format, venue) */
 .tmv-contained-event-content {
 	display: grid;
 	gap: var(--tmv-space-s);
@@ -415,7 +417,7 @@
 		"location action";	
 }
 
-.tmv-contained-event-content > .tmv-heading {
+.tmv-contained-event-content > .tmv-heading-large {
 	grid-area: title;
 }
 
@@ -428,11 +430,34 @@
 }
 
 .tmv-contained-event-content > .tmv-contained-event-action {
-	grid-area: location;
+	grid-area: action;
+}
+
+/* Event content block - short (title, type) */
+.tmv-contained-event-content-short {
+	display: grid;
+	gap: var(--tmv-space-s);
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"title title"
+		"type action"	
+}
+
+.tmv-contained-event-content-short > .tmv-heading {
+	grid-area: title;
+}
+
+.tmv-contained-event-content-short > .tmv-badge--event-type {
+	grid-area: type;
+}
+
+.tmv-contained-event-content-short > .tmv-contained-event-action {
+	grid-area: action;
 }
 
 /* Badges */
-.tmv-contained-event-content .tmv-badge {
+.tmv-contained-event-content .tmv-badge,
+.tmv-contained-event-content-short .tmv-badge {
 	font-size: var(--tmv-font-size-s);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
