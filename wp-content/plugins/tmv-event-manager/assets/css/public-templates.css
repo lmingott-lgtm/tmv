@@ -87,6 +87,7 @@
 
 	/* Filters wrapper (Institution, Format, Research Areas) */
 	.tmv-calendar-wrapper .tmv-filter-wrapper {
+		gap: 0;
 		grid-template-columns: 1fr;
 		margin-bottom: 0;
 	}
