@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			article.className = 'tmv-archive-event tmv-modal-content';
 
 			const eventElement = TMVEventModal.getEventElement(event, {
+				variant: 'short',
 				headingLevel: 'h2',
 				showAction: true
 			});
