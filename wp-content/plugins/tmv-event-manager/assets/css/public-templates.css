@@ -32,6 +32,10 @@
 	margin-bottom: var(--tmv-space-m);
 }
 
+.tmv-calendar-wrapper .tmv-filter-wrapper--type {
+	grid-template-columns: 1fr;
+}
+
 @media(max-width: 640px) {
 
 	/* Filters */
