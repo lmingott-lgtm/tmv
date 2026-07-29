@@ -2,7 +2,7 @@
    STYLE: PUBLIC EVENT CALENDAR
  * ============================ */
 
-/* -------- CALENDAR AND FILTERS LAYOUT -------- */
+/* -------- CALENDAR LAYOUT -------- */
 
 /* Calendar wrapper */
 .tmv-calendar-wrapper {
@@ -17,11 +17,14 @@
 	padding: var(--tmv-space-l);
 }
 
-/* Filters */
+/* -------- FILTERS LAYOUT -------- */
+
+/* Filters wrapper (whole block) */
 .tmv-calendar-wrapper .tmv-filters {
 	margin-top: var(--tmv-space-l);
 }
 
+/* Filters wrapper (Institution, Format, Research Areas) */
 .tmv-calendar-wrapper .tmv-filter-wrapper {
 	display: grid;
 	gap: var(--tmv-space-m);
@@ -32,16 +35,76 @@
 	margin-bottom: var(--tmv-space-m);
 }
 
+/* Filters wrapper (Event Type) */
 .tmv-calendar-wrapper .tmv-filter-wrapper--type {
 	grid-template-columns: 1fr;
 }
 
+/* Buttons wrapper */
+.tmv-calendar-wrapper .tmv-filter-actions {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-top: var(--tmv-space-m);
+}
+
+/* APPLY button */
+.tmv-calendar-wrapper .tmv-filter-actions > :first-child {
+	justify-self: end;
+}
+
+/* RESET button */
+.tmv-calendar-wrapper .tmv-filter-actions > :last-child {
+	justify-self: start;
+}
+
+
+/* ====================
+   RESPONSIVE DESIGN
+ * ================= */
+
+/* -------- TABLET -------- */
+@media(max-width: 1024px) {
+
+	/* Filters wrapper (Institution, Format, Research Areas) */
+	.tmv-calendar-wrapper .tmv-filter-wrapper {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	/* Filters wrapper (Event Type) */
+	.tmv-calendar-wrapper .tmv-filter-wrapper--type {
+		grid-template-columns: 1fr;
+	}
+
+	/* Event Type options */
+	.tmv-calendar-wrapper .tmv-options--type {
+		columns: 2;
+	}
+}
+
+/* -------- MOBILE -------- */
 @media(max-width: 640px) {
 
-	/* Filters */
+	/* Filters wrapper (Institution, Format, Research Areas) */
 	.tmv-calendar-wrapper .tmv-filter-wrapper {
 		grid-template-columns: 1fr;
 		margin-bottom: 0;
+	}
+
+	/* Event Type options */
+	.tmv-calendar-wrapper .tmv-options--type {
+		columns: 1;
+	}
+
+	/* Buttons wrapper */
+	.tmv-calendar-wrapper .tmv-filter-actions {
+		grid-template-columns: 1fr;
+	}
+
+	/* APPLY and RESET buttons */
+	.tmv-calendar-wrapper .tmv-filter-actions > :first-child,
+	.tmv-calendar-wrapper .tmv-filter-actions > :last-child {
+		justify-self: center;
 	}
 
 }
@@ -613,106 +676,6 @@ body.tmv-modal-open {
 	}
 }
 
-/* =============================
- * FILTERS
- * ============================ */
-
-.tmv-calendar-filters {
-	margin-top: var(--tmv-space-l);
-}
-
-.tmv-calendar-filter-wrapper {
-	display: grid;
-	gap: var(--tmv-space-m);
-	grid-template-columns:
-		minmax(200px, 300px)
-		minmax(160px, 300px)
-		minmax(300px, 1fr);
-	margin-bottom: var(--tmv-space-m);
-}
-
-.tmv-calendar-filter-wrapper--type {
-	grid-template-columns: 1fr;
-}
-
-.tmv-calendar-filters fieldset {
-	border: none;
-	min-width: 0;
-	padding: 0;
-}
-
-.tmv-calendar-filters fieldset legend {
-	color: var(--tmv-color-dark-2);
-	font-weight: 700;
-	margin-bottom: var(--tmv-space-xs);
-}
-
-.tmv-calendar-filters fieldset input[type="checkbox"] {
-	appearance: none;
-	-webkit-appearance: none;
-	background-color: var(--tmv-color-light-2);
-	border: 1px solid var(--tmv-color-neutral);
-	border-radius: var(--tmv-radius-xs);
-	cursor: pointer;
-	flex-shrink: 0;
-	height: var(--tmv-icon-size-l);
-	margin-right: 0.35em;
-	position: relative;
-	top: 2px;
-	transition: background-color 0.2s ease;
-	width: var(--tmv-icon-size-l);
-}
-
-.tmv-calendar-filters fieldset input[type="checkbox"]:checked {
-	background-color: var(--tmv-color-primary-2);
-	border-color: var(--tmv-color-primary-1);
-}
-
-.tmv-calendar-filters fieldset input[type="checkbox"]:checked::before {
-	border: solid var(--tmv-color-light-1);
-	border-width: 0 2px 2px 0;
-	content: "";
-	height: 8px;
-	left: 5px;
-	pointer-events: none;
-	position: absolute;
-	top: 2px;
-	transform: rotate(45deg);
-	width: 5px;
-}
-
-.tmv-calendar-filter-actions {
-	display: grid;
-	gap: var(--tmv-space-m);
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	padding-top: var(--tmv-space-m);
-}
-
-.tmv-calendar-filter-actions > :first-child {
-	justify-self: end;
-}
-
-.tmv-calendar-filter-actions > :last-child {
-	justify-self: start;
-}
-
-.tmv-calendar-filters button {
-	background-color: var(--tmv-color-accent-1);
-	border: 0;
-	border-radius: var(--tmv-radius-s);
-	color: white;
-	cursor: pointer;
-	font-family: var(--tmv-font-family);
-	font-weight: 600;
-	padding: var(--tmv-space-s) var(--tmv-space-m);
-	transition: background-color 0.2s ease;
-	width: fit-content;
-}
-
-.tmv-calendar-filters button:hover {
-	background-color: var(--tmv-color-accent-2);
-}
-
 
 
 
@@ -748,18 +711,6 @@ body.tmv-modal-open {
 	#tmv-calendar .fc-dayGridMonth-view .tmv-calendar-event-title,
 	#tmv-calendar .fc-timeGridWeek-view .tmv-calendar-event-title {
 		font-size: 0.9em;
-	}
-
-	.tmv-calendar-filter-wrapper {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	.tmv-calendar-filter-wrapper--type {
-		grid-template-columns: 1fr;
-	}
-
-	.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
-		columns: 2;
 	}
 }
 
@@ -992,24 +943,5 @@ body.tmv-modal-open {
 	.tmv-modal-day-event-actions {
 		margin-top: var(--tmv-space-m);
 		text-align: center;
-	}
-
-	/* Filters */
-
-	.tmv-calendar-filter-wrapper {
-		grid-template-columns: 1fr;
-	}
-
-	.tmv-calendar-filter-options.tmv-calendar-filter-options--type {
-		columns: 1;
-	}
-
-	.tmv-calendar-filter-actions {
-		grid-template-columns: 1fr;
-	}
-
-	.tmv-calendar-filter-actions > :first-child,
-	.tmv-calendar-filter-actions > :last-child {
-		justify-self: center;
 	}
 }
