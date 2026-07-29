@@ -217,16 +217,16 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const showEndDate = Boolean(startDateKey && endDateKey && startDateKey !== endDateKey);
 
 		const startDateElement	= getElement(element, '[data-tmv-occurrence-start-date]');
-		const endDateWrapper	= getElement(element, '[data-tmv-occurrence-end-date-wrapper]');
+		const endDateGroup		= getElement(element, '[data-tmv-occurrence-end-date-wrapper]');
 		const endDateElement	= getElement(element, '[data-tmv-occurrence-end-date]');
-		const timeWrapper		= getElement(element, '[data-tmv-occurrence-time-wrapper]');
+		const timeGroup			= getElement(element, '[data-tmv-occurrence-time-wrapper]');
 		const startTimeElement	= getElement(element, '[data-tmv-occurrence-start-time]');
-		const endTimeWrapper	= getElement(element, '[data-tmv-occurrence-end-time-wrapper]');
+		const endTimeGroup		= getElement(element, '[data-tmv-occurrence-end-time-wrapper]');
 		const endTimeElement	= getElement(element, '[data-tmv-occurrence-end-time]');
 		
-		const endDateToLabel	= getElement(endDateWrapper,'[data-tmv-label-to]');
-		const fromLabel			= getElement(timeWrapper, '[data-tmv-label-from]');
-		const endTimeToLabel	= getElement(endTimeWrapper, '[data-tmv-label-to]');
+		const endDateToLabel	= getElement(endDateGroup,'[data-tmv-label-to]');
+		const fromLabel			= getElement(timeGroup, '[data-tmv-label-from]');
+		const endTimeToLabel	= getElement(endTimeGroup, '[data-tmv-label-to]');
 
 		setText(startDateElement, startDate);
 
@@ -235,10 +235,10 @@ window.TMVEventModal = window.TMVEventModal || {};
 				endDateToLabel.textContent = ` ${labels.to} `;
 			}
 			setText(endDateElement, endDate);
-			setVisible(endDateWrapper, true);
+			setVisible(endDateGroup, true);
 			
 		} else {
-			setVisible(endDateWrapper, false);
+			setVisible(endDateGroup, false);
 		}
 
 		if (!allDay) {
@@ -250,7 +250,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 					fromLabel.textContent = `${labels.from} `;
 				}
 				setText(startTimeElement, startTime);
-				setVisible(timeWrapper, true);
+				setVisible(timeGroup, true);
 			}
 			
 			if (startTime && endTime) {
@@ -258,15 +258,15 @@ window.TMVEventModal = window.TMVEventModal || {};
 					endTimeToLabel.textContent = ` ${labels.to} `;
 				}
 				setText(endTimeElement, endTime);
-				setVisible(endTimeWrapper, true);
+				setVisible(endTimeGroup, true);
 				
 			} else {
-				setVisible(endTimeWrapper, false);
+				setVisible(endTimeGroup, false);
 			}
 			
 		} else {
-			setVisible(timeWrapper, false);
-			setVisible(endTimeWrapper, false);
+			setVisible(timeGroup, false);
+			setVisible(endTimeGroup, false);
 		}
 
 		return element;
