@@ -76,6 +76,11 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
+	/* Return the requested event-summary variant */
+	function getTemplateVariant(options = {}) {
+		return options.variant === 'short' ? 'short' : 'standard';
+	}
+
 	/* Clone the first element contained in a template */
 	function cloneTemplate(templateId) {
 		const template = document.getElementById(templateId);
@@ -363,7 +368,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Render one contained event */
-	function createContainedEventElement(dateEvent) {
+	function createContainedEventElement(dateEvent, variant = 'standard') {
 		if (!dateEvent || typeof dateEvent !== 'object') {
 			return null;
 		}
@@ -376,7 +381,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const element = cloneTemplate('tmv-contained-event-template');
+		const containedTemplateId = variant === 'short' ? 'tmv-contained-event-short-template' : 'tmv-contained-event-template';
+		const element = cloneTemplate(containedTemplateId);
 
 		if (!element) {
 			return null;
@@ -433,7 +439,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Render one contained-event day group */
-	function createContainedDayElement(dateEvents) {
+	function createContainedDayElement(dateEvents, variant = 'standard') {
 		if (!Array.isArray(dateEvents) || !dateEvents.length) {
 			return null;
 		}
@@ -456,7 +462,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setText(titleElement, dateLabel);
 
 		dateEvents.forEach(function (dateEvent) {
-			const eventElement = createContainedEventElement(dateEvent);
+			const eventElement = createContainedEventElement(dateEvent, variant);
 
 			if (eventElement && eventsElement) {
 				eventsElement.appendChild(eventElement);
@@ -478,9 +484,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const element = cloneTemplate(
-			'tmv-event-summary-template'
-		);
+		const variant = getTemplateVariant(options);
+		const eventTemplateId = variant === 'short' ? 'tmv-event-summary-short-template' : 'tmv-event-summary-template';
+		const element = cloneTemplate(eventTemplateId);
 
 		if (!element) {
 			return null;
@@ -580,12 +586,12 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const containedGroups =groupContainedEventsByDate(containedEvents);
 
 		Object.keys(containedGroups).sort().forEach(function (dateKey) {
-			const dayElement = createContainedDayElement(containedGroups[dateKey]);
-
-			if (dayElement && containedElement) {
-				containedElement.appendChild(dayElement);
-			}
-		});
+				const dayElement = createContainedDayElement(containedGroups[dateKey], variant);
+		
+				if (dayElement && containedElement) {
+					containedElement.appendChild(dayElement);
+				}
+			});
 
 		setVisible(containedSection, Boolean(containedElement && containedElement.children.length));
 
