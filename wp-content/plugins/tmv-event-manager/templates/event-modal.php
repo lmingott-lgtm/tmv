@@ -162,16 +162,30 @@ if (!defined('ABSPATH')) {
 		<!-- Start/End Date -->
 		<div class="tmv-heading-large">
 			<span data-tmv-occurrence-start-date></span>
-			<span data-tmv-label-to></span>
-			<span data-tmv-occurrence-end-date></span>
+			<span
+				data-tmv-occurrence-end-date-group
+				hidden
+			>
+				<span data-tmv-label-date-to></span>
+				<span data-tmv-occurrence-end-date></span>
+			</span>
 		</div>
 
 		<!-- Start/End Time -->
-		<div class="tmv-heading">
+		<div
+			class="tmv-heading"
+			data-tmv-occurrence-time-group
+			hidden
+		>
 			<span data-tmv-label-from></span>
 			<span data-tmv-occurrence-start-time></span>
-			<span data-tmv-label-to></span>
-			<span data-tmv-occurrence-end-time></span>
+			<span
+				data-tmv-occurrence-end-time-group
+				hidden
+			>
+				<span data-tmv-label-time-to></span>
+				<span data-tmv-occurrence-end-time></span>
+			</span>
 		</div>
 		
 	</div>
