@@ -392,7 +392,7 @@ if (!defined('ABSPATH')) {
 		></div>
 
 		<!-- Event title, type, format, venue -->
-		<div class="tmv-contained-event-short-content">
+		<div class="tmv-contained-event-content-short">
 
 			<!-- Event title -->
 			<div
