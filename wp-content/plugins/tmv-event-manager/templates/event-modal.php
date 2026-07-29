@@ -177,18 +177,19 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!-- Event speaker -->
+<!------ SPEAKERS ------>
 <template id="tmv-event-speaker-template">
-	<div class="tmv-modal-person">
-		<p>
-			<span data-tmv-speaker-name></span>
-
-			<span
-				data-tmv-speaker-affiliation
-				hidden
-			></span>
-		</p>
-	</div>
+	<p>
+		<span
+			class="tmv-highlight"
+			data-tmv-speaker-name
+		></span>
+		<span
+			class="tmv-description"
+			data-tmv-speaker-affiliation
+			hidden
+		></span>
+	<p>
 </template>
 
 <!------ RESEARCH AREA ------>
