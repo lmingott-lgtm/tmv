@@ -88,7 +88,7 @@
 
 /* Header cell cushion */
 .tmv-calendar .fc-col-header-cell-cushion {
-	color: var(--tmv-color-xdark);
+	color: var(--tmv-color-dark);
 	display: block;
 	font-weight: var(--tmv-font-weight-xl);
 	line-height: 1.2;
@@ -282,6 +282,7 @@
 	background-color: var(--tmv-color-light-1);
 	color: var(--tmv-color-dark);
 	font-weight: var(--tmv-font-weight-xl);
+	line-height: 1 !important;
 	text-decoration: none;
 }
 
