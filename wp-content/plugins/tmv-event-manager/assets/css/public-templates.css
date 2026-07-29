@@ -18,6 +18,10 @@
 }
 
 /* Remove extra table spacing */
+.tmv-calendar .fc-scrollgrid {
+	margin-bottom: 0 !important;
+}
+
 .tmv-calendar .fc-scrollgrid table,
 .tmv-calendar .fc-daygrid-body table {
 	margin: 0 !important;
@@ -226,6 +230,7 @@
 /* Axis cushion */
 .tmv-calendar .fc-timegrid-axis-cushion,
 .tmv-calendar .fc-timegrid-slot-label-cushion {
+	font-weight: var(--tmv-font-weight-l);
 	min-width: 70px !important;
 }
 
