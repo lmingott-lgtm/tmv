@@ -273,7 +273,7 @@ if (!defined('ABSPATH')) {
 
 <!------ SPEAKERS ------>
 <template id="tmv-event-speaker-template">
-	<p>
+	<div class="tmv-wrapper tmv-wrapper--small">
 		<span
 			class="tmv-highlight"
 			data-tmv-speaker-name
@@ -284,7 +284,7 @@ if (!defined('ABSPATH')) {
 			data-tmv-speaker-affiliation
 			hidden
 		></span>
-	<p>
+	<div>
 </template>
 
 <!------ RESEARCH AREA ------>
