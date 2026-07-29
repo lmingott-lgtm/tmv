@@ -64,7 +64,8 @@
 }
 
 /* Modal people section */
-@media(min-width: 641px)
-.tmv-modal-people {
-	max-width: 40%;
+@media(min-width: 641px) {
+	.tmv-modal-people {
+		max-width: 40%;
+	}
 }
