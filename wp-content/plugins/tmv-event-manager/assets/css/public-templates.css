@@ -1,19 +1,48 @@
-/* =============================
- * PUBLIC EVENT CALENDAR
+/* ===============================
+   STYLE: PUBLIC EVENT CALENDAR
  * ============================ */
 
-/* GENERAL SETTINGS */
+/* -------- CALENDAR AND FILTERS LAYOUT -------- */
 
-.tmv-public-calendar {
+/* Calendar wrapper */
+.tmv-calendar-wrapper {
 	max-width: 1100px;
 }
 
-#tmv-calendar {
+/* Calendar */
+.tmv-calendar {
 	background-color: var(--tmv-color-light-1);
 	border-radius: var(--tmv-radius-l);
 	font-family: var(--tmv-font-family);
 	padding: var(--tmv-space-l);
 }
+
+/* Filters */
+.tmv-calendar-wrapper .tmv-filters {
+	margin-top: var(--tmv-space-l);
+}
+
+.tmv-calendar-wrapper .tmv-filter-wrapper {
+	display: grid;
+	gap: var(--tmv-space-m);
+	grid-template-columns:
+		minmax(200px, 300px)
+		minmax(160px, 300px)
+		minmax(300px, 1fr);
+	margin-bottom: var(--tmv-space-m);
+}
+
+@media(max-width: 640px) {
+
+	/* Filters */
+	.tmv-calendar-wrapper .tmv-filter-wrapper {
+		grid-template-columns: 1fr;
+		margin-bottom: 0;
+	}
+
+}
+
+
 
 /* Events and metadata */
 
