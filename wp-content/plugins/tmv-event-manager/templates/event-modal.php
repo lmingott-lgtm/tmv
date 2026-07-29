@@ -155,6 +155,86 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
+<!------ SHORT EVENT SUMMARY ------>
+<template id="tmv-event-summary-short-template">
+	<div class="tmv-event-summary-short">
+
+		<!-- Event title -->
+		<h3 data-tmv-event-title></h3>
+
+		<!-- Event type -->
+		<div
+			class="tmv-modal-section tmv-badge tmv-badge--event-type"
+			data-tmv-event-type
+		></div>
+
+		<!-- Occurrences -->
+		<div
+			class="tmv-modal-section"
+			data-tmv-event-datetime-section
+			hidden
+		>
+			<div
+				class="tmv-occurrences"
+				data-tmv-event-datetime
+			></div>
+		</div>
+
+		<!-- Speakers -->
+		<div
+			class="tmv-modal-section"
+			data-tmv-event-speakers-section
+			hidden
+		>
+			<h4><?php esc_html_e('Speakers', 'tmv-event-manager'); ?></h4>
+			<div
+				class="tmv-modal-people"
+				data-tmv-event-speakers
+			></div>
+		</div>
+
+		<!-- Research Areas -->
+		<div
+			class="tmv-modal-section"
+			data-tmv-event-areas-section
+			hidden
+		>
+			<div
+				class="tmv-badges"
+				data-tmv-event-areas
+			></div>
+		</div>
+
+		<!-- Contained events -->
+		<div
+			class="tmv-modal-section"
+			data-tmv-contained-events-section
+			hidden
+		>
+			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
+			<div
+				class=""
+				data-tmv-contained-events
+			></div>
+		</div>
+
+		<!-- Button -->
+		<div
+			class="tmv-modal-section"
+			data-tmv-event-actions
+			hidden
+		>
+			<a
+				class="tmv-button"
+				data-tmv-event-link
+			>
+				<?php esc_html_e('Go to event page', 'tmv-event-manager'); ?>
+			</a>
+		</div>
+		
+	</div>
+</template>
+
 <!------ SINGLE OCCURRENCE ------>
 <template id="tmv-event-occurrence-template">
 	<div class="tmv-occurrence">
@@ -281,6 +361,50 @@ if (!defined('ABSPATH')) {
 				></span>
 				
 			</div>
+
+			<!-- Button -->
+			<div
+				class="tmv-contained-event-button"
+				data-tmv-contained-action
+				hidden
+			>
+				<a
+					class="tmv-button tmv-button--small tmv-button--view"
+					data-tmv-contained-link
+					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
+				></a>
+			</div>
+			
+		</div>
+		
+	</article>
+</template>
+
+<!------ CONTAINED EVENT (SHORT) ------>
+<template id="tmv-contained-event-short-template">
+	<article class="tmv-contained-event-short">
+
+		<!-- Start/end time -->
+		<div
+			class="tmv-highlight"
+			data-tmv-contained-time
+			hidden
+		></div>
+
+		<!-- Event title, type, format, venue -->
+		<div class="tmv-contained-event-content">
+
+			<!-- Event title -->
+			<div
+				class="tmv-heading"
+				data-tmv-contained-title
+			></div>
+
+			<!-- Event type -->
+			<div
+				class="tmv-badge tmv-badge--event-type"
+				data-tmv-contained-type
+			></div>
 
 			<!-- Button -->
 			<div
