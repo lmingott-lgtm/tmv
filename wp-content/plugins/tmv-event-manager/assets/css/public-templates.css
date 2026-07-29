@@ -32,7 +32,7 @@
 		minmax(200px, 300px)
 		minmax(160px, 300px)
 		minmax(300px, 1fr);
-	margin-bottom: var(--tmv-space-m);
+	margin-bottom: 0;
 }
 
 /* Filters wrapper (Event Type) */
