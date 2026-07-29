@@ -144,7 +144,7 @@
 }
 
 /* Headings above filters */
-.tmv-filter .tmv-heading {
+.tmv-filter .tmv-heading-large {
 	margin-bottom: var(--tmv-space-s);
 }
 
