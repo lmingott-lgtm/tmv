@@ -180,10 +180,23 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return `${year}-${month}-${day}`;
 	}
 
+	/* Format a date without the weekday name */
+	function formatShortDate(date) {
+		if (!(date instanceof Date)) {
+			return '';
+		}
+	
+		return date.toLocaleDateString('en-GB', {
+			day: '2-digit',
+			month: 'long',
+			year: 'numeric'
+		});
+	}
+
 	/* -------- EVENT OCCURRENCES -------- */
 
 	/* Render one event occurrence */
-	function createOccurrenceElement(occurrence) {
+	function createOccurrenceElement(occurrence, variant = 'standard') {
 		if (!occurrence || typeof occurrence !== 'object') {
 			return null;
 		}
@@ -213,8 +226,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 			displayEndDate.setDate(displayEndDate.getDate() - 1);
 		}
 
-		const startDate = TMVEventUI.formatDateOnly(startDateObject);
-		const endDate   = displayEndDate ? TMVEventUI.formatDateOnly(displayEndDate) : '';
+		const formatDate = variant === 'short' ? formatShortDate : TMVEventUI.formatDateOnly;
+		const startDate = formatDate(startDateObject);
+		const endDate = displayEndDate ? formatDate(displayEndDate) : '';
 
 		const startDateKey = getLocalDateKey(startDateObject);
 		const endDateKey   = displayEndDate ? getLocalDateKey(displayEndDate) : '';
@@ -454,7 +468,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].startObject);
+		const dateLabel = variant === 'short' ? formatShortDate(dateEvents[0].startObject) : TMVEventUI.formatDateOnly(dateEvents[0].startObject);
 		
 		const titleElement  = getElement(element, '[data-tmv-contained-day-title]');
 		const eventsElement = getElement(element,'[data-tmv-contained-day-events]');
@@ -514,7 +528,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		TMVEventUI.getEventOccurrences(event).forEach(
 			function (occurrence) {
-				const occurrenceElement = createOccurrenceElement(occurrence);
+				const occurrenceElement = createOccurrenceElement(occurrence, variant);
 
 				if (occurrenceElement && datetimeElement) {
 					datetimeElement.appendChild(occurrenceElement);
