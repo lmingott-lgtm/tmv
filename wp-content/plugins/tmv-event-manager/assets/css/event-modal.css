@@ -15,7 +15,7 @@
 }
 
 .tmv-modal.is-open {
-	align-items: center;
+	align-items: flex-start;
 	display: flex;
 	justify-content: center;
 }
@@ -23,6 +23,7 @@
 /* Modal content */
 .tmv-modal-content {
 	background: white;
+	margin-block: auto;
 	overflow-y: auto;
 	padding: var(--tmv-space-l);
 	position: relative;
