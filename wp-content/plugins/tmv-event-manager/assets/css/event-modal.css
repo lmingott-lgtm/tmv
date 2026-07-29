@@ -62,3 +62,9 @@
 .tmv-modal-section {
 	margin-bottom: var(--tmv-space-l);
 }
+
+/* Modal people section */
+@media(min-width: 641px)
+.tmv-modal-people {
+	max-width: 40%;
+}
