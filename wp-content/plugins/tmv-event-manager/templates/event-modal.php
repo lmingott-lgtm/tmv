@@ -329,7 +329,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Event title -->
 			<div
-				class="tmv-heading"
+				class="tmv-heading-large"
 				data-tmv-contained-title
 			></div>
 
