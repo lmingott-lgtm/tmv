@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 ?>
 
 <!-- ==================================
-     TEMPLATE: PUBLIC EVENT ARCHIVE
+     TEMPLATE: PUBLIC EVENT CALENDAR
 =================================== -->
 
 <div class="tmv-calendar-wrapper">
