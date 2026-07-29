@@ -11,7 +11,7 @@
 
 /* Calendar */
 .tmv-calendar {
-	background-color: var(--tmv-color-light-1);
+	background-color: var(--tmv-color-xlight);
 	border-radius: var(--tmv-radius-l);
 	font-family: var(--tmv-font-family);
 	padding: var(--tmv-space-l);
