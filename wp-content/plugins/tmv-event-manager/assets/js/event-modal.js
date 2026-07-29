@@ -223,24 +223,22 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const startTimeElement	= getElement(element, '[data-tmv-occurrence-start-time]');
 		const endTimeWrapper	= getElement(element, '[data-tmv-occurrence-end-time-wrapper]');
 		const endTimeElement	= getElement(element, '[data-tmv-occurrence-end-time]');
+		
+		const endDateToLabel	= getElement(endDateWrapper,'[data-tmv-label-to]');
+		const fromLabel			= getElement(timeWrapper, '[data-tmv-label-from]');
+		const endTimeToLabel	= getElement(endTimeWrapper, '[data-tmv-label-to]');
 
 		setText(startDateElement, startDate);
 
-		element.querySelectorAll('[data-tmv-label-to]').forEach(
-			function (label) {
-				label.textContent = ` ${labels.to} `;
-			}
-		);
-
-		const fromLabel = getElement(element, '[data-tmv-label-from]');
-
-		if (fromLabel) {
-			fromLabel.textContent = `${labels.from} `;
-		}
-
 		if (showEndDate) {
+			if (endDateToLabel) {
+				endDateToLabel.textContent = ` ${labels.to} `;
+			}
 			setText(endDateElement, endDate);
 			setVisible(endDateWrapper, true);
+			
+		} else {
+			setVisible(endDateWrapper, false);
 		}
 
 		if (!allDay) {
@@ -248,14 +246,27 @@ window.TMVEventModal = window.TMVEventModal || {};
 			const endTime   = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
 
 			if (startTime) {
+				if (fromLabel) {
+					fromLabel.textContent = `${labels.from} `;
+				}
 				setText(startTimeElement, startTime);
 				setVisible(timeWrapper, true);
 			}
-
-			if (endTime) {
+			
+			if (startTime && endTime) {
+				if (endTimeToLabel) {
+					endTimeToLabel.textContent = ` ${labels.to} `;
+				}
 				setText(endTimeElement, endTime);
 				setVisible(endTimeWrapper, true);
+				
+			} else {
+				setVisible(endTimeWrapper, false);
 			}
+			
+		} else {
+			setVisible(timeWrapper, false);
+			setVisible(endTimeWrapper, false);
 		}
 
 		return element;
