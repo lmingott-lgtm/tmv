@@ -26,11 +26,13 @@
 	overflow-y: auto;
 	padding: var(--tmv-space-l);
 	position: relative;
+	width: 700px;
 }
 
 .tmv-archive-main .tmv-modal-content {
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	padding: var(--tmv-space-l) 0;
+	width: 100% !important;
 }
 
 .tmv-archive-main .tmv-modal-content:first-child {
