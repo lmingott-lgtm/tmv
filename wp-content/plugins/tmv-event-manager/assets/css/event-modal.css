@@ -56,6 +56,11 @@
 	top: var(--tmv-space-m);
 }
 
+.tmv-modal-close:focus {
+	background-color: transparent;
+	color: var(--tmv-color-xdark);
+}
+
 .tmv-modal-close:hover {
 	background-color: var(--tmv-color-error);
 	color: white;
@@ -75,4 +80,9 @@
 	.tmv-modal-people {
 		max-width: 40%;
 	}
+}
+
+/* Button section */
+.tmv-modal-section:has(> .tmv-button) {
+	justify-self: center;
 }
