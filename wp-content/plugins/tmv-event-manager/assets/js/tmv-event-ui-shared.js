@@ -1481,7 +1481,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				const button = document.createElement('button');
 
 				button.type = 'button';
-				button.className = 'tmv-event-autocomplete-result';
+				button.className = 'tmv-autocomplete-result';
 				button.textContent = getItemLabel(item);
 
 				/* Prevent the input from losing focus before the click selection has been registered */
