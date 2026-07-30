@@ -574,7 +574,7 @@ if (!is_array($old_research_area_values)) {
 				</legend>
 
 				<!-- Explanation -->
-				<div class="tmv-explanation">
+				<div class="tmv-explanation tmv-text-small">
 					Start typing and select one or more compatible single events.
 				</div>
 
