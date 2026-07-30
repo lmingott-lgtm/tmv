@@ -55,7 +55,7 @@ if (!defined('ABSPATH')) {
 ></div>
 
 
-<!------ COMPLETE EVENT SUMMARY ------>
+<!------ COMPLETE EVENT SUMMARY (CALENDAR, SINGLE-EVENT PAGES) ------>
 <template id="tmv-event-summary-template">
 	<div class="tmv-event-summary">
 
@@ -155,7 +155,7 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ SHORT EVENT SUMMARY ------>
+<!------ SHORT EVENT SUMMARY (ARCHIVE) ------>
 <template id="tmv-event-summary-short-template">
 	<div class="tmv-event-summary-short">
 
@@ -233,6 +233,48 @@ if (!defined('ABSPATH')) {
 		</div>
 		
 	</div>
+</template>
+
+<!------ WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
+<template id="tmv-day-summary-template">
+	<div class="tmv-day-summary">
+		
+		<!-- Day -->
+		<h2 data-tmv-day-title></h2>
+		
+		<!-- Event list -->
+		<div data-tmv-day-events></div>
+		
+	</div>
+</template>
+
+<!------ SINGLE EVENT IN DAY SUMMARY ------>
+<template id="tmv-day-event-template">
+	<article class="tmv-day-event">
+
+		<!-- Time -->
+		<div data-tmv-day-event-time></div>
+
+		<!-- Event title -->
+		<div data-tmv-day-event-title></div>
+
+		<!-- Event type -->
+		<div data-tmv-day-event-type-section hidden>
+			<span data-tmv-day-event-type></span>
+		</div>
+
+		<!-- Format and venue -->
+		<div data-tmv-day-event-location-section hidden>
+			<span data-tmv-day-event-format></span>
+			<span data-tmv-day-event-venue></span>
+		</div>
+
+		<!-- Button -->
+		<div data-tmv-day-event-actions hidden>
+			<a data-tmv-day-event-link>View</a>
+		</div>
+		
+	</article>
 </template>
 
 <!------ SINGLE OCCURRENCE ------>
