@@ -473,7 +473,7 @@ if (!is_array($old_research_area_values)) {
 					required
 				>
 					<!-- Placeholder -->
-					<option value="" selected disabled>
+					<option value="" selected disabled hidden>
 						Select an event type
 					</option>
 
