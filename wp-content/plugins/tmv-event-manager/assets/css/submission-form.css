@@ -25,7 +25,25 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	width: 100%;
 }
 
-/* -------- FIELDS (INPUT WRAPPERS) -------- */
+/* Flex end-of-line wrapper */
+.tmv-form-flex-end {
+	display: flex;
+	justify-content: flex-end;
+}
+
+/* Flex row */
+.tmv-form-flex-row {
+	display: flex;
+	gap: var(--tmv-space-m);
+}
+
+/* Flex column */
+.tmv-form-flex-col {
+	flex: 1;
+	min-width: 0;
+}
+
+/* -------- FIELDS AND UTILITIES -------- */
 
 /* Regular fields */
 .tmv-form-field {
@@ -40,12 +58,29 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	text-align: right !important;
 }
 
+/* Fieldset legend with button */
+.tmv-form-legend-button {
+	align-items: center;
+	display: inline-flex;
+	gap: var(--tmv-space-s);
+	margin: 0;
+}
+
 /* -------- INPUT BOXES -------- */
 
 /* Honeypot field */
 .tmv-form-honeypot {
 	left: -9999px;
 	position: absolute;
+}
+
+/* Input block (Occurrence, Speaker, Organizer) */
+.tmv-form-input-block {
+	border: var(--tmv-thick-s) solid var(--tmv-color-base-1);
+	border-radius: var(--tmv-radius-m);
+	margin-bottom: var(--tmv-space-m);
+	margin-top: var(--tmv-space-s);
+	padding: var(--tmv-space-s) var(--tmv-space-m) var(--tmv-space-m);
 }
 
 /* Input box */
@@ -83,10 +118,6 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 
 /* Other utility classes */
-.tmv-public-event-form .tmv-flex-row { display: flex; gap: var(--tmv-space-m); }
-.tmv-public-event-form .tmv-flex-col { flex: 1; min-width: 0; }
-.tmv-public-event-form .tmv-flex-end { display: flex; justify-content: flex-end; }
-.tmv-public-event-form .tmv-legend-inline { align-items: center; display: flex; gap: var(--tmv-space-s); margin: 0; }
 .tmv-public-event-form .tmv-legend-reset { margin: 0; }
 .tmv-public-event-form .tmv-label-block { display: block; }
 .tmv-public-event-form p { margin-bottom: var(--tmv-space-m); }
@@ -94,10 +125,7 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 /* Field headings */
 .tmv-public-event-form label,
-.tmv-public-event-form legend,
-.tmv-public-event-form .tmv-speaker-block label,
-.tmv-public-event-form .tmv-organizer-block label,
-.tmv-public-event-form .tmv-occurrence-block label {
+.tmv-public-event-form legend {
 	color: var(--tmv-color-dark-2) !important;
 	font-family: var(--tmv-font-family);
 }
@@ -383,21 +411,6 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 /* -------- SPEAKERS / ORGANIZERS / OCCURRENCES BLOCKS -------- */
 
-.tmv-speaker-block,
-.tmv-organizer-block,
-.tmv-occurrence-block {
-	border: 1px solid var(--tmv-color-primary-1);
-	border-radius: var(--tmv-radius-l);
-	margin-bottom: var(--tmv-space-m);
-	margin-top: var(--tmv-space-s);
-	padding: var(--tmv-space-s) var(--tmv-space-m) var(--tmv-space-m);
-}
-
-.tmv-speaker-block:last-child,
-.tmv-organizer-block:last-child,
-.tmv-occurrence-block:last-child {
-	margin-bottom: var(--tmv-space-s) !important;
-}
 
 .tmv-person-row { margin-bottom: var(--tmv-space-s); }
 
