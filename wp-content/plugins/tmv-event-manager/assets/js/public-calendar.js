@@ -585,13 +585,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
             	/* Format time ranges in list views */
-            	if (info.view.type.startsWith('list')) {
-            		const timeElement = info.el.querySelector('.fc-list-event-time');
-            
-            		if (timeElement) {
-            			timeElement.textContent = timeElement.textContent.replace(/\s+-\s+/g, '–');
-            		}
-            	}
+                if (info.view.type.startsWith('list')) {
+                	const timeElement = info.el.querySelector('.fc-list-event-time');
+                
+                	if (timeElement && !timeElement.dataset.tmvFormatted) {
+                		timeElement.textContent = timeElement.textContent.replace(
+                			/\s*-\s*/g,
+                			'–'
+                		);
+                
+                		timeElement.dataset.tmvFormatted = 'true';
+                	}
+                }
             }
         }
     );
@@ -658,7 +663,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        calendar.rerenderEvents();
+        if (!currentView.startsWith('list')) {
+    		calendar.rerenderEvents();
+    	}
+       
         scheduleMobileMonthDots();
     });
 });
