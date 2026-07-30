@@ -424,7 +424,7 @@ if (!is_array($old_research_area_values)) {
 		</fieldset>
 
 		<!---- INSTITUTIONS AND EVENT TYPE ---->
-		<div class="tmv-field tmv-form-flex-row">
+		<div class="tmv-form-field tmv-form-flex-row">
 			
 			<!-- Institutions -->
 			<div class="tmv-form-flex-col">
