@@ -10,17 +10,26 @@
 }
 
 .tmv-form {
-	background-color: var(--tmv-color-light-1);
-	border-radius: var(--tmv-radius-l);
 	padding: var(--tmv-space-m) var(--tmv-space-l);
 }
 
-/* -------- FIELDS AND INPUT BOXES -------- */
+/* -------- FIELDS (INPUT WRAPPERS) -------- */
 
 /* Regular fields */
 .tmv-form-field {
 	margin-bottom: var(--tmv-space-l);
 }
+
+/* Character counter */
+.tmv-form-counter {
+	color: var(--tmv-color-gray);
+	font-size: var(--tmv-font-size-xs);
+	line-height: 1.1;
+	margin-top: 0 !important;
+	text-align: right !important;
+}
+
+/* -------- INPUT BOXES -------- */
 
 /* Honeypot field */
 .tmv-form-honeypot {
@@ -41,15 +50,6 @@
 }
 
 
-
-/* Character counter */
-.tmv-form-counter {
-	color: var(--tmv-color-gray);
-	font-size: var(--tmv-font-size-xs);
-	line-height: 1.1;
-	margin-top: 0 !important;
-	text-align: right !important;
-}
 
 
 /* --------*/
