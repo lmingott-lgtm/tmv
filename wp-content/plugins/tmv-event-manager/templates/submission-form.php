@@ -189,8 +189,7 @@ if (!is_array($old_research_area_values)) {
 				rows="8"
 				maxlength="5000"
 				class="tmv-form-input tmv-form-input--large"
-			><?php echo esc_textarea($old_values['tmv_abstract'] ?? '');?>
-			</textarea>
+			><?php echo esc_textarea($old_values['tmv_abstract'] ?? '');?></textarea>
 
 			<!-- Character counter -->
 			<p
