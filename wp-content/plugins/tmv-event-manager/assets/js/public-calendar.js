@@ -565,18 +565,35 @@ document.addEventListener('DOMContentLoaded', function() {
                         return;
                     }
                 }
-            
-                const harness = info.el.closest('.fc-timegrid-event-harness');
-            
-                if (harness && info.event.start) {
-                    const fallbackEnd = new Date(info.event.start.getTime() + 60 * 60 * 1000);
-            
-                    harness.dataset.tmvDay   = getLocalDateKey(info.event.start);
-                    harness.dataset.tmvStart = String(info.event.start.getTime());
-                    harness.dataset.tmvEnd   = String((info.event.end || fallbackEnd).getTime());
-            
-                    scheduleCascadingEventWidths();
-                }
+
+               /* Cascading widths for overlapping events in Week View */
+               const harness = info.el.closest('.fc-timegrid-event-harness');
+               
+               if (harness && info.event.start) {
+               	const dayColumn = harness.closest('.fc-timegrid-col[data-date]');
+               
+               	const dayValue = dayColumn ? dayColumn.dataset.date : '';
+               
+               	if (dayValue) {
+               		const dayStart = new Date(`${dayValue}T00:00:00`);
+               
+               		const dayEnd = new Date(dayStart);
+               		dayEnd.setDate(dayEnd.getDate() + 1);
+               
+               		const fallbackEnd = new Date(info.event.start.getTime() + 60 * 60 * 1000);
+               		const eventEnd    = info.event.end || fallbackEnd;
+               
+               		const segmentStart = new Date(Math.max(info.event.start.getTime(), dayStart.getTime()));
+               		const segmentEnd   = new Date(Math.min(eventEnd.getTime(), dayEnd.getTime()));
+               
+               		harness.dataset.tmvDay = dayValue;
+                     
+               		harness.dataset.tmvStart = String(segmentStart.getTime());
+               		harness.dataset.tmvEnd   = String(segmentEnd.getTime());
+               
+               		scheduleCascadingEventWidths();
+               	}
+               }
                 
             	/* Format time ranges in list views */
                 if (info.view.type.startsWith('list')) {
