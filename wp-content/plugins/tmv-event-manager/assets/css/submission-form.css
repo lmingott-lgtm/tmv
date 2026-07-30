@@ -23,7 +23,7 @@
 }
 
 /* Honeypot field */
-.tmv-honeypot {
+.tmv-form-honeypot {
 	left: -9999px;
 	position: absolute;
 }
@@ -35,9 +35,14 @@
 }
 
 /* Character counter */
-.tmv-character-counter {
-	
+.tmv-form-counter {
+	color: var(--tmv-color-gray);
+	font-size: var(--tmv-font-size-xs);
+	line-height: 1.1;
+	margin-top: 0 !important;
+	text-align: right !important;
 }
+
 
 /* --------*/
 
