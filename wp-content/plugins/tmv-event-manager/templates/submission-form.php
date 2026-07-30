@@ -119,7 +119,7 @@ if (!is_array($old_research_area_values)) {
 			name="tmv_honeypot"
 			value=""
 			autocomplete="off"
-			class="tmv-honeypot"
+			class="tmv-form-honeypot"
 		>
 		
 		<input type="hidden"
@@ -162,7 +162,9 @@ if (!is_array($old_research_area_values)) {
 			>
 
 			<!-- Character counter -->
-			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title" style="margin-top:6px!important">
+			<p
+				class="tmv-form-counter"
+				data-tmv-counter-for="tmv_title">
 				0 / 250 characters
 			</p>
 		</div>
