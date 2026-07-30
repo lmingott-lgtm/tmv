@@ -139,32 +139,73 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 /* -------- AUTOCOMPLETE BLOCK -------- */
 
-
-
-.tmv-event-autocomplete-results button {
-	background-color: var(--tmv-color-light-2);
-	color: var(--tmv-color-dark-2) !important;
-	
+/* Results/selected events wrappers */
+.tmv-autocomplete-results,
+.tmv-autocomplete-selected {
+	display: flex;
+	gap: var(--tmv-space-s);
+	margin: var(--tmv-space-m) 0;
 }
 
-.tmv-event-autocomplete-pill,
-.tmv-event-autocomplete-results button:hover {
-	background-color: var(--tmv-color-primary-2);
-	color: white !important;
+@media(max-width: 640px) {
+	.tmv-autocomplete-results,
+	.tmv-autocomplete-selected {
+		flex-direction: column;
+	}
 }
 
-.tmv-event-autocomplete-pill-remove {
+/* Single result/selected event */
+.tmv-autocomplete-result,
+.tmv-autocomplete-selected-item {
+	border: var(--tmv-thick-s) solid var(--tmv-color-dark) !important;
+	border-radius: var(--tmv-radius-s);
+	font-family: var(--tmv-font-family);
+	font-size: var(--tmv-font-size-s);
+	font-weight: var(--tmv-font-weight-l);
+	padding: var(--tmv-space-s) var(--tmv-space-m);
+}
+
+/* Single result */
+.tmv-autocomplete-result {
+	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-dark);
+}
+
+.tmv-autocomplete-result:hover {
+	background-color: var(--tmv-color-soft-1);
+	color: white;
+}
+
+/* Single selected event */
+.tmv-autocomplete-selected-item {
+	align-items: center;
+	background-color: var(--tmv-color-base-1);
+	color: white;
+	display: inline-flex;
+	font-weight: var(--tmv-font-weight-xl);
+	gap: var(--tmv-space-s);
+	padding: var(--tmv-space-s) var(--tmv-space-s) var(--tmv-space-s) var(--tmv-space-m);
+}
+
+/* Single selected event REMOVE button */
+.tmv-autocomplete-selected-item-remove {
+	align-items: center;
 	background-color: transparent;
 	border-radius: var(--tmv-radius-pill);
-	font-size: 1.1rem;
-	margin-left: var(--tmv-space-s);
-	padding: 0;
+	display: inline-flex;
+	justify-content: center;
+	padding: 0.1rem var(--tmv-space-s);
 }
 
-.tmv-event-autocomplete-pill-remove:hover {
-	background-color: transparent;
-	color: var(--tmv-color-notice-error);
+.tmv-autocomplete-selected-item-remove:hover {
+	background-color: var(--tmv-color-error);
 	cursor: pointer;
+}
+
+.tmv-autocomplete-selected-item-remove span {
+	display: block;
+	font-weight: var(--tmv-font-weight-xl);
+	transform: translateY(-0.05em);
 }
 
 
