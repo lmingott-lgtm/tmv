@@ -138,6 +138,10 @@
 	font-weight: var(--tmv-font-weight-s);
 }
 
+.tmv-explanation {
+	font-style: italic;
+}
+
 .tmv-highlight {
 	font-weight: var(--tmv-font-weight-l);
 }
