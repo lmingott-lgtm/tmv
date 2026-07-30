@@ -2,22 +2,6 @@
    STYLE: EVENT SUBMISSION FORM
 =============================== */
 
-.tmv-form-input {
-
-}
-
-.tmv-form-input:focus {
-	border: var(--tmv-thick-m) solid var(--tmv-color-dark) !important;
-}
-
-body:not(.using-mouse) .tmv-form-input:focus {
-	outline: none !important;
-}
-
-.tmv-form-counter {
-	margin-top: var(--tmv-space-xs);
-}
-
 /* -------- FORM LAYOUT -------- */
 
 /* Form wrapper */
@@ -37,7 +21,7 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	gap: var(--tmv-space-m);
 }
 
-.tmv-form-flex-row:not(:last-child) {
+.tmv-form-input-block .tmv-form-flex-row:not(:last-child) {
 	margin-bottom: var(--tmv-space-m);
 }
 
@@ -59,6 +43,7 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	color: var(--tmv-color-gray);
 	font-size: var(--tmv-font-size-xs);
 	line-height: 1.1;
+	margin-top: var(--tmv-space-xs);
 	text-align: right !important;
 }
 
@@ -98,6 +83,14 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	line-height: 1.4;
 	margin-top: var(--tmv-space-xs);
 	padding: var(--tmv-space-s) var(--tmv-space-m)  !important;
+}
+
+.tmv-form-input:focus {
+	border: var(--tmv-thick-m) solid var(--tmv-color-dark) !important;
+}
+
+body:not(.using-mouse) .tmv-form-input:focus {
+	outline: none !important;
 }
 
 /* Full-width input box */
