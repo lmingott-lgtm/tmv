@@ -147,13 +147,13 @@ if (!defined('ABSPATH')) {
 								<div class="tmv-badges-stack">
 
 									<!-- Status (Pending, Publish, Draft, Trash) -->
-									<span class="tmv-badge tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
+									<span class="tmv-badge tmv-badge--small tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
 										<?php echo esc_html(TMV_EM_My_Events::get_status_label($status));?>
 									</span>
 
 									<!-- Flag (Needs Corrections) -->
 									<?php if ($event['flag_label'] !== '') : ?>
-										<span class="tmv-badge tmv-badge--flag">
+										<span class="tmv-badge tmv-badge--small tmv-badge--flag">
 											<?php echo esc_html($event['flag_label']);?>
 										</span>
 									<?php endif; ?>
@@ -310,13 +310,13 @@ if (!defined('ABSPATH')) {
 								<div class="tmv-badges-stack">
 
 									<!-- Status (Pending, Publish, Draft, Trash) -->
-									<span class="tmv-badge tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
+									<span class="tmv-badge tmv-badge--small tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
 										<?php echo esc_html(TMV_EM_My_Events::get_status_label($status));?>
 									</span>
 
 									<!-- Flag (Needs Corrections) -->
 									<?php if ($event['flag_label'] !== '') : ?>
-										<span class="tmv-badge tmv-badge--flag">
+										<span class="tmv-badge tmv-badge--small tmv-badge--flag">
 											<?php echo esc_html($event['flag_label']);?>
 										</span>
 									<?php endif; ?>
