@@ -158,7 +158,7 @@ if (!is_array($old_research_area_values)) {
 				name="tmv_title"
 				required
 				maxlength="250"
-				class="tmv-form-input"
+				class="tmv-form-input tmv-form-input--full"
 				value="<?php echo esc_attr($old_values['tmv_title'] ?? '');?>"
 			>
 
