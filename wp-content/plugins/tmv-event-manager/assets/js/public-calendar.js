@@ -525,12 +525,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
             eventContent: function(arg) {
                 const props = arg.event.extendedProps || {};
-                const eventTypes = TMVEventUI.getTermNames(props.event_types);
-                const format = TMVEventUI.getTermNames(props.format);
-                const venue = TMVEventUI.getVenueText(props.venue);
+                
+                const eventType = TMVEventUI.getTermNames(props.event_types);
+                const format    = TMVEventUI.getTermNames(props.format);
+                const venue     = TMVEventUI.getVenueText(props.venue);
 
                 const isListView = arg.view.type.startsWith('list');
-                const metaParts = isListView ? [eventTypes, format, venue].filter(Boolean): [];
 
                 return {
                     html: `
@@ -538,10 +538,11 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="tmv-calendar-event-title">
                                 ${TMVEventUI.escapeHtml(arg.event.title)}
                             </div>
-
-                            ${metaParts.length ? `
+                            ${isListView ? `
                                 <div class="tmv-calendar-event-meta">
-                                    ${TMVEventUI.escapeHtml(metaParts.join(' · '))}
+                                    <span class=tmv-badge tmv-badge--event-type>${TMVEventUI.escapeHtml(eventType)}</span>
+                                    <span class=tmv-badge tmv-badge--format>${TMVEventUI.escapeHtml(format)}</span>
+                                    <span class=tmv-description>${TMVEventUI.escapeHtml(venue)}</span>
                                 </div>
                             ` : ''}
                         </div>
