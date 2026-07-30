@@ -425,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	/* -------- DATE AND TIME PLACEHOLDERS -------- */
 
-	const eventForm = document.querySelector('.tmv-public-event-form');
+	const eventForm = document.querySelector('.tmv-form');
 
 	if (eventForm) {
 		TMVEventUI.initDateTimePlaceholders(eventForm);
