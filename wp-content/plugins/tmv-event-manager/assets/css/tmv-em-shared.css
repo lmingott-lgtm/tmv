@@ -282,6 +282,29 @@
 	width: 0.45rem;
 }
 
+/* VIEW button action tooltips */
+.tmv-button--view::before {
+	background-color: white;
+	border: var(--tmv-thick-s) solid var(--tmv-color-xdark);
+	bottom: calc(100% + 0.4rem);
+	color: var(--tmv-color-xdark);
+	content: attr(data-tooltip);
+	font-size: var(--tmv-font-size-xs);
+	left: 50%;
+	opacity: 0;
+	padding: 0.2rem 0.4rem;
+	pointer-events: none;
+	position: absolute;
+	transform: translateX(-50%);
+	transition: opacity 0.2s ease;
+	white-space: nowrap;
+	z-index: 10;
+}
+
+.tmv-button--view:hover::before {
+	opacity: 1;
+}
+
 /* -------- CHECKBOXES AND RADIO BUTTONS -------- */
 
 /* Options wrapper */
