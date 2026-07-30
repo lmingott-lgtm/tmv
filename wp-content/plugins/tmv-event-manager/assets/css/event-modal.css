@@ -86,3 +86,31 @@
 .tmv-modal-section:has(> .tmv-button) {
 	justify-self: center;
 }
+
+/* -------- DAILY EVENTS (CALENDAR MONTH VIEW, MOBILE) -------- */
+
+/* Single event */
+.tmv-day-event {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-s);
+}
+
+.tmv-day-event:not(:first-of-type) {
+	padding-top: var(--tmv-space-m);
+}
+
+.tmv-day-event:not(:last-of-type) {
+	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
+	padding-bottom: var(--tmv-space-m);
+}
+
+/* Event Type, Format, Venue */
+.tmv-day-event .tmv-badge {
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+.tmv-day-event .tmv-badge,
+.tmv-day-event .tmv-description {
+	font-size: var(--tmv-font-size-s);
+}
