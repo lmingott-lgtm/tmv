@@ -99,6 +99,10 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	width: 100%;
 }
 
+.tmv-form-input--full .tmv-heading-large {
+	margin-bottom: var(--tmv-space-xs);
+}
+
 /* Large input box (textarea) */
 .tmv-form-input--large {
 	display: block;
