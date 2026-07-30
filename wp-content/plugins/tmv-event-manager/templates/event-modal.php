@@ -295,6 +295,8 @@ if (!defined('ABSPATH')) {
 			<a
 				class="tmv-button tmv-button--small tmv-button--view"
 				data-tmv-day-event-link
+				aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
+				data-tooltip="View"
 			>
 			</a>
 		</div>
@@ -439,6 +441,7 @@ if (!defined('ABSPATH')) {
 					class="tmv-button tmv-button--small tmv-button--view"
 					data-tmv-contained-link
 					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
+					data-tooltip="View"
 				></a>
 			</div>
 			
@@ -483,6 +486,7 @@ if (!defined('ABSPATH')) {
 					class="tmv-button tmv-button--small tmv-button--view"
 					data-tmv-contained-link
 					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
+					data-tooltip="View"
 				></a>
 			</div>
 			
