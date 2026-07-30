@@ -1398,46 +1398,46 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function renderSelectedItems() {
 			selectedContainer.innerHTML = '';
 			hiddenInputsContainer.innerHTML = '';
-
+		
 			selectedItems.forEach(function (item) {
 				const badge = document.createElement('span');
 				badge.className = 'tmv-autocomplete-selected-item';
-
+		
 				const label = document.createElement('span');
 				label.className = 'tmv-autocomplete-selected-item-label';
-				label.textContent = getItemLabel(badge);
-
+				label.textContent = getItemLabel(item);
+		
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
-				removeButton.className = 'tmv-autocomplete-seleted-item-remove';
+				removeButton.className = 'tmv-autocomplete-selected-item-remove';
 				removeButton.setAttribute('aria-label', 'Remove event');
-				
+		
 				const removeIcon = document.createElement('span');
 				removeIcon.setAttribute('aria-hidden', 'true');
 				removeIcon.textContent = '×';
-				
+		
 				removeButton.appendChild(removeIcon);
-				
+		
 				removeButton.addEventListener('click', function () {
 					selectedItems = selectedItems.filter(function (selectedItem) {
 						return String(selectedItem.id) !== String(item.id);
 					});
-				
+		
 					renderSelectedItems();
 				});
-
+		
 				const hiddenInput = document.createElement('input');
 				hiddenInput.type = 'hidden';
 				hiddenInput.name = config.hiddenInputName;
 				hiddenInput.value = String(item.id);
-
+		
 				badge.appendChild(label);
 				badge.appendChild(removeButton);
-
-				selectedContainer.appendChild(item);
+		
+				selectedContainer.appendChild(badge);
 				hiddenInputsContainer.appendChild(hiddenInput);
 			});
-
+		
 			if (typeof config.onSelectionChange === 'function') {
 				config.onSelectionChange(selectedItems.slice());
 			}
