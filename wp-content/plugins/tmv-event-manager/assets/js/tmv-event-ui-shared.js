@@ -1400,23 +1400,29 @@ window.TMVEventUI = window.TMVEventUI || {};
 			hiddenInputsContainer.innerHTML = '';
 
 			selectedItems.forEach(function (item) {
-				const item = document.createElement('span');
-				item.className = 'tmv-autocomplete-selected-item';
+				const badge = document.createElement('span');
+				badge.className = 'tmv-autocomplete-selected-item';
 
 				const label = document.createElement('span');
 				label.className = 'tmv-autocomplete-selected-item-label';
-				label.textContent = getItemLabel(item);
+				label.textContent = getItemLabel(badge);
 
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
 				removeButton.className = 'tmv-autocomplete-seleted-item-remove';
-				removeButton.textContent = '×';
+				removeButton.setAttribute('aria-label', 'Remove event');
+				
+				const removeIcon = document.createElement('span');
+				removeIcon.setAttribute('aria-hidden', 'true');
+				removeIcon.textContent = '×';
+				
+				removeButton.appendChild(removeIcon);
 				
 				removeButton.addEventListener('click', function () {
 					selectedItems = selectedItems.filter(function (selectedItem) {
 						return String(selectedItem.id) !== String(item.id);
 					});
-
+				
 					renderSelectedItems();
 				});
 
@@ -1425,8 +1431,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				hiddenInput.name = config.hiddenInputName;
 				hiddenInput.value = String(item.id);
 
-				item.appendChild(label);
-				item.appendChild(removeButton);
+				badge.appendChild(label);
+				badge.appendChild(removeButton);
 
 				selectedContainer.appendChild(item);
 				hiddenInputsContainer.appendChild(hiddenInput);
