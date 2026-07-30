@@ -169,6 +169,15 @@
 	font-size: var(--tmv-font-size-s);
 }
 
+/* Format and venue */
+.tmv-format-venue {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tmv-space-s);
+	grid-area: location;
+}
+
 /* -------- BADGES -------- */
 
 /* Badge wrapper (regular) */
@@ -484,15 +493,6 @@
 .tmv-contained-event-content-short .tmv-badge {
 	font-size: var(--tmv-font-size-s);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
-}
-
-/* Format and venue */
-.tmv-format-venue {
-	align-items: baseline;
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--tmv-space-s);
-	grid-area: location;
 }
 
 /* Button */
