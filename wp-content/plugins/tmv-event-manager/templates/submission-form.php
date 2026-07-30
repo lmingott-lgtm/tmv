@@ -501,26 +501,32 @@ if (!is_array($old_research_area_values)) {
 			
 		</div>
 
-		<!-- Container event -->
+		<!---- CONTAINER EVENT ---->
 		<div
 			id="tmv-single-event-relationship"
-			class="tmv-field tmv-hidden"
+			class="tmv-form-field tmv-hidden"
 		>
+
+			<!-- Label -->
 			<label
 				for="tmv_container_event_search"
-				class="tmv-label-block"
+				class="tmv-heading-large"
 			>
-				<strong>Container event</strong>
+				Container event
 			</label>
 
-			<div class="tmv-field-description">
+			<!-- Explanation -->
+			<div class="tmv-explanation tmv-text-small">
 				Start typing and select one compatible container event.
 			</div>
-	
+
+			<!-- Autocomplete block -->
 			<div
 				id="tmv-container-event-autocomplete"
 				class="tmv-event-autocomplete"
 			>
+
+				<!-- Autocomplete input box -->
 				<input
 					type="text"
 					id="tmv_container_event_search"
@@ -531,23 +537,28 @@ if (!is_array($old_research_area_values)) {
 					aria-controls="tmv-container-event-results"
 					aria-expanded="false"
 				>
-	
+
+				<!-- Autocomplete results -->
 				<div
 					id="tmv-container-event-results"
 					class="tmv-event-autocomplete-results tmv-hidden"
 					role="listbox"
 				></div>
-	
+
+				<!-- Autocomplete selected events -->
 				<div
 					id="tmv-container-event-selected"
 					class="tmv-event-autocomplete-selected"
 				></div>
-	
+
+				<!-- Autocomplete hidden inputs -->
 				<div
 					id="tmv-container-event-hidden-inputs"
 					class="tmv-event-autocomplete-hidden-inputs"
 				></div>
+				
 			</div>
+			
 		</div>
 
 		<!-- Contained events -->
