@@ -540,9 +540,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                             ${isListView ? `
                                 <div class="tmv-calendar-event-meta">
-                                    <span class=tmv-badge tmv-badge--event-type>${TMVEventUI.escapeHtml(eventType)}</span>
-                                    <span class=tmv-badge tmv-badge--format>${TMVEventUI.escapeHtml(format)}</span>
-                                    <span class=tmv-description>${TMVEventUI.escapeHtml(venue)}</span>
+                                    <span class="tmv-badge tmv-badge--event-type">${TMVEventUI.escapeHtml(eventType)}</span>
+                                    <span class="tmv-badge tmv-badge--format">${TMVEventUI.escapeHtml(format)}</span>
+                                    <span class="tmv-description">${TMVEventUI.escapeHtml(venue)}</span>
                                 </div>
                             ` : ''}
                         </div>
