@@ -74,7 +74,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 	/* -------- DATE AND TIME UTILITIES -------- */
 
-	/* Initialise placeholder styling for date and time inputs */
+	/* Initialize placeholder styling for date and time inputs */
 	api.initDateTimePlaceholders = function (container = document) {
 		
 		/* Update placeholder styling for a date or time field */
@@ -82,7 +82,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			field.classList.toggle('tmv-placeholder', !field.value);
 		}
 	
-		/* Initialise placeholder behaviour for one date or time field */
+		/* Initialize placeholder behaviour for one date or time field */
 		function initialiseField(field) {
 			if (field.dataset.tmvPlaceholderInitialised === 'true') {
 				return;
