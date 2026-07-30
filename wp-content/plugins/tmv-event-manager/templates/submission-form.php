@@ -146,7 +146,8 @@ if (!is_array($old_research_area_values)) {
 			<!-- Label -->
 			<label
 				for="tmv_title"
-				class="tmv-heading">
+				class="tmv-heading"
+			>
 				Title*
 			</label>
 
@@ -167,21 +168,39 @@ if (!is_array($old_research_area_values)) {
 				data-tmv-counter-for="tmv_title">
 				0 / 250 characters
 			</p>
+			
 		</div>
 
-		<!-- Abstract -->
-		<div class="tmv-field">
-			<label for="tmv_abstract" class="tmv-label-block"><strong>Abstract</strong></label>
+		<!---- ABSTRACT ---->
+		<div class="tmv-form-field">
+
+			<!-- Label -->
+			<label
+				for="tmv_abstract"
+				class="tmv-heading"
+			>
+				Abstract
+			</label>
+
+			<!-- Input box -->
 			<textarea
 				id="tmv_abstract"
 				name="tmv_abstract"
 				rows="8"
 				maxlength="5000"
-				class="tmv-input-full"
-			><?php echo esc_textarea($old_values['tmv_abstract'] ?? ''); ?></textarea>
-			<p class="tmv-character-counter" data-tmv-counter-for="tmv_abstract">
+				class="tmv-form-input"
+			>
+				<?php echo esc_textarea($old_values['tmv_abstract'] ?? '');?>
+			</textarea>
+
+			<!-- Character counter -->
+			<p
+				class="tmv-form-counter"
+				data-tmv-counter-for="tmv_abstract"
+			>
 				0 / 5000 characters
 			</p>
+			
 		</div>
 
 		<!-- Speakers -->
