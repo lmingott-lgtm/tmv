@@ -523,14 +523,14 @@ if (!is_array($old_research_area_values)) {
 			<!-- Autocomplete block -->
 			<div
 				id="tmv-container-event-autocomplete"
-				class="tmv-event-autocomplete"
+				class="tmv-autocomplete"
 			>
 
 				<!-- Autocomplete input box -->
 				<input
 					type="text"
 					id="tmv_container_event_search"
-					class="tmv-input-full tmv-event-autocomplete-input"
+					class="tmv-form-input--full tmv-autocomplete-input"
 					placeholder="Start typing an event title"
 					autocomplete="off"
 					aria-autocomplete="list"
@@ -541,20 +541,20 @@ if (!is_array($old_research_area_values)) {
 				<!-- Autocomplete results -->
 				<div
 					id="tmv-container-event-results"
-					class="tmv-event-autocomplete-results tmv-hidden"
+					class="tmv-autocomplete-results tmv-hidden"
 					role="listbox"
 				></div>
 
 				<!-- Autocomplete selected events -->
 				<div
 					id="tmv-container-event-selected"
-					class="tmv-event-autocomplete-selected"
+					class="tmv-autocomplete-selected"
 				></div>
 
 				<!-- Autocomplete hidden inputs -->
 				<div
 					id="tmv-container-event-hidden-inputs"
-					class="tmv-event-autocomplete-hidden-inputs"
+					class="tmv-autocomplete-hidden-inputs"
 				></div>
 				
 			</div>
