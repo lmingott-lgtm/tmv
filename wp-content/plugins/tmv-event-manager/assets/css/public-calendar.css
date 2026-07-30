@@ -55,7 +55,13 @@
 	margin-left: 0;
 }
 
-.tmv-calendar .fc-button:hover {
+.tmv-calendar .fc-button:disabled {
+	background-color: var(--tmv-color-gray);
+	cursor: default;
+	opacity: 1;
+}
+
+.tmv-calendar .fc-button:not(:disabled):hover {
 	background-color: var(--tmv-color-soft-1) !important;
 }
 
@@ -141,6 +147,7 @@
 /* Event metadata */
 .tmv-calendar-event-meta {
 	display: flex;
+	font-size: var(--tmv-font-size-s);
 	gap: var(--tmv-space-s);
 	min-width: 0;
 	padding: var(--tmv-space-s) 0;
@@ -148,7 +155,6 @@
 
 /* Event Type and Format */
 .tmv-calendar-event-meta .tmv-badge {
-	font-size: var(--tmv-font-size-s);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
@@ -363,6 +369,15 @@
 /* -------- TABLET -------- */
 @media(max-width: 1024px) {
 
+	/* ---- CALENDAR ELEMENTS ---- */
+
+	/* Event metadata */
+	.tmv-calendar-event-meta {
+		display: flex;
+		flex-direction: column;
+		justify-self: left;
+	}
+
 	/* ---- TOOLBAR ---- */
 
 	/* Toolbar font size */
@@ -437,6 +452,11 @@
 		flex-direction: column;
 		font-size: var(--tmv-font-size-s);
 		gap: var(--tmv-space-s);
+	}
+
+	/* Button rows */
+	.fc-toolbar-chunk {
+		margin: var(--tmv-space-xs) 0;
 	}
 
 	/* Left buttons (arrows, TODAY) */
