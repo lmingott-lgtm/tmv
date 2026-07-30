@@ -284,6 +284,7 @@
 
 /* Button action tooltips */
 .tmv-button--add::before,
+.tmv-button--remove::before,
 .tmv-button--view::before {
 	background-color: white;
 	border: var(--tmv-thick-s) solid var(--tmv-color-xdark);
@@ -303,6 +304,7 @@
 }
 
 .tmv-button--add:hover::before,
+.tmv-button--remove:hover::before,
 .tmv-button--view:hover::before {
 	opacity: 1;
 }
