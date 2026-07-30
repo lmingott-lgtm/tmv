@@ -146,7 +146,7 @@ if (!is_array($old_research_area_values)) {
 			<!-- Label -->
 			<label
 				for="tmv_title"
-				class="tmv-heading"
+				class="tmv-heading-large"
 			>
 				Title*
 			</label>
@@ -177,7 +177,7 @@ if (!is_array($old_research_area_values)) {
 			<!-- Label -->
 			<label
 				for="tmv_abstract"
-				class="tmv-heading"
+				class="tmv-heading-large"
 			>
 				Abstract
 			</label>
@@ -210,7 +210,7 @@ if (!is_array($old_research_area_values)) {
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading">Speakers</span>
+				<span class="tmv-heading-large">Speakers</span>
 
 				<!-- ADD button -->
 				<button
@@ -423,80 +423,82 @@ if (!is_array($old_research_area_values)) {
 			
 		</fieldset>
 
-
-
-		
-
-
-		<div class="tmv-flex-row tmv-field">
+		<!---- INSTITUTIONS AND EVENT TYPE ---->
+		<div class="tmv-field tmv-form-flex-row">
 			
-			<!-- Organizing Institutions -->
-			<div class="tmv-flex-col">
-				<fieldset class="tmv-input-full">
-					<legend class="tmv-legend-reset"><strong>Organizing Institutions*</strong></legend>
-					<?php foreach ($institutions as $institution) : ?>
-						<label class="tmv-label-block">
-							<input
-								type="checkbox"
-								name="tmv_institutions[]"
-								value="<?php echo esc_attr($institution->term_id); ?>"
-								data-slug="<?php echo esc_attr($institution->slug); ?>"
-								<?php checked(in_array((string) $institution->term_id, array_map('strval', $old_institution_values), true)); ?>
-							>
-							<?php echo esc_html($institution->name); ?>
-						</label>
-					<?php endforeach; ?>
+			<!-- Institutions -->
+			<div class="tmv-form-flex-col">
+				<fieldset class="tmv-form-input tmv-form-input--full">
+
+					<!-- Legend -->
+					<legend class="tmv-heading-large">
+						Organizing Institutions*
+					</legend>
+
+					<!-- Options -->
+					<div class="tmv-options">
+						<?php foreach ($institutions as $institution) : ?>
+							<label class="tmv-option">
+								<input
+									type="checkbox"
+									name="tmv_institutions[]"
+									value="<?php echo esc_attr($institution->term_id);?>"
+									data-slug="<?php echo esc_attr($institution->slug);?>"
+									<?php checked(in_array((string) $institution->term_id, array_map('strval', $old_institution_values), true));?>
+								>
+								<?php echo esc_html($institution->name); ?>
+							</label>
+						<?php endforeach; ?>
+					</div>
+					
 				</fieldset>
 			</div>
 
 			<!-- Event Type -->
-			<div class="tmv-flex-col">
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
 				<label
 					for="tmv_event_type"
-					class="tmv-label-block"
+					class="tmv-heading-large"
 				>
-					<strong>Event Type*</strong>
+					Event Type*
 				</label>
-			
+
+				<!-- Dropdown menu -->
 				<select
 					id="tmv_event_type"
 					name="tmv_event_type"
-					class="tmv-input-full"
+					class="tmv-form-input tmv-form-input--full"
 					required
 				>
-					<option value="">Select an event type</option>
-			
+					<!-- Placeholder -->
+					<option value="">
+						Select an event type
+					</option>
+
+					<!-- Valid options -->
 					<?php if (!is_wp_error($event_types)) : ?>
 						<?php foreach ($event_types as $event_type) : ?>
 							<option
-								value="<?php echo esc_attr($event_type->term_id); ?>"
+								value="<?php echo esc_attr($event_type->term_id);?>"
 								data-event-type-slug="<?php echo esc_attr($event_type->slug); ?>"
-								data-event-role="<?php
-									echo esc_attr(
-										TMV_EM_Event_Relationships::is_single_event_type(
-											$event_type->slug
-										)
+								data-event-role="<?php echo esc_attr(
+									TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)
 											? 'single'
-											: (
-												TMV_EM_Event_Relationships::is_container_event_type(
-													$event_type->slug
-												)
-													? 'container'
-													: ''
-											)
-									);
-								?>"
-								<?php selected(
-									$old_event_type_value,
-									(string) $event_type->term_id
-								); ?>
+											: ( TMV_EM_Event_Relationships::is_container_event_type($event_type->slug) ? 'container' : '')
+								);?>"
+								<?php selected($old_event_type_value, (string) $event_type->term_id);?>
 							>
-								<?php echo esc_html($event_type->name); ?>
+								<?php echo esc_html($event_type->name);?>
 							</option>
 						<?php endforeach; ?>
 					<?php endif; ?>
+
 				</select>
+				
 			</div>
+			
 		</div>
 
 		<!-- Container event -->
