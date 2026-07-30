@@ -344,9 +344,9 @@ document.addEventListener('DOMContentLoaded', function() {
             firstDay: 1,
 
             headerToolbar: {
-                left: 'prev,next today',
-                center: 'title',
-                right: mobileMediaQuery.matches ? 'dayGridMonth,timeGridDay,listMonth' : 'dayGridMonth,timeGridWeek,listMonth'
+            	left: 'prev,next today',
+            	center: 'title',
+            	right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
             },
 
             buttonText: {
@@ -640,12 +640,6 @@ document.addEventListener('DOMContentLoaded', function() {
     /* Update the toolbar and convert Week/Day when crossing the mobile breakpoint */
     mobileMediaQuery.addEventListener('change', function(event) {
         const currentView = calendar.view.type;
-
-        calendar.setOption('headerToolbar', {
-            left: 'prev,next today',
-            center: 'title',
-            right: event.matches ? 'dayGridMonth,timeGridDay,listMonth' : 'dayGridMonth,timeGridWeek,listMonth'
-        });
 
         if (event.matches && currentView === 'timeGridWeek') {
             calendar.changeView('timeGridDay');
