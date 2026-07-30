@@ -3,70 +3,24 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+/* ==================================
+   TEMPLATE: EVENT SUBMISSION FORM
+================================== */
+
+/* -------- OLD VALUES -------- */
+
 $old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
 
-$old_event_type_value = isset($old_values['tmv_event_type'])
-	? (string) $old_values['tmv_event_type']
-	: '';
-
-$old_container_event_id = isset(
-	$old_values['tmv_container_event_id']
-)
-	? (string) $old_values['tmv_container_event_id']
-	: '';
-
-$old_contained_event_ids = $old_values[
-	'tmv_contained_event_ids'
-] ?? [];
-
-if (!is_array($old_contained_event_ids)) {
-	$old_contained_event_ids = $old_contained_event_ids !== ''
-		? [$old_contained_event_ids]
-		: [];
-}
-
-$old_contained_event_ids = array_map(
-	'strval',
-	$old_contained_event_ids
-);
-
-$selected_container_event = [];
-
-if ((int) $old_container_event_id > 0) {
-	$selected_container_event =
-		TMV_EM_Event_Relationships::get_event_reference(
-			(int) $old_container_event_id
-		);
-}
-
-$selected_contained_events =
-	TMV_EM_Event_Relationships::get_event_references(
-		array_map(
-			'absint',
-			$old_contained_event_ids
-		)
-	);
-
+/* Institution */
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
 if (!is_array($old_institution_values)) {
 	$old_institution_values = $old_institution_values !== '' ? [$old_institution_values] : [];
 }
 
-$old_research_area_values = $old_values['tmv_research_areas'] ?? [];
-if (!is_array($old_research_area_values)) {
-	$old_research_area_values = $old_research_area_values !== '' ? [$old_research_area_values] : [];
-}
+/* Event Type */
+$old_event_type_value = isset($old_values['tmv_event_type']) ? (string) $old_values['tmv_event_type'] : '';
 
-$old_speakers = $old_values['tmv_speakers'] ?? [];
-if (!is_array($old_speakers)) {
-	$old_speakers = [];
-}
-
-$old_organizers = $old_values['tmv_organizers'] ?? [];
-if (!is_array($old_organizers)) {
-	$old_organizers = [];
-}
-
+/* Occurrences */
 $old_occurrences = $old_values['tmv_occurrences'] ?? [];
 
 if (!is_array($old_occurrences)) {
@@ -76,71 +30,138 @@ if (!is_array($old_occurrences)) {
 if (empty($old_occurrences)) {
 	$old_occurrences = [
 		[
-			'date_start'   =>
-				$old_values['tmv_date_start'] ?? '',
-			'date_end'     =>
-				$old_values['tmv_date_end'] ?? '',
-			'time_start'   =>
-				$old_values['tmv_time_start'] ?? '',
-			'time_end'     =>
-				$old_values['tmv_time_end'] ?? '',
-			'is_multi_day' =>
-				$old_values['tmv_is_multi_day'] ?? '',
-			'has_time'     =>
-				$old_values['tmv_has_time'] ?? '',
+			'date_start'   => $old_values['tmv_date_start'] ?? '',
+			'date_end'     => $old_values['tmv_date_end'] ?? '',
+			'time_start'   => $old_values['tmv_time_start'] ?? '',
+			'time_end'     => $old_values['tmv_time_end'] ?? '',
+			'is_multi_day' => $old_values['tmv_is_multi_day'] ?? '',
+			'has_time'     => $old_values['tmv_has_time'] ?? '',
 		],
 	];
 }
+
+/* Container event */
+$old_container_event_id  = isset($old_values['tmv_container_event_id']) ? (string) $old_values['tmv_container_event_id'] : '';
+
+$selected_container_event = [];
+
+if ((int) $old_container_event_id > 0) {
+	$selected_container_event = TMV_EM_Event_Relationships::get_event_reference((int) $old_container_event_id);
+}
+
+/* Contained events */
+$old_contained_event_ids = $old_values['tmv_contained_event_ids'] ?? [];
+
+if (!is_array($old_contained_event_ids)) {
+	$old_contained_event_ids = $old_contained_event_ids !== '' ? [$old_contained_event_ids] : [];
+}
+
+$old_contained_event_ids = array_map('strval', $old_contained_event_ids);
+
+$selected_contained_events = TMV_EM_Event_Relationships::get_event_references(array_map('absint', $old_contained_event_ids));
+
+/* Speakers */
+$old_speakers = $old_values['tmv_speakers'] ?? [];
+if (!is_array($old_speakers)) {
+	$old_speakers = [];
+}
+
+/* Organizers */
+$old_organizers = $old_values['tmv_organizers'] ?? [];
+if (!is_array($old_organizers)) {
+	$old_organizers = [];
+}
+
+/* Research Area */
+$old_research_area_values = $old_values['tmv_research_areas'] ?? [];
+if (!is_array($old_research_area_values)) {
+	$old_research_area_values = $old_research_area_values !== '' ? [$old_research_area_values] : [];
+}
 ?>
 
-<div class="tmv-public-event-form-wrapper">
+<div class="tmv-form-wrapper">
 	<?php echo wp_kses_post($message); ?>
 
+	<!------ REVIEW NOTE ------>
 	<?php if (!empty($correction_warning['review_note'])) : ?>
 		<div
-			class="tmv-form-notice tmv-form-warning"
+			class="tmv-notice tmv-notice--warning"
 			role="alert"
 		>
 			<p>
-				A Reviewer has requested some changes before this event can be published.
-				<br>
+				A Reviewer has requested some changes before this event can be published.<br>
 				Please review the following note and update the event accordingly.
 			</p>
 
-			<div class="tmv-correction-warning__note">
-				<?php
-				echo wp_kses_post(
-					wpautop($correction_warning['review_note'])
-				);
-				?>
+			<!-- Note text -->
+			<div class="tmv-notice__note">
+				<?php echo wp_kses_post(wpautop($correction_warning['review_note']));?>
 			</div>
 		</div>
+
 	<?php endif; ?>
 
-	<form method="post" class="tmv-public-event-form" action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>">
+	<!------ FORM ------>
+	<form
+		method="post"
+		class="tmv-form tmv-wrapper"
+		action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>"
+	>
+		
+		<!---- NONCE ---->
 		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
-		<!-- Anti-spam field -->
-		<input type="text" name="tmv_hp_field" value="" autocomplete="off" class="tmv-hp-field">
-		<input type="hidden" name="tmv_public_event_form_submitted" value="1">
-		<input type="hidden" name="tmv_event_id" value="<?php echo esc_attr($edit_event_id ?? 0); ?>">
+		<!---- ANTI-SPAM FIELDS ---->
 
-		<script type="application/json" id="tmv_old_values_data">
+		<!-- Honeypot field -->
+		<input
+			type="text"
+			name="tmv_honeypot"
+			value=""
+			autocomplete="off"
+			class="tmv-honeypot"
+		>
+		
+		<input type="hidden"
+			name="tmv_public_event_form_submitted"
+			value="1"
+		>
+		
+		<input
+			type="hidden"
+			name="tmv_event_id"
+			value="<?php echo esc_attr($edit_event_id ?? 0);?>"
+		>
+
+		<script
+			type="application/json"
+			id="tmv_old_values_data"
+		>
 			<?php echo wp_json_encode($old_values); ?>
 		</script>
 
-		<!-- Title -->
-		<div class="tmv-field">
-			<label for="tmv_title" class="tmv-label-block"><strong>Title*</strong></label>
+		<!---- EVENT TITLE ---->
+		<div class="tmv-form-field">
+
+			<!-- Label -->
+			<label
+				for="tmv_title"
+				class="tmv-heading">
+				Title*
+			</label>
+
+			<!-- Input box -->
 			<input
 				type="text"
 				id="tmv_title"
 				name="tmv_title"
 				required
 				maxlength="250"
-				class="tmv-input-full"
-				value="<?php echo esc_attr($old_values['tmv_title'] ?? ''); ?>"
+				class="tmv-form-input"
+				value="<?php echo esc_attr($old_values['tmv_title'] ?? '');?>"
 			>
+
+			<!-- Character counter -->
 			<p class="tmv-character-counter" data-tmv-counter-for="tmv_title" style="margin-top:6px!important">
 				0 / 250 characters
 			</p>
