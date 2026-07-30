@@ -627,142 +627,161 @@ if (!is_array($old_research_area_values)) {
 			</fieldset>
 		</div>
 
-		<script
-			type="application/json"
-			id="tmv-relationship-autocomplete-config"
-		>
-		<?php
-		echo wp_json_encode([
-			'endpoint' => rest_url(
-				'v1/event-relationship-candidates'
-			),
-
-			'nonce' => wp_create_nonce('wp_rest'),
-		
-			'current_event_id' => absint(
-				$edit_event_id ?? 0
-			),
-		
-			'selected_container_items' =>
-				!empty($selected_container_event)
-					? [$selected_container_event]
-					: [],
-			
-			'selected_contained_items' =>
-				$selected_contained_events,
-		]);
-		?>
-		</script>
-
-		<!-- Occurrences -->
+		<!---- OCCURRENCES ---->
 		<fieldset
 			id="tmv-occurrences-fieldset"
-			class="tmv-field-large"
+			class="tmv-form-field"
 		>
-			<legend class="tmv-legend-inline">
-				<strong>Dates and times*</strong>
-		
+
+
+			<!-- Legend with ADD button -->
+			<legend class="tmv-form-legend-button">
+
+				<!-- Legend -->
+				<span class="tmv-heading-large">Dates and times*</span>
+
+				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-occurrence"
+					class="tmv-button tmv-button--small tmv-button--add"
 					aria-label="Add occurrence"
-				>+</button>
+					data-tooltip="Add occurrence"
+				>
+					+
+				</button>
+				
 			</legend>
-		
-			<p class="tmv-field-description">
+
+			<!-- Explanation -->
+			<p class="tmv-explanation tmv-text-small">
 				Add a separate occurrence for each distinct date or date range.
 			</p>
-		
+
+			<!-- Occurrences container -->
 			<div id="tmv-occurrences-container">
-				<?php foreach ($old_occurrences as $index => $occurrence) : ?>
-					<div class="tmv-occurrence-block">
-						<div class="tmv-flex-end">
+				<?php foreach ($old_occurrences as $index => $occurrence) :?>
+
+					<!-- Single occurrence block -->
+					<div class="tmv-form-input-block">
+
+						<!-- REMOVE button -->
+						<div class="tmv-form-flex-end">
 							<button
 								type="button"
-								class="tmv-remove-button"
+								class="tmv-button tmv-buttom--small tmv-button--remove"
 								aria-label="Remove occurrence"
-							>−</button>
+								data-tooltip="Remove occurrence"
+							>
+								−
+							</button>
 						</div>
-		
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
+
+						<!-- Start & End Date -->
+						<div class="tmv-form-flex-row">
+
+							<!-- Start Date -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
 								<label
-									for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
-									class="tmv-label-block"
+									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_start"
+									class="tmv-heading"
 								>
-									<strong>Start date*</strong>
+									Start date*
 								</label>
-		
+
+								<!-- Input box -->
 								<input
 									type="date"
-									id="tmv_occurrence_<?php echo esc_attr($index); ?>_date_start"
-									name="tmv_occurrences[<?php echo esc_attr($index); ?>][date_start]"
-									class="tmv-input-full tmv-occurrence-start-date"
-									value="<?php echo esc_attr($occurrence['date_start'] ?? ''); ?>"
+									id="tmv_occurrence_<?php echo esc_attr($index);?>_date_start"
+									name="tmv_occurrences[<?php echo esc_attr($index);?>][date_start]"
+									class="tmv-form-input tmv-form-input--full"
+									value="<?php echo esc_attr($occurrence['date_start'] ?? '');?>"
 									required
 								>
+	
 							</div>
-		
-							<div
-								class="tmv-flex-col tmv-occurrence-end-date-block tmv-hidden"
-							>
+
+							<!-- End Date -->
+							<div class="tmv-flex-col tmv-hidden">
+
+								<!-- Label -->
 								<label
-									for="tmv_occurrence_<?php echo esc_attr($index); ?>_date_end"
-									class="tmv-label-block"
+									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_end"
+									class="tmv-heading"
 								>
-									<strong>End date*</strong>
+									End date*
 								</label>
-		
+
+								<!-- Input box -->
 								<input
 									type="date"
-									id="tmv_occurrence_<?php echo esc_attr($index); ?>_date_end"
-									name="tmv_occurrences[<?php echo esc_attr($index); ?>][date_end]"
-									class="tmv-input-full tmv-occurrence-end-date"
-									value="<?php echo esc_attr($occurrence['date_end'] ?? ''); ?>"
+									id="tmv_occurrence_<?php echo esc_attr($index);?>_date_end"
+									name="tmv_occurrences[<?php echo esc_attr($index);?>][date_end]"
+									class="tmv-form-input tmv-form-input--full"
+									value="<?php echo esc_attr($occurrence['date_end'] ?? '');?>"
 								>
+	
 							</div>
+							
 						</div>
-		
-						<div
-							class="tmv-flex-row tmv-person-row tmv-occurrence-time-block tmv-hidden"
-						>
-							<div class="tmv-flex-col">
+
+						<!-- Start & End Time -->
+						<div class="tmv-form-flex-row tmv-hidden">
+
+							<!-- Start Time -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
 								<label
-									for="tmv_occurrence_<?php echo esc_attr($index); ?>_time_start"
-									class="tmv-label-block"
+									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_start"
+									class="tmv-heading"
 								>
-									<strong>Start time*</strong>
+									Start time*
 								</label>
-		
+
+								<!-- Input box -->
 								<input
 									type="time"
-									id="tmv_occurrence_<?php echo esc_attr($index); ?>_time_start"
-									name="tmv_occurrences[<?php echo esc_attr($index); ?>][time_start]"
-									class="tmv-input-full tmv-occurrence-start-time"
-									value="<?php echo esc_attr($occurrence['time_start'] ?? ''); ?>"
+									id="tmv_occurrence_<?php echo esc_attr($index);?>_time_start"
+									name="tmv_occurrences[<?php echo esc_attr($index);?>][time_start]"
+									class="tmv-form-input tmv-form-input--full"
+									value="<?php echo esc_attr($occurrence['time_start'] ?? '');?>"
+									required
 								>
+	
 							</div>
-		
+
+							<!-- End Time -->
 							<div class="tmv-flex-col">
+
+								<!-- Label -->
 								<label
-									for="tmv_occurrence_<?php echo esc_attr($index); ?>_time_end"
-									class="tmv-label-block"
+									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_end"
+									class="tmv-heading"
 								>
-									<strong>End time*</strong>
+									End time*
 								</label>
-		
+
+								<!-- Input box -->
 								<input
 									type="time"
-									id="tmv_occurrence_<?php echo esc_attr($index); ?>_time_end"
-									name="tmv_occurrences[<?php echo esc_attr($index); ?>][time_end]"
-									class="tmv-input-full tmv-occurrence-end-time"
-									value="<?php echo esc_attr($occurrence['time_end'] ?? ''); ?>"
+									id="tmv_occurrence_<?php echo esc_attr($index);?>_time_end"
+									name="tmv_occurrences[<?php echo esc_attr($index);?>][time_end]"
+									class="tmv-form-input tmv-form-input--full"
+									value="<?php echo esc_attr($occurrence['time_end'] ?? '');?>"
 								>
+	
 							</div>
+							
 						</div>
-		
-						<fieldset class="tmv-date-time-options">
-							<label class="tmv-label-block">
+
+						<!-- Occurrence options -->
+						<fieldset>
+
+							<!-- Multi-day occurrence -->
+							<label class="tmv-option">
 								<input
 									type="checkbox"
 									name="tmv_occurrences[<?php echo esc_attr($index); ?>][is_multi_day]"
@@ -772,8 +791,9 @@ if (!is_array($old_research_area_values)) {
 								>
 								Multi-day occurrence
 							</label>
-		
-							<label class="tmv-label-block">
+
+							<!-- Specify time -->
+							<label class="tmv-option">
 								<input
 									type="checkbox"
 									name="tmv_occurrences[<?php echo esc_attr($index); ?>][has_time]"
@@ -783,12 +803,22 @@ if (!is_array($old_research_area_values)) {
 								>
 								Specify time
 							</label>
+							
 						</fieldset>
+						
 					</div>
+				
 				<?php endforeach; ?>
 			</div>
+			
 		</fieldset>
 
+
+
+
+
+
+		
 		<template id="tmv-occurrence-template">
 			<div class="tmv-occurrence-block">
 				<div class="tmv-flex-end">
@@ -1458,3 +1488,17 @@ if (!is_array($old_research_area_values)) {
 		
 	</div>
 </template>
+
+<!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
+<script
+	type="application/json"
+	id="tmv-relationship-autocomplete-config"
+>
+	<?php echo wp_json_encode([
+		'endpoint' => rest_url('v1/event-relationship-candidates'),
+		'nonce' => wp_create_nonce('wp_rest'),
+		'current_event_id' => absint($edit_event_id ?? 0),
+		'selected_container_items' => !empty($selected_container_event) ? [$selected_container_event] : [],
+		'selected_contained_items' => $selected_contained_events,
+	]);?>
+</script>
