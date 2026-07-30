@@ -2,6 +2,22 @@
    STYLE: EVENT SUBMISSION FORM
  * ============================ */
 
+.tmv-form-input {
+
+}
+
+.tmv-form-input:focus {
+	border: var(--tmv-thick-m) solid var(--tmv-color-dark) !important;
+}
+
+body:not(.using-mouse) .tmv-form-input:focus {
+	outline: none !important;
+}
+
+.tmv-form-counter {
+	margin-top: var(--tmv-space-xs);
+}
+
 /* -------- FORM LAYOUT -------- */
 
 /* Form wrapper */
@@ -32,8 +48,21 @@
 	position: absolute;
 }
 
-/* Input box (full width) */
+/* Input box */
 .tmv-form-input {
+	background-color: var(--tmv-color-light-1) !important;
+	border: none !important;
+	border-radius: var(--tmv-radius-s) !important;
+	color: var(--tmv-color-xdark) !important;
+	font-family: var(--tmv-font-family);
+	font-size: var(--tmv-font-size-m);
+	line-height: 1.4;
+	margin-top: var(--tmv-space-xs);
+	padding: var(--tmv-space-s) var(--tmv-space-m)  !important;
+}
+
+/* Full-width input box */
+.tmv-form-input--full {
 	box-sizing: border-box;
 	width: 100%;
 }
