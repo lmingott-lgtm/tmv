@@ -561,58 +561,69 @@ if (!is_array($old_research_area_values)) {
 			
 		</div>
 
-		<!-- Contained events -->
+		<!---- CONTAINED EVENTS ---->
 		<div
 			id="tmv-container-event-relationship"
-			class="tmv-field tmv-hidden"
+			class="tmv-form-field tmv-hidden"
 		>
-			<fieldset class="tmv-input-full">
-				<legend class="tmv-legend-reset">
-					<strong>Contained events</strong>
+			<fieldset>
+
+				<!-- Label -->
+				<legend class="tmv-heading-large">
+					Contained events
 				</legend>
-		
-				<div class="tmv-field-description">
+
+				<!-- Explanation -->
+				<div class="tmv-explanation">
 					Start typing and select one or more compatible single events.
 				</div>
-		
+
+				<!-- Autocomplete block -->
 				<div
 					id="tmv-contained-events-autocomplete"
-					class="tmv-event-autocomplete"
+					class="tmv-autocomplete"
 				>
+
+					<!-- Autocomplete input box -->
 					<input
 						type="text"
 						id="tmv_contained_events_search"
-						class="tmv-input-full tmv-event-autocomplete-input"
+						class="tmv-form-input tmv-form-input--full tmv-autocomplete-input"
 						placeholder="Start typing an event title"
 						autocomplete="off"
 						aria-autocomplete="list"
 						aria-controls="tmv-contained-events-results"
 						aria-expanded="false"
 					>
-		
+
+					<!-- Autocomplete results -->
 					<div
 						id="tmv-contained-events-results"
-						class="tmv-event-autocomplete-results tmv-hidden"
+						class="tmv-autocomplete-results tmv-hidden"
 						role="listbox"
 					></div>
-		
+
+					<!-- Autocomplete selected events -->
 					<div
 						id="tmv-contained-events-selected"
-						class="tmv-event-autocomplete-selected"
+						class="tmv-autocomplete-selected"
 					></div>
-		
+
+					<!-- Autocomplete hidden inputs -->
 					<div
 						id="tmv-contained-events-hidden-inputs"
 						class="tmv-event-autocomplete-hidden-inputs"
 					></div>
+					
 				</div>
 		
 				<p
 					id="tmv-no-compatible-contained-events"
-					class="tmv-field-note tmv-hidden"
+					class="tmv-hidden"
 				>
 					No compatible single events are currently available.
 				</p>
+				
 			</fieldset>
 		</div>
 
