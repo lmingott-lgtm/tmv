@@ -1400,16 +1400,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 			hiddenInputsContainer.innerHTML = '';
 
 			selectedItems.forEach(function (item) {
-				const pill = document.createElement('span');
-				pill.className = 'tmv-autocomplete-pill';
+				const item = document.createElement('span');
+				item.className = 'tmv-autocomplete-selected-item';
 
 				const label = document.createElement('span');
-				label.className = 'tmv-autocomplete-pill-label';
+				label.className = 'tmv-autocomplete-selected-item-label';
 				label.textContent = getItemLabel(item);
 
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
-				removeButton.className = 'tmv-autocomplete-pill-remove';
+				removeButton.className = 'tmv-autocomplete-seleted-item-remove';
 				removeButton.textContent = '×';
 				
 				removeButton.addEventListener('click', function () {
@@ -1425,10 +1425,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 				hiddenInput.name = config.hiddenInputName;
 				hiddenInput.value = String(item.id);
 
-				pill.appendChild(label);
-				pill.appendChild(removeButton);
+				item.appendChild(label);
+				item.appendChild(removeButton);
 
-				selectedContainer.appendChild(pill);
+				selectedContainer.appendChild(item);
 				hiddenInputsContainer.appendChild(hiddenInput);
 			});
 
