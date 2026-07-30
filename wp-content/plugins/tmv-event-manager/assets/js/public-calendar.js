@@ -307,18 +307,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
             dotButton.type = 'button';
             dotButton.className = 'tmv-mobile-month-event-dot';
+            dotButton.dataset.date = dateValue;
 
             dotButton.setAttribute(
                 'aria-label',
                 dayEvents.length === 1 ? `Open 1 event on ${dateValue}` : `Open ${dayEvents.length} events on ${dateValue}`
             );
-
-            dotButton.addEventListener('click', function(event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                TMVEventModal.openDay(date, dayEvents);
-            });
 
             eventsContainer.appendChild(dotButton);
         });
@@ -620,6 +614,36 @@ document.addEventListener('DOMContentLoaded', function() {
     }, true);
 
     calendar.render();
+
+    /* Open the mobile day modal from Month View dots */
+    calendarEl.addEventListener('click', function(event) {
+        const dotButton = event.target.closest(
+            '.tmv-mobile-month-event-dot'
+        );
+   
+       	if (!dotButton) {
+       		return;
+       	}
+       
+       	event.preventDefault();
+       	event.stopPropagation();
+       	event.stopImmediatePropagation();
+       
+       	const dateValue = dotButton.dataset.date;
+       
+       	if (!dateValue) {
+       		return;
+       	}
+       
+       	const date = new Date(`${dateValue}T00:00:00`);
+       	const dayEvents = getEventsForDay(date);
+       
+       	if (!dayEvents.length) {
+       		return;
+       	}
+       
+       	TMVEventModal.openDay(date, dayEvents);
+    }, true);
 
     /* Reload events when filters are applied */
     if (filtersForm) {
