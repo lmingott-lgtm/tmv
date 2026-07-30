@@ -1428,4 +1428,4 @@ if (!is_array($old_research_area_values)) {
 		</div>
 		
 	</div>
-</div>
+</template>
