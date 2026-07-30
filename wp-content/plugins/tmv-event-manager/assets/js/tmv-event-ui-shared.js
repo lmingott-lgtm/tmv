@@ -1401,15 +1401,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			selectedItems.forEach(function (item) {
 				const pill = document.createElement('span');
-				pill.className = 'tmv-event-autocomplete-pill';
+				pill.className = 'tmv-autocomplete-pill';
 
 				const label = document.createElement('span');
-				label.className = 'tmv-event-autocomplete-pill-label';
+				label.className = 'tmv-autocomplete-pill-label';
 				label.textContent = getItemLabel(item);
 
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
-				removeButton.className = 'tmv-event-autocomplete-pill-remove';
+				removeButton.className = 'tmv-autocomplete-pill-remove';
 				removeButton.textContent = '×';
 				
 				removeButton.addEventListener('click', function () {
