@@ -201,182 +201,227 @@ if (!is_array($old_research_area_values)) {
 			
 		</div>
 
-		<!-- Speakers -->
-		<fieldset id="tmv-speakers-fieldset" class="tmv-field">
-			<legend class="tmv-legend-inline">
+		<!---- SPEAKERS ---->
+		<fieldset
+			id="tmv-speakers-fieldset"
+			class="tmv-form-field">
+
+			<!-- Legend with ADD button -->
+			<legend class="tmv-form-legend-button">
 				<strong>Speakers</strong>
-				<button type="button" id="tmv-add-speaker" aria-label="Add speaker">+</button>
+				<button
+					type="button"
+					id="tmv-add-speaker"
+					class="tmv-button tmv-button--small tmv-button--add"
+					aria-label="Add speaker"
+					data-tooltip="Add speaker"
+				>
+					+
+				</button>
 			</legend>
 
+			<!-- Speaker block -->
 			<div id="tmv-speakers-container">
-				<?php foreach ($old_speakers as $index => $speaker) : ?>
-					<div class="tmv-speaker-block">
-						<div class="tmv-flex-end">
-							<button type="button" class="tmv-remove-button tmv-remove-speaker" aria-label="Remove speaker">−</button>
+				<?php foreach ($old_speakers as $index => $speaker) :?>
+					<div class="tmv-form-input-block">
+
+						<!-- REMOVE button -->
+						<div class="tmv-form-flex-end">
+							<button
+								type="button"
+								class="tmv-button tmv-button--small tmv-button--remove"
+								aria-label="Remove speaker"
+								data-tooltip="Remove speaker"
+							>
+								−
+							</button>
 						</div>
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_first_name">
-									<strong>First name*</strong></label>
+						<!-- First and Last Name -->
+						<div class="tmv-form-flex-row">
+
+							<!-- First Name -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_first_name"
+									class="tmv-heading"
+								>
+									First name*
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_first_name"
-									class="tmv-input-full"
+									id="tmv_speaker_<?php echo esc_attr($index);?>_first_name"
+									class="tmv-form-input tmv-form-input--full"
 									type="text"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][first_name]"
-									value="<?php echo esc_attr($speaker['first_name'] ?? ''); ?>"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][first_name]"
+									value="<?php echo esc_attr($speaker['first_name'] ?? '');?>"
 									required
 								>
+	
 							</div>
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_last_name">
-									<strong>Last name*</strong></label>
+
+							<!-- Last Name -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_last_name"
+									class="tmv-heading"
+								>
+									Last name*
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_last_name"
-									class="tmv-input-full"
+									id="tmv_speaker_<?php echo esc_attr($index);?>_last_name"
+									class="tmv-form-input tmv-form-input--full"
 									type="text"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][last_name]"
-									value="<?php echo esc_attr($speaker['last_name'] ?? ''); ?>"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][last_name]"
+									value="<?php echo esc_attr($speaker['last_name'] ?? '');?>"
 									required
 								>
+	
 							</div>
+							
 						</div>
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation">
-									<strong>Affiliation</strong></label>
-								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_affiliation"
-									class="tmv-input-full"
-									type="text"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][affiliation]"
-									value="<?php echo esc_attr($speaker['affiliation'] ?? ''); ?>"
+						<!-- Affiliation and E-mail -->
+						<div class="tmv-form-flex-row">
+
+							<!-- Affiliation -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_affiliation"
+									class="tmv-heading"
 								>
-							</div>
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_email">
-									<strong>E-mail address</strong></label>
+									Affiliation
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_email"
-									class="tmv-input-full"
+									id="tmv_speaker_<?php echo esc_attr($index);?>_affiliation"
+									class="tmv-form-input tmv-form-input--full"
+									type="text"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][affiliation]"
+									value="<?php echo esc_attr($speaker['affiliation'] ?? '');?>"
+								>
+	
+							</div>
+
+							<!-- E-mail -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_email"
+									class="tmv-heading"
+								>
+									E-mail
+								</label>
+
+								<!-- Input box -->
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index);?>_email"
+									class="tmv-form-input tmv-form-input--full"
 									type="email"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][email]"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][email]"
 									placeholder="name@example.com"
-									value="<?php echo esc_attr($speaker['email'] ?? ''); ?>"
+									value="<?php echo esc_attr($speaker['email'] ?? '');?>"
 								>
+	
 							</div>
+							
 						</div>
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_website">
-									<strong>Personal website</strong></label>
+						<!-- Personal website -->
+						<div class="tmv-form-flex-row">
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_website"
+									class="tmv-heading"
+								>
+									Personal website
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_website"
-									class="tmv-input-full"
+									id="tmv_speaker_<?php echo esc_attr($index);?>_website"
+									class="tmv-form-input tmv-form-input--full"
 									type="url"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][website]"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][website]"
 									placeholder="https://example.com"
-									value="<?php echo esc_attr($speaker['website'] ?? ''); ?>"
+									value="<?php echo esc_attr($speaker['website'] ?? '');?>"
 								>
+	
 							</div>
 						</div>
+						
+						<!-- In Trieste from/until -->
+						<div class="tmv-form-flex-row">
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start">
-									<strong>In Trieste from</strong></label>
-								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_start"
-									class="tmv-input-full"
-									type="date"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_date_start]"
-									value="<?php echo esc_attr($speaker['presence_date_start'] ?? ''); ?>"
+							<!-- In Trieste from -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
+									class="tmv-heading"
 								>
-							</div>
-							<div class="tmv-flex-col">
-								<label for="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end">
-									<strong>until</strong></label>
+									In Trieste from
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_speaker_<?php echo esc_attr($index); ?>_presence_date_end"
-									class="tmv-input-full"
+									id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
+									class="tmv-form-input tmv-form-input--full"
 									type="date"
-									name="tmv_speakers[<?php echo esc_attr($index); ?>][presence_date_end]"
-									value="<?php echo esc_attr($speaker['presence_date_end'] ?? ''); ?>"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][presence_date_start]"
+									value="<?php echo esc_attr($speaker['presence_date_start'] ?? '');?>"
 								>
+	
 							</div>
+
+							<!-- In Trieste until -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
+									class="tmv-heading"
+								>
+									In Trieste until
+								</label>
+
+								<!-- Input box -->
+								<input
+									id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
+									class="tmv-form-input tmv-form-input--full"
+									type="date"
+									name="tmv_speakers[<?php echo esc_attr($index);?>][presence_date_end]"
+									value="<?php echo esc_attr($speaker['presence_date_end'] ?? '');?>"
+								>
+	
+							</div>
+							
 						</div>
 						
 					</div>
 				<?php endforeach; ?>
 			</div>
+			
 		</fieldset>
 
-		<template id="tmv-speaker-template">
-			<div class="tmv-speaker-block">
-				<div class="tmv-flex-end">
-					<button type="button" class="tmv-remove-button tmv-remove-speaker" aria-label="Remove speaker">−</button>
-				</div>
 
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___first_name">
-							<strong>First name*</strong>
-						</label>
-						<input
-							id="tmv_speaker___INDEX___first_name"
-							class="tmv-input-full"
-							type="text"
-							name="tmv_speakers[__INDEX__][first_name]"
-							required
-						>
-					</div>
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___last_name">
-							<strong>Last name*</strong>
-						</label>
-						<input
-							id="tmv_speaker___INDEX___last_name"
-							class="tmv-input-full"
-							type="text"
-							name="tmv_speakers[__INDEX__][last_name]"
-							required
-						>
-					</div>
-				</div>
 
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___affiliation"><strong>Affiliation</strong></label>
-						<input id="tmv_speaker___INDEX___affiliation" class="tmv-input-full" type="text" name="tmv_speakers[__INDEX__][affiliation]">
-					</div>
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___email"><strong>E-mail address</strong></label>
-						<input id="tmv_speaker___INDEX___email" class="tmv-input-full" type="email" name="tmv_speakers[__INDEX__][email]" placeholder="name@example.com">
-					</div>
-				</div>
+		
 
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___website"><strong>Personal website</strong></label>
-						<input id="tmv_speaker___INDEX___website" class="tmv-input-full" type="url" name="tmv_speakers[__INDEX__][website]" placeholder="https://example.com">
-					</div>
-				</div>
-
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___presence_date_start"><strong>In Trieste from</strong></label>
-						<input id="tmv_speaker___INDEX___presence_date_start" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_date_start]">
-					</div>
-					<div class="tmv-flex-col">
-						<label for="tmv_speaker___INDEX___presence_date_end"><strong>until</strong></label>
-						<input id="tmv_speaker___INDEX___presence_date_end" class="tmv-input-full" type="date" name="tmv_speakers[__INDEX__][presence_date_end]">
-					</div>
-				</div>
-				
-			</div>
-		</template>
 
 		<div class="tmv-flex-row tmv-field">
 			
@@ -1195,4 +1240,192 @@ if (!is_array($old_research_area_values)) {
 			>
 		</p>
 	</form>
+</div>
+
+
+<!------ TEMPLATE: SPEAKER BLOCK ------>
+<template id="tmv-speaker-template">
+	<div class="tmv-form-input-block">
+
+		<!-- REMOVE button -->
+		<div class="tmv-form-flex-end">
+			<button
+				type="button"
+				class="tmv-button tmv-button--small tmv-button--remove"
+				aria-label="Remove speaker"
+				data-tooltip="Remove speaker"
+			>
+				−
+			</button>
+		</div>
+
+		<!-- First and Last Name -->
+		<div class="tmv-form-flex-row">
+
+			<!-- First Name -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___first_name"
+					class="tmv-heading"
+				>
+					First name*
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___first_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_speakers[__INDEX__][first_name]"
+					required
+				>
+
+			</div>
+
+			<!-- Last Name -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___last_name"
+					class="tmv-heading"
+				>
+					Last name*
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___last_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_speakers[__INDEX__][last_name]"
+					required
+				>
+
+			</div>
+			
+		</div>
+
+		<!-- Affiliation and E-mail -->
+		<div class="tmv-form-flex-row">
+
+			<!-- Affiliation -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___affiliation"
+					class="tmv-heading"
+				>
+					Affiliation
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___affiliation"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_speakers[__INDEX__][affiliation]"
+				>
+
+			</div>
+
+			<!-- E-mail -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___email"
+					class="tmv-heading"
+				>
+					E-mail
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___email"
+					class="tmv-form-input tmv-form-input--full"
+					type="email"
+					name="tmv_speakers[__INDEX__][email]"
+					placeholder="name@example.com"
+				>
+
+			</div>
+			
+		</div>
+
+		<!-- Personal website -->
+		<div class="tmv-form-flex-row">
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___website"
+					class="tmv-heading"
+				>
+					Personal website
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___website"
+					class="tmv-form-input tmv-form-input--full"
+					type="url"
+					name="tmv_speakers[__INDEX__][website]"
+					placeholder="https://example.com"
+				>
+
+			</div>
+		</div>
+		
+		<!-- In Trieste from/until -->
+		<div class="tmv-form-flex-row">
+
+			<!-- In Trieste from -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___presence_date_start"
+					class="tmv-heading"
+				>
+					In Trieste from
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___presence_date_start"
+					class="tmv-form-input tmv-form-input--full"
+					type="date"
+					name="tmv_speakers[__INDEX__][presence_date_start]"
+				>
+
+			</div>
+
+			<!-- In Trieste until -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_speaker___INDEX___presence_date_end"
+					class="tmv-heading"
+				>
+					In Trieste until
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_speaker___INDEX___presence_date_end"
+					class="tmv-form-input tmv-form-input--full"
+					type="date"
+					name="tmv_speakers[__INDEX__][presence_date_end]"
+				>
+
+			</div>
+			
+		</div>
+		
+	</div>
 </div>
