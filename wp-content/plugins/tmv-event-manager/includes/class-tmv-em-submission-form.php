@@ -158,7 +158,7 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('error');
 		}
 
-		if (!empty($_POST['tmv_hp_field'])) {
+		if (!empty($_POST['tmv_honeypot'])) {
 			wp_die('Spam detected');
 		}
 
