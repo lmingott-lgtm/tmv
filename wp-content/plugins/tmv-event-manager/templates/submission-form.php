@@ -208,7 +208,11 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
-				<strong>Speakers</strong>
+
+				<!-- Legend -->
+				<span class="tmv-heading">Speakers</span>
+
+				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-speaker"
@@ -218,6 +222,7 @@ if (!is_array($old_research_area_values)) {
 				>
 					+
 				</button>
+				
 			</legend>
 
 			<!-- Speaker block -->
