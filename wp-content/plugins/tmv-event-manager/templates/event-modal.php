@@ -359,7 +359,7 @@ if (!defined('ABSPATH')) {
 <!------ RESEARCH AREA ------>
 <template id="tmv-event-area-template">
 	<span
-		class="tmv-badge tmv-badge--research-area"
+		class="tmv-badge tmv-badge--small tmv-badge--research-area"
 		data-tmv-event-area
 	></span>
 </template>
