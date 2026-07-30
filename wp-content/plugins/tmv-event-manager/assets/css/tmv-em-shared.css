@@ -205,6 +205,12 @@
 	width: fit-content;
 }
 
+/* Badge (small) */
+.tmv-badge--small {
+	font-size: var(--tmv-font-size-s);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
 /* Event Type badge */
 .tmv-badge--event-type {
 	background-color: var(--tmv-color-base-1);
@@ -219,13 +225,10 @@
 /* Research Area badge */
 .tmv-badge--research-area {
 	background-color: var(--tmv-color-soft-1);
-	font-size: var(--tmv-font-size-s);
 }
 
 /* Status badges */
 .tmv-status-badge {
-	font-size: var(--tmv-font-size-s);
-	padding: var(--tmv-space-xs) var(--tmv-space-s);
 	text-transform: uppercase;
 }
 
@@ -248,8 +251,6 @@
 /* Editorial flags badges */
 .tmv-badge--flag {
 	background-color: var(--tmv-color-dark);
-	font-size: var(--tmv-font-size-xs);
-	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
 
 /* -------- BUTTONS -------- */
@@ -281,6 +282,10 @@
 }
 
 /* VIEW button */
+.tmv-button--view {
+	position: relative;
+}
+
 .tmv-button--view::after {
 	box-sizing: border-box;
 	border-right: 2px solid currentColor;
