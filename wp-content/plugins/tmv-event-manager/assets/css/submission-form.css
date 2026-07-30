@@ -34,6 +34,14 @@
 	width: 100%;
 }
 
+/* Large input box (textarea) */
+.tmv-form-input--large {
+	display: block;
+	margin-bottom: 0 !important;
+}
+
+
+
 /* Character counter */
 .tmv-form-counter {
 	color: var(--tmv-color-gray);
