@@ -140,6 +140,7 @@
 
 .tmv-explanation {
 	font-style: italic;
+	margin-bottom: var(--tmv-space-xs);
 }
 
 .tmv-highlight {
