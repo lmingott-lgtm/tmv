@@ -112,29 +112,6 @@
 	font-size: var(--tmv-font-size-s);
 }
 
-/* Notice wrappers */
-.tmv-wrapper-notice {
-	border-radius: var(--tmv-radius-m);
-	border-style: solid;
-	border-width: var(--tmv-thick-m);
-	font-weight: var(--tmv-font-weight-l);
-}
-
-.tmv-wrapper-notice--success {
-	border-color: var(--tmv-color-success);
-	color: var(--tmv-color-success);
-}
-
-.tmv-wrapper-notice--error {
-	border-color: var(--tmv-color-error);
-	color: var(--tmv-color-error);
-}
-
-.tmv-wrapper-notice--warning {
-	border-color: var(--tmv-color-warning);
-	color: var(--tmv-color-warning);
-}
-
 /* -------- TEXT -------- */
 
 /* Headings */
@@ -505,6 +482,40 @@
 	align-self: center;
 	grid-area: action;
 	justify-self: end;
+}
+
+/* -------- NOTICES -------- */
+
+/* Notice (general) */
+.tmv-notice {
+	border-radius: var(--tmv-radius-m);
+	border-style: solid;
+	border-width: var(--tmv-thick-m);
+	font-weight: var(--tmv-font-weight-l);
+}
+
+/* Success notice */
+.tmv-notice--success {
+	border-color: var(--tmv-color-success);
+	color: var(--tmv-color-success);
+}
+
+/* Error notice */
+.tmv-notice--error {
+	border-color: var(--tmv-color-error);
+	color: var(--tmv-color-error);
+}
+
+/* Warning notice */
+.tmv-notice--warning {
+	border-color: var(--tmv-color-warning);
+	color: var(--tmv-color-warning);
+}
+
+/* Notice notes */
+.tmv-notice__note {
+	font-style: italic;
+	font-weight: var(--tmv-font-weight-m);
 }
 
 /* ====================
