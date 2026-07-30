@@ -470,6 +470,7 @@ if (have_posts()) :
 												class="tmv-button tmv-button--small tmv-button--view"
 												href="<?php echo esc_url($contained_event['url']); ?>"
 												aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
+												data-tooltip="View"
 											></a>
 										</div>
 							
