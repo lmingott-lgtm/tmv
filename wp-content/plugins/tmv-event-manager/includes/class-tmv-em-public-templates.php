@@ -80,7 +80,7 @@ class TMV_EM_Public_Templates {
 	public static function render_events_calendar(): string {
 		$shared_css_file	= TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
 		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
-		$calendar_css_file	= TMV_EM_PATH . 'assets/css/public-templates.css';
+		$calendar_css_file	= TMV_EM_PATH . 'assets/css/public-calendar.css';
 		
 		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
 		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
@@ -109,7 +109,7 @@ class TMV_EM_Public_Templates {
 	
 		wp_enqueue_style(
 			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/css/public-templates.css',
+			TMV_EM_URL . 'assets/css/public-calendar.css',
 			['tmv-em-shared'],
 			file_exists($calendar_css_file) ? (string) filemtime($calendar_css_file) : null
 		);
