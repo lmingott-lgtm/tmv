@@ -530,7 +530,7 @@ if (!is_array($old_research_area_values)) {
 				<input
 					type="text"
 					id="tmv_container_event_search"
-					class="tmv-form-input--full tmv-autocomplete-input"
+					class="tmv-form-input tmv-form-input--full tmv-autocomplete-input"
 					placeholder="Start typing an event title"
 					autocomplete="off"
 					aria-autocomplete="list"
