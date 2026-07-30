@@ -428,7 +428,7 @@ if (!is_array($old_research_area_values)) {
 			
 			<!-- Institutions -->
 			<div class="tmv-form-flex-col">
-				<fieldset class="tmv-form-input tmv-form-input--full">
+				<fieldset class="tmv-form-input--full">
 
 					<!-- Legend -->
 					<legend class="tmv-heading-large">
