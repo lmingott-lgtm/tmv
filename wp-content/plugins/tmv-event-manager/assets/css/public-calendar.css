@@ -140,7 +140,21 @@
 
 /* Event metadata */
 .tmv-calendar-event-meta {
+	display: flex;
+	gap: var(--tmv-space-s);
 	min-width: 0;
+	padding: var(--tmv-space-s) 0;
+}
+
+/* Event Type and Format */
+.tmv-calendar-event-meta .tmv-badge {
+	font-size: var(--tmv-font-size-s);
+	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+/* Venue */
+.tmv-calendar-event-meta .tmv-description {
+	align-self: center;
 }
 
 /* -------- MONTH VIEW -------- */
