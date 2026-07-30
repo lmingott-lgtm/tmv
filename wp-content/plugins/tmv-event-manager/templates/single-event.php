@@ -296,7 +296,7 @@ if (have_posts()) :
 					<?php if (!empty($research_areas)) : ?>
 						<div class="tmv-badges">
 							<?php foreach ($research_areas as $research_area) :?>
-								<span class="tmv-badge tmv-badge--research-area">
+								<span class="tmv-badge tmv-badge--small tmv-badge--research-area">
 									<?php echo esc_html($research_area);?>
 								</span>
 							<?php endforeach; ?>
@@ -438,7 +438,7 @@ if (have_posts()) :
 
 										<!-- Event type -->
 										<?php if ($contained_event_type !== '') : ?>
-											<div class="tmv-badge tmv-badge--event-type">
+											<div class="tmv-badge tmv-badge--small tmv-badge--event-type">
 												<?php echo esc_html($contained_event_type); ?>
 											</div>
 										<?php endif; ?>
@@ -449,7 +449,7 @@ if (have_posts()) :
 
 												<!-- Format -->
 												<?php if ($contained_format !== '') : ?>
-													<span class="tmv-badge tmv-badge--format">
+													<span class="tmv-badge tmv-badge--small tmv-badge--format">
 														<?php echo esc_html($contained_format);?>
 													</span>
 												<?php endif; ?>
