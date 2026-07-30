@@ -469,7 +469,7 @@ if (!is_array($old_research_area_values)) {
 				<select
 					id="tmv_event_type"
 					name="tmv_event_type"
-					class="tmv-form-input tmv-form-input--full"
+					class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 					required
 				>
 					<!-- Placeholder -->
