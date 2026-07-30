@@ -109,11 +109,19 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	margin-bottom: 0 !important;
 }
 
+/* -------- TEXT -------- */
+
 /* Input placeholders and dropdown menu invalid options */
 .tmv-placeholder,
 .tmv-form-input::placeholder {
 	color: var(--tmv-color-gray) !important;
 	font-style: italic;
+}
+
+/* Dropdown menu options */
+.tmv-form-input--dropdown option {
+	color: var(--tmv-color-xdark);
+	font-style: normal;
 }
 
 
