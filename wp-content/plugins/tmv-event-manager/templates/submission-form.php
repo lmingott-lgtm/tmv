@@ -104,7 +104,7 @@ if (!is_array($old_research_area_values)) {
 	<!------ FORM ------>
 	<form
 		method="post"
-		class="tmv-form tmv-wrapper"
+		class="tmv-form tmv-wrapper tmv-wrapper--large"
 		action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>"
 	>
 		
