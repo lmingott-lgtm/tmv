@@ -1,6 +1,6 @@
 /* ===============================
    STYLE: EVENT SUBMISSION FORM
- * ============================ */
+=============================== */
 
 .tmv-form-input {
 
@@ -84,7 +84,7 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	border-radius: var(--tmv-radius-m);
 	margin-bottom: var(--tmv-space-m);
 	margin-top: var(--tmv-space-s);
-	padding: var(--tmv-space-s) var(--tmv-space-m) var(--tmv-space-m);
+	padding: var(--tmv-space-m);
 }
 
 /* Input box */
