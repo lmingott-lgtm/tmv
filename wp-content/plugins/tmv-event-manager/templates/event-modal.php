@@ -240,7 +240,7 @@ if (!defined('ABSPATH')) {
 	<div class="tmv-day-summary">
 		
 		<!-- Day -->
-		<h2 data-tmv-day-title></h2>
+		<h3 data-tmv-day-title></h2>
 		
 		<!-- Event list -->
 		<div data-tmv-day-events></div>
@@ -253,25 +253,50 @@ if (!defined('ABSPATH')) {
 	<article class="tmv-day-event">
 
 		<!-- Time -->
-		<div data-tmv-day-event-time></div>
-
-		<!-- Event title -->
-		<div data-tmv-day-event-title></div>
-
-		<!-- Event type -->
-		<div data-tmv-day-event-type-section hidden>
-			<span data-tmv-day-event-type></span>
+		<div
+			class="tmv-heading"
+			data-tmv-day-event-time>
 		</div>
 
-		<!-- Format and venue -->
-		<div data-tmv-day-event-location-section hidden>
-			<span data-tmv-day-event-format></span>
-			<span data-tmv-day-event-venue></span>
+		<!-- Event title -->
+		<div
+			class="tmv-heading-large"
+			data-tmv-day-event-title>
+		</div>
+
+		<!-- Event Type -->
+		<div
+			class="tmv-badge tmv-badge--event-type"
+			data-tmv-day-event-type
+			hidden>
+		</div>
+
+		<!-- Format and Venue -->
+		<div
+			class="tmv-format-venue"
+			data-tmv-day-event-location-section
+			hidden>
+
+			<!-- Format -->
+			<span
+				class="tmv-badge tmv-badge--format"
+				data-tmv-day-event-format>
+			</span>
+
+			<!-- Venue -->
+			<span
+				class="tmv-description"
+				data-tmv-day-event-venue>
+			</span>
 		</div>
 
 		<!-- Button -->
 		<div data-tmv-day-event-actions hidden>
-			<a data-tmv-day-event-link>View</a>
+			<a
+				class="tmv-button tmv-button--small tmv-button--view"
+				data-tmv-day-event-link
+			>
+			</a>
 		</div>
 		
 	</article>
