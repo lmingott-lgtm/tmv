@@ -266,7 +266,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Event Type -->
 		<div
-			class="tmv-badge tmv-badge--event-type"
+			class="tmv-badge tmv-badge--small tmv-badge--event-type"
 			data-tmv-day-event-type
 			hidden>
 		</div>
@@ -279,13 +279,13 @@ if (!defined('ABSPATH')) {
 
 			<!-- Format -->
 			<span
-				class="tmv-badge tmv-badge--format"
+				class="tmv-badge tmv-badge--small tmv-badge--format"
 				data-tmv-day-event-format>
 			</span>
 
 			<!-- Venue -->
 			<span
-				class="tmv-description"
+				class="tmv-description tmv-text-small"
 				data-tmv-day-event-venue>
 			</span>
 		</div>
@@ -404,7 +404,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Event type -->
 			<div
-				class="tmv-badge tmv-badge--event-type"
+				class="tmv-badge tmv-badge--small tmv-badge--event-type"
 				data-tmv-contained-type
 			></div>
 
@@ -417,7 +417,7 @@ if (!defined('ABSPATH')) {
 				
 				<!-- Format -->
 				<span
-					class="tmv-badge tmv-badge--format"
+					class="tmv-badge tmv-badge--small tmv-badge--format"
 					data-tmv-contained-format
 					hidden
 				></span>
@@ -472,7 +472,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Event type -->
 			<div
-				class="tmv-badge tmv-badge--event-type"
+				class="tmv-badge tmv-badge--small tmv-badge--event-type"
 				data-tmv-contained-type
 			></div>
 
