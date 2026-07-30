@@ -9,10 +9,6 @@
 	width: 100%;
 }
 
-.tmv-form {
-	padding: var(--tmv-space-m) var(--tmv-space-l);
-}
-
 /* -------- FIELDS (INPUT WRAPPERS) -------- */
 
 /* Regular fields */
