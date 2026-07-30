@@ -140,7 +140,6 @@
 
 /* Event metadata */
 .tmv-calendar-event-meta {
-	font-weight: var(--tmv-font-weight-s);
 	min-width: 0;
 }
 
