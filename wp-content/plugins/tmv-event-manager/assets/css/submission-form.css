@@ -120,7 +120,7 @@ body:not(.using-mouse) .tmv-form-input:focus {
 /* Dropdown menu valid options */
 .tmv-form-input--dropdown option:not([value=""]) {
 	color: var(--tmv-color-xdark);
-	font-style: regular;
+	font-style: normal;
 }
 
 
