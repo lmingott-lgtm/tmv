@@ -82,7 +82,7 @@
 	font-size: var(--tmv-font-size-m);
 	line-height: 1.4;
 	margin-top: var(--tmv-space-xs);
-	padding: var(--tmv-space-s) var(--tmv-space-m)  !important;
+	padding: var(--tmv-space-s) !important;
 }
 
 .tmv-form-input:focus {
