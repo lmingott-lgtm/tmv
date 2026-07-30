@@ -213,6 +213,11 @@
 	background-color: white;
 }
 
+/* No Day View on Desktop/Tablet */
+.tmv-calendar .fc-timeGridDay-button {
+	display: none;
+}
+
 /* Grid divider */
 .tmv-calendar .fc-timegrid-divider {
 	border: var(--tmv-thick-s) solid var(--tmv-color-xdark);
@@ -535,7 +540,17 @@
 
 	/* ---- DAY VIEW ---- */
 
-	/* Font sizes*/
+	/* No Week View */
+	.tmv-calendar .fc-timeGridWeek-button {
+		display: none;
+	}
+
+	/* Show Day View */
+	.tmv-calendar .fc-timeGridDay-button {
+		display: inline-block;
+	}
+
+	/* Font sizes */
 	.tmv-calendar .fc-timeGridDay-view {
 		font-size: var(--tmv-font-size-s);
 	}
