@@ -583,6 +583,15 @@ document.addEventListener('DOMContentLoaded', function() {
             
                     scheduleCascadingEventWidths();
                 }
+                
+            	/* Format time ranges in list views */
+            	if (info.view.type.startsWith('list')) {
+            		const timeElement = info.el.querySelector('.fc-list-event-time');
+            
+            		if (timeElement) {
+            			timeElement.textContent = timeElement.textContent.replace(/\s+-\s+/g, '–');
+            		}
+            	}
             }
         }
     );
