@@ -37,6 +37,10 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	gap: var(--tmv-space-m);
 }
 
+.tmv-form-flex-row:not(:last-child) {
+	margin-bottom: var(--tmv-space-m);
+}
+
 /* Flex column */
 .tmv-form-flex-col {
 	flex: 1;
@@ -108,7 +112,12 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	margin-bottom: 0 !important;
 }
 
-
+/* Input placeholders */
+.tmv-placeholder,
+.tmv-form-input::placeholder {
+	color: var(--tmv-color-gray) !important;
+	font-style: italic;
+}
 
 
 /* --------*/
