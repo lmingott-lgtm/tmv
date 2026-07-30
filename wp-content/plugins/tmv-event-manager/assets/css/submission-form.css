@@ -109,11 +109,18 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	margin-bottom: 0 !important;
 }
 
-/* Input placeholders */
+/* Input placeholders and dropdown menu invalid options */
 .tmv-placeholder,
-.tmv-form-input::placeholder {
+.tmv-form-input::placeholder,
+.tmv-form-input--dropdown:invalid {
 	color: var(--tmv-color-gray) !important;
 	font-style: italic;
+}
+
+/* Dropdown menu valid options */
+.tmv-form-input--dropdown option:not([value=""]) {
+	color: var(--tmv-color-xdark);
+	font-style: regular;
 }
 
 
@@ -124,8 +131,6 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 
 /* Other utility classes */
-.tmv-public-event-form .tmv-legend-reset { margin: 0; }
-.tmv-public-event-form .tmv-label-block { display: block; }
 .tmv-public-event-form p { margin-bottom: var(--tmv-space-m); }
 .tmv-public-event-form p:last-child { text-align: center; }
 
