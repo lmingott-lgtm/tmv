@@ -4,6 +4,12 @@
 
 :root {
 
+	/* Admin colors and font sizes */
+	--tmv-admin-font-size-xl: 16px;
+	--tmv-admin-font-size-l: 14px;
+	--tmv-admin-font-size-m: 13px;
+	--tmv-admin-font-size-s: 11px;
+
 	/* Colors */
 	--tmv-color-base-1: hsl(206, 60%, 50%);
 	--tmv-color-base-2: hsl(344, 60%, 50%);
