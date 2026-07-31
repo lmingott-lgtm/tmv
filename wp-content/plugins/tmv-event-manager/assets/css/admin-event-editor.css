@@ -51,12 +51,20 @@
 	counter-reset: tmv-admin-person-block;
 }
 
-.tmv-admin-person-block {
+.tmv-admin-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
 	border-radius: var(--tmv-radius-s);
 	counter-increment: tmv-admin-person-block;
 	margin-bottom: var(--tmv-space-m);
 	padding: var(--tmv-space-m);
+}
+
+.tmv-admin-input-block .tmv-admin-heading {
+	margin: 0;
+}
+
+.tmv-admin-input-block > .tmv-admin-flex-row:last-child {
+	margin-bottom: 0;
 }
 
 .tmv-admin-person-block .tmv-admin-heading::after {
