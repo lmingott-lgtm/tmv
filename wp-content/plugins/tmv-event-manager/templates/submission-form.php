@@ -1001,7 +1001,7 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Address -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-form-flex-col">
 	
 							<!-- Label -->
 							<label
