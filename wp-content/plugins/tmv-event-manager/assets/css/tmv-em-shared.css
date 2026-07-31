@@ -605,5 +605,16 @@ input[type="submit"]:hover {
 		gap: var(--tmv-space-s);
 		grid-template-columns: 1fr;
 	}
+
+	/* Paragraphs */
+	.tmv-explanation {
+		line-height: 1.3;
+	}
+
+	/* Options */
+	.tmv-option {
+		line-height: 1.2;
+		margin: var(--tmv-space-xs) 0;
+	}
 	
 }
