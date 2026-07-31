@@ -4,7 +4,10 @@
 
 :root {
 
-	/* Admin colors and font sizes */
+	/* Admin colors */
+	--tmv-admin-color-dark: #3c434a;
+
+	/* Admin font sizes */
 	--tmv-admin-font-size-l: 14px;
 	--tmv-admin-font-size-m: 13px;
 	--tmv-admin-font-size-s: 12px;
@@ -203,6 +206,11 @@
 .tmv-badge--small {
 	font-size: var(--tmv-font-size-s);
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
+}
+
+/* Admin section badge */
+.tmv-badge--admin {
+	background-color: var(--tmv-admin-color-dark);
 }
 
 /* Event Type badge */
