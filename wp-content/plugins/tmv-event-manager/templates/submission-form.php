@@ -818,31 +818,30 @@ if (!is_array($old_research_area_values)) {
 			
 		</fieldset>
 
+		<!---- FORMAT ---->
+		<fieldset class="tmv-form-field tmv-options">
 
+			<!-- Legend -->
+			<legend class="tmv-heading-large">
+				Format*
+			</legend>
 
-
-
-
-		
-
-
-		<!-- Format -->
-		<fieldset class="tmv-field">
-			<legend class="tmv-legend-reset"><strong>Format</strong>*</legend>
+			<!-- Radio buttons -->
 			<?php foreach ($formats as $format) : ?>
-				<label class="tmv-label-block">
+				<label class="tmv-option">
 					<input
 						type="radio"
 						name="tmv_format"
-						id="tmv_format_<?php echo esc_attr($format->slug); ?>"
-						value="<?php echo esc_attr($format->term_id); ?>"
-						data-slug="<?php echo esc_attr($format->slug); ?>"
+						id="tmv_format_<?php echo esc_attr($format->slug);?>"
+						value="<?php echo esc_attr($format->term_id);?>"
+						data-slug="<?php echo esc_attr($format->slug);?>"
 						required
 						<?php checked((string) ($old_values['tmv_format'] ?? ''), (string) $format->term_id); ?>
 					>
-					<?php echo esc_html($format->name); ?>
+					<?php echo esc_html($format->name);?>
 				</label>
-			<?php endforeach; ?>
+			<?php endforeach;?>
+
 		</fieldset>
 
 		<!-- Venue fields -->
