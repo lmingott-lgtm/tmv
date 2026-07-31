@@ -72,22 +72,27 @@ if (!defined('ABSPATH')) {
 </div>
 
 <!---- CURRENT EDITORIAL STATUS ---->
-<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') : ?>
+<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
 	<div class="tmv-admin-field">
 		<span class="tmv-admin-label">Current editorial status:</span>
 		<span class="tmv-badge tmv-badge--small tmv-badge--admin">Needs correction</span>
 	</div>
-<?php endif; ?>
+<?php endif;?>
 
-<!-- Previous review information -->
+<!---- LAST REVIEW INFORMATION ---->
 <?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
-	<p class="description">
+	<div class="tmv-admin-field">
 		Last review note:
-		<?php if (!empty($details['review_note_by'])) : ?>
-			by <?php echo esc_html($details['review_note_by']); ?>
+
+		<!-- Last review author -->
+		<?php if (!empty($details['review_note_by'])) :?>
+			by <?php echo esc_html($details['review_note_by']);?>
+		<?php endif;?>
+
+		<!-- Last review timestamp -->
+		<?php if (!empty($details['review_note_at'])) :?>
+			on <?php echo esc_html($details['review_note_at']);?>
 		<?php endif; ?>
-		<?php if (!empty($details['review_note_at'])) : ?>
-			on <?php echo esc_html($details['review_note_at']); ?>
-		<?php endif; ?>
-	</p>
+	
+	</div>
 <?php endif; ?>
