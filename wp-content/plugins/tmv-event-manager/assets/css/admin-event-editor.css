@@ -12,7 +12,7 @@
 }
 
 .tmv-admin-heading {
-	font-size: var(--tmv-admin-font-size-xl);
+	font-size: var(--tmv-admin-font-size-xl) !important;
 	font-weight: var(--tmv-font-weight-xl);
 }
 
