@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 		containerId: 'tmv-occurrences-container',
-		blockSelector: '.tmv-occurrence-block',
+		blockSelector: '.tmv-form-input-block',
 		singleErrorMessage: 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
 		containerErrorMessage: 'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
 	});
@@ -120,8 +120,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerId: 'tmv-occurrences-container',
 		addButtonId: 'tmv-add-occurrence',
 		templateId: 'tmv-occurrence-template',
-		blockSelector: '.tmv-occurrence-block',
-		removeSelector: '.tmv-remove-occurrence',
+		blockSelector: '.tmv-form-input-block',
+		removeSelector: '.tmv-button--remove',
 		hiddenClass: 'tmv-hidden',
 		maxItems: 50
 	});
