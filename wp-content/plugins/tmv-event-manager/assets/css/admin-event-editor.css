@@ -22,10 +22,29 @@
 	width: 100%;
 }
 
+.tmv-admin-header {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-m);
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
+}
+
+.tmv-admin-heading-explained {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-xs);
+}
+
 .tmv-admin-heading {
 	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
 	text-transform: uppercase;
+}
+
+.tmv-admin-explanation {
+	font-style: italic;
+	margin: 0;
 }
 
 .tmv-admin-label {
@@ -299,16 +318,9 @@
 	padding: 0;
 }
 
-/* -------- PEOPLE -------- */
 
-/* Person header */
-.tmv-admin-person-header {
-	align-items: center;
-	display: flex;
-	gap: var(--tmv-space-s);
-	justify-content: space-between;
-	margin-bottom: var(--tmv-space-s);
-}
+
+
 
 
 
