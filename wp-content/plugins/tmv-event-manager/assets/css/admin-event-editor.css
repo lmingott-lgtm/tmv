@@ -26,6 +26,7 @@
 .tmv-admin-note {
 	font-size: var(--tmv-admin-font-size-s);
 	font-style: italic;
+	margin: var(--tmv-space-xs) 0;
 }
 
 .tmv-admin-option {
