@@ -18,7 +18,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 	<div class="tmv-admin-input-block tmv-admin-<?php echo esc_attr($type);?>-block">
 
 		<!---- HEADER (PERSON NUMBER + REMOVE BUTTON) ---->
-		<div class="tmv-admin-person-header">
+		<div class="tmv-admin-header">
 
 			<!-- Person number  -->
 			<p class="tmv-admin-heading">
