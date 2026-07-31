@@ -359,13 +359,12 @@
 	display: block;
 }
 
-/* Checkboxes */
+/* Checkboxes and radio buttons */
 .tmv-option input {
 	appearance: none;
 	-webkit-appearance: none;
 	background-color: var(--tmv-color-light-1);
 	border: var(--tmv-thick-s) solid var(--tmv-color-soft-1);
-	border-radius: var(--tmv-radius-xs);
 	cursor: pointer;
 	flex-shrink: 0;
 	height: var(--tmv-icon-size-m);
@@ -392,6 +391,16 @@
 	top: 2px;
 	transform: rotate(45deg);
 	width: 5px;
+}
+
+/* Checkboxes */
+.tmv-option input[type="checkbox"] {
+	border-radius: var(--tmv-radius-xs);
+}
+
+/* Radio buttons */
+.tmv-option input[type="radio"] {
+	border-radius: var(--tmv-radius-pill);
 }
 
 /* -------- CUSTOM BLOCKS -------- */
