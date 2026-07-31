@@ -42,6 +42,7 @@
 /* Button wrapper */
 .tmv-form-actions {
 	justify-self: center;
+	padding-top: var(--tmv-space-m);
 }
 
 /* -------- FIELDS AND UTILITIES -------- */
