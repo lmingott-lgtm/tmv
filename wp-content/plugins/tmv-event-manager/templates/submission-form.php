@@ -845,7 +845,10 @@ if (!is_array($old_research_area_values)) {
 		</fieldset>
 
 		<!---- VENUE ---->
-		<div id="tmv_venue_fields" class="tmv-form-field tmv-hidden">
+		<div
+			id="tmv_venue_fields"
+			class="tmv-form-field tmv-hidden"
+		>
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
@@ -1023,7 +1026,7 @@ if (!is_array($old_research_area_values)) {
 						</div>
 					</div>
 
-					<!-- Notes -->
+					<!-- Venue notes -->
 					<div class="tmv-form-flex-row">
 						<div class="tmv-form-flex-col">
 
@@ -1047,7 +1050,7 @@ if (!is_array($old_research_area_values)) {
 							<!-- Character counter -->
 							<p
 								class="tmv-form-counter"
-								data-tmv-counter-for="tmv_abstract"
+								data-tmv-counter-for="tmv_venue_notes"
 							>
 								0 / 5000 characters
 							</p>
@@ -1061,57 +1064,117 @@ if (!is_array($old_research_area_values)) {
 			
 		</div>
 
-		<!-- Online fields -->
-		<div id="tmv_online_fields" class="tmv-hidden">
-			<div class="tmv-flex-row tmv-field">
-				<div class="tmv-flex-col">
-					<label for="tmv_online_platform" class="tmv-label-compact"><strong>Videoconference platform</strong></label>
-					<input
-						type="text"
-						id="tmv_online_platform"
-						class="tmv-input-full"
-						name="tmv_online_platform"
-						value="<?php echo esc_attr($old_values['tmv_online_platform'] ?? ''); ?>"
-					>
-				</div>
-				<div class="tmv-flex-col">
-					<label for="tmv_online_url" class="tmv-label-block"><strong>Videoconference URL</strong></label>
-					<input
-						type="url"
-						id="tmv_online_url"
-						class="tmv-input-full"
-						name="tmv_online_url"
-						placeholder="https://example.org"
-						value="<?php echo esc_attr($old_values['tmv_online_url'] ?? ''); ?>"
-					>
-					<div class="tmv-field-notes">
-						If inserted here, the videoconference URL will be publicly accessible.<br>
-						If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong>Notes about the videoconference</strong>.
-					</div>
-				</div>
-			</div>
+		<!---- VIDEOCONFERENCE ---->
+		<div
+			id="tmv_online_fields"
+			class="tmv-form-field tmv-hidden"
+		>
 
-			<div class="tmv-field-large">
-				<label for="tmv_online_notes" class="tmv-label-compact"><strong>Notes about the videoconference</strong></label>
-				<textarea
-					id="tmv_online_notes"
-					class="tmv-input-full"
-					name="tmv_online_notes"
-					rows="6"
-					maxlength="3000"
-				><?php echo esc_textarea($old_values['tmv_online_notes'] ?? ''); ?></textarea>
-				<div class="tmv-online-notes-footer">
-					<div class="tmv-field-notes">
-						These notes will not appear on the public view of the TMV,
-						but only in e-mail reminders for the corresponding event.
+			<!-- Legend -->
+			<legend class="tmv-heading-large">
+				Videoconference information
+			</legend>
+
+			<!-- Videoconference block -->
+			<div class="tmv-form-input-block">
+
+				<!-- Videoconference platform & URL -->
+				<div class="tmv-form-flex-row">
+
+					<!-- Videoconference platform -->
+					<div class="tmv-form-flex-col">
+
+						<!-- Label -->
+						<label
+							for="tmv_online_platform"
+							class="tmv-heading"
+						>
+							Videoconference platform
+						</label>
+
+						<!-- Input box -->
+						<input
+							type="text"
+							id="tmv_online_platform"
+							class="tmv-form-input tmv-form-input--full"
+							name="tmv_online_platform"
+							value="<?php echo esc_attr($old_values['tmv_online_platform'] ?? '');?>"
+						>
+
 					</div>
-					<p
-						class="tmv-character-counter"
-						data-tmv-counter-for="tmv_online_notes"
-					>
-						0 / 3000 characters
-					</p>
+
+					<!-- Videoconference URL -->
+					<div class="tmv-form-flex-col">
+
+						<!-- Label -->
+						<label
+							for="tmv_online_url"
+							class="tmv-heading"
+						>
+							Videoconference URL
+						</label>
+
+						<!-- Input box -->
+						<input
+							type="url"
+							id="tmv_online_url"
+							class="tmv-form-input tmv-form-input--full"
+							name="tmv_online_url"
+							placeholder="https://example.org"
+							value="<?php echo esc_attr($old_values['tmv_online_url'] ?? '');?>"
+						>
+
+						<!-- Notes -->
+						<div class="tmv-notes">
+							If inserted here, the videoconference URL will be publicly accessible.<br>
+							If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.
+						</div>
+						
+					</div>
 				</div>
+
+				<!-- Videoconference notes -->
+				<div class="tmv-form-flex-row">
+					<div class="tmv-form-flex-col">
+
+						<!-- Label -->
+						<label
+							for="tmv_online_notes"
+							class="tmv-heading"
+						>
+							Notes about the videoconference
+						</label>
+
+						<!-- Input box -->
+						<textarea
+							id="tmv_online_notes"
+							class="tmv-form-input tmv-form-input--large"
+							name="tmv_online_notes"
+							rows="6"
+							maxlength="3000"
+						><?php echo esc_textarea($old_values['tmv_online_notes'] ?? '');?></textarea>
+
+						<!-- Notes and character counter -->
+						<div class="tmv-form-footer">
+
+							<!-- Notes -->
+							<div class="tmv-notes">
+								These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
+							</div>
+
+							tmv-form-counter
+							<p
+								class="tmv-form-counter"
+								data-tmv-counter-for="tmv_online_notes"
+							>
+								0 / 3000 characters
+							</p>
+							
+						</div>
+						
+					</div>
+				</div>
+
 			</div>
 		</div>
 
