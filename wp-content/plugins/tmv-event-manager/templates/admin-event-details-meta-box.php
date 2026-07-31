@@ -103,7 +103,7 @@ if (!defined('ABSPATH')) {
 			
 							<!-- Label -->
 							<label
-								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_start
+								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_start"
 								class="tmv-admin-label"
 							>
 								Start date*
@@ -126,7 +126,7 @@ if (!defined('ABSPATH')) {
 			
 							<!-- Label -->
 							<label
-								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_end
+								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_end"
 								class="tmv-admin-label"
 							>
 								End date*
@@ -153,7 +153,7 @@ if (!defined('ABSPATH')) {
 			
 							<!-- Label -->
 							<label
-								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_start
+								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_start"
 								class="tmv-admin-label"
 							>
 								Start time*
@@ -176,7 +176,7 @@ if (!defined('ABSPATH')) {
 			
 							<!-- Label -->
 							<label
-								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_end
+								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_end"
 								class="tmv-admin-label"
 							>
 								End time*
@@ -213,7 +213,7 @@ if (!defined('ABSPATH')) {
 						<label class="tmv-admin-option">
 							<input
 								type="checkbox"
-								name="tmv_occurrences_admin[<?php echo esc_attr($index); ?>][has_time]"
+								name="tmv_occurrences_admin[<?php echo esc_attr($index);?>][has_time]"
 								value="1"
 								<?php checked(!empty($occurrence['has_time']));?>
 							>
@@ -227,121 +227,6 @@ if (!defined('ABSPATH')) {
 		</div>
 		
 	</fieldset>
-
-	<!-- New occurrence template -->
-	<template id="tmv-admin-occurrence-template">
-		<div class="tmv-admin-occurrence">
-
-			<!-- Occurrence header -->
-			<div class="tmv-admin-occurrence-header">
-				<p class="tmv-admin-occurrence-title">
-					<strong>
-						Occurrence
-						<span class="tmv-occurrence-number"></span>
-					</strong>
-				</p>
-				<button
-					type="button"
-					class="button tmv-admin-remove-occurrence"
-					aria-label="Remove occurrence"
-				>−</button>
-			</div>
-
-			<!-- Occurrence dates -->
-			<div class="tmv-admin-occurrence-fields">
-
-				<!-- Start date -->
-				<div class="tmv-admin-occurrence-field">
-					<label
-						for="tmv_occurrence_admin___INDEX___date_start"
-						class="tmv-admin-label"
-					><strong>Start date*</strong>
-					</label>
-					<input
-						type="date"
-						id="tmv_occurrence_admin___INDEX___date_start"
-						name="tmv_occurrences_admin[__INDEX__][date_start]"
-						class="tmv-admin-control tmv-occurrence-start-date"
-						required
-					>
-				</div>
-
-				<!-- End date -->
-				<div class="tmv-admin-occurrence-field tmv-occurrence-end-date-block tmv-hidden">
-					<label
-						for="tmv_occurrence_admin___INDEX___date_end"
-						class="tmv-admin-label"
-					><strong>End date*</strong>
-					</label>
-					<input
-						type="date"
-						id="tmv_occurrence_admin___INDEX___date_end"
-						name="tmv_occurrences_admin[__INDEX__][date_end]"
-						class="tmv-admin-control tmv-occurrence-end-date"
-					>
-				</div>
-			</div>
-
-			<!-- Occurrence times -->
-			<div class="tmv-admin-occurrence-fields tmv-occurrence-time-block tmv-hidden">
-
-				<!-- Start time -->
-				<div class="tmv-admin-occurrence-field">
-					<label
-						for="tmv_occurrence_admin___INDEX___time_start"
-						class="tmv-admin-label"
-					><strong>Start time*</strong>
-					</label>
-					<input
-						type="time"
-						id="tmv_occurrence_admin___INDEX___time_start"
-						name="tmv_occurrences_admin[__INDEX__][time_start]"
-						class="tmv-admin-control tmv-occurrence-start-time"
-					>
-				</div>
-
-				<!-- End time -->
-				<div class="tmv-admin-occurrence-field">
-					<label
-						for="tmv_occurrence_admin___INDEX___time_end"
-						class="tmv-admin-label"
-					><strong>End time*</strong>
-					</label>
-					<input
-						type="time"
-						id="tmv_occurrence_admin___INDEX___time_end"
-						name="tmv_occurrences_admin[__INDEX__][time_end]"
-						class="tmv-admin-control tmv-occurrence-end-time"
-					>
-				</div>
-			</div>
-
-			<!-- Occurrence options -->
-			<fieldset class="tmv-admin-occurrence-options">
-
-				<!-- Multi-day option -->
-				<label class="tmv-admin-option">
-					<input
-						type="checkbox"
-						name="tmv_occurrences_admin[__INDEX__][is_multi_day]"
-						value="1"
-						class="tmv-occurrence-multi-day"
-					><span>Multi-day occurrence</span>
-				</label>
-
-				<!-- Time option -->
-				<label class="tmv-admin-option">
-					<input
-						type="checkbox"
-						name="tmv_occurrences_admin[__INDEX__][has_time]"
-						value="1"
-						class="tmv-occurrence-has-time"
-					><span>Specify time</span>
-				</label>
-				
-			</fieldset>
-		</div>
-	</template>
 
 	<!-- Abstract -->
 	<p class="tmv-admin-field">
@@ -670,3 +555,152 @@ if (!defined('ABSPATH')) {
 
 	</section>
 </div>
+
+<!-- TEMPLATE: OCCURRENCE BLOCK -->
+<template id="tmv-admin-occurrence-template">
+	<div class="tmv-admin-input-block">
+
+		<!---- HEADER (OCCURRENCE NUMBER + REMOVE BUTTON) ---->
+		<div class="tmv-admin-header">
+
+			<!-- Person number  -->
+			<p class="tmv-admin-heading">
+				Occurrence
+			</p>
+
+			<!-- REMOVE button  -->
+			<button
+				type="button"
+				class="tmv-admin-button tmv-admin-button--remove"
+				aria-label="Remove occurrence"
+			>
+				−
+			</button>
+			
+		</div>
+
+		<!---- START/END DATE ---->
+		<div class="tmv-admin-flex-row">
+
+			<!-- Start Date -->
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_admin__INDEX__date_start"
+					class="tmv-admin-label"
+				>
+					Start date*
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="date"
+					id="tmv_occurrence_admin__INDEX__date_start"
+					name="tmv_occurrences_admin[_INDEX_][date_start]"
+					class="tmv-admin-input"
+					required
+				>
+				
+			</div>
+
+			<!-- End Date -->
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_admin__INDEX__date_end"
+					class="tmv-admin-label"
+				>
+					End date*
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="date"
+					id="tmv_occurrence_admin__INDEX__date_end"
+					name="tmv_occurrences_admin[_INDEX_][date_end]"
+					class="tmv-admin-input"
+				>
+				
+			</div>
+			
+		</div>
+
+		<!---- START/END TIME ---->
+		<div class="tmv-admin-flex-row">
+
+			<!-- Start Time -->
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_admin__INDEX__time_start"
+					class="tmv-admin-label"
+				>
+					Start time*
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="time"
+					id="tmv_occurrence_admin__INDEX__time_start"
+					name="tmv_occurrences_admin[_INDEX_][time_start]"
+					class="tmv-admin-input"
+					required
+				>
+				
+			</div>
+
+			<!-- End Time -->
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_admin__INDEX__time_end"
+					class="tmv-admin-label"
+				>
+					End time*
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="time"
+					id="tmv_occurrence_admin__INDEX__time_end"
+					name="tmv_occurrences_admin[_INDEX_][time_end]"
+					class="tmv-admin-input"
+				>
+				
+			</div>
+			
+		</div>
+
+		<!-- Occurrence options -->
+		<fieldset class="tmv-admin-options">
+
+			<!-- Multi-day option -->
+			<label class="tmv-admin-option">
+				<input
+					type="checkbox"
+					name="tmv_occurrences_admin[_INDEX_][is_multi_day]"
+					value="1"
+					<?php checked(!empty($occurrence['is_multi_day']));?>
+				>
+				<span>Multi-day occurrence</span>
+			</label>
+
+			<!-- Time option -->
+			<label class="tmv-admin-option">
+				<input
+					type="checkbox"
+					name="tmv_occurrences_admin[_INDEX_][has_time]"
+					value="1"
+					<?php checked(!empty($occurrence['has_time']));?>
+				>
+				<span>Specify time</span>
+			</label>
+			
+		</fieldset>
+		
+	</div>
+</template>
