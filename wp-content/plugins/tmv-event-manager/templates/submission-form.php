@@ -705,7 +705,7 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- End Date -->
 							<div
-								class="tmv-flex-col tmv-hidden"
+								class="tmv-form-flex-col tmv-hidden"
 								data-tmv-occurrence-end-date
 							>
 
@@ -759,7 +759,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- End Time -->
-							<div class="tmv-flex-col">
+							<div class="tmv-form-flex-col">
 
 								<!-- Label -->
 								<label
@@ -1436,7 +1436,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- End Date -->
 			<div
-				class="tmv-flex-col tmv-hidden"
+				class="tmv-form-flex-col tmv-hidden"
 				data-tmv-occurrence-end-date
 			>
 
@@ -1488,7 +1488,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- End Time -->
-			<div class="tmv-flex-col">
+			<div class="tmv-form-flex-col">
 
 				<!-- Label -->
 				<label
