@@ -857,54 +857,56 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Venue Name -->
 				<div class="tmv-form-flex-row">
+					<div class="tmv-form-flex-col">
 
-					<!-- Label -->
-					<label
-						for="tmv_venue_name"
-						class="tmv-heading"
-					>
-						Venue name*
-					</label>
-
-					<!-- Dropdown menu -->
-					<select
-						id="tmv_venue_name"
-						class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"ù
-						name="tmv_venue_name"
-					>
-
-						<!-- Placeholder -->
-						<option value="" selected disabled hidden>
-							Select venue
-						</option>
-
-						<!-- Pre-established options -->
-						<?php $venue_terms = get_terms([
-							'taxonomy'   => 'tmv_institution',
-							'hide_empty' => false,
-						]);
-						if (!is_wp_error($venue_terms)) :
-							foreach ($venue_terms as $venue_term) :?>
-								<option
-									value="<?php echo esc_attr($venue_term->slug);?>"
-									data-term-id="<?php echo esc_attr($venue_term->term_id);?>"
-									<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug);?>
-								>
-									<?php echo esc_html($venue_term->name);?>
-								</option>
-							<?php endforeach;
-						endif;?>
-
-						<!-- 'Other' option -->
-						<option
-							value="other"
-							<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), 'other');?>
+						<!-- Label -->
+						<label
+							for="tmv_venue_name"
+							class="tmv-heading"
 						>
-							Other
-						</option>
+							Venue name*
+						</label>
+	
+						<!-- Dropdown menu -->
+						<select
+							id="tmv_venue_name"
+							class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"ù
+							name="tmv_venue_name"
+						>
+	
+							<!-- Placeholder -->
+							<option value="" selected disabled hidden>
+								Select venue
+							</option>
+	
+							<!-- Pre-established options -->
+							<?php $venue_terms = get_terms([
+								'taxonomy'   => 'tmv_institution',
+								'hide_empty' => false,
+							]);
+							if (!is_wp_error($venue_terms)) :
+								foreach ($venue_terms as $venue_term) :?>
+									<option
+										value="<?php echo esc_attr($venue_term->slug);?>"
+										data-term-id="<?php echo esc_attr($venue_term->term_id);?>"
+										<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug);?>
+									>
+										<?php echo esc_html($venue_term->name);?>
+									</option>
+								<?php endforeach;
+							endif;?>
+	
+							<!-- 'Other' option -->
+							<option
+								value="other"
+								<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), 'other');?>
+							>
+								Other
+							</option>
+							
+						</select>
 						
-					</select>
-
+					</div>
 				</div>
 
 				<!-- Building & Room -->
@@ -972,77 +974,85 @@ if (!is_array($old_research_area_values)) {
 					id="tmv_other_venue_fields"
 					class="tmv-hidden"
 				>
-					<!-- Specify Venue -->
+					
+					<!-- Specify Venue & Address -->
 					<div class="tmv-form-flex-row">
 
-						<!-- Label -->
-						<label
-							for="tmv_venue_custom_name"
-							class="tmv-heading"
-						>
-							Specify venue*
-						</label>
+						<!-- Specify Venue -->
+						<div class="tmv-form-flex-col">
 
-						<!-- Input box -->
-						<input
-							type="text"
-							id="tmv_venue_custom_name"
-							class="tmv-form-input tmv-form-input--full"
-							name="tmv_venue_custom_name"
-							value="<?php echo esc_attr($old_values['tmv_venue_custom_name'] ?? '');?>"
-						>
+							<!-- Label -->
+							<label
+								for="tmv_venue_custom_name"
+								class="tmv-heading"
+							>
+								Specify venue*
+							</label>
+	
+							<!-- Input box -->
+							<input
+								type="text"
+								id="tmv_venue_custom_name"
+								class="tmv-form-input tmv-form-input--full"
+								name="tmv_venue_custom_name"
+								value="<?php echo esc_attr($old_values['tmv_venue_custom_name'] ?? '');?>"
+							>
+	
+						</div>
 
-					</div>
-
-					<!-- Address -->
-					<div class="tmv-form-flex-row">
-
-						<!-- Label -->
-						<label
-							for="tmv_venue_address"
-							class="tmv-heading"
-						>
-							Address
-						</label>
-
-						<!-- Input box -->
-						<input
-							type="text"
-							id="tmv_venue_address"
-							class="tmv-form-input tmv-form-input--full"
-							name="tmv_venue_address"
-							value="<?php echo esc_attr($old_values['tmv_venue_address'] ?? '');?>"
-						>
+						<!-- Address -->
+						<div class="tmv-form-flex-row">
+	
+							<!-- Label -->
+							<label
+								for="tmv_venue_address"
+								class="tmv-heading"
+							>
+								Address
+							</label>
+	
+							<!-- Input box -->
+							<input
+								type="text"
+								id="tmv_venue_address"
+								class="tmv-form-input tmv-form-input--full"
+								name="tmv_venue_address"
+								value="<?php echo esc_attr($old_values['tmv_venue_address'] ?? '');?>"
+							>
+							
+						</div>
 					</div>
 
 					<!-- Notes -->
 					<div class="tmv-form-flex-row">
+						<div class="tmv-form-flex-col">
 
-						<!-- Label -->
-						<label
-							for="tmv_venue_notes"
-							class="tmv-heading"
-						>
-							Notes about the venue
-						</label>
-
-						<!-- Input box -->
-						<textarea
-							id="tmv_venue_notes"
-							class="tmv-form-input tmv-form-input--large"
-							name="tmv_venue_notes"
-							rows="4"
-							maxlength="3000"
-						><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
-						
-						<!-- Character counter -->
-						<p
-							class="tmv-form-counter"
-							data-tmv-counter-for="tmv_abstract"
-						>
-							0 / 5000 characters
-						</p>
-						
+							<!-- Label -->
+							<label
+								for="tmv_venue_notes"
+								class="tmv-heading"
+							>
+								Notes about the venue
+							</label>
+	
+							<!-- Input box -->
+							<textarea
+								id="tmv_venue_notes"
+								class="tmv-form-input tmv-form-input--large"
+								name="tmv_venue_notes"
+								rows="4"
+								maxlength="3000"
+							><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
+							
+							<!-- Character counter -->
+							<p
+								class="tmv-form-counter"
+								data-tmv-counter-for="tmv_abstract"
+							>
+								0 / 5000 characters
+							</p>
+							
+						</div>
 					</div>
 					
 				</div>
