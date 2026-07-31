@@ -1066,14 +1066,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 			block.dataset.tmvOccurrenceInitialised = 'true';
 	
-			const startDate	= block.querySelector('.tmv-occurrence-start-date');
-			const endDate	= block.querySelector('.tmv-occurrence-end-date');
-			const startTime = block.querySelector('.tmv-occurrence-start-time');
-			const endTime	= block.querySelector('.tmv-occurrence-end-time');
-			const multiDay	= block.querySelector('.tmv-occurrence-multi-day');
-			const hasTime	= block.querySelector('.tmv-occurrence-has-time');
-			const endDateBlock = block.querySelector('.tmv-occurrence-end-date-block');
-			const timeBlock	   = block.querySelector('.tmv-occurrence-time-block');
+			const startDate = block.querySelector('input[name$="[date_start]"]');
+			const endDate	= block.querySelector('input[name$="[date_end]"]');
+			const startTime	= block.querySelector('input[name$="[time_start]"]');
+			const endTime	= block.querySelector('input[name$="[time_end]"]');
+			const multiDay	= block.querySelector('input[name$="[is_multi_day]"]');
+			const hasTime	= block.querySelector('input[name$="[has_time]"]');
+		
+			const endDateBlock 	= block.querySelector('[data-tmv-occurrence-end-date]');
+			const timeBlock		= block.querySelector('[data-tmv-occurrence-time-block]');
 	
 			if (!startDate || !endDate || !startTime || !endTime || !multiDay || !hasTime || !endDateBlock || !timeBlock) {
 				return;
