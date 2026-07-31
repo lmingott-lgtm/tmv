@@ -82,7 +82,9 @@ if (!defined('ABSPATH')) {
 <!---- LAST REVIEW INFORMATION ---->
 <?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
 	<div class="tmv-admin-field">
-		Last review note:
+		<span class="tmv-admin-label">
+			Last review note:
+		</span>
 
 		<!-- Last review author -->
 		<?php if (!empty($details['review_note_by'])) :?>
