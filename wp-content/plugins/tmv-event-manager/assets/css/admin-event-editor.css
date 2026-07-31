@@ -69,7 +69,7 @@
 	border-radius: var(--tmv-radius-s);
 	color: var(--wp-admin-theme-color);
 	font-size: var(--tmv-admin-font-size-l);
-	padding: var(--tmv-space-xs) var(--tmv-space-s);
+	padding: var(--tmv-space-s);
 }
 
 .tmv-admin-button:hover {
