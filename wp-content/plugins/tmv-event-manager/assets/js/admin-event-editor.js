@@ -127,6 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		option.textContent = placeholder;
 		option.disabled = true;
 		option.selected = true;
+		option.hidden = true;
 	
 		select.appendChild(option);
 	}
