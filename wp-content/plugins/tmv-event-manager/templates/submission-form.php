@@ -223,8 +223,15 @@ if (!is_array($old_research_area_values)) {
 				<?php foreach ($old_speakers as $index => $speaker) :?>
 					<div class="tmv-form-input-block">
 
-						<!-- REMOVE button -->
-						<div class="tmv-form-flex-end">
+						<!-- Speaker number + REMOVE button  -->
+						<div class="tmv-form-input-block-header">
+
+							<!-- Speaker number  -->
+							<span class="tmv-heading-large">
+								Speaker <span class="tmv-item-number"></span>
+							</span>
+
+							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
@@ -233,6 +240,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								−
 							</button>
+							
 						</div>
 
 						<!-- First and Last Name -->
@@ -658,8 +666,15 @@ if (!is_array($old_research_area_values)) {
 					<!-- Single occurrence block -->
 					<div class="tmv-form-input-block">
 
-						<!-- REMOVE button -->
-						<div class="tmv-form-flex-end">
+						<!-- Occurrence number + REMOVE button  -->
+						<div class="tmv-form-input-block-header">
+
+							<!-- Occurrence number  -->
+							<span class="tmv-heading-large">
+								Occurrence <span class="tmv-item-number"></span>
+							</span>
+
+							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
@@ -668,6 +683,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								−
 							</button>
+							
 						</div>
 
 						<!-- Start & End Date -->
@@ -1199,8 +1215,15 @@ if (!is_array($old_research_area_values)) {
 				<?php foreach ($old_organizers as $index => $organizer) :?>
 					<div class="tmv-form-input-block">
 
-						<!-- REMOVE button -->
-						<div class="tmv-form-flex-end">
+						<!-- Organizer number + REMOVE button  -->
+						<div class="tmv-form-input-block-header">
+
+							<!-- Speaker number  -->
+							<span class="tmv-heading-large">
+								Organizer <span class="tmv-item-number"></span>
+							</span>
+
+							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
@@ -1209,6 +1232,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								−
 							</button>
+							
 						</div>
 
 						<!-- First and Last Name -->
@@ -1460,8 +1484,15 @@ if (!is_array($old_research_area_values)) {
 <template id="tmv-speaker-template">
 	<div class="tmv-form-input-block">
 
-		<!-- REMOVE button -->
-		<div class="tmv-form-flex-end">
+		<!-- Speaker number + REMOVE button  -->
+		<div class="tmv-form-input-block-header">
+
+			<!-- Speaker number  -->
+			<span class="tmv-heading-large">
+				Speaker <span class="tmv-item-number"></span>
+			</span>
+
+			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
@@ -1470,6 +1501,7 @@ if (!is_array($old_research_area_values)) {
 			>
 				−
 			</button>
+			
 		</div>
 
 		<!-- First and Last Name -->
@@ -1647,8 +1679,15 @@ if (!is_array($old_research_area_values)) {
 <template id="tmv-occurrence-template">
 	<div class="tmv-form-input-block">
 
-		<!-- REMOVE button -->
-		<div class="tmv-form-flex-end">
+		<!-- Occurrence number + REMOVE button  -->
+		<div class="tmv-form-input-block-header">
+
+			<!-- Speaker number  -->
+			<span class="tmv-heading-large">
+				Occurrence <span class="tmv-item-number"></span>
+			</span>
+
+			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
@@ -1657,6 +1696,7 @@ if (!is_array($old_research_area_values)) {
 			>
 				−
 			</button>
+			
 		</div>
 
 		<!-- Start & End Date -->
@@ -1794,8 +1834,15 @@ if (!is_array($old_research_area_values)) {
 <template id="tmv-organizer-template">
 	<div class="tmv-form-input-block">
 
-		<!-- REMOVE button -->
-		<div class="tmv-form-flex-end">
+		<!-- Occurrence number + REMOVE button  -->
+		<div class="tmv-form-input-block-header">
+
+			<!-- Organizer number  -->
+			<span class="tmv-heading-large">
+				Organizer <span class="tmv-item-number"></span>
+			</span>
+
+			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
@@ -1804,6 +1851,7 @@ if (!is_array($old_research_area_values)) {
 			>
 				−
 			</button>
+			
 		</div>
 
 		<!-- First and Last Name -->
