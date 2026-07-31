@@ -3,7 +3,9 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
+
+require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
+
 
 <!-- =====================================================
      TEMPLATE: EVENT DETAILS BOX IN ADMIN EVENT EDITOR
@@ -11,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 <div class="tmv-admin-details-box">
 
-	<!---- ABSTRACT ---->
+	<!------ ABSTRACT ------>
 	<div class="tmv-admin-field">
 
 		<!-- Label -->
@@ -32,6 +34,53 @@ if (!defined('ABSPATH')) {
 		><?php echo esc_textarea($details['abstract']);?></textarea>
 		
 	</div>
+
+	<!------ SPEAKERS ------>
+	<section class="tmv-admin-field">
+
+		<!---- HEADER (HEADING + ADD BUTTON) ---->
+		<div class="tmv-admin-header">
+
+			<!-- Heading -->
+			<p class="tmv-admin-heading">
+				Speakers
+			</p>
+
+			<!-- ADD button -->
+			<button
+				type="button"
+				class="tmv-admin-button tmv-admin-button--add"
+				id="tmv-admin-add-speaker"
+			>
+				+
+			</button>
+			
+		</div>
+
+		<!---- SPEAKER BLOCK PREPARAATION ---->
+		<?php $speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['speakers'] ?? [], 5, true);?>
+		<div id="tmv-admin-speakers-container">
+			<?php foreach ($speaker_rows as $index => $person) :?>
+				<?php tmv_em_render_single_person_fields('speaker', $index, $person);?>
+			<?php endforeach;?>
+		</div>
+
+		<!---- SPEAKER TEMPLATE ---->
+		<template id="tmv-admin-speaker-template">
+			<?php tmv_em_render_single_person_fields('speaker','__INDEX__',
+				[
+					'first_name'         => '',
+					'last_name'          => '',
+					'affiliation'        => '',
+					'email'              => '',
+					'website'            => '',
+					'presence_date_start' => '',
+					'presence_date_end'   => '',
+				]
+			);?>
+		</template>
+		
+	</section>
 
 	<!------ EVENT OCCURRENCES ------>
 	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];
@@ -256,18 +305,18 @@ if (!defined('ABSPATH')) {
 		
 	</fieldset>
 
-	<!---- VENUE INFORMATION ---->
+	<!------ VENUE INFORMATION ------>
 	<section
 		id="tmv-admin-venue-fields"
 		class="tmv-admin-field"
 	>
 
-		<!-- Heading -->
+		<!---- HEADING ---->
 		<p class="tmv-admin-heading">
 			Venue information
 		</p>
 
-		<!-- Venue block -->
+		<!---- VENUE BLOCK ---->
 		<div class="tmv-admin-input-block">
 
 			<!-- Venue Name -->
@@ -467,148 +516,99 @@ if (!defined('ABSPATH')) {
 			
 	</section>
 
-
-
-
-
-
-	
-
-	<!-- Contact email -->
-	<p class="tmv-admin-field">
-		<label
-			for="tmv_contact_email_admin"
-			class="tmv-admin-label"
-		><strong>Contact e-mail</strong>
-		</label>
-		<input
-			type="email"
-			id="tmv_contact_email_admin"
-			name="tmv_contact_email_admin"
-			value="<?php echo esc_attr($details['contact_email']); ?>"
-			class="tmv-admin-control"
-		>
-	</p>
-
-	<!-- Public notes -->
-	<p class="tmv-admin-field">
-		<label
-			for="tmv_notes_admin"
-			class="tmv-admin-label"
-		><strong>Notes</strong>
-		</label>
-		<textarea
-			id="tmv_notes_admin"
-			name="tmv_notes_admin"
-			rows="6"
-			class="tmv-admin-control"
-		><?php echo esc_textarea($details['notes']); ?></textarea>
-	</p>
-
-	<!-- Venue configuration data -->
-	<script
-		type="application/json"
-		id="tmv_admin_venue_data"
-	><?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data()); ?>
-	</script>
-
-
-	<!-- Online fields -->
+	<!------ VIDEOCONFERENCE INFORMATION ------>
 	<section
 		id="tmv-admin-online-fields"
-		class="tmv-admin-section tmv-admin-section--divided"
+		class="tmv-admin-field"
 	>
-		<p class="tmv-admin-section-title"><strong>Online</strong></p>
 
-		<!-- Videoconference platform -->
-		<p class="tmv-admin-field">
-			<label
-				for="tmv_online_platform_admin"
-				class="tmv-admin-label"
-			>Videoconference platform
-			</label>
-			<input
-				type="text"
-				id="tmv_online_platform_admin"
-				name="tmv_online_platform_admin"
-				value="<?php echo esc_attr($details['online_platform']); ?>"
-				class="tmv-admin-control"
-			>
+		<!---- HEADING ---->
+		<p class="tmv-admin-heading">
+			Videoconference information
 		</p>
 
-		<!-- Videoconference URL -->
-		<p class="tmv-admin-field">
-			<label
-				for="tmv_online_url_admin"
-				class="tmv-admin-label"
-			>Videoconference URL
-			</label>
-			<input
-				type="url"
-				id="tmv_online_url_admin"
-				name="tmv_online_url_admin"
-				value="<?php echo esc_attr($details['online_url']); ?>"
-				class="tmv-admin-control"
-			>
-		</p>
+		<!----VIDEOCONFERENCE BLOCK ---->
+		<div class="tmv-admin-input-block">
 
-		<!-- Videoconference notes -->
-		<p class="tmv-admin-field">
-			<label
-				for="tmv_online_notes_admin"
-				class="tmv-admin-label"
-			>Notes about the videoconference
-			</label>
-			<textarea
-				id="tmv_online_notes_admin"
-				name="tmv_online_notes_admin"
-				rows="4"
-				class="tmv-admin-control"
-			><?php echo esc_textarea($details['online_notes']); ?></textarea>
-		</p>
-	</section>
+			<!-- Videoconference platform & URL -->
+			<div class="tmv-admin-flex-row">
 
-	<!-- Person field renderer -->
-	<?php require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
+				<!-- Videoconference platform -->
+				<div class="tmv-admin-flex-col">
 
-	<!-- Speakers -->
-	<section class="tmv-admin-section tmv-admin-section--divided">
+					<!-- Label -->
+					<label
+						for="tmv_online_platform_admin"
+						class="tmv-admin-label"
+					>
+						Videoconference platform
+					</label>
 
-		<!-- Speakers section header -->
-		<div class="tmv-admin-section-header">
-			<p class="tmv-admin-section-title"><strong>Speakers</strong></p>
-			<button
-				type="button"
-				class="button"
-				id="tmv-admin-add-speaker"
-			>+</button>
+					<!-- Input box -->
+					<input
+						type="text"
+						id="tmv_online_platform_admin"
+						name="tmv_online_platform_admin"
+						value="<?php echo esc_attr($details['online_platform']);?>"
+						class="tmv-admin-input"
+					>
+					
+				</div>
+
+				<!-- Videoconference URL -->
+				<div class="tmv-admin-flex-col">
+
+					<!-- Label -->
+					<label
+						for="tmv_online_url_admin"
+						class="tmv-admin-label"
+					>
+						Videoconference URL
+					</label>
+
+					<!-- Input box -->
+					<input
+						type="url"
+						id="tmv_online_url_admin"
+						name="tmv_online_url_admin"
+						value="<?php echo esc_attr($details['online_url']);?>"
+						class="tmv-admin-input"
+					>
+
+				</div>
+
+			</div>
+
+			<!-- Notes about the videoconference -->
+			<div class="tmv-admin-flex-row">
+				<div class="tmv-admin-flex-col">
+
+					<!-- Label -->
+					<label
+						for="tmv_online_notes_admin"
+						class="tmv-admin-label"
+					>
+						Notes about the videoconference
+					</label>
+
+					<!-- Input box -->
+					<textarea
+						id="tmv_online_notes_admin"
+						name="tmv_online_notes_admin"
+						rows="4"
+						maxlength="2000"
+						class="tmv-admin-input"
+					><?php echo esc_textarea($details['online_notes']);?></textarea>
+
+				</div>
+			</div>
+
 		</div>
-
-		<!-- Speaker rows preparation -->
-		<?php $speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['speakers'] ?? [], 5, true);?>
-
-		<!-- Existing speakers -->
-		<div id="tmv-admin-speakers-container">
-			<?php foreach ($speaker_rows as $index => $person) : ?>
-				<?php tmv_em_render_single_person_fields('speaker', $index, $person);?>
-			<?php endforeach; ?>
-		</div>
-
-		<!-- New speaker template -->
-		<template id="tmv-admin-speaker-template">
-			<?php tmv_em_render_single_person_fields('speaker','__INDEX__',
-				[
-					'first_name'         => '',
-					'last_name'          => '',
-					'affiliation'        => '',
-					'email'              => '',
-					'website'            => '',
-					'presence_date_start' => '',
-					'presence_date_end'   => '',
-				]
-			);?>
-		</template>
+				
 	</section>
+	
+
+
 
 	<!-- Organizers -->
 	<section class="tmv-admin-section tmv-admin-section--divided">
@@ -647,9 +647,55 @@ if (!defined('ABSPATH')) {
 		</template>
 
 	</section>
+
+	<!---- CONTACT E-MAIL ---->
+	<div class="tmv-admin-field">
+
+		<!-- Label -->
+		<label
+			for="tmv_contact_email_admin"
+			class="tmv-admin-label"
+		>
+			Contact E-mail
+		</label>
+
+		<!-- Input box -->
+		<input
+			type="email"
+			id="tmv_contact_email_admin"
+			name="tmv_contact_email_admin"
+			value="<?php echo esc_attr($details['contact_email']);?>"
+			class="tmv-admin-input"
+		>
+		
+	</div>
+
+	<!---- GENERAL NOTES ABOUT THE EVENT ---->
+	<div class="tmv-admin-field">
+
+		<!-- Label -->
+		<label
+			for="tmv_notes_admin"
+			class="tmv-admin-label"
+		>
+			General notes about the event
+		</label>
+
+		<!-- Input box -->
+		<textarea
+			id="tmv_notes_admin"
+			name="tmv_notes_admin"
+			rows="6"
+			maxlength="3000"
+			class="tmv-admin-control"
+		><?php echo esc_textarea($details['notes']);?></textarea>
+		
+	</div>
+
 </div>
 
-<!-- TEMPLATE: OCCURRENCE BLOCK -->
+
+<!------ TEMPLATE: OCCURRENCE BLOCK ------>
 <template id="tmv-admin-occurrence-template">
 	<div class="tmv-admin-input-block">
 
@@ -801,3 +847,12 @@ if (!defined('ABSPATH')) {
 		
 	</div>
 </template>
+
+	
+<!------ SCRIPT: VENUE CONFIGURATION DATA ------>
+<script
+	type="application/json"
+	id="tmv_admin_venue_data"
+>
+<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data());?>
+</script>
