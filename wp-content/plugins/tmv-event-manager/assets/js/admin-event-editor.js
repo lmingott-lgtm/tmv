@@ -275,8 +275,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerId: 'tmv-admin-speakers-container',
 		addButtonId: 'tmv-admin-add-speaker',
 		templateId: 'tmv-admin-speaker-template',
-		blockSelector: '.tmv-admin-speaker-block',
-		removeSelector: '.tmv-admin-remove-speaker',
+		blockSelector: '.tmv-admin-person-block',
+		removeSelector: '.tmv-admin-button--remove',
 		maxItems: 5,
 		insertPosition: 'afterbegin',
 		ensureOne: false
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	TMVEventUI.initSpeakerPresenceDateRules({
 		containerId: 'tmv-admin-speakers-container',
-		blockSelector: '.tmv-admin-speaker-block',
+		blockSelector: '.tmv-admin-person-block',
 		errorMessage: 'The final presence date cannot be earlier than the initial presence date.'
 	});
 
@@ -292,8 +292,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerId: 'tmv-admin-organizers-container',
 		addButtonId: 'tmv-admin-add-organizer',
 		templateId: 'tmv-admin-organizer-template',
-		blockSelector: '.tmv-admin-organizer-block',
-		removeSelector: '.tmv-admin-remove-organizer',
+		blockSelector: '.tmv-admin-person-block',
+		removeSelector: '.tmv-admin-button--remove',
 		maxItems: 5,
 		insertPosition: 'afterbegin',
 		ensureOne: false
