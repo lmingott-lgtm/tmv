@@ -283,7 +283,8 @@
 }
 
 /* ADD button */
-.tmv-button--add {
+.tmv-button--add,
+.tmv-button--add:focus {
 	background-color: var(--tmv-color-base-1);
 }
 
