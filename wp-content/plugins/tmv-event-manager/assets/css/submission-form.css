@@ -85,6 +85,14 @@
 	padding: var(--tmv-space-m);
 }
 
+/* Input block header (item number + REMOVE button) */
+.tmv-form-input-block-header {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: var(--tmv-space-s);
+}
+
 /* Input box */
 .tmv-form-input {
 	background-color: var(--tmv-color-light-1) !important;
