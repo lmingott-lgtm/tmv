@@ -245,22 +245,29 @@
 /* -------- BUTTONS -------- */
 
 /* Generic button */
-.tmv-button {
+.tmv-button,
+input[type="submit"] {
 	align-items: center;
 	background-color: var(--tmv-color-base-2);
-	border-radius: var(--tmv-radius-xs);
+	
 	color: white;
 	font-family: var(--tmv-font-family);
 	font-weight: var(--tmv-font-weight-xl);
 	justify-content: center;
-	padding: var(--tmv-space-s) var(--tmv-space-m);
+	
 	text-decoration: none;
 	width: fit-content;
 }
 
-.tmv-button:hover {
+.tmv-button:hover,
+input[type="submit"]:hover {
 	background-color: var(--tmv-color-soft-2);
 	color: white;
+}
+
+.tmv-button {
+	border-radius: var(--tmv-radius-xs);
+	padding: var(--tmv-space-s) var(--tmv-space-m);
 }
 
 /* Large button */
