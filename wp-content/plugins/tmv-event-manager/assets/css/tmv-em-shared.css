@@ -263,6 +263,12 @@
 	color: white;
 }
 
+/* Large button */
+.tmv-button--large {
+	font-size: var(--tmv-font-size-xl);
+	padding: var(--tmv-space-m) var(--tmv-space-l);
+}
+
 /* Small button */
 .tmv-button--small {
 	border-radius: var(--tmv-radius-pill);
