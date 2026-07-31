@@ -1177,139 +1177,154 @@ if (!is_array($old_research_area_values)) {
 			</div>
 		</div>
 
-		<!-- Organizers -->
-		<fieldset id="tmv-organizers-fieldset" class="tmv-field">
-			<legend class="tmv-legend-inline">
-				<strong>Organizers</strong>
-				<button type="button" id="tmv-add-organizer" aria-label="Add organizer">+</button>
+		<!---- ORGANIZERS ---->
+		<fieldset
+			id="tmv-organizers-fieldset"
+			class="tmv-form-field">
+
+			<!-- Legend with ADD button -->
+			<legend class="tmv-form-legend-button">
+
+				<!-- Legend -->
+				<span class="tmv-heading-large">Organizers</span>
+
+				<!-- ADD button -->
+				<button
+					type="button"
+					id="tmv-add-organizer"
+					class="tmv-button tmv-button--small tmv-button--add"
+					aria-label="Add organizer"
+					data-tooltip="Add organizer"
+				>
+					+
+				</button>
+				
 			</legend>
 
+			<!-- Organizer block -->
 			<div id="tmv-organizers-container">
-				<?php foreach ($old_organizers as $index => $organizer) : ?>
-					<div class="tmv-organizer-block">
-						<div class="tmv-flex-end">
-							<button type="button" class="tmv-remove-button tmv-remove-organizer" aria-label="Remove organizer">−</button>
+				<?php foreach ($old_organizers as $index => $organizer) :?>
+					<div class="tmv-form-input-block">
+
+						<!-- REMOVE button -->
+						<div class="tmv-form-flex-end">
+							<button
+								type="button"
+								class="tmv-button tmv-button--small tmv-button--remove"
+								aria-label="Remove organizer"
+								data-tooltip="Remove organizer"
+							>
+								−
+							</button>
 						</div>
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"><strong>First name*</strong></label>
+						<!-- First and Last Name -->
+						<div class="tmv-form-flex-row">
+
+							<!-- First Name -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_organizer_<?php echo esc_attr($index);?>_first_name"
+									class="tmv-heading"
+								>
+									First name*
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_organizer_<?php echo esc_attr($index); ?>_first_name"
-									class="tmv-input-full"
+									id="tmv_organizer_<?php echo esc_attr($index);?>_first_name"
+									class="tmv-form-input tmv-form-input--full"
 									type="text"
-									name="tmv_organizers[<?php echo esc_attr($index); ?>][first_name]"
-									value="<?php echo esc_attr($organizer['first_name'] ?? ''); ?>"
+									name="tmv_organizers[<?php echo esc_attr($index);?>][first_name]"
+									value="<?php echo esc_attr($organizer['first_name'] ?? '');?>"
 									required
 								>
+	
 							</div>
-							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"><strong>Last name*</strong></label>
+
+							<!-- Last Name -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_organizer_<?php echo esc_attr($index);?>_last_name"
+									class="tmv-heading"
+								>
+									Last name*
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_organizer_<?php echo esc_attr($index); ?>_last_name"
-									class="tmv-input-full"
+									id="tmv_organizer_<?php echo esc_attr($index);?>_last_name"
+									class="tmv-form-input tmv-form-input--full"
 									type="text"
-									name="tmv_organizers[<?php echo esc_attr($index); ?>][last_name]"
-									value="<?php echo esc_attr($organizer['last_name'] ?? ''); ?>"
+									name="tmv_organizers[<?php echo esc_attr($index);?>][last_name]"
+									value="<?php echo esc_attr($organizer['last_name'] ?? '');?>"
 									required
 								>
+	
 							</div>
+							
 						</div>
 
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_affiliation"><strong>Affiliation</strong></label>
-								<input
-									id="tmv_organizer_<?php echo esc_attr($index); ?>_affiliation"
-									class="tmv-input-full"
-									type="text"
-									name="tmv_organizers[<?php echo esc_attr($index); ?>][affiliation]"
-									value="<?php echo esc_attr($organizer['affiliation'] ?? ''); ?>"
+						<!-- Affiliation and E-mail -->
+						<div class="tmv-form-flex-row">
+
+							<!-- Affiliation -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_organizer_<?php echo esc_attr($index);?>_affiliation"
+									class="tmv-heading"
 								>
-							</div>
-							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_email"><strong>E-mail address</strong></label>
+									Affiliation
+								</label>
+
+								<!-- Input box -->
 								<input
-									id="tmv_organizer_<?php echo esc_attr($index); ?>_email"
-									class="tmv-input-full"
+									id="tmv_organizer_<?php echo esc_attr($index);?>_affiliation"
+									class="tmv-form-input tmv-form-input--full"
+									type="text"
+									name="tmv_organizers[<?php echo esc_attr($index);?>][affiliation]"
+									value="<?php echo esc_attr($organizer['affiliation'] ?? '');?>"
+								>
+	
+							</div>
+
+							<!-- E-mail -->
+							<div class="tmv-form-flex-col">
+
+								<!-- Label -->
+								<label
+									for="tmv_organizer_<?php echo esc_attr($index);?>_email"
+									class="tmv-heading"
+								>
+									E-mail
+								</label>
+
+								<!-- Input box -->
+								<input
+									id="tmv_organizer_<?php echo esc_attr($index);?>_email"
+									class="tmv-form-input tmv-form-input--full"
 									type="email"
-									name="tmv_organizers[<?php echo esc_attr($index); ?>][email]"
+									name="tmv_organizers[<?php echo esc_attr($index);?>][email]"
 									placeholder="name@example.com"
-									value="<?php echo esc_attr($organizer['email'] ?? ''); ?>"
+									value="<?php echo esc_attr($organizer['email'] ?? '');?>"
 								>
+	
 							</div>
-						</div>
-
-						<div class="tmv-flex-row tmv-person-row">
-							<div class="tmv-flex-col">
-								<label for="tmv_organizer_<?php echo esc_attr($index); ?>_website"><strong>Personal website</strong></label>
-								<input
-									id="tmv_organizer_<?php echo esc_attr($index); ?>_website"
-									class="tmv-input-full"
-									type="url"
-									name="tmv_organizers[<?php echo esc_attr($index); ?>][website]"
-									placeholder="https://example.com"
-									value="<?php echo esc_attr($organizer['website'] ?? ''); ?>"
-								>
-							</div>
+							
 						</div>
 					</div>
 				<?php endforeach; ?>
 			</div>
+			
 		</fieldset>
 
-		<template id="tmv-organizer-template">
-			<div class="tmv-organizer-block">
-				<div class="tmv-flex-end">
-					<button type="button" class="tmv-remove-button tmv-remove-organizer" aria-label="Remove organizer">−</button>
-				</div>
 
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___first_name">
-							<strong>First name*</strong>
-						</label>
-						<input
-							id="tmv_organizer___INDEX___first_name"
-							class="tmv-input-full"
-							type="text"
-							name="tmv_organizers[__INDEX__][first_name]"
-							required
-						>
-					</div>
-					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___last_name">
-							<strong>Last name*</strong>
-						</label>
-						<input
-							id="tmv_organizer___INDEX___last_name"
-							class="tmv-input-full"
-							type="text"
-							name="tmv_organizers[__INDEX__][last_name]"
-							required
-						>
-					</div>
-				</div>
-
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___affiliation"><strong>Affiliation</strong></label>
-						<input id="tmv_organizer___INDEX___affiliation" class="tmv-input-full" type="text" name="tmv_organizers[__INDEX__][affiliation]">
-					</div>
-					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___email"><strong>E-mail address</strong></label>
-						<input id="tmv_organizer___INDEX___email" class="tmv-input-full" type="email" name="tmv_organizers[__INDEX__][email]" placeholder="name@example.com">
-					</div>
-				</div>
-
-				<div class="tmv-flex-row tmv-person-row">
-					<div class="tmv-flex-col">
-						<label for="tmv_organizer___INDEX___website"><strong>Personal website</strong></label>
-						<input id="tmv_organizer___INDEX___website" class="tmv-input-full" type="url" name="tmv_organizers[__INDEX__][website]" placeholder="https://example.com">
-					</div>
-				</div>
-			</div>
-		</template>
 
 		<!-- Research Areas -->
 		<fieldset class="tmv-input-full">
@@ -1717,6 +1732,121 @@ if (!is_array($old_research_area_values)) {
 			
 		</fieldset>
 		
+	</div>
+</template>
+
+<!------ TEMPLATE: ORGANIZER BLOCK ------>
+<template id="tmv-organizer-template">
+	<div class="tmv-form-input-block">
+
+		<!-- REMOVE button -->
+		<div class="tmv-form-flex-end">
+			<button
+				type="button"
+				class="tmv-button tmv-button--small tmv-button--remove"
+				aria-label="Remove organizer"
+				data-tooltip="Remove organizer"
+			>
+				−
+			</button>
+		</div>
+
+		<!-- First and Last Name -->
+		<div class="tmv-form-flex-row">
+
+			<!-- First Name -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_organizer___INDEX___first_name"
+					class="tmv-heading"
+				>
+					First name*
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_organizer___INDEX___first_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_organizers[__INDEX__][first_name]"
+					required
+				>
+
+			</div>
+
+			<!-- Last Name -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_organizer___INDEX___last_name"
+					class="tmv-heading"
+				>
+					Last name*
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_organizer___INDEX___last_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_organizers[__INDEX__][last_name]"
+					required
+				>
+
+			</div>
+			
+		</div>
+
+		<!-- Affiliation and E-mail -->
+		<div class="tmv-form-flex-row">
+
+			<!-- Affiliation -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_organizer___INDEX___affiliation"
+					class="tmv-heading"
+				>
+					Affiliation
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_organizer___INDEX___affiliation"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="tmv_organizers[__INDEX__][affiliation]"
+				>
+
+			</div>
+
+			<!-- E-mail -->
+			<div class="tmv-form-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_organizer___INDEX___email"
+					class="tmv-heading"
+				>
+					E-mail
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_organizer___INDEX___email"
+					class="tmv-form-input tmv-form-input--full"
+					type="email"
+					name="tmv_organizers[__INDEX__][email]"
+					placeholder="name@example.com"
+				>
+
+			</div>
+			
+		</div>
 	</div>
 </template>
 
