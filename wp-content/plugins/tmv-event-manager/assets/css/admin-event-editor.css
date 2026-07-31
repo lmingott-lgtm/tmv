@@ -65,11 +65,6 @@
 	gap: var(--tmv-space-s);
 }
 
-.tmv-admin-input option[value=""] {
-	color: var(--tmv-admin-color-light);
-	font-style: italic;
-}
-
 .tmv-admin-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
 	border-radius: var(--tmv-radius-s);
