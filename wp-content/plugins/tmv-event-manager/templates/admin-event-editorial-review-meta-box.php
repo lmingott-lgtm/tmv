@@ -9,35 +9,52 @@ if (!defined('ABSPATH')) {
      TEMPLATE: EDITORIAL REVIEW BOX IN ADMIN EVENT EDITOR
 ========================================================= -->
 
-<!-- Notes to Reviewers -->
-<?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') : ?>
+<!---- NOTES TO REVIEWER ---->
+<?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
 	<div class="notice notice-warning inline">
-		<p><strong>Notes for Reviewers</strong></p>
+
+		<!-- Heading --> 
+		<p class="tmv-admin-heading">
+			Notes to Reviewer
+		</p>
+
+		<!-- Notes --> 
 		<div><?php echo nl2br(esc_html($details['notes_to_reviewer']));?></div>
-		<p><em>This note was provided by the Contributor and is not publicly visible.</em></p>
+
+		<!-- Explanation --> 
+		<p class="tmv-admin-note">
+			This note was provided by the Contributor and is not publicly visible.
+		</p>
+		
 	</div>
 <?php endif; ?>
 
-<!-- Review Note -->
-<p class="tmv-admin-field">
+<!---- NOTES TO CONTRIBUTOR ---->
+<div class="tmv-admin-field">
+
+	<!-- Label --> 
 	<label
 		for="tmv_review_note"
 		class="tmv-admin-label"
 	>
-		<strong>Review note to contributor</strong>
+		Review note to contributor
 	</label>
 
+	<!-- Input box --> 
 	<textarea
 		id="tmv_review_note"
 		name="tmv_review_note"
 		rows="5"
-		class="tmv-admin-control"
+		class="tmv-admin-input"
 		placeholder="Explain what needs to be corrected before publication."
-	><?php echo esc_textarea($details['review_note'] ?? ''); ?></textarea>
-</p>
+	><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
 
-<!-- Correction request -->
-<p class="tmv-admin-field">
+</div>
+
+<!---- CORRECTION REQUEST ---->
+<div class="tmv-admin-field">
+
+	<!-- Checbox --> 
 	<label class="tmv-admin-option">
 		<input
 			type="checkbox"
@@ -46,7 +63,13 @@ if (!defined('ABSPATH')) {
 		>
 		<span>Request corrections from contributor</span>
 	</label>
-</p>
+
+	<!-- Note --> 
+	<p class="tmv-admin-note">
+		If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.
+	</p>
+	
+</div>
 
 <!-- Current editorial status -->
 <?php if (($details['editorial_flag'] ?? '') === 'needs_correction') : ?>
@@ -68,8 +91,3 @@ if (!defined('ABSPATH')) {
 		<?php endif; ?>
 	</p>
 <?php endif; ?>
-
-<!-- Editorial workflow description -->
-<p class="description">
-	If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by email.
-</p>
