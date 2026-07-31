@@ -82,6 +82,7 @@ if (!defined('ABSPATH')) {
 						<!-- Person number  -->
 						<p class="tmv-admin-heading">
 							Occurrence
+							<span class="tmv-item-number"></span>
 						</p>
 			
 						<!-- REMOVE button  -->
@@ -565,6 +566,7 @@ if (!defined('ABSPATH')) {
 			<!-- Person number  -->
 			<p class="tmv-admin-heading">
 				Occurrence
+				<span class="tmv-item-number"></span>
 			</p>
 
 			<!-- REMOVE button  -->
