@@ -129,6 +129,23 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (relationshipDateTimeRestrictions) {
 		relationshipDateTimeRestrictions.update();
 	}
+
+	/* Hide REMOVE button with only one occurrence */
+	function updateRemoveButtons() {
+		const blocks = getBlocks();
+		const disableRemoval = blocks.length <= 1;
+	
+		blocks.forEach(function (block) {
+			const button = block.querySelector(config.removeSelector);
+	
+			if (!button) {
+				return;
+			}
+	
+			button.disabled = disableRemoval;
+			button.classList.toggle(hiddenClass, disableRemoval);
+		});
+	}
 	
 	/* -------- FORMAT -------- */
 
