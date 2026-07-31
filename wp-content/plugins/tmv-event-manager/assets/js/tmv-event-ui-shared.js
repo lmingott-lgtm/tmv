@@ -1064,8 +1064,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 	
-			block.dataset.tmvOccurrenceInitialised = 'true';
-	
 			const startDate = block.querySelector('input[name$="[date_start]"]');
 			const endDate	= block.querySelector('input[name$="[date_end]"]');
 			const startTime	= block.querySelector('input[name$="[time_start]"]');
@@ -1079,6 +1077,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 			if (!startDate || !endDate || !startTime || !endTime || !multiDay || !hasTime || !endDateBlock || !timeBlock) {
 				return;
 			}
+
+			block.dataset.tmvOccurrenceInitialised = 'true';
 	
 			/* Apply the rules for one occurrence block */
 			function updateRules() {
