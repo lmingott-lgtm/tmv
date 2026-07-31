@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<!-- ===================================================
-  TEMPLATE: EDITORIAL REVIEW BOX IN ADMIN EVENT EDITOR
-===================================================== -->
+<!-- ========================================================
+     TEMPLATE: EDITORIAL REVIEW BOX IN ADMIN EVENT EDITOR
+========================================================= -->
 
 <!-- Notes to Reviewers -->
 <?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') : ?>
