@@ -12,8 +12,9 @@
 }
 
 .tmv-admin-heading {
-	font-size: var(--tmv-admin-font-size-xl) !important;
+	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
+	text-transform: uppercase;
 }
 
 .tmv-admin-label {
