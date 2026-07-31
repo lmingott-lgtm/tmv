@@ -1328,7 +1328,7 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Options -->
 				<div class="tmv-options">
-					<?php foreach ($institutions as $institution) : ?>
+					<?php foreach ($research_areas as $research_area) : ?>
 						<label class="tmv-option">
 							<input
 								type="checkbox"
