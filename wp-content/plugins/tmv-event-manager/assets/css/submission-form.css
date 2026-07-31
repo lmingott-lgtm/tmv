@@ -236,337 +236,70 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	transform: translateY(-0.05em);
 }
 
+/* ====================
+   RESPONSIVE DESIGN
+==================== */
 
+/* -------- DESKTOP & TABLET -------- */
+@media(min-width: 641px) {
 
-
-
-/* Other utility classes */
-.tmv-public-event-form p { margin-bottom: var(--tmv-space-m); }
-.tmv-public-event-form p:last-child { text-align: center; }
-
-/* Field headings */
-.tmv-public-event-form label,
-.tmv-public-event-form legend {
-	color: var(--tmv-color-dark-2) !important;
-	font-family: var(--tmv-font-family);
+	/* Character counter */
+	.tmv-form-counter {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
+	
 }
 
-.tmv-public-event-form .tmv-label-compact {
-	display: block;
-	line-height: 1.15 !important;
-	margin-bottom: 0.25rem;
-}
+/* -------- MOBILE -------- */
+@media(max-width: 640px) {
 
-/* Fieldset */
-.tmv-public-event-form fieldset {
-	border: none;
-	margin: 0 0 var(--tmv-space-m) 0;
-	min-width: 0;
-	padding: 0;
-}
+	/* Form wrapper */
+	.tmv-form.tmv-wrapper--large {
+		padding: var(--tmv-space-m) !important;
+	}
 
-/* Online notes footer */
-.tmv-online-notes-footer {
-	align-items: flex-start;
-	display: flex;
-	gap: var(--tmv-space-m);
-	justify-content: space-between;
-}
+	/* Form field and flex column */
+	.tmv-form-field,
+	.tmv-form-field > .tmv-form-flex-col {
+		margin-bottom: var(--tmv-space-m) !important;
+	}
 
-.tmv-online-notes-footer .tmv-field-notes,
-.tmv-online-notes-footer .tmv-character-counter {
-	margin: 0;
-}
+	/* Flex row */
+	.tmv-form-flex-row {
+		flex-direction: column;
+		gap: var(--tmv-space-m);
+	}
 
-/* -------- TEXT -------- */
+	/* Field footer */
+	.tmv-form-footer {
+		flex-direction: column;
+		gap: var(--tmv-space-xs) !important;
+	}
 
-/* Regular text */
-.tmv-public-event-form fieldset label,
-.tmv-public-event-form .tmv-occurrence-block .tmv-date-time-options label,
-.tmv-public-event-form input[type="email"],
-.tmv-public-event-form input[type="text"],
-.tmv-public-event-form input[type="url"],
-.tmv-public-event-form textarea,
-.tmv-public-event-form input[type="email"]:focus,
-.tmv-public-event-form input[type="date"]:focus,
-.tmv-public-event-form input[type="text"]:focus,
-.tmv-public-event-form input[type="time"]:focus,
-.tmv-public-event-form input[type="url"]:focus,
-.tmv-public-event-form textarea:focus {
-	color: var(--tmv-color-dark-1) !important;
-	font-family: var(--tmv-font-family);
-}
+	/* Character counter in field footer */
+	.tmv-form-footer .tmv-form-counter {
+		align-self: flex-end;
+		order: 1;
+	}
 
-/* Field description */
-.tmv-field-description {
-	font-size: 0.9rem;
-	font-style: italic;
-	margin-bottom: var(--tmv-space-xs);
-	margin-top: 0;
-	text-align: left;
-}
+	/* Notes in field footer */
+	.tmv-form-footer .tmv-notes {
+		order: 2;
+	}
 
-/* Field notes */
-.tmv-field-notes {
-	font-size: 0.8rem;
-	line-height: 1.1;
-	margin-top: var(--tmv-space-s);
-	text-align: left;
-}
+	/* Headings */
+	.tmv-form .tmv-heading,
+	.tmv-form .tmv-heading-large {
+		display: inline-block;
+		line-height: 1.1;
+		margin: 0 0 var(--tmv-space-xs) 0;
+		padding: 0;
+	}
+	
+	/* Dropdown menus */
+	.tmv-form-input.tmv-form-input--dropdown {
+		padding-right: var(--tmv-space-l) !important;
+	}
 
-.tmv-occurrence-block fieldset {
-	margin-bottom: 0 !important;
-}
-
-/* Placeholder text */
-.tmv-public-event-form input[type="email"]::placeholder,
-.tmv-public-event-form input[type="url"]::placeholder,
-.tmv-public-event-form select,
-.tmv-public-event-form select:focus,
-.tmv-public-event-form #tmv_event_type_input::placeholder,
-.tmv-event-autocomplete-input::placeholder {
-	color: var(--tmv-color-neutral);
-	font-family: var(--tmv-font-family);
-	font-style: italic;
-}
-
-/* Dates and times containing a value */
-.tmv-public-event-form input[type="date"]:not(.tmv-placeholder),
-.tmv-public-event-form input[type="time"]:not(.tmv-placeholder),
-.tmv-public-event-form select:valid {
-	color: var(--tmv-color-dark-1);
-	font-family: var(--tmv-font-family);
-	font-style: normal;
-}
-
-/* Empty dates, times and selects */
-.tmv-public-event-form input[type="date"].tmv-placeholder,
-.tmv-public-event-form input[type="time"].tmv-placeholder,
-.tmv-public-event-form select.tmv-placeholder,
-.tmv-public-event-form select.tmv-placeholder:valid {
-	color: var(--tmv-color-neutral);
-	font-family: var(--tmv-font-family);
-	font-style: italic;
-}
-
-/* Chromium date/time internal text */
-.tmv-public-event-form input[type="date"].tmv-placeholder::-webkit-datetime-edit,
-.tmv-public-event-form input[type="time"].tmv-placeholder::-webkit-datetime-edit {
-	color: var(--tmv-color-neutral);
-	font-family: var(--tmv-font-family);
-	font-style: italic;
-}
-
-.tmv-public-event-form input[type="date"]:not(.tmv-placeholder)::-webkit-datetime-edit,
-.tmv-public-event-form input[type="time"]:not(.tmv-placeholder)::-webkit-datetime-edit {
-	color: var(--tmv-color-dark-1);
-	font-family: var(--tmv-font-family);
-	font-style: normal;
-}
-
-/* -------- TEXT FIELDS -------- */
-
-/* Text field boxes */
-.tmv-public-event-form input[type="date"],
-.tmv-public-event-form input[type="email"],
-.tmv-public-event-form input[type="text"],
-.tmv-public-event-form input[type="time"],
-.tmv-public-event-form input[type="url"],
-.tmv-public-event-form select,
-.tmv-public-event-form textarea {
-	background-color: var(--tmv-color-light-2);
-	border: var(--tmv-border-size) solid var(--tmv-color-light-2);
-	border-radius: var(--tmv-radius-s);
-	box-sizing: border-box;
-	padding: var(--tmv-space-xs) var(--tmv-space-s);
-	transition: 0.2s ease;
-	width: 100%;
-}
-
-.tmv-public-event-form textarea { resize: vertical; }
-.tmv-public-event-form input[type="date"]::-webkit-calendar-picker-indicator,
-.tmv-public-event-form input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; }
-
-/* Selected text field boxes */
-.tmv-public-event-form input[type="date"]:focus,
-.tmv-public-event-form input[type="date"]:focus-visible,
-.tmv-public-event-form input[type="email"]:focus,
-.tmv-public-event-form input[type="email"]:focus-visible,
-.tmv-public-event-form input[type="text"]:focus,
-.tmv-public-event-form input[type="text"]:focus-visible,
-.tmv-public-event-form input[type="time"]:focus,
-.tmv-public-event-form input[type="time"]:focus-visible,
-.tmv-public-event-form input[type="url"]:focus,
-.tmv-public-event-form input[type="url"]:focus-visible,
-.tmv-public-event-form select:focus,
-.tmv-public-event-form select:focus-visible,
-.tmv-public-event-form textarea:focus,
-.tmv-public-event-form textarea:focus-visible {
-	background-color: var(--tmv-color-light-2);
-	border-color: var(--tmv-color-dark-2) !important;
-	outline: none;
-}
-
-/* -------- DROPDOWN MENUS -------- */
-
-/* Dropdown menu boxes */
-.tmv-public-event-form select {
-	appearance: none;
-	-webkit-appearance: none;
-	-moz-appearance: none;
-	background-color: var(--tmv-color-light-2);
-	background-image: url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L7 7L13 1' fill='none' stroke='%23004375' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-	background-position: right 1rem center;
-	background-repeat: no-repeat;
-	background-size: 14px 8px;
-	cursor: pointer;
-	padding-right: 2.75rem;
-}
-
-/* Dropdown menu options */
-.tmv-public-event-form select option { color: var(--tmv-color-dark-1); font-style: normal; }
-.tmv-public-event-form select option[value=""] { color: var(--tmv-color-neutral); font-style: italic; }
-
-
-
-/* -------- CHECKBOXES AND RADIO BUTTONS -------- */
-
-.tmv-public-event-form input[type="checkbox"],
-.tmv-public-event-form fieldset input[type="checkbox"],
-.tmv-public-event-form fieldset input[type="radio"] {
-	appearance: none;
-	-webkit-appearance: none;
-	-moz-appearance: none;
-	background-color: var(--tmv-color-light-2);
-	border: 1px solid var(--tmv-color-neutral);
-	cursor: pointer;
-	height: var(--tmv-icon-size-l);
-	margin-right: 0.35em;
-	position: relative;
-	top: 2px;
-	transition: background-color 0.2s ease;
-	width: var(--tmv-icon-size-l);
-}
-
-.tmv-public-event-form input[type="checkbox"],
-.tmv-public-event-form fieldset input[type="checkbox"] {
-	border-radius: var(--tmv-radius-xs);
-	flex-shrink: 0 !important;
-}
-.tmv-public-event-form fieldset input[type="radio"] { border-radius: var(--tmv-radius-pill); }
-
-/* Checked checkboxes and radio buttons */
-.tmv-public-event-form input[type="checkbox"]:checked,
-.tmv-public-event-form fieldset input[type="checkbox"]:checked,
-.tmv-public-event-form fieldset input[type="radio"]:checked {
-	background-color: var(--tmv-color-primary-2);
-	border-color: var(--tmv-color-primary-1);
-}
-
-/* Tick symbols */
-.tmv-public-event-form input[type="checkbox"]:checked::before,
-.tmv-public-event-form fieldset input[type="checkbox"]:checked::before,
-.tmv-public-event-form fieldset input[type="radio"]:checked::before {
-	border: solid var(--tmv-color-light-1);
-	border-width: 0 2px 2px 0;
-	content: "";
-	height: 8px;
-	left: 5px;
-	pointer-events: none;
-	position: absolute;
-	top: 2px;
-	transform: rotate(45deg);
-	width: 5px;
-}
-
-/* -------- SPEAKERS / ORGANIZERS / OCCURRENCES BLOCKS -------- */
-
-
-.tmv-person-row { margin-bottom: var(--tmv-space-s); }
-
-/* -------- DATE AND TIME -------- */
-
-.tmv-date-time-options { margin-top: 0 !important; }
-
-.tmv-topic-row { display: grid; }
-.tmv-topic-parent { min-width: 220px; }
-.tmv-child-topics { display: none; flex: 1; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px 26px; }
-.tmv-child-topic-input { display: none; }
-.tmv-public-event-form .tmv-child-topic-button {
-	background-color: var(--tmv-color-light-2);
-	border: 1px solid var(--tmv-color-primary-2);
-	border-radius: var(--tmv-radius-l);
-	cursor: pointer;
-	display: inline-block;
-	font-size: 13px;
-	padding: var(--tmv-space-xs) var(--tmv-space-s);
-	transition: all 0.2s ease;
-}
-
-.tmv-public-event-form .tmv-child-topic-button:hover { transform: translateY(-2px); }
-.tmv-public-event-form .tmv-child-topic-input:checked + .tmv-child-topic-button {
-	background-color: var(--tmv-color-primary-2);
-	border-color: var(--tmv-color-primary-1);
-	color: white !important;
-}
-
-/* -------- BUTTONS -------- */
-
-/* Submit button */
-.tmv-public-event-form button,
-.tmv-public-event-form input[type="submit"] {
-	border: 0;
-	color: white;
-	cursor: pointer;
-	font-family: var(--tmv-font-family);
-	font-weight: 600;
-	transition: 0.2s ease;
-}
-
-/* Add and Remove Speaker / Organizer */
-.tmv-public-event-form #tmv-add-speaker,
-.tmv-public-event-form #tmv-add-organizer,
-.tmv-public-event-form #tmv-add-occurrence,
-.tmv-public-event-form .tmv-remove-button {
-	border-radius: var(--tmv-radius-pill);
-	font-size: 24px;
-	line-height: 1;
-	margin: 0;
-	padding: 2px 7px 4px;
-}
-
-.tmv-public-event-form #tmv-add-speaker,
-.tmv-public-event-form #tmv-add-organizer,
-.tmv-public-event-form #tmv-add-occurrence,
-.tmv-public-event-form input[type="submit"] {
-	background-color: var(--tmv-color-primary-1);
-}
-
-.tmv-public-event-form #tmv-add-speaker:hover,
-.tmv-public-event-form #tmv-add-organizer:hover,
-.tmv-public-event-form #tmv-add-occurrence:hover,
-.tmv-public-event-form input[type="submit"]:hover {
-	background-color: var(--tmv-color-primary-2);
-	transform: translateY(-2px);
-}
-
-.tmv-public-event-form .tmv-remove-button {
-	background-color: var(--tmv-color-accent-1);
-	height: 30px !important;
-	margin-left: auto !important;
-	margin-top: var(--tmv-space-s);
-	width: 30px !important;
-}
-
-.tmv-public-event-form .tmv-remove-button:hover { background-color: var(--tmv-color-accent-2); transform: translateY(-2px); }
-.tmv-public-event-form input[type="submit"] { border-radius: var(--tmv-radius-l); font-size: 20px; padding: var(--tmv-space-m) var(--tmv-space-l); }
-
-/* -------- RESPONSIVE DESIGN -------- */
-
-/* Mobile */
-@media (max-width: 768px) {
-	.tmv-public-event-form { padding: var(--tmv-space-m); }
-	.tmv-public-event-form .tmv-flex-row { flex-direction: column; gap: 20px; margin-bottom: 20px !important; }
-	.tmv-public-event-form .tmv-flex-row > * { flex: none; width: 100%; }
-	.tmv-public-event-form .tmv-child-topics { margin-left: 0 !important; }
 }
