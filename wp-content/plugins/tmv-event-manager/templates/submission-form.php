@@ -1453,9 +1453,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!---- SUBMIT BUTTON ---->
-		<div class="tmv-button tmv-button--large">
+		<div class="tmv-form-actions">
 			<input
 				type="submit"
+				class="tmv-button tmv-button--large"
 				value="<?php echo !empty($is_edit_mode) ? 'Update Event' : 'Submit Event';?>"
 			>
 		</div>
