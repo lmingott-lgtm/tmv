@@ -122,7 +122,7 @@ if (!defined('ABSPATH')) {
 						</div>
 			
 						<!-- End Date -->
-						<div class="tmv-admin-flex-col">
+						<div class="tmv-admin-flex-col tmv-hidden">
 			
 							<!-- Label -->
 							<label
@@ -146,7 +146,7 @@ if (!defined('ABSPATH')) {
 					</div>
 
 					<!---- START/END TIME ---->
-					<div class="tmv-admin-flex-row">
+					<div class="tmv-admin-flex-row tmv-hidden">
 			
 						<!-- Start Time -->
 						<div class="tmv-admin-flex-col">
@@ -604,7 +604,7 @@ if (!defined('ABSPATH')) {
 			</div>
 
 			<!-- End Date -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-admin-flex-col tmv-hidden">
 
 				<!-- Label -->
 				<label
@@ -627,7 +627,7 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!---- START/END TIME ---->
-		<div class="tmv-admin-flex-row">
+		<div class="tmv-admin-flex-row tmv-hidden">
 
 			<!-- Start Time -->
 			<div class="tmv-admin-flex-col">
