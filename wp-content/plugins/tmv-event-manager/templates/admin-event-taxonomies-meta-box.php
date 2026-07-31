@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<!-----------------------------------------------------
-  TEMPLATE: EVENT TAXONOIES BOX IN ADMIN EVENT EDITOR
------------------------------------------------------->
+<!-- =======================================================
+     TEMPLATE: EVENT TAXONOIES BOX IN ADMIN EVENT EDITOR
+======================================================== -->
 
 <!-- Event taxonomy fields -->
 <?php foreach ($taxonomies as $taxonomy_data) : ?>
