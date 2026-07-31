@@ -3,7 +3,7 @@
  * ================== */
 
 .tmv-admin-field {
-	margin-bottom: 0 0 var(--tmv-space-s) 0;
+	margin-bottom: var(--tmv-space-m);
 }
 
 .tmv-admin-input {
