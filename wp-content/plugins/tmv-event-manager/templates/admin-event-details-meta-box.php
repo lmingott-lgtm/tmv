@@ -123,7 +123,10 @@ if (!defined('ABSPATH')) {
 						</div>
 			
 						<!-- End Date -->
-						<div class="tmv-admin-flex-col tmv-hidden">
+						<div
+							class="tmv-admin-flex-col tmv-hidden"
+							data-tmv-occurrence-end-date
+						>
 			
 							<!-- Label -->
 							<label
@@ -147,7 +150,10 @@ if (!defined('ABSPATH')) {
 					</div>
 
 					<!---- START/END TIME ---->
-					<div class="tmv-admin-flex-row tmv-hidden">
+					<div
+						class="tmv-admin-flex-row tmv-hidden"
+						data-tmv-occurrence-time-block
+					>
 			
 						<!-- Start Time -->
 						<div class="tmv-admin-flex-col">
@@ -588,7 +594,7 @@ if (!defined('ABSPATH')) {
 
 				<!-- Label -->
 				<label
-					for="tmv_occurrence_admin__INDEX__date_start"
+					for="tmv_occurrence_admin___INDEX___date_start"
 					class="tmv-admin-label"
 				>
 					Start date*
@@ -597,8 +603,8 @@ if (!defined('ABSPATH')) {
 				<!-- Input box -->
 				<input
 					type="date"
-					id="tmv_occurrence_admin__INDEX__date_start"
-					name="tmv_occurrences_admin[_INDEX_][date_start]"
+					id="tmv_occurrence_admin___INDEX___date_start"
+					name="tmv_occurrences_admin[__INDEX__][date_start]"
 					class="tmv-admin-input"
 					required
 				>
@@ -606,11 +612,14 @@ if (!defined('ABSPATH')) {
 			</div>
 
 			<!-- End Date -->
-			<div class="tmv-admin-flex-col tmv-hidden">
+			<div
+				class="tmv-admin-flex-col tmv-hidden"
+				data-tmv-occurrence-end-date
+			>
 
 				<!-- Label -->
 				<label
-					for="tmv_occurrence_admin__INDEX__date_end"
+					for="tmv_occurrence_admin___INDEX___date_end"
 					class="tmv-admin-label"
 				>
 					End date*
@@ -619,8 +628,8 @@ if (!defined('ABSPATH')) {
 				<!-- Input box -->
 				<input
 					type="date"
-					id="tmv_occurrence_admin__INDEX__date_end"
-					name="tmv_occurrences_admin[_INDEX_][date_end]"
+					id="tmv_occurrence_admin___INDEX___date_end"
+					name="tmv_occurrences_admin[__INDEX__][date_end]"
 					class="tmv-admin-input"
 				>
 				
@@ -629,14 +638,17 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!---- START/END TIME ---->
-		<div class="tmv-admin-flex-row tmv-hidden">
+		<div
+			class="tmv-admin-flex-row tmv-hidden"
+			data-tmv-occurrence-time-block
+		>
 
 			<!-- Start Time -->
 			<div class="tmv-admin-flex-col">
 
 				<!-- Label -->
 				<label
-					for="tmv_occurrence_admin__INDEX__time_start"
+					for="tmv_occurrence_admin___INDEX___time_start"
 					class="tmv-admin-label"
 				>
 					Start time*
@@ -645,8 +657,8 @@ if (!defined('ABSPATH')) {
 				<!-- Input box -->
 				<input
 					type="time"
-					id="tmv_occurrence_admin__INDEX__time_start"
-					name="tmv_occurrences_admin[_INDEX_][time_start]"
+					id="tmv_occurrence_admin___INDEX___time_start"
+					name="tmv_occurrences_admin[__INDEX__][time_start]"
 					class="tmv-admin-input"
 				>
 				
@@ -657,7 +669,7 @@ if (!defined('ABSPATH')) {
 
 				<!-- Label -->
 				<label
-					for="tmv_occurrence_admin__INDEX__time_end"
+					for="tmv_occurrence_admin___INDEX___time_end"
 					class="tmv-admin-label"
 				>
 					End time*
@@ -666,8 +678,8 @@ if (!defined('ABSPATH')) {
 				<!-- Input box -->
 				<input
 					type="time"
-					id="tmv_occurrence_admin__INDEX__time_end"
-					name="tmv_occurrences_admin[_INDEX_][time_end]"
+					id="tmv_occurrence_admin___INDEX___time_end"
+					name="tmv_occurrences_admin[__INDEX__][time_end]"
 					class="tmv-admin-input"
 				>
 				
@@ -682,7 +694,7 @@ if (!defined('ABSPATH')) {
 			<label class="tmv-admin-option">
 				<input
 					type="checkbox"
-					name="tmv_occurrences_admin[_INDEX_][is_multi_day]"
+					name="tmv_occurrences_admin[__INDEX__][is_multi_day]"
 					value="1"
 				>
 				<span>Multi-day occurrence</span>
@@ -692,7 +704,7 @@ if (!defined('ABSPATH')) {
 			<label class="tmv-admin-option">
 				<input
 					type="checkbox"
-					name="tmv_occurrences_admin[_INDEX_][has_time]"
+					name="tmv_occurrences_admin[__INDEX__][has_time]"
 					value="1"
 				>
 				<span>Specify time</span>
