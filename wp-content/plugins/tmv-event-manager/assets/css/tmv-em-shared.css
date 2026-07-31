@@ -271,6 +271,18 @@
 }
 
 /* ADD and REMOVE buttons */
+.tmv-button--add,
+.tmv-button--remove {
+	font-size: 0;
+}
+
+.tmv-button--add::after,
+.tmv-button--remove::after {
+	font-size: var(--tmv-font-size-m);
+	line-height: 0.6;
+}
+
+/* ADD button */
 .tmv-button--add {
 	background-color: var(--tmv-color-base-1);
 }
@@ -279,9 +291,13 @@
 	background-color: var(--tmv-color-soft-1);
 }
 
-.tmv-button--add,
-.tmv-button--add {
-	line-height: 0.6;
+.tmv-button--add::after {
+	content: "+";
+}
+
+/* REMOVE button */
+.tmv-button--remove::after {
+	content: "−";
 }
 
 /* VIEW button */
