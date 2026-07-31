@@ -565,6 +565,7 @@ input[type="submit"]:hover {
 	border-style: solid;
 	border-width: var(--tmv-thick-m);
 	font-weight: var(--tmv-font-weight-l);
+	margin-bottom: var(--tmv-space-l);
 	padding: var(--tmv-space-s) var(--tmv-space-m);
 }
 
