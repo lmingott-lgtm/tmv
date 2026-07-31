@@ -39,7 +39,10 @@
 	justify-content: space-between;
 }
 
-
+/* Button wrapper */
+.tmv-form-actions {
+	justify-self: center;
+}
 
 /* -------- FIELDS AND UTILITIES -------- */
 
