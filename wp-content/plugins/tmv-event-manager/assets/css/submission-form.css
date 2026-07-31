@@ -31,13 +31,15 @@
 	min-width: 0;
 }
 
-/* Footer */
+/* Field footer */
 .tmv-form-footer {
 	align-items: flex-start;
 	display: flex;
 	gap: var(--tmv-space-m);
 	justify-content: space-between;
 }
+
+
 
 /* -------- FIELDS AND UTILITIES -------- */
 
