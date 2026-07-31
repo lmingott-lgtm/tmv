@@ -57,7 +57,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			
 		</div>
 
-		<!---- SPEAKER BLOCK PREPARAATION ---->
+		<!---- SPEAKER BLOCK PREPARATION ---->
 		<?php $speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['speakers'] ?? [], 5, true);?>
 		<div id="tmv-admin-speakers-container">
 			<?php foreach ($speaker_rows as $index => $person) :?>
@@ -82,7 +82,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		
 	</section>
 
-	<!------ EVENT OCCURRENCES ------>
+	<!------ OCCURRENCES PREPARATION ------>
 	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];
 
 	if (empty($occurrences)) {
@@ -106,7 +106,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		value="<?php echo esc_attr(wp_json_encode(TMV_EM_Event_Datetime::get_event_occurrences(get_the_ID())));?>"
 	>
 
-	<!---- OCCURRENCES EDITOR ---->
+	<!------ OCCURRENCES ------>
 	<fieldset
 		id="tmv-occurrences-fieldset"
 		class="tmv-admin-field"
@@ -606,46 +606,49 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		</div>
 				
 	</section>
-	
 
+	<!------ ORGANIZERS ------>
+	<section class="tmv-admin-field">
 
+		<!---- HEADER (HEADING + ADD BUTTON) ---->
+		<div class="tmv-admin-header">
 
-	<!-- Organizers -->
-	<section class="tmv-admin-section tmv-admin-section--divided">
+			<!-- Heading -->
+			<p class="tmv-admin-heading">
+				Organizers
+			</p>
 
-		<!-- Organizers section header -->
-		<div class="tmv-admin-section-header">
-			<p class="tmv-admin-section-title"><strong>Organizers</strong></p>
+			<!-- ADD button -->
 			<button
 				type="button"
-				class="button"
+				class="tmv-admin-button tmv-admin-button--add"
 				id="tmv-admin-add-organizer"
-			>+</button>
+			>
+				+
+			</button>
+			
 		</div>
 
-		<!-- Organizer rows preparation -->
-		<?php $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows( $details['organizers'] ?? [], 5);?>
-
-		<!-- Existing organizers -->
+		<!---- ORGANIZER BLOCK PREPARATION ---->
+		<?php $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['organizers'] ?? [], 5, true);?>
 		<div id="tmv-admin-organizers-container">
-			<?php foreach ($organizer_rows as $index => $person) : ?>
+			<?php foreach ($organizer_rows as $index => $person) :?>
 				<?php tmv_em_render_single_person_fields('organizer', $index, $person);?>
-			<?php endforeach; ?>
+			<?php endforeach;?>
 		</div>
 
-		<!-- New organizer template -->
+		<!---- ORGANIZER TEMPLATE ---->
 		<template id="tmv-admin-organizer-template">
-			<?php tmv_em_render_single_person_fields('organizer', '__INDEX__',
+			<?php tmv_em_render_single_person_fields('organizer','__INDEX__',
 				[
-					'first_name'  => '',
-					'last_name'   => '',
-					'affiliation' => '',
-					'email'       => '',
-					'website'     => '',
+					'first_name'         => '',
+					'last_name'          => '',
+					'affiliation'        => '',
+					'email'              => '',
 				]
 			);?>
 		</template>
-
+		
 	</section>
 
 	<!---- CONTACT E-MAIL ---->
