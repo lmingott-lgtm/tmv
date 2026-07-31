@@ -1440,15 +1440,6 @@ if (!is_array($old_research_area_values)) {
 				</p>
 				
 			</div>
-
-			
-			<!-- Character counter -->
-			<p
-				class="tmv-form-counter"
-				data-tmv-counter-for="tmv_notes_to_reviewer"
-			>
-				0 / 2000 characters
-			</p>
 			
 		</div>
 
