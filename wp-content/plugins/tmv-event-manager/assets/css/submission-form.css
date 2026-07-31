@@ -109,7 +109,9 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	margin-bottom: 0 !important;
 }
 
-/* Dropdown menus */
+/* -------- INPUT BOX ICONS -------- */
+
+/* Dropdown menu arrow */
 .tmv-form-input--dropdown {
 	appearance: none;
 	-webkit-appearance: none;
@@ -120,6 +122,18 @@ body:not(.using-mouse) .tmv-form-input:focus {
 	background-repeat: no-repeat;
 	background-size: var(--tmv-icon-size-s);
 	cursor: pointer;
+}
+
+/* Calendar and clock icons */
+.tmv-form-input[type="date"]::-webkit-calendar-picker-indicator,
+.tmv-form-input[type="time"]::-webkit-calendar-picker-indicator {
+	filter:
+		invert(85%)
+		sepia(46%)
+		saturate(1493%)
+		hue-rotate(164deg)
+		brightness(12%)
+		contrast(79%);
 }
 
 /* -------- TEXT -------- */
