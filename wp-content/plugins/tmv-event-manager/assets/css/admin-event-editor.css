@@ -87,7 +87,7 @@
 	content: " " counter(tmv-admin-person);
 }
 
-.tmv-admin-input-block .tmv-admin-heading {
+.tmv-admin-details-box .tmv-admin-heading {
 	margin: 0;
 }
 
