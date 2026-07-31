@@ -265,6 +265,7 @@
 
 /* Large button */
 .tmv-button--large {
+	border-radius: var(--tmv-radius-m);
 	font-size: var(--tmv-font-size-xl);
 	padding: var(--tmv-space-m) var(--tmv-space-l);
 }
