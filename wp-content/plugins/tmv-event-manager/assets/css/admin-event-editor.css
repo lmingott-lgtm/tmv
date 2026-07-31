@@ -2,6 +2,37 @@
  * ADMIN EVENT EDITOR
  * ================== */
 
+.tmv-admin-field {
+	margin-bottom: 0 0 var(--tmv-space-s) 0;
+}
+
+.tmv-admin-input {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.tmv-admin-heading {
+	font-size: var(--tmv-font-size-xl);
+	font-weight: var(--tmv-font-weight-xl);
+}
+
+.tmv-admin-label {
+	font-size: var(--tmv-font-size-l);
+	font-weight: var(--tmv-font-weight-xl);
+	margin-bottom: var(--tmv-space-xs);
+}
+
+.tmv-admin-note {
+	font-size: var(--tmv-font-size-s);
+	font-style: italic;
+}
+
+.tmv-admin-option {
+	align-self: center;
+	display: inline-flex;
+	gap: var(--tmv-space-s);
+}
+
 /* -------- LAYOUT -------- */
 
 /* Horizontal layout */
@@ -62,17 +93,6 @@
 }
 
 /* -------- FIELDS -------- */
-
-/* Standard field */
-.tmv-admin-field {
-	margin: 0 0 var(--tmv-space-s);
-}
-
-/* Field label */
-.tmv-admin-label {
-	display: block;
-	margin-bottom: var(--tmv-space-xs);
-}
 
 /* Field description */
 .tmv-admin-description {
