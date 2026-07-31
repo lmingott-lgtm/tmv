@@ -33,7 +33,7 @@
 .tmv-admin-heading-explained {
 	display: flex;
 	flex-direction: column;
-	gap: var(--tmv-space-xs);
+	gap: 0;
 }
 
 .tmv-admin-heading {
