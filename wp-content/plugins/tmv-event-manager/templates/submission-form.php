@@ -704,7 +704,10 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- End Date -->
-							<div class="tmv-flex-col tmv-hidden">
+							<div
+								class="tmv-flex-col tmv-hidden"
+								data-tmv-occurrence-end-date
+							>
 
 								<!-- Label -->
 								<label
@@ -728,7 +731,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Start & End Time -->
-						<div class="tmv-form-flex-row tmv-hidden">
+						<div
+							class="tmv-form-flex-row tmv-hidden"
+							data-tmv-occurrence-time-block
+						>
 
 							<!-- Start Time -->
 							<div class="tmv-form-flex-col">
@@ -1429,7 +1435,10 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- End Date -->
-			<div class="tmv-flex-col tmv-hidden">
+			<div
+				class="tmv-flex-col tmv-hidden"
+				data-tmv-occurrence-end-date
+			>
 
 				<!-- Label -->
 				<label
@@ -1452,7 +1461,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Start & End Time -->
-		<div class="tmv-form-flex-row tmv-hidden">
+		<div
+			class="tmv-form-flex-row tmv-hidden"
+			data-tmv-occurrence-time-block
+		>
 
 			<!-- Start Time -->
 			<div class="tmv-form-flex-col">
