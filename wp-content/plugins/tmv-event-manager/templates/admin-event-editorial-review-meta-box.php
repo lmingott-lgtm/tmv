@@ -75,7 +75,7 @@ if (!defined('ABSPATH')) {
 <?php if (($details['editorial_flag'] ?? '') === 'needs_correction') : ?>
 	<div class="tmv-admin-field">
 		<span class="tmv-admin-label">Current editorial status:</span>
-		<span class="tmv-badge tmv-badge--flag">Needs correction</span>
+		<span class="tmv-badge tmv-badge--small tmv-badge--admin">Needs correction</span>
 	</div>
 <?php endif; ?>
 
