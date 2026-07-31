@@ -1162,7 +1162,6 @@ if (!is_array($old_research_area_values)) {
 								These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
 							</div>
 
-							tmv-form-counter
 							<p
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_online_notes"
