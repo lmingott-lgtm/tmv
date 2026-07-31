@@ -64,7 +64,7 @@
 }
 
 .tmv-admin-button {
-	background: rgba(--wp-admin-theme-color--rgb, .04);
+	background: white;
 	border: var(--tmv-thick-s) solid var(--wp-admin-theme-color);
 	border-radius: var(--tmv-radius-s);
 	color: var(--wp-admin-theme-color);
@@ -73,7 +73,7 @@
 }
 
 .tmv-admin-button:hover {
-	background: rgba(--wp-admin-theme-color--rgb, .04);
+	background: rgba(var(--wp-admin-theme-color--rgb), .04);
 	cursor: pointer;
 	border-color: var(--wp-admin-theme-color-darker-20);
 	color: var(--wp-admin-theme-color-darker-20);
