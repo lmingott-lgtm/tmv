@@ -14,151 +14,205 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
      TEMPLATE: PERSON FIELDS BOX IN ADMIN EVENT EDITOR
 ====================================================== -->
 
-	<!-- Person card -->
-	<div class="tmv-admin-person tmv-admin-<?php echo esc_attr($type); ?>-block">
+	<!------ PERSON CARD ------>
+	<div class="tmv-admin-person-block tmv-admin-<?php echo esc_attr($type);?>-block">
 
-		<!-- Person card header -->
+		<!---- HEADER (PERSON NUMBER + REMOVE BUTTON) ---->
 		<div class="tmv-admin-person-header">
-			<h4 class="tmv-admin-person-title">
-				<?php echo esc_html($label); ?>
-			</h4>
+
+			<!-- Person number  -->
+			<p class="tmv-admin-heading">
+				<?php echo esc_html($label);?>
+			</p>
+
+			<!-- REMOVE button  -->
 			<button
 				type="button"
-				class="button tmv-admin-remove-<?php echo esc_attr($type); ?>"
-				aria-label="Remove <?php echo esc_attr(strtolower($label)); ?>"
-			>−</button>
+				class="tmv-admin-button tmv-admin-button--remove"
+				aria-label="Remove <?php echo esc_attr(strtolower($label));?>"
+			>
+				−
+			</button>
+			
 		</div>
 
-		<!-- Person name fields -->
-		<div class="tmv-admin-person-row">
+		<!---- NAME & SURNAME ---->
+		<div class="tmv-admin-flex-row">
 
 			<!-- First name -->
-			<p class="tmv-admin-field tmv-admin-column">
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_first_name"
 					class="tmv-admin-label"
-				>First name*
+				>
+					First name*
 				</label>
+
+				<!-- Input box -->
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_first_name"
 					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][first_name]"
 					value="<?php echo esc_attr($person['first_name'] ?? '');?>"
-					class="tmv-admin-control"
+					class="tmv-admin-input"
 					required
 				>
-			</p>
+				
+			</div>
 
 			<!-- Last name -->
-			<p class="tmv-admin-field tmv-admin-column">
+			<div class="tmv-admin-field tmv-admin-column">
+
+				<!-- Label -->
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_last_name"
 					class="tmv-admin-label"
-				>Last name*
+				>
+					Last name*
 				</label>
+
+				<!-- Input box -->
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_last_name"
 					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][last_name]"
 					value="<?php echo esc_attr($person['last_name'] ?? '');?>"
-					class="tmv-admin-control"
+					class="tmv-admin-input"
 					required
 				>
-			</p>
+				
+			</div>
 			
 		</div>
 
-		<!-- Person affiliation and e-mail -->
-		<div class="tmv-admin-person-row">
+		<!---- AFFILIATION & E-MAIL ---->
+		<div class="tmv-admin-flex-row">
 
 			<!-- Affiliation -->
-			<p class="tmv-admin-field tmv-admin-column">
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
 					class="tmv-admin-label"
-				>Affiliation
+				>
+					Affiliation
 				</label>
+
+				<!-- Input box -->
 				<input
 					type="text"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
 					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index); ?>][affiliation]"
 					value="<?php echo esc_attr($person['affiliation'] ?? ''); ?>"
-					class="tmv-admin-control"
+					class="tmv-admin-input"
 				>
-			</p>
+				
+			</div>
 
 			<!-- Email address -->
-			<p class="tmv-admin-field tmv-admin-column">
+			<div class="tmv-admin-flex-col">
+
+				<!-- Label -->
 				<label
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_email"
 					class="tmv-admin-label"
-				>Email
+				>
+					E-mail
 				</label>
+
+				<!-- Input box -->
 				<input
 					type="email"
 					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_email"
 					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][email]"
 					value="<?php echo esc_attr($person['email'] ?? '');?>"
-					class="tmv-admin-control"
+					class="tmv-admin-input"
+					placeholder="name@example.com"
 				>
-			</p>
+				
+			</div>
+			
 		</div>
 
-		<!-- Personal website -->
-		<p class="tmv-admin-field">
-			<label
-				for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
-				class="tmv-admin-label"
-			>Personal website
-			</label>
-			<input
-				type="url"
-				id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
-				name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][website]"
-				value="<?php echo esc_attr($person['website'] ?? '');?>"
-				class="tmv-admin-control"
-			>
-		</p>
+		<!---- PERSONAL WEBSITE ---->
+		<div class="tmv-admin-flex-row">
+			<div class="tmv-admin-flex-col">
 
-		<!-- Speaker presence dates -->
-		<?php if ($type === 'speaker') : ?>
-			<div class="tmv-admin-person-row">
+				<!-- Label -->
+				<label
+					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
+					class="tmv-admin-label"
+				>
+					Personal website
+				</label>
 
-				<!-- Presence start date -->
-				<p class="tmv-admin-field tmv-admin-column">
+				<!-- Input box -->
+				<input
+					type="url"
+					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
+					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][website]"
+					value="<?php echo esc_attr($person['website'] ?? '');?>"
+					class="tmv-admin-input"
+					placeholder="https://example.com"
+				>
+				
+			</div>
+		</div>
+
+		<!---- SPEAKER PRESENCE DATES ---->
+		<?php if ($type === 'speaker') :?>
+			<div class="tmv-admin-flex-row">
+
+				<!-- In Trieste from -->
+				<div class="tmv-admin-flex-col">
+
+					<!-- Label -->
 					<label
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
 						class="tmv-admin-label"
-					>In Trieste from
+					>
+						In Trieste from
 					</label>
+
+					<!-- Input box -->
 					<input
 						type="date"
 						id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
 						name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][presence_date_start]"
 						value="<?php echo esc_attr($person['presence_date_start'] ?? '');?>"
-						class="tmv-admin-control"
+						class="tmv-admin-input"
 					>
-				</p>
+					
+				</div>
 
-				<!-- Presence end date -->
-				<p class="tmv-admin-field tmv-admin-column">
+				<!-- In Trieste until -->
+				<div class="tmv-admin-flex-col">
+
+					<!-- Label -->
 					<label
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
 						class="tmv-admin-label"
-					>In Trieste until
+					>
+						In Trieste until
 					</label>
+
+					<!-- Input box -->
 					<input
 						type="date"
 						id="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
 						name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][presence_date_end]"
 						value="<?php echo esc_attr($person['presence_date_end'] ?? '');?>"
-						class="tmv-admin-control"
+						class="tmv-admin-input"
 					>
-				</p>
+					
+				</div>
 				
 			</div>
 		<?php endif; ?>
 
 	</div>
-	<?php
-}
+	
+<?php }
