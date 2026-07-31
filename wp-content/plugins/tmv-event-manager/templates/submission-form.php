@@ -669,7 +669,7 @@ if (!is_array($old_research_area_values)) {
 						<div class="tmv-form-flex-end">
 							<button
 								type="button"
-								class="tmv-button tmv-buttom--small tmv-button--remove"
+								class="tmv-button tmv-button--small tmv-button--remove"
 								aria-label="Remove occurrence"
 								data-tooltip="Remove occurrence"
 							>
@@ -748,7 +748,6 @@ if (!is_array($old_research_area_values)) {
 									name="tmv_occurrences[<?php echo esc_attr($index);?>][time_start]"
 									class="tmv-form-input tmv-form-input--full"
 									value="<?php echo esc_attr($occurrence['time_start'] ?? '');?>"
-									required
 								>
 	
 							</div>
@@ -1396,7 +1395,7 @@ if (!is_array($old_research_area_values)) {
 		<div class="tmv-form-flex-end">
 			<button
 				type="button"
-				class="tmv-button tmv-buttom--small tmv-button--remove"
+				class="tmv-button tmv-button--small tmv-button--remove"
 				aria-label="Remove occurrence"
 				data-tooltip="Remove occurrence"
 			>
@@ -1472,7 +1471,6 @@ if (!is_array($old_research_area_values)) {
 					id="tmv_occurrence___INDEX___time_start"
 					name="tmv_occurrences[__INDEX__][time_start]"
 					class="tmv-form-input tmv-form-input--full"
-					required
 				>
 
 			</div>
