@@ -133,13 +133,6 @@ if (!is_array($old_research_area_values)) {
 			value="<?php echo esc_attr($edit_event_id ?? 0);?>"
 		>
 
-		<script
-			type="application/json"
-			id="tmv_old_values_data"
-		>
-			<?php echo wp_json_encode($old_values); ?>
-		</script>
-
 		<!---- EVENT TITLE ---->
 		<div class="tmv-form-field">
 
@@ -1324,79 +1317,132 @@ if (!is_array($old_research_area_values)) {
 			
 		</fieldset>
 
+		<!---- RESEARCH AREAS ---->
+		<div class="tmv-form-field">
+			<fieldset class="tmv-form-input--full">
 
+				<!-- Legend -->
+				<legend class="tmv-heading-large">
+					Research Areas
+				</legend>
 
-		<!-- Research Areas -->
-		<fieldset class="tmv-input-full">
-			<legend class="tmv-legend-reset"><strong>Research Areas</strong></legend>
-			<?php foreach ($research_areas as $research_area) : ?>
-				<label class="tmv-label-block">
-					<input
-						type="checkbox"
-						name="tmv_research_areas[]"
-						value="<?php echo esc_attr($research_area->term_id); ?>"
-						data-slug="<?php echo esc_attr($research_area->slug); ?>"
-						<?php checked(in_array((string) $research_area->term_id, array_map('strval', $old_research_area_values), true)); ?>
-					>
-					<?php echo esc_html($research_area->name); ?>
-				</label>
-			<?php endforeach; ?>
-		</fieldset>
+				<!-- Options -->
+				<div class="tmv-options">
+					<?php foreach ($institutions as $institution) : ?>
+						<label class="tmv-option">
+							<input
+								type="checkbox"
+								name="tmv_research_areas[]"
+								value="<?php echo esc_attr($research_area->term_id);?>"
+								data-slug="<?php echo esc_attr($research_area->slug);?>"
+								<?php checked(in_array((string) $research_area->term_id, array_map('strval', $old_research_area_values), true));?>
+							>
+							<?php echo esc_html($research_area->name); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+				
+			</fieldset>
+		</div>
 
-		<!-- Contact email -->
-		<div class="tmv-field">
-			<label for="tmv_contact_email" class="tmv-label-block"><strong>Contact e-mail</strong></label>
+		<!---- CONTACT E-MAIL ---->
+		<div class="tmv-form-field">
+
+			<!-- Label -->
+			<label
+				for="tmv_contact_email"
+				class="tmv-heading-large"
+			>
+				Contact E-mail
+			</label>
+
+			<!-- Input box -->
 			<input
 				type="email"
 				id="tmv_contact_email"
 				name="tmv_contact_email"
-				maxlength="320"
+				maxlength="250"
 				placeholder="name@example.com"
-				class="tmv-input-full"
-				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? ''); ?>"
+				class="tmv-form-input tmv-form-input--full"
+				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? '');?>"
 			>
+			
 		</div>
 
-		<!-- Notes -->
-		<div class="tmv-field">
-			<label for="tmv_notes" class="tmv-label-compact"><strong>General notes about the event</strong></label>
+		<!---- GENERAL NOTES ABOUT THE EVENT ---->
+		<div class="tmv-form-field">
+
+			<!-- Label -->
+			<label
+				for="tmv_notes"
+				class="tmv-heading-large"
+			>
+				General notes about the event
+			</label>
+
+			<!-- Input box -->
 			<textarea
 				id="tmv_notes"
-				class="tmv-input-full"
 				name="tmv_notes"
 				rows="8"
 				maxlength="5000"
-			><?php echo esc_textarea($old_values['tmv_notes'] ?? ''); ?></textarea>
-			<p class="tmv-character-counter" data-tmv-counter-for="tmv_notes">
+				class="tmv-form-input tmv-form-input--large"
+			><?php echo esc_textarea($old_values['tmv_notes'] ?? '');?></textarea>
+
+			<!-- Character counter -->
+			<p
+				class="tmv-form-counter"
+				data-tmv-counter-for="tmv_notes"
+			>
 				0 / 5000 characters
 			</p>
+			
 		</div>
 
-		<!-- Notes to Reviewers -->
-		<div class="tmv-field">
-			<label for="tmv_notes_to_reviewer" class="tmv-label-compact"><strong>Editorial notes for reviewers</strong></label>
-			<div class="tmv-field-description">
+		<!---- NOTES TO REVIEWER ---->
+		<div class="tmv-form-field">
+
+			<!-- Label -->
+			<label
+				for="tmv_notes_to_reviewer"
+				class="tmv-heading-large"
+			>
+				Editorial notes to reviewers
+			</label>
+
+			<!-- Explanation -->
+			<p class="tmv-explanation tmv-text-small">
 				Use this field to provide information that may be useful during the review process.<br>
 				These notes will be visible only to the editorial team and will not be published.
-			</div>
+			</p>
+
+			<!-- Input box -->
 			<textarea
 				id="tmv_notes_to_reviewer"
-				class="tmv-input-full"
 				name="tmv_notes_to_reviewer"
 				rows="8"
 				maxlength="2000"
-			><?php echo esc_textarea($old_values['tmv_notes_to_reviewer'] ?? ''); ?></textarea>
-			<p class="tmv-character-counter" data-tmv-counter-for="tmv_notes">
+				class="tmv-form-input tmv-form-input--large"
+			><?php echo esc_textarea($old_values['tmv_notes_to_reviewer'] ?? '');?></textarea>
+
+			<!-- Character counter -->
+			<p
+				class="tmv-form-counter"
+				data-tmv-counter-for="tmv_notes_to_reviewer"
+			>
 				0 / 2000 characters
 			</p>
+			
 		</div>
 
-		<p>
+		<!---- SUBMIT BUTTON ---->
+		<div class="tmv-button tmv-button--large">
 			<input
 				type="submit"
-				value="<?php echo !empty($is_edit_mode) ? 'Update Event' : 'Submit Event'; ?>"
+				value="<?php echo !empty($is_edit_mode) ? 'Update Event' : 'Submit Event';?>"
 			>
-		</p>
+		</div>
+		
 	</form>
 </div>
 
@@ -1849,6 +1895,15 @@ if (!is_array($old_research_area_values)) {
 		</div>
 	</div>
 </template>
+
+
+<!------ SCRIPT: RETRIEVE OLD EVENT DATA ------>
+<script
+	type="application/json"
+	id="tmv_old_values_data"
+>
+	<?php echo wp_json_encode($old_values);?>
+</script>
 
 <!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
 <script
