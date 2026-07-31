@@ -289,7 +289,7 @@ if (!defined('ABSPATH')) {
 						class="tmv-admin-input"
 					>
 						<!-- Placeholder -->
-						<option value="" disabled>
+						<option value="" disabled hidden <?php selected(empty($details['venue_name']));?>>
 							Select venue
 						</option>
 	
