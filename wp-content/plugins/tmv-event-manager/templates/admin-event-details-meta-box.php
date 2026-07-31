@@ -346,7 +346,7 @@ if (!defined('ABSPATH')) {
 						data-current-value="<?php echo esc_attr($details['venue_building']);?>"
 					>
 						<!-- Placeholder -->
-						<option value="" disabled selected>
+						<option value="" disabled selected hidden>
 							Select building
 						</option>
 						
@@ -373,7 +373,7 @@ if (!defined('ABSPATH')) {
 						data-current-value="<?php echo esc_attr($details['venue_room']);?>"
 					>
 						<!-- Placeholder -->
-						<option value="" disabled selected>
+						<option value="" disabled selected hidden>
 							Select room
 						</option>
 						
@@ -457,11 +457,12 @@ if (!defined('ABSPATH')) {
 							class="tmv-admin-input"
 							maxlength="2000"
 						><?php echo esc_textarea($details['venue_notes']);?></textarea>
-					</p>
-						
+											
+					</div>
 				</div>
-			</div>
 				
+			</div>
+
 		</div>
 			
 	</section>
