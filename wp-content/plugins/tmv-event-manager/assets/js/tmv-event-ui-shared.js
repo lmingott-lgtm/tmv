@@ -1019,17 +1019,17 @@ window.TMVEventUI = window.TMVEventUI || {};
 				block.querySelectorAll('[name]').forEach(function (field) {
 					field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
 				});
-	
+		
 				block.querySelectorAll('[id]').forEach(function (field) {
 					field.id = field.id.replace(/_\d+_/, '_' + index + '_');
 				});
-	
+		
 				block.querySelectorAll('label[for]').forEach(function (label) {
 					label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
 				});
-	
-				const number = block.querySelector('.tmv-occurrence-number');
-	
+		
+				const number = block.querySelector('.tmv-item-number');
+		
 				if (number) {
 					number.textContent = String(index + 1);
 				}
@@ -1242,14 +1242,20 @@ window.TMVEventUI = window.TMVEventUI || {};
 				block.querySelectorAll('[name]').forEach(function (field) {
 					field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
 				});
-
+		
 				block.querySelectorAll('[id]').forEach(function (field) {
 					field.id = field.id.replace(/_\d+_/, '_' + index + '_');
 				});
-
+		
 				block.querySelectorAll('label[for]').forEach(function (label) {
 					label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
 				});
+		
+				const number = block.querySelector('.tmv-item-number');
+		
+				if (number) {
+					number.textContent = String(index + 1);
+				}
 			});
 		}
 
