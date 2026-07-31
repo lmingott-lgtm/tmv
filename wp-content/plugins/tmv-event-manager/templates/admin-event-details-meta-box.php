@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<!-- ================================================
-  TEMPLATE: EVENT DETAILS BOX IN ADMIN EVENT EDITOR
-================================================= -->
+<!-- =====================================================
+     TEMPLATE: EVENT DETAILS BOX IN ADMIN EVENT EDITOR
+====================================================== -->
 
 <div class="tmv-admin-details-box">
 
