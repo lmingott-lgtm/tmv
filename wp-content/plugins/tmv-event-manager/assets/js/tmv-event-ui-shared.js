@@ -1040,14 +1040,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function updateRemoveButtons() {
 			const blocks = getBlocks();
 			const disableRemoval = blocks.length <= 1;
-	
+		
 			blocks.forEach(function (block) {
 				const button = block.querySelector(config.removeSelector);
-	
-				if (button) {
-					button.disabled = disableRemoval;
-					button.hidden = disableRemoval;
+		
+				if (!button) {
+					return;
 				}
+		
+				button.disabled = disableRemoval;
+				button.classList.toggle(hiddenClass, disableRemoval);
 			});
 		}
 	
