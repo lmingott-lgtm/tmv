@@ -1412,8 +1412,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Explanation -->
 			<p class="tmv-explanation tmv-text-small">
-				Use this field to provide information that may be useful during the review process.<br>
-				These notes will be visible only to the editorial team and will not be published.
+				Use this field to provide information that may be useful during the review process.
 			</p>
 
 			<!-- Input box -->
@@ -1425,6 +1424,24 @@ if (!is_array($old_research_area_values)) {
 				class="tmv-form-input tmv-form-input--large"
 			><?php echo esc_textarea($old_values['tmv_notes_to_reviewer'] ?? '');?></textarea>
 
+			<!-- Notes and character counter -->
+			<div class="tmv-form-footer">
+
+				<!-- Notes -->
+				<div class="tmv-notes">
+					These notes will be visible only to the editorial team and will not be published.
+				</div>
+
+				<p
+					class="tmv-form-counter"
+					data-tmv-counter-for="tmv_notes_to_reviewer"
+				>
+					0 / 2000 characters
+				</p>
+				
+			</div>
+
+			
 			<!-- Character counter -->
 			<p
 				class="tmv-form-counter"
