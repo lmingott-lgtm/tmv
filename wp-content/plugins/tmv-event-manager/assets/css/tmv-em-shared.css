@@ -150,7 +150,7 @@
 .tmv-notes {
 	font-size: var(--tmv-font-size-xs);
 	line-height: 1.1;
-	margin-top: var(--tmv-space-s);
+	margin-top: var(--tmv-space-xs);
 	text-align: left;
 }
 
