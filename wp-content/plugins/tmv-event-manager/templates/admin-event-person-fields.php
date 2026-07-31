@@ -63,7 +63,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			</div>
 
 			<!-- Last name -->
-			<div class="tmv-admin-field tmv-admin-column">
+			<div class="tmv-admin-flex-col">
 
 				<!-- Label -->
 				<label
@@ -137,33 +137,34 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			
 		</div>
 
-		<!---- PERSONAL WEBSITE ---->
-		<div class="tmv-admin-flex-row">
-			<div class="tmv-admin-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
-					class="tmv-admin-label"
-				>
-					Personal website
-				</label>
-
-				<!-- Input box -->
-				<input
-					type="url"
-					id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
-					name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][website]"
-					value="<?php echo esc_attr($person['website'] ?? '');?>"
-					class="tmv-admin-input"
-					placeholder="https://example.com"
-				>
-				
-			</div>
-		</div>
-
-		<!---- SPEAKER PRESENCE DATES ---->
 		<?php if ($type === 'speaker') :?>
+
+			<!---- PERSONAL WEBSITE ---->
+			<div class="tmv-admin-flex-row">
+				<div class="tmv-admin-flex-col">
+	
+					<!-- Label -->
+					<label
+						for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
+						class="tmv-admin-label"
+					>
+						Personal website
+					</label>
+	
+					<!-- Input box -->
+					<input
+						type="url"
+						id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
+						name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][website]"
+						value="<?php echo esc_attr($person['website'] ?? '');?>"
+						class="tmv-admin-input"
+						placeholder="https://example.com"
+					>
+					
+				</div>
+			</div>
+
+			<!---- SPEAKER PRESENCE DATES ---->
 			<div class="tmv-admin-flex-row">
 
 				<!-- In Trieste from -->
@@ -211,6 +212,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 				</div>
 				
 			</div>
+		
 		<?php endif; ?>
 
 	</div>
