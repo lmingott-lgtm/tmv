@@ -166,7 +166,6 @@ if (!defined('ABSPATH')) {
 								name="tmv_occurrences_admin[<?php echo esc_attr($index);?>][time_start]"
 								class="tmv-admin-input"
 								value="<?php echo esc_attr($occurrence['time_start'] ?? '');?>"
-								required
 							>
 							
 						</div>
@@ -647,7 +646,6 @@ if (!defined('ABSPATH')) {
 					id="tmv_occurrence_admin__INDEX__time_start"
 					name="tmv_occurrences_admin[_INDEX_][time_start]"
 					class="tmv-admin-input"
-					required
 				>
 				
 			</div>
@@ -684,7 +682,6 @@ if (!defined('ABSPATH')) {
 					type="checkbox"
 					name="tmv_occurrences_admin[_INDEX_][is_multi_day]"
 					value="1"
-					<?php checked(!empty($occurrence['is_multi_day']));?>
 				>
 				<span>Multi-day occurrence</span>
 			</label>
@@ -695,7 +692,6 @@ if (!defined('ABSPATH')) {
 					type="checkbox"
 					name="tmv_occurrences_admin[_INDEX_][has_time]"
 					value="1"
-					<?php checked(!empty($occurrence['has_time']));?>
 				>
 				<span>Specify time</span>
 			</label>
