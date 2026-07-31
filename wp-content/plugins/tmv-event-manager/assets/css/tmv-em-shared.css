@@ -263,6 +263,13 @@
 	padding: var(--tmv-space-s);
 }
 
+/* Settings for data tooltips */
+.tmv-button--add,
+.tmv-button--remove,
+.tmv-button--view {
+	position: relative;
+}
+
 /* ADD and REMOVE buttons */
 .tmv-button--add {
 	background-color: var(--tmv-color-base-1);
@@ -273,15 +280,11 @@
 }
 
 .tmv-button--add,
-.tmv-button--remove {
+.tmv-button--add {
 	line-height: 0.6;
 }
 
 /* VIEW button */
-.tmv-button--view {
-	position: relative;
-}
-
 .tmv-button--view::after {
 	box-sizing: border-box;
 	border-right: 2px solid currentColor;
