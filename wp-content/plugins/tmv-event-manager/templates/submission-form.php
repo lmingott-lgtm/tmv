@@ -783,7 +783,7 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Occurrence options -->
-						<fieldset>
+						<fieldset class="tmv-options">
 
 							<!-- Multi-day occurrence -->
 							<label class="tmv-option">
@@ -1511,7 +1511,7 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Occurrence options -->
-		<fieldset>
+		<fieldset class="tmv-options">
 
 			<!-- Multi-day occurrence -->
 			<label class="tmv-option">
