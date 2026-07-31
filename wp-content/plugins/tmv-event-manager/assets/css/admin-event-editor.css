@@ -77,6 +77,26 @@
 	cursor: pointer;
 }
 
+.tmv-admin-button--add,
+.tmv-admin-button--remove {
+	font-size: 0;
+}
+
+.tmv-admin-button--add::after,
+.tmv-admin-button--remove::after {
+	font-size: var(--tmv-font-size-l);
+	line-height: 0.6;
+}
+
+.tmv-admin-button--add::after {
+	content: "+";
+}
+
+.tmv-admin-button--remove::after {
+	content: "−";
+}
+
+
 /* -------- LAYOUT -------- */
 
 
