@@ -75,21 +75,24 @@ if (!defined('ABSPATH')) {
 
 	<!------ CURRENT EDITORIAL STATUS ------>
 	<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
+		<div class="tmv-admin-flex-row">
 
-		<!-- Label --> 
-		<span class="tmv-admin-label">
-			Current editorial status:
-		</span>
-
-		<!-- NEEDS CORRECTION badge -->
-		<span class="tmv-badge tmv-badge--small tmv-badge--admin">
-			Needs correction
-		</span>
+			<!-- Label --> 
+			<span class="tmv-admin-label">
+				Current editorial status:
+			</span>
 	
+			<!-- NEEDS CORRECTION badge -->
+			<span class="tmv-badge tmv-badge--small tmv-badge--admin">
+				Needs correction
+			</span>
+			
+		</div>
 	<?php endif;?>
 
 	<!---- LAST REVIEW INFORMATION ---->
 	<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
+		<div class="tmv-admin-flex-row">
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
@@ -106,6 +109,7 @@ if (!defined('ABSPATH')) {
 				on <?php echo esc_html($details['review_note_at']);?>
 			<?php endif; ?>
 
+		</div>
 	<?php endif; ?>
 	
 </div>
