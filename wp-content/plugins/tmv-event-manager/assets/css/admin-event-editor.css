@@ -189,6 +189,19 @@
 	top: 5px;
 }
 
+/* -------- AUTOCOMPLETE BLOCK -------- */
+
+/* Autocomplete results and selected events */
+.tmv-autocomplete-results,
+.tmv-autocomplete-selected {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-s);
+	margin-top: var(--tmv-space-m);
+}
+
+
+
 /* -------- COUNTERS (SPEAKERS, ORGANIZERS) -------- */
 #tmv-admin-speakers-container,
 #tmv-admin-organizers-container {
@@ -203,37 +216,4 @@
 #tmv-admin-speakers-container .tmv-admin-heading::after,
 #tmv-admin-organizers-container .tmv-admin-heading::after {
 	content: " " counter(tmv-admin-person);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* -------- TAXONOMIES -------- */
-
-/* -------- AUTOCOMPLETE -------- */
-
-/* Autocomplete result and selection lists */
-.tmv-event-autocomplete-results,
-.tmv-event-autocomplete-selected {
-	display: flex;
-	flex-direction: column;
-	gap: var(--tmv-space-s);
-	margin-top: var(--tmv-space-s);
-}
-
-/* Autocomplete pill text */
-.tmv-event-autocomplete-pill-label {
-	margin-right: var(--tmv-space-s);
 }
