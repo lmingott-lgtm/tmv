@@ -88,8 +88,12 @@
 .tmv-admin-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
 	border-radius: var(--tmv-radius-s);
-	margin-bottom: var(--tmv-space-m);
+	margin: 0;
 	padding: var(--tmv-space-m);
+}
+
+.tmv-admin-section > .tmv-admin-input-block:not(:last-child) {
+	margin-bottom: var(--tmv-space-m);
 }
 
 #tmv-admin-speakers-container,
