@@ -26,6 +26,26 @@ final class TMV_EM_Admin_Columns {
 
 		add_action('restrict_manage_posts', [__CLASS__, 'render_admin_filters']);
 		add_action('pre_get_posts', [__CLASS__, 'apply_admin_filters']);
+
+		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
+	}
+
+	/* Enqueue shared CSS style */
+	public static function enqueue_admin_assets(string $hook_suffix): void {
+		$screen = get_current_screen();
+
+		if (!$screen || $screen->post_type !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+	
+		$css_file    = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
+
+		wp_enqueue_style(
+			'tmv-em-shared',
+			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
+			[],
+			file_exists($css_file) ? filemtime($css_file) : false
+		);
 	}
 
 	/* Register all custom admin columns for the event list table */
