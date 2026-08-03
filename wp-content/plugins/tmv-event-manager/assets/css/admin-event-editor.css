@@ -202,6 +202,7 @@
 
 /* Single result/selected event */
 .tmv-autocomplete-selected-item {
+	align-items: center;
 	display: inline-flex;
 	gap: var(--tmv-space-s);
 }
