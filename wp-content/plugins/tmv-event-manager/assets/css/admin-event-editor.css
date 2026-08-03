@@ -2,19 +2,24 @@
  * ADMIN EVENT EDITOR
  * ================== */
 
+/* -------- GENERAL LAYOUT -------- */
+
+/* No extra margins */
 #poststuff .inside {
 	margin-top: 0 !important;
 }
 
-.tmv-admin-section {
-	padding-top: var(--tmv-space-m);
-}
-
+/* Block (Editorial Review box) */
 .tmv-admin-block {
 	display: grid;
 	gap: var(--tmv-space-s);
 	grid-template-columns: 1fr;
 	margin-top: var(--tmv-space-m);
+}
+
+/* Section (Details box) */
+.tmv-admin-section {
+	padding-top: var(--tmv-space-m);
 }
 
 .tmv-admin-section:not(:first-child) {
@@ -25,22 +30,49 @@
 	padding-bottom: var(--tmv-space-l);
 }
 
+/* Section container (Speakers, Occurrences, Organizers) */
+.tmv-admin-section-container {
+	display: grid;
+	gap: var(--tmv-space-m);
+}
+
+/* Flex row */
 .tmv-admin-flex-row {
 	display: flex;
 	gap: var(--tmv-space-m);
 	margin-bottom: var(--tmv-space-m);
 }
 
+/* Flex column */
 .tmv-admin-flex-col {
 	flex: 1;
 	min-width: 0;
 }
 
+/* -------- INPUT BLOCKS & BOXES -------- */
+
+/* Input block */
+.tmv-admin-input-block {
+	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
+	border-radius: var(--tmv-radius-s);
+	margin: 0;
+	padding: var(--tmv-space-m);
+}
+
+/* Input block last row */
+.tmv-admin-input-block > .tmv-admin-flex-row:last-child {
+	margin-bottom: 0;
+}
+
+/* Input box */
 .tmv-admin-input {
 	box-sizing: border-box;
 	width: 100%;
 }
 
+/* -------- HEADERS & TEXT -------- */
+
+/* Header (Heading + Button) */
 .tmv-admin-header {
 	align-items: end;
 	display: flex;
@@ -49,12 +81,7 @@
 	margin-bottom: var(--tmv-space-s);
 }
 
-.tmv-admin-heading-explained {
-	display: flex;
-	flex-direction: column;
-	gap: 0;
-}
-
+/* Heading (general) */
 .tmv-admin-heading {
 	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
@@ -62,78 +89,41 @@
 	text-transform: uppercase;
 }
 
+/* Heading with explanation */
+.tmv-admin-heading-explained {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+/* Heading not in header */
 .tmv-admin-heading:not(.tmv-admin-header *) {
 	margin-bottom: var(--tmv-space-s);
 }
 
+/* Explanation */
 .tmv-admin-explanation {
 	font-style: italic;
 	margin: 0;
 }
 
+/* Label */
 .tmv-admin-label {
 	font-size: var(--tmv-admin-font-size-l);
 	font-weight: var(--tmv-font-weight-xl);
 	margin-bottom: var(--tmv-space-xs);
 }
 
+/* Note */
 .tmv-admin-note {
 	font-size: var(--tmv-admin-font-size-s);
 	font-style: italic;
 	margin: var(--tmv-space-xs) 0;
 }
 
-.tmv-admin-options {
-	display: flex;
-	flex-direction: column;
-	gap: var(--tmv-space-xs);
-}
+/* -------- BUTTONS -------- */
 
-.tmv-admin-option {
-	align-self: left;
-	display: inline-flex;
-	gap: var(--tmv-space-xs);
-}
-
-.tmv-admin-option input {
-	position: relative;
-	top: 5px;
-}
-
-.tmv-admin-input-block {
-	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
-	border-radius: var(--tmv-radius-s);
-	margin: 0;
-	padding: var(--tmv-space-m);
-}
-
-#tmv-admin-speakers-container,
-#tmv-admin-organizers-container,
-#tmv-admin-occurrences-container {
-	display: grid;
-	gap: var(--tmv-space-m);
-}
-
-
-#tmv-admin-speakers-container,
-#tmv-admin-organizers-container {
-	counter-reset: tmv-admin-person;
-}
-
-#tmv-admin-speakers-container > .tmv-admin-input-block,
-#tmv-admin-organizers-container > .tmv-admin-input-block {
-	counter-increment: tmv-admin-person;
-}
-
-#tmv-admin-speakers-container .tmv-admin-heading::after,
-#tmv-admin-organizers-container .tmv-admin-heading::after {
-	content: " " counter(tmv-admin-person);
-}
-
-.tmv-admin-input-block > .tmv-admin-flex-row:last-child {
-	margin-bottom: 0;
-}
-
+/* Button (general) */
 .tmv-admin-button {
 	background: white;
 	border: var(--tmv-thick-s) solid var(--wp-admin-theme-color);
@@ -150,6 +140,7 @@
 	color: var(--wp-admin-theme-color-darker-20);
 }
 
+/* ADD & REMOVE Buttons */
 .tmv-admin-button--add,
 .tmv-admin-button--remove {
 	font-size: 0;
@@ -161,12 +152,52 @@
 	line-height: 0.6;
 }
 
+/* ADD Button */
 .tmv-admin-button--add::after {
 	content: "+";
 }
 
+/* REMOVE Button */
 .tmv-admin-button--remove::after {
 	content: "−";
+}
+
+/* -------- CHECKBOXES & RADIO BUTTONS -------- */
+
+/* Options list */
+.tmv-admin-options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-xs);
+}
+
+/* Single option */
+.tmv-admin-option {
+	align-self: left;
+	display: inline-flex;
+	gap: var(--tmv-space-xs);
+}
+
+/* Checkbox / Radio button */
+.tmv-admin-option input {
+	position: relative;
+	top: 5px;
+}
+
+/* -------- COUNTERS (SPEAKERS, ORGANIZERS) -------- */
+#tmv-admin-speakers-container,
+#tmv-admin-organizers-container {
+	counter-reset: tmv-admin-person;
+}
+
+#tmv-admin-speakers-container > .tmv-admin-input-block,
+#tmv-admin-organizers-container > .tmv-admin-input-block {
+	counter-increment: tmv-admin-person;
+}
+
+#tmv-admin-speakers-container .tmv-admin-heading::after,
+#tmv-admin-organizers-container .tmv-admin-heading::after {
+	content: " " counter(tmv-admin-person);
 }
 
 
@@ -210,28 +241,4 @@
 /* Autocomplete pill text */
 .tmv-event-autocomplete-pill-label {
 	margin-right: var(--tmv-space-s);
-}
-
-/* -------- RESPONSIVE LAYOUT -------- */
-
-@media (max-width: 640px) {
-
-	/* Stack generic rows */
-	.tmv-admin-row,
-	.tmv-admin-person-row {
-		flex-direction: column;
-		gap: 0;
-	}
-
-	/* Stack occurrence labels and controls */
-	.tmv-admin-occurrence-field {
-		align-items: stretch;
-		gap: var(--tmv-space-xs);
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	/* Restore label spacing in stacked occurrence fields */
-	.tmv-admin-occurrence-field .tmv-admin-label {
-		margin-bottom: 0;
-	}
 }
