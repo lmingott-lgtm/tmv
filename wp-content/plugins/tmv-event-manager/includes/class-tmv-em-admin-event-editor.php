@@ -38,18 +38,18 @@ final class TMV_EM_Admin_Event_Editor {
 	/* Register the admin meta boxes used in the event editor: Taxonomies; Editorial Review; Event Details */
 	public static function add_meta_boxes(): void {
 		add_meta_box(
-			'tmv_taxonomies_box',
-			'Taxonomies',
-			[__CLASS__, 'render_taxonomies_meta_box'],
-			TMV_EM_Event_Types::CPT,
-			'side',
-			'default'
-		);
-
-		add_meta_box(
 			'tmv-event-relationships',
 			'Event Relationships',
 			[__CLASS__, 'render_event_relationships_meta_box'],
+			TMV_EM_Event_Types::CPT,
+			'side',
+			'high'
+		);
+		
+		add_meta_box(
+			'tmv_taxonomies_box',
+			'Taxonomies',
+			[__CLASS__, 'render_taxonomies_meta_box'],
 			TMV_EM_Event_Types::CPT,
 			'side',
 			'default'
@@ -121,6 +121,16 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
+	/* Render the Event Relationships meta box */
+	public static function render_event_relationships_meta_box(WP_Post $post): void {
+		$details = self::get_event_details_template_data($post->ID);
+	
+		$selected_container_event  = TMV_EM_Event_Relationships::get_container_event($post->ID);
+		$selected_contained_events = TMV_EM_Event_Relationships::get_contained_events($post->ID);
+	
+		require TMV_EM_PATH . 'templates/admin-event-relationships-meta-box.php';
+	}
+
 	/* Render the Taxonomies meta box */
 	public static function render_taxonomies_meta_box(\WP_Post $post): void {
 		wp_nonce_field('tmv_save_admin_event_meta', 'tmv_admin_event_meta_nonce');
@@ -151,16 +161,6 @@ final class TMV_EM_Admin_Event_Editor {
 		$relationship_data = self::get_relationship_template_data($post->ID);
 
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
-	}
-
-	/* Render the Event Relationships meta box */
-	public static function render_event_relationships_meta_box(WP_Post $post): void {
-		$details = self::get_event_details_template_data($post->ID);
-	
-		$selected_container_event  = TMV_EM_Event_Relationships::get_container_event($post->ID);
-		$selected_contained_events = TMV_EM_Event_Relationships::get_contained_events($post->ID);
-	
-		require TMV_EM_PATH . 'templates/admin-event-relationships-meta-box.php';
 	}
 
 	/* Render the Editorial Review meta box */
