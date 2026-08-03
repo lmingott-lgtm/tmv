@@ -191,7 +191,7 @@
 
 /* -------- AUTOCOMPLETE BLOCK -------- */
 
-/* Autocomplete results and selected events */
+/* Results/selected events wrappers */
 .tmv-autocomplete-results,
 .tmv-autocomplete-selected {
 	display: flex;
@@ -200,7 +200,11 @@
 	margin-top: var(--tmv-space-m);
 }
 
-
+/* Single result/selected event */
+.tmv-autocomplete-selected-item {
+	display: inline-flex;
+	gap: var(--tmv-space-s);
+}
 
 /* -------- COUNTERS (SPEAKERS, ORGANIZERS) -------- */
 #tmv-admin-speakers-container,
