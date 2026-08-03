@@ -96,7 +96,7 @@
 	padding: var(--tmv-space-m);
 }
 
-.tmv-admin-section > .tmv-admin-input-block:not(:last-child) {
+.tmv-admin-section > .tmv-admin-input-block {
 	border: 6px solid red;
 }
 
