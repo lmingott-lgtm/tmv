@@ -213,7 +213,9 @@
 /* Admin section badge */
 .tmv-badge--admin {
 	background-color: var(--tmv-admin-color-dark);
+	display: inline-block;
 	font-size: var(--tmv-admin-font-size-s);
+	margin-top: var(--tmv-space-xs);
 }
 
 /* Event Type badge */
