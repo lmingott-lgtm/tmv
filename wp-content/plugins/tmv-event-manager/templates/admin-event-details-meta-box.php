@@ -14,8 +14,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 <div class="tmv-admin-details-box">
 
 	<!------ ABSTRACT ------>
-	<div class="tmv-admin-field">
-
+	<div class="tmv-admin-section">
+	
 		<!-- Label -->
 		<label
 			for="tmv_abstract_admin"
@@ -32,11 +32,11 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			maxlength="5000"
 			class="tmv-admin-input"
 		><?php echo esc_textarea($details['abstract']);?></textarea>
-		
+			
 	</div>
 
 	<!------ SPEAKERS ------>
-	<section class="tmv-admin-field">
+	<section class="tmv-admin-section">
 
 		<!---- HEADER (HEADING + ADD BUTTON) ---->
 		<div class="tmv-admin-header">
@@ -109,7 +109,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 	<!------ OCCURRENCES ------>
 	<fieldset
 		id="tmv-occurrences-fieldset"
-		class="tmv-admin-field"
+		class="tmv-admin-section"
 	>
 
 		<!---- HEADER (HEADING + EXPLANATION + REMOVE BUTTON) ---->
@@ -308,7 +308,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 	<!------ VENUE INFORMATION ------>
 	<section
 		id="tmv-admin-venue-fields"
-		class="tmv-admin-field"
+		class="tmv-admin-section"
 	>
 
 		<!---- HEADING ---->
@@ -519,7 +519,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 	<!------ VIDEOCONFERENCE INFORMATION ------>
 	<section
 		id="tmv-admin-online-fields"
-		class="tmv-admin-field"
+		class="tmv-admin-section"
 	>
 
 		<!---- HEADING ---->
@@ -608,7 +608,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 	</section>
 
 	<!------ ORGANIZERS ------>
-	<section class="tmv-admin-field">
+	<section class="tmv-admin-section">
 
 		<!---- HEADER (HEADING + ADD BUTTON) ---->
 		<div class="tmv-admin-header">
@@ -651,48 +651,53 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		
 	</section>
 
-	<!---- CONTACT E-MAIL ---->
-	<div class="tmv-admin-field">
+	<!------ CONTACT E-MAIL AND NOTES ------>
+	<div class="tmv-admin-section">
 
-		<!-- Label -->
-		<label
-			for="tmv_contact_email_admin"
-			class="tmv-admin-label"
-		>
-			Contact E-mail
-		</label>
+		<!---- CONTACT E-MAIL ---->
+		<div class="tmv-admin-flex-row">
 
-		<!-- Input box -->
-		<input
-			type="email"
-			id="tmv_contact_email_admin"
-			name="tmv_contact_email_admin"
-			value="<?php echo esc_attr($details['contact_email']);?>"
-			class="tmv-admin-input"
-		>
-		
-	</div>
+			<!-- Label -->
+			<label
+				for="tmv_contact_email_admin"
+				class="tmv-admin-label"
+			>
+				Contact E-mail
+			</label>
+	
+			<!-- Input box -->
+			<input
+				type="email"
+				id="tmv_contact_email_admin"
+				name="tmv_contact_email_admin"
+				value="<?php echo esc_attr($details['contact_email']);?>"
+				class="tmv-admin-input"
+			>
+			
+		</div>
 
-	<!---- GENERAL NOTES ABOUT THE EVENT ---->
-	<div class="tmv-admin-field">
+		<!---- GENERAL NOTES ABOUT THE EVENT ---->
+		<div class="tmv-admin-field">
+	
+			<!-- Label -->
+			<label
+				for="tmv_notes_admin"
+				class="tmv-admin-label"
+			>
+				General notes about the event
+			</label>
+	
+			<!-- Input box -->
+			<textarea
+				id="tmv_notes_admin"
+				name="tmv_notes_admin"
+				rows="6"
+				maxlength="3000"
+				class="tmv-admin-control"
+			><?php echo esc_textarea($details['notes']);?></textarea>
+			
+		</div>
 
-		<!-- Label -->
-		<label
-			for="tmv_notes_admin"
-			class="tmv-admin-label"
-		>
-			General notes about the event
-		</label>
-
-		<!-- Input box -->
-		<textarea
-			id="tmv_notes_admin"
-			name="tmv_notes_admin"
-			rows="6"
-			maxlength="3000"
-			class="tmv-admin-control"
-		><?php echo esc_textarea($details['notes']);?></textarea>
-		
 	</div>
 
 </div>
