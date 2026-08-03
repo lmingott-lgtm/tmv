@@ -107,10 +107,6 @@
 	content: " " counter(tmv-admin-person);
 }
 
-.tmv-admin-details-box .tmv-admin-heading {
-	margin: 0;
-}
-
 .tmv-admin-input-block > .tmv-admin-flex-row:last-child {
 	margin-bottom: 0;
 }
