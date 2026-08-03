@@ -59,7 +59,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- SPEAKER BLOCK PREPARATION ---->
 		<?php $speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['speakers'] ?? [], 5, true);?>
-		<div id="tmv-admin-speakers-container">
+		<div
+			id="tmv-admin-speakers-container"
+			class="tmv-admin-section-container"
+		>
 			<?php foreach ($speaker_rows as $index => $person) :?>
 				<?php tmv_em_render_single_person_fields('speaker', $index, $person);?>
 			<?php endforeach;?>
@@ -143,7 +146,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		</div>
 
 		<!---- OCCURRENCE BLOCK ---->
-		<div id="tmv-admin-occurrences-container">
+		<div
+			id="tmv-admin-occurrences-container"
+			class="tmv-admin-section-container"
+		>
 			<?php foreach ($occurrences as $index => $occurrence) :?>
 				<div class="tmv-admin-input-block">
 
@@ -631,7 +637,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- ORGANIZER BLOCK PREPARATION ---->
 		<?php $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['organizers'] ?? [], 5, true);?>
-		<div id="tmv-admin-organizers-container">
+		<div
+			id="tmv-admin-organizers-container"
+			class="tmv-admin-section-container"
+		>
 			<?php foreach ($organizer_rows as $index => $person) :?>
 				<?php tmv_em_render_single_person_fields('organizer', $index, $person);?>
 			<?php endforeach;?>
