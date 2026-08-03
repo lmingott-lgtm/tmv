@@ -2,6 +2,10 @@
  * ADMIN EVENT EDITOR
  * ================== */
 
+#poststuff .inside {
+	margin-top: 0 !important;
+}
+
 .tmv-admin-section {
 	padding: var(--tmv-space-m) 0;
 }
