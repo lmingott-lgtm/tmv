@@ -43,7 +43,7 @@
 .tmv-admin-heading {
 	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
-	margin-bottom: 0;
+	margin: 0;
 	text-transform: uppercase;
 }
 
