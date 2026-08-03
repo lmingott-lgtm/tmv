@@ -99,7 +99,7 @@
 #tmv-admin-speakers-container,
 #tmv-admin-organizers-container,
 #tmv-admin-occurrences-container {
-	display: block;
+	display: grid;
 	gap: var(--tmv-space-s);
 }
 
