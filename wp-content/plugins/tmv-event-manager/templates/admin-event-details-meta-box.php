@@ -680,24 +680,26 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
 		<div class="tmv-admin-flex-row">
+			<div class="tmv-admin-flex-col">
 	
-			<!-- Label -->
-			<label
-				for="tmv_notes_admin"
-				class="tmv-admin-label"
-			>
-				General notes about the event
-			</label>
-	
-			<!-- Input box -->
-			<textarea
-				id="tmv_notes_admin"
-				name="tmv_notes_admin"
-				rows="6"
-				maxlength="3000"
-				class="tmv-admin-control"
-			><?php echo esc_textarea($details['notes']);?></textarea>
-			
+				<!-- Label -->
+				<label
+					for="tmv_notes_admin"
+					class="tmv-admin-label"
+				>
+					General notes about the event
+				</label>
+		
+				<!-- Input box -->
+				<textarea
+					id="tmv_notes_admin"
+					name="tmv_notes_admin"
+					rows="6"
+					maxlength="3000"
+					class="tmv-admin-control"
+				><?php echo esc_textarea($details['notes']);?></textarea>
+
+			</div>
 		</div>
 
 	</div>
