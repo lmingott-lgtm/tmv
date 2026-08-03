@@ -27,7 +27,7 @@
 }
 
 .tmv-admin-header {
-	align-items: bottom;
+	align-items: end;
 	display: flex;
 	gap: var(--tmv-space-m);
 	justify-content: space-between;
