@@ -100,7 +100,7 @@
 #tmv-admin-organizers-container,
 #tmv-admin-occurrences-container {
 	display: grid;
-	gap: var(--tmv-space-s);
+	gap: var(--tmv-space-m);
 }
 
 
