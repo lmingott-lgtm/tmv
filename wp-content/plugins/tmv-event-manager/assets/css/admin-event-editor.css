@@ -116,7 +116,7 @@
 }
 
 .tmv-admin-input-block > .tmv-admin-flex-row:last-child {
-	margin-bottom: 0;
+	border: 6px solid red !important;
 }
 
 .tmv-admin-button {
