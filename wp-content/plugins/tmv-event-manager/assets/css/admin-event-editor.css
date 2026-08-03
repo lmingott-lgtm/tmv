@@ -63,6 +63,12 @@
 	margin: var(--tmv-space-xs) 0;
 }
 
+.tmv-admin-options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-xs);
+}
+
 .tmv-admin-option {
 	align-self: left;
 	display: inline-flex;
