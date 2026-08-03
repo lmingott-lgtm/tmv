@@ -96,7 +96,9 @@
 	padding: var(--tmv-space-m);
 }
 
-.tmv-admin-section > .tmv-admin-input-block {
+.tmv-speakers-container > .tmv-admin-input-block,
+.tmv-occurrences-container > .tmv-admin-input-block,
+.tmv-organizers-container > .tmv-admin-input-block {
 	border: 6px solid red;
 }
 
