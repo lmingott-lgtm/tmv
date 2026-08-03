@@ -155,7 +155,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Render the Event Relationships meta box */
 	public static function render_event_relationships_meta_box(WP_Post $post): void {
-		$details = TMV_EM_Event_Data::get_event_details($post->ID);
+		$details = self::get_event_details_template_data($post->ID);
 	
 		$selected_container_event  = TMV_EM_Event_Relationships::get_container_event($post->ID);
 		$selected_contained_events = TMV_EM_Event_Relationships::get_contained_events($post->ID);
