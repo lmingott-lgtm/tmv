@@ -59,54 +59,54 @@ if (!defined('ABSPATH')) {
 
 </div>
 
-<!-- Container-event relationship -->
+<!------ CONTAINED EVENTS ------>
 <div
 	id="tmv-admin-container-event-relationship"
-	class="tmv-admin-taxonomy tmv-hidden"
+	class="tmv-hidden"
 >
 
-	<!-- Contained-events relationship heading -->
-	<p class="tmv-admin-taxonomy-title"><strong>Contained events</strong></p>
+	<!---- LABEL ---->
+	<p class="tmv-admin-label">
+		Contained events
+	</p>
 
-	<!-- Contained-events autocomplete -->
+	<!---- EXPLANATION ---->
+	<p class="tmv-admin-explanation">
+		Start typing and select one or more compatible contained event.
+	</p>
+
+	<!---- AUTOCOMPLETE BLOCK ---->
 	<div
 		id="tmv-admin-contained-events-autocomplete"
-		class="tmv-event-autocomplete"
+		class="tmv-autocomplete"
 	>
 
-		<!-- Contained-events search field -->
+		<!-- Autocomplete field -->
 		<input
 			type="text"
-			id="tmv_contained_events_search_admin"
-			class="widefat tmv-event-autocomplete-input"
+			id="tmv_containes_events_search_admin"
+			class="widefat tmv-autocomplete-input"
 			placeholder="Start typing an event title"
 			autocomplete="off"
 		>
 
-		<!-- Contained-events search results -->
+		<!-- Results -->
 		<div
 			id="tmv-admin-contained-events-results"
-			class="tmv-event-autocomplete-results tmv-hidden"
+			class="tmv-autocomplete-results tmv-hidden"
 		></div>
 
-		<!-- Selected contained events -->
+		<!-- Selected event -->
 		<div
 			id="tmv-admin-contained-events-selected"
-			class="tmv-event-autocomplete-selected"
+			class="tmv-autocomplete-selected"
 		></div>
 
-		<!-- Contained-events hidden inputs -->
-		<div
-			id="tmv-admin-contained-events-hidden-inputs"
-			class="tmv-event-autocomplete-hidden-inputs"
-		></div>
-
-		<!-- Contained-events autocomplete description -->
-		<p class="description">
-			Start typing and select one or more compatible single events.
-		</p>
+		<!-- Hidden inputs -->
+		<div id="tmv-admin-contained-events-hidden-inputs"></div>
 		
 	</div>
+
 </div>
 
 
