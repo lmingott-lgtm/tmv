@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<div
 		id="tmv-admin-container-event-autocomplete"
-		class="tmv-event-autocomplete"
+		class="tmv-autocomplete"
 	>
 
 		<!-- Autocomplete field -->
