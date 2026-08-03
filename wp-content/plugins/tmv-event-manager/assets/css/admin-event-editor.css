@@ -10,6 +10,12 @@
 	padding-top: var(--tmv-space-m);
 }
 
+.tmv-admin-block {
+	display: grid;
+	gap: var(--tmv-space-s);
+	grid-template-columns: 1fr;
+}
+
 .tmv-admin-section:not(:first-child) {
 	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-xlight);
 }
