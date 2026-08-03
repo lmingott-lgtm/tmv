@@ -75,6 +75,11 @@
 	gap: var(--tmv-space-xs);
 }
 
+.tmv-admin-option input {
+	position: relative;
+	bottom: 5px;
+}
+
 .tmv-admin-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
 	border-radius: var(--tmv-radius-s);
