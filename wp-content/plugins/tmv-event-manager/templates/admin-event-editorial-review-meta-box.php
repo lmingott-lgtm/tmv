@@ -31,43 +31,45 @@ if (!defined('ABSPATH')) {
 
 <!------ NOTES TO CONTRIBUTOR + CORRECTION REQUEST ------>
 <div class="tmv-admin-block">
+	<div>
 
-	<!---- NOTES TO CONTRIBUTOR ---->
-
-	<!-- Label --> 
-	<label
-		for="tmv_review_note"
-		class="tmv-admin-label"
-	>
-		Review note to contributor
-	</label>
-
-	<!-- Input box --> 
-	<textarea
-		id="tmv_review_note"
-		name="tmv_review_note"
-		rows="5"
-		class="tmv-admin-input"
-		placeholder="Explain what needs to be corrected before publication."
-	><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
-
-	<!---- CORRECTION REQUEST ---->
-
-	<!-- Checkbox --> 
-	<label class="tmv-admin-option">
-		<input
-			type="checkbox"
-			name="tmv_request_corrections"
-			value="1"
-		>
-		<span>Request corrections from contributor</span>
-	</label>
-
-	<!-- Note --> 
-	<p class="tmv-admin-note">
-		If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.
-	</p>
+		<!---- NOTES TO CONTRIBUTOR ---->
 	
+		<!-- Label --> 
+		<label
+			for="tmv_review_note"
+			class="tmv-admin-label"
+		>
+			Review Notes to Contributor
+		</label>
+	
+		<!-- Input box --> 
+		<textarea
+			id="tmv_review_note"
+			name="tmv_review_note"
+			rows="5"
+			class="tmv-admin-input"
+			placeholder="Explain what needs to be corrected before publication."
+		><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
+	
+		<!---- CORRECTION REQUEST ---->
+	
+		<!-- Checkbox --> 
+		<label class="tmv-admin-option">
+			<input
+				type="checkbox"
+				name="tmv_request_corrections"
+				value="1"
+			>
+			<span>Request corrections from contributor</span>
+		</label>
+	
+		<!-- Note --> 
+		<p class="tmv-admin-note">
+			If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.
+		</p>
+
+	</div>
 </div>
 
 <!------ CURRENT EDITORIAL STATUS + LAST REVIEW NOTE ------>
@@ -79,7 +81,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
-				Current editorial status:
+				Current Editorial Status:
 			</span>
 	
 			<!-- NEEDS CORRECTION badge -->
@@ -96,7 +98,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
-				Last review note:
+				Last Review Note:
 			</span>
 	
 			<!-- Last review author -->
