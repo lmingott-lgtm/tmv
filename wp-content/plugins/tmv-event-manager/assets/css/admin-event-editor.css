@@ -9,7 +9,7 @@
 	margin-top: 0 !important;
 }
 
-/* Block (Editorial Review box) */
+/* Block (Editorial Review box, Taxonomies box) */
 .tmv-admin-block {
 	display: grid;
 	gap: var(--tmv-space-s);
