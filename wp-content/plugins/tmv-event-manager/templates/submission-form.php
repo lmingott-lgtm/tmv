@@ -611,10 +611,7 @@ if (!is_array($old_research_area_values)) {
 					></div>
 
 					<!-- Autocomplete hidden inputs -->
-					<div
-						id="tmv-contained-events-hidden-inputs"
-						class="tmv-event-autocomplete-hidden-inputs"
-					></div>
+					<div id="tmv-contained-events-hidden-inputs"></div>
 					
 				</div>
 		
