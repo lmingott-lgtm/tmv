@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
 	?>
 
 	<!---- TAXONOMY BLOCK ---->
-	<div class="tmv-admin-block">
+	<div>
 
 		<!-- Label -->
 		<p class="tmv-admin-label">
@@ -85,7 +85,7 @@ if (!defined('ABSPATH')) {
 <!------ CONTAINER EVENT ------>
 <div
 	id="tmv-admin-single-event-relationship"
-	class="tmv-admin-block tmv-hidden"
+	class="tmv-hidden"
 >
 
 	<!---- LABEL ---->
