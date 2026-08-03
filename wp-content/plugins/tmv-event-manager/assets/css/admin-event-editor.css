@@ -7,12 +7,15 @@
 }
 
 .tmv-admin-section {
-	padding-bottom: var(--tmv-space-l);
 	padding-top: var(--tmv-space-m);
 }
 
 .tmv-admin-section:not(:first-child) {
 	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-xlight);
+}
+
+.tmv-admin-section:not(:last-child) {
+	padding-bottom: var(--tmv-space-l);
 }
 
 .tmv-admin-flex-row {
