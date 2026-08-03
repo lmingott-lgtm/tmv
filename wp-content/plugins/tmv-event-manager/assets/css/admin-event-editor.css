@@ -104,7 +104,12 @@
 /* Explanation */
 .tmv-admin-explanation {
 	font-style: italic;
-	margin: 0;
+	marin-bottom: var(--tmv-space-s);
+	margin-top: 0;
+}
+
+.tmv-admin-heading-explained .tmv-admin-explanation {
+	margin-bottom: 0;
 }
 
 /* Label */
