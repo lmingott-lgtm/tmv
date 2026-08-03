@@ -72,7 +72,7 @@
 .tmv-admin-option {
 	align-self: left;
 	display: inline-flex;
-	gap: var(--tmv-space-s);
+	gap: var(--tmv-space-xs);
 }
 
 .tmv-admin-input-block {
