@@ -63,7 +63,7 @@ final class TMV_EM_Admin_Columns {
 				$flag_labels = self::get_editorial_flag_labels();
 
 				if (isset($flag_labels[$flag])) {
-					echo '<br><span class="tmv-badge tmv-badge--flag">';
+					echo '<br><span class="tmv-badge tmv-badge--small tmv-badge--flag">';
 					echo esc_html($flag_labels[$flag]);
 					echo '</span>';
 				}
