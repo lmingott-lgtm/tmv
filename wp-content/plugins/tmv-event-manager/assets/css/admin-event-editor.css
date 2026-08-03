@@ -217,16 +217,6 @@
 
 /* -------- TAXONOMIES -------- */
 
-/* Taxonomy group */
-.tmv-admin-taxonomy {
-	margin-bottom: var(--tmv-space-m);
-}
-
-/* Taxonomy title */
-.tmv-admin-taxonomy-title {
-	margin: 0 0 var(--tmv-space-s);
-}
-
 /* -------- AUTOCOMPLETE -------- */
 
 /* Autocomplete result and selection lists */
