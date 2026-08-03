@@ -94,7 +94,7 @@ final class TMV_EM_Admin_Event_Editor {
 			'tmv-em-shared',
 			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
 			[],
-			file_exists($css_file) ? filemtime($css_file) : false
+			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
 		);
 		
 		wp_enqueue_style(
