@@ -656,24 +656,26 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- CONTACT E-MAIL ---->
 		<div class="tmv-admin-flex-row">
+			<div class="tmv-admin-flex-col">
 
-			<!-- Label -->
-			<label
-				for="tmv_contact_email_admin"
-				class="tmv-admin-label"
-			>
-				Contact E-mail
-			</label>
-	
-			<!-- Input box -->
-			<input
-				type="email"
-				id="tmv_contact_email_admin"
-				name="tmv_contact_email_admin"
-				value="<?php echo esc_attr($details['contact_email']);?>"
-				class="tmv-admin-input"
-			>
-			
+				<!-- Label -->
+				<label
+					for="tmv_contact_email_admin"
+					class="tmv-admin-label"
+				>
+					Contact E-mail
+				</label>
+		
+				<!-- Input box -->
+				<input
+					type="email"
+					id="tmv_contact_email_admin"
+					name="tmv_contact_email_admin"
+					value="<?php echo esc_attr($details['contact_email']);?>"
+					class="tmv-admin-input"
+				>
+
+			</div>
 		</div>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
