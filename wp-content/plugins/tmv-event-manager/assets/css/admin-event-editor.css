@@ -96,8 +96,8 @@
 	padding: var(--tmv-space-m);
 }
 
-.tmv-admin-section > .tmv-admin-input-block:has(~ .tmv-admin-input-block) {
-	margin-bottom: var(--tmv-space-m);
+.tmv-admin-section > .tmv-admin-input-block:not(:last-child) {
+	border: 6px solid red;
 }
 
 #tmv-admin-speakers-container,
@@ -116,7 +116,7 @@
 }
 
 .tmv-admin-input-block > .tmv-admin-flex-row:last-child {
-	border: 6px solid red !important;
+	margin-bottom: 0;
 }
 
 .tmv-admin-button {
