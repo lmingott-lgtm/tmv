@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
      TEMPLATE: EDITORIAL REVIEW BOX IN ADMIN EVENT EDITOR
 ========================================================= -->
 
-<!---- NOTES TO REVIEWER ---->
+<!------ NOTES TO REVIEWER ------>
 <?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
 	<div class="notice notice-warning inline">
 
@@ -29,8 +29,10 @@ if (!defined('ABSPATH')) {
 	</div>
 <?php endif; ?>
 
-<!---- NOTES TO CONTRIBUTOR ---->
-<div class="tmv-admin-field">
+<!------ NOTES TO CONTRIBUTOR + CORRECTION REQUEST ------>
+<div class="tmv-admin-section">
+
+	<!---- NOTES TO CONTRIBUTOR ---->
 
 	<!-- Label --> 
 	<label
@@ -49,12 +51,9 @@ if (!defined('ABSPATH')) {
 		placeholder="Explain what needs to be corrected before publication."
 	><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
 
-</div>
+	<!---- CORRECTION REQUEST ---->
 
-<!---- CORRECTION REQUEST ---->
-<div class="tmv-admin-field">
-
-	<!-- Checbox --> 
+	<!-- Checkbox --> 
 	<label class="tmv-admin-option">
 		<input
 			type="checkbox"
@@ -71,9 +70,13 @@ if (!defined('ABSPATH')) {
 	
 </div>
 
-<!---- CURRENT EDITORIAL STATUS ---->
-<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
-	<div class="tmv-admin-field">
+<!------ CURRENT EDITORIAL STATUS + LAST REVIEW NOTE ------>
+<div class="tmv-admin-section">
+
+	<!------ CURRENT EDITORIAL STATUS ------>
+	<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
+
+		<!-- Label --> 
 		<span class="tmv-admin-label">
 			Current editorial status:
 		</span>
@@ -82,26 +85,28 @@ if (!defined('ABSPATH')) {
 		<span class="tmv-badge tmv-badge--small tmv-badge--admin">
 			Needs correction
 		</span>
-		
-	</div>
-<?php endif;?>
-
-<!---- LAST REVIEW INFORMATION ---->
-<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
-	<div class="tmv-admin-field">
-		<span class="tmv-admin-label">
-			Last review note:
-		</span>
-
-		<!-- Last review author -->
-		<?php if (!empty($details['review_note_by'])) :?>
-			by <?php echo esc_html($details['review_note_by']);?>
-		<?php endif;?>
-
-		<!-- Last review timestamp -->
-		<?php if (!empty($details['review_note_at'])) :?>
-			on <?php echo esc_html($details['review_note_at']);?>
-		<?php endif; ?>
 	
-	</div>
-<?php endif; ?>
+	<?php endif;?>
+
+	<!---- LAST REVIEW INFORMATION ---->
+	<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
+
+			<!-- Label --> 
+			<span class="tmv-admin-label">
+				Last review note:
+			</span>
+	
+			<!-- Last review author -->
+			<?php if (!empty($details['review_note_by'])) :?>
+				by <?php echo esc_html($details['review_note_by']);?>
+			<?php endif;?>
+	
+			<!-- Last review timestamp -->
+			<?php if (!empty($details['review_note_at'])) :?>
+				on <?php echo esc_html($details['review_note_at']);?>
+			<?php endif; ?>
+
+	<?php endif; ?>
+	
+</div>
+
