@@ -7,7 +7,8 @@
 }
 
 .tmv-admin-section {
-	padding: var(--tmv-space-m) 0;
+	padding-bottom: var(--tmv-space-l);
+	padding-top: var(--tmv-space-m);
 }
 
 .tmv-admin-section:not(:first-child) {
