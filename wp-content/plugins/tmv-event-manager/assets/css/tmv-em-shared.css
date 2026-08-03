@@ -214,6 +214,7 @@
 .tmv-badge--admin {
 	background-color: var(--tmv-admin-color-dark);
 	font-size: var(--tmv-admin-font-size-s);
+	margin-top: var(--tmv-space-xs);
 }
 
 /* Event Type badge */
