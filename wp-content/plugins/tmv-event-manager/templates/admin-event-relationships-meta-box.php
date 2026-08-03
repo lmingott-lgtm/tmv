@@ -35,7 +35,7 @@ if (!defined('ABSPATH')) {
 		<input
 			type="text"
 			id="tmv_container_event_search_admin"
-			class="widefat tmv-event-autocomplete-input"
+			class="widefat tmv-autocomplete-input"
 			placeholder="Start typing an event title"
 			autocomplete="off"
 		>
@@ -43,20 +43,17 @@ if (!defined('ABSPATH')) {
 		<!-- Results -->
 		<div
 			id="tmv-admin-container-event-results"
-			class="tmv-event-autocomplete-results tmv-hidden"
+			class="tmv-autocomplete-results tmv-hidden"
 		></div>
 
 		<!-- Selected event -->
 		<div
 			id="tmv-admin-container-event-selected"
-			class="tmv-event-autocomplete-selected"
+			class="tmv-autocomplete-selected"
 		></div>
 
 		<!-- Hidden inputs -->
-		<div
-			id="tmv-admin-container-event-hidden-inputs"
-			class="tmv-event-autocomplete-hidden-inputs"
-		></div>
+		<div id="tmv-admin-container-event-hidden-inputs"></div>
 		
 	</div>
 
