@@ -697,7 +697,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					name="tmv_notes_admin"
 					rows="6"
 					maxlength="3000"
-					class="tmv-admin-control"
+					class="tmv-admin-input"
 				><?php echo esc_textarea($details['notes']);?></textarea>
 
 			</div>
