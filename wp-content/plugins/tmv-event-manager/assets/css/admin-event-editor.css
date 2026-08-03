@@ -14,6 +14,7 @@
 	display: grid;
 	gap: var(--tmv-space-s);
 	grid-template-columns: 1fr;
+	margin-top: var(--tmv-space-m);
 }
 
 .tmv-admin-section:not(:first-child) {
