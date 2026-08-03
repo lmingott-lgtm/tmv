@@ -96,11 +96,13 @@
 	padding: var(--tmv-space-m);
 }
 
-.tmv-speakers-container > .tmv-admin-input-block,
-.tmv-occurrences-container > .tmv-admin-input-block,
-.tmv-organizers-container > .tmv-admin-input-block {
-	border: 6px solid red;
+#tmv-admin-speakers-container,
+#tmv-admin-organizers-container,
+#tmv-admin-occurrences-container {
+	display: block;
+	gap: var(--tmv-space-s);
 }
+
 
 #tmv-admin-speakers-container,
 #tmv-admin-organizers-container {
