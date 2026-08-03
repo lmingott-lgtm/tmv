@@ -84,7 +84,7 @@ if (!defined('ABSPATH')) {
 		<!-- Autocomplete field -->
 		<input
 			type="text"
-			id="tmv_containes_events_search_admin"
+			id="tmv_contained_events_search_admin"
 			class="widefat tmv-autocomplete-input"
 			placeholder="Start typing an event title"
 			autocomplete="off"
