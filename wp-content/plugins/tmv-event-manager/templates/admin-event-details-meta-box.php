@@ -679,7 +679,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		</div>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
-		<div class="tmv-admin-field">
+		<div class="tmv-admin-flex-row">
 	
 			<!-- Label -->
 			<label
