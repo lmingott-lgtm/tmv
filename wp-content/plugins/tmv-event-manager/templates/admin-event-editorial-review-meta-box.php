@@ -30,7 +30,7 @@ if (!defined('ABSPATH')) {
 <?php endif; ?>
 
 <!------ NOTES TO CONTRIBUTOR + CORRECTION REQUEST ------>
-<div class="tmv-admin-section">
+<div class="tmv-admin-block">
 
 	<!---- NOTES TO CONTRIBUTOR ---->
 
@@ -71,11 +71,11 @@ if (!defined('ABSPATH')) {
 </div>
 
 <!------ CURRENT EDITORIAL STATUS + LAST REVIEW NOTE ------>
-<div class="tmv-admin-section">
+<div class="tmv-admin-block">
 
 	<!------ CURRENT EDITORIAL STATUS ------>
 	<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
-		<div class="tmv-admin-flex-row">
+		<div>
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
@@ -92,7 +92,7 @@ if (!defined('ABSPATH')) {
 
 	<!---- LAST REVIEW INFORMATION ---->
 	<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
-		<div class="tmv-admin-flex-row">
+		<div>
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
