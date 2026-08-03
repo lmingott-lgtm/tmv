@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
      TEMPLATE: EVENT TAXONOIES BOX IN ADMIN EVENT EDITOR
 ======================================================== -->
 
-<!-- Event taxonomy fields -->
+<!------ TAXONOMIES ------>
 <?php foreach ($taxonomies as $taxonomy_data) : ?>
 	<?php
 
@@ -24,27 +24,26 @@ if (!defined('ABSPATH')) {
 	);
 	?>
 
-	<!-- Taxonomy group -->
-	<div class="tmv-admin-taxonomy">
+	<!---- TAXONOMY BLOCK ---->
+	<div class="tmv-admin-block">
 
-		<!-- Taxonomy heading -->
-		<p class="tmv-admin-taxonomy-title">
-			<strong>
-				<?php echo esc_html($taxonomy_data['label']); ?>
-				<?php if ($is_required_taxonomy) : ?>
-					<span class="tmv-admin-required">*</span>
-				<?php endif; ?>
-			</strong>
+		<!-- Label -->
+		<p class="tmv-admin-label">
+
+			<!-- Taxonomy name -->
+			<?php echo esc_html($taxonomy_data['label']);?>
+
+			<!-- * for required taxonomies -->
+			<?php if ($is_required_taxonomy) :?>
+				<span>*</span>
+			<?php endif;?>
+	
 		</p>
 
-		<!-- Empty taxonomy message -->
-		<?php if (empty($taxonomy_data['terms'])) : ?>
-			<p>—</p>
-
 		<!-- Taxonomy options -->
-		<?php else : ?>
+		<?php if (!empty($taxonomy_data['terms'])) :?>
 			<div class="tmv-admin-options">
-				<?php foreach ($taxonomy_data['terms'] as $term) : ?>
+				<?php foreach ($taxonomy_data['terms'] as $term) :?>
 					<?php $checked = in_array((int) $term->term_id, $taxonomy_data['current_terms'], true);
 					$has_data_slug = in_array($taxonomy_data['taxonomy'],
 						[
@@ -56,51 +55,56 @@ if (!defined('ABSPATH')) {
 					);
 					?>
 
-					<!-- Taxonomy option -->
+					<!-- Single option -->
 					<label class="tmv-admin-option">
 						<input
 							type="<?php echo esc_attr($taxonomy_data['input']);?>"
 							name="<?php echo esc_attr($taxonomy_data['name']);?>"
-							value="<?php echo esc_attr($term->term_id); ?>"
-							<?php checked($checked, true); ?>
-
-							<?php if ($has_data_slug) : ?>
-								data-slug="<?php echo esc_attr($term->slug); ?>"
-							<?php endif; ?>
-
-							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) : ?>
+							value="<?php echo esc_attr($term->term_id);?>"
+							<?php checked($checked, true);?>
+							<?php if ($has_data_slug) :?>
+								data-slug="<?php echo esc_attr($term->slug);?>"
+							<?php endif;?>
+							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) :?>
 								data-event-role="<?php echo esc_attr(
-									TMV_EM_Event_Relationships::is_single_event_type($term->slug) ? 'single' : (
-										TMV_EM_Event_Relationships::is_container_event_type($term->slug) ? 'container' : ''
-									)
+									TMV_EM_Event_Relationships::is_single_event_type($term->slug)
+										? 'single' : (TMV_EM_Event_Relationships::is_container_event_type($term->slug) ? 'container' : '')
 								);?>"
-							<?php endif; ?>
+							<?php endif;?>
 						>
-						<span><?php echo esc_html($term->name); ?></span>
+						<span><?php echo esc_html($term->name);?></span>
 					</label>
 		
-				<?php endforeach; ?>
+				<?php endforeach;?>
 			</div>
-		<?php endif; ?>
+		<?php endif;?>
+	
 	</div>
-<?php endforeach; ?>
+<?php endforeach;?>
 
-<!-- Single-event relationship -->
+<!------ CONTAINER EVENT ------>
 <div
 	id="tmv-admin-single-event-relationship"
-	class="tmv-admin-taxonomy tmv-hidden"
+	class="tmv-admin-block tmv-hidden"
 >
 
-	<!-- Container-event relationship heading -->
-	<p class="tmv-admin-taxonomy-title"><strong>Container event</strong></p>
+	<!---- LABEL ---->
+	<p class="tmv-admin-label">
+		Container event
+	</p>
 
-	<!-- Container-event autocomplete -->
+	<!---- EXPLANATION ---->
+	<p class="tmv-admin-explanation">
+		Start typing and select one compatible container event.
+	</p>
+
+	<!---- AUTOCOMPLETE BLOCK ---->
 	<div
 		id="tmv-admin-container-event-autocomplete"
 		class="tmv-event-autocomplete"
 	>
 
-		<!-- Container-event search field -->
+		<!-- Autocomplete field -->
 		<input
 			type="text"
 			id="tmv_container_event_search_admin"
@@ -109,29 +113,26 @@ if (!defined('ABSPATH')) {
 			autocomplete="off"
 		>
 
-		<!-- Container-event search results -->
+		<!-- Results -->
 		<div
 			id="tmv-admin-container-event-results"
 			class="tmv-event-autocomplete-results tmv-hidden"
 		></div>
 
-		<!-- Selected container event -->
+		<!-- Selected event -->
 		<div
 			id="tmv-admin-container-event-selected"
 			class="tmv-event-autocomplete-selected"
 		></div>
 
-		<!-- Container-event hidden inputs -->
+		<!-- Hidden inputs -->
 		<div
 			id="tmv-admin-container-event-hidden-inputs"
 			class="tmv-event-autocomplete-hidden-inputs"
 		></div>
+		
 	</div>
 
-	<!-- Container-event autocomplete description -->
-	<p class="description">
-		Start typing and select one compatible container event.
-	</p>
 </div>
 
 <!-- Container-event relationship -->
@@ -184,7 +185,8 @@ if (!defined('ABSPATH')) {
 	</div>
 </div>
 
-<!-- Relationship autocomplete configuration -->
+
+<!-- SCRIPT: Relationship autocomplete configuration -->
 <script
 	type="application/json"
 	id="tmv-admin-relationship-autocomplete-config"
