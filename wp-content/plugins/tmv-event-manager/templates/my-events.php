@@ -11,11 +11,11 @@ if (!defined('ABSPATH')) {
 ============================= -->
 
 <!------ ACTIVE EVENTS ------>
-<h2>Active Events</h2>
+<h2><?php esc_html_e('Active Events', 'tmv-event-manager');?></h2>
 
 <?php if (empty($active_events)) : ?>
 
-	<p>You have no active events.</p>
+	<p><?php esc_html_e('You have no active events.', 'tmv-event-manager');?></p>
 
 <?php else : ?>
 
@@ -26,9 +26,9 @@ if (!defined('ABSPATH')) {
 			<!-- Header row -->
 			<thead>
 				<tr>
-					<th class="tmv-me-col-title">Event title</th>
-					<th class="tmv-me-col-date">Event date</th>
-					<th class="tmv-me-col-status">Status</th>
+					<th class="tmv-me-col-title"><?php esc_html_e('Event title', 'tmv-event-manager');?></th>
+					<th class="tmv-me-col-date"><?php esc_html_e('Event date', 'tmv-event-manager');?></th>
+					<th class="tmv-me-col-status"><?php esc_html_e('Status', 'tmv-event-manager');?></th>
 				</tr>
 			</thead>
 
@@ -76,8 +76,8 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['edit_url']);?>"
 													class="tmv-me-action tmv-me-action--edit"
-													aria-label="Edit event"
-													data-tooltip="Edit"
+													aria-label="<?php echo esc_attr__('Edit event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Edit', 'tmv-event-manager');?>"
 												>
 													<svg
 														aria-hidden="true"
@@ -95,9 +95,9 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['trash_url']);?>"
 													class="tmv-me-action tmv-me-action--delete"
-													aria-label="Delete event"
-													data-tooltip="Delete"
-													onclick="return confirm('Are you sure you want to delete this event?');"
+													aria-label="<?php echo esc_attr__('Delete event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Delete', 'tmv-event-manager');?>
+													onclick="return confirm('<?php echo esc_js(__('Are you sure you want to delete this event?', 'tmv-event-manager'));?>');"
 												>
 													<svg
 														aria-hidden="true"
@@ -117,8 +117,8 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['restore_url']);?>"
 													class="tmv-me-action tmv-me-action--restore"
-													aria-label="Restore event"
-													data-tooltip="Restore"
+													aria-label="<?php echo esc_attr__('Restore event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Restore', 'tmv-event-manager');?>
 												>
 													<svg
 														aria-hidden="true"
@@ -174,11 +174,11 @@ if (!defined('ABSPATH')) {
 
 
 <!------ DELETED EVENTS ------>
-<h2>Deleted Events</h2>
+<h2><?php esc_html_e('Deleted Events', 'tmv-event-manager');?></h2>
 
 <?php if (empty($trashed_events)) : ?>
 
-	<p>You have no deleted events.</p>
+	<p><?php esc_html_e('You have no deleted events.', 'tmv-event-manager');?></p>
 
 <?php else : ?>
 
@@ -189,9 +189,9 @@ if (!defined('ABSPATH')) {
 			<!-- Header row -->
 			<thead>
 				<tr>
-					<th class="tmv-me-col-title">Event title</th>
-					<th class="tmv-me-col-date">Event date</th>
-					<th class="tmv-me-col-status">Status</th>
+					<th class="tmv-me-col-title"><?php esc_html_e('Event title', 'tmv-event-manager');?></th>
+					<th class="tmv-me-col-date"><?php esc_html_e('Event date', 'tmv-event-manager');?></th>
+					<th class="tmv-me-col-status"><?php esc_html_e('Status', 'tmv-event-manager');?></th>
 				</tr>
 			</thead>
 
@@ -239,8 +239,8 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['edit_url']);?>"
 													class="tmv-me-action tmv-me-action--edit"
-													aria-label="Edit event"
-													data-tooltip="Edit"
+													aria-label="<?php echo esc_attr__('Edit event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Edit', 'tmv-event-manager');?>
 												>
 													<svg
 														aria-hidden="true"
@@ -258,9 +258,9 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['trash_url']);?>"
 													class="tmv-me-action tmv-me-action--delete"
-													aria-label="Delete event"
-													data-tooltip="Delete"
-													onclick="return confirm('Are you sure you want to delete this event?');"
+													aria-label="<?php echo esc_attr__('Delete event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Delete', 'tmv-event-manager');?>
+													onclick="return confirm('<?php echo esc_js(__('Are you sure you want to delete this event?', 'tmv-event-manager'));?>');"
 												>
 													<svg
 														aria-hidden="true"
@@ -280,8 +280,8 @@ if (!defined('ABSPATH')) {
 													href="<?php
 													echo esc_url($event['restore_url']);?>"
 													class="tmv-me-action tmv-me-action--restore"
-													aria-label="Restore event"
-													data-tooltip="Restore"
+													aria-label="<?php echo esc_attr__('Restore event', 'tmv-event-manager');?>"
+													data-tooltip="<?php echo esc_attr__('Restore', 'tmv-event-manager');?>
 												>
 													<svg
 														aria-hidden="true"
