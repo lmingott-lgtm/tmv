@@ -20,6 +20,10 @@
 	justify-content: center;
 }
 
+body.tmv-modal-open {
+	overflow: hidden;
+}
+
 /* Modal content */
 .tmv-modal-content {
 	background: white;
