@@ -20,9 +20,8 @@
 	border-radius: var(--tmv-radius-m);
 	color: var(--tmv-color-xdark);
 	margin-bottom: var(--tmv-space-s);
-	min-width: 100%;
+	min-width: 720px;
 	table-layout: fixed;
-	width: 100%;
 }
 
 /* Columns */
@@ -194,12 +193,6 @@
 /* -------- MOBILE -------- */
 
 @media (max-width: 640px) {
-
-	/* Table */
-	.tmv-me-table {
-		width: 250%;
-		min-width: 250%;
-	}
 
 	/* Columns */
 	.tmv-me-col-title {
