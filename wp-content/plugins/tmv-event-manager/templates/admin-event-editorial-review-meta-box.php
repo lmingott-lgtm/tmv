@@ -92,7 +92,7 @@ if (!defined('ABSPATH')) {
 		</div>
 	<?php endif;?>
 
-	<!---- LAST REVIEW INFORMATION ---->
+	<!---- LAST REVIEW NOTE ---->
 	<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
 		<div>
 
