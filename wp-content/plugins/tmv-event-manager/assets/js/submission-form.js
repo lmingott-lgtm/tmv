@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		removeSelector: '.tmv-button--remove',
 		maxItems: 5,
 		insertPosition: 'beforeend',
-		ensureOne: true
+		ensureOne: false
 	});
 
 	TMVEventUI.initSpeakerPresenceDateRules({
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		removeSelector: '.tmv-button--remove',
 		maxItems: 5,
 		insertPosition: 'beforeend',
-		ensureOne: true
+		ensureOne: false
 	});
 	
 	/* -------- VENUE -------- */
