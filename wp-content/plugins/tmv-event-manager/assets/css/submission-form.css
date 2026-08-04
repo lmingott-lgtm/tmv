@@ -259,12 +259,12 @@ body:not(.using-mouse) .tmv-form-input:focus {
 
 	/* Form field and flex column */
 	.tmv-form-field,
-	.tmv-form-field > .tmv-form-flex-col {
+	.tmv-form-field > .tmv-flex-col {
 		margin-bottom: var(--tmv-space-m) !important;
 	}
 
 	/* Flex row */
-	.tmv-form-flex-row {
+	.tmv-flex-row {
 		flex-direction: column;
 		gap: var(--tmv-space-m);
 	}
