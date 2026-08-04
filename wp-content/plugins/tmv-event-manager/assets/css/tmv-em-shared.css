@@ -248,7 +248,7 @@
 }
 
 .tmv-status-badge--draft {
-	background-color: var(--tmv-color-grey);
+	background-color: var(--tmv-color-gray);
 }
 
 .tmv-status-badge--trash {
