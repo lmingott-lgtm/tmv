@@ -460,7 +460,7 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Build the fixed-size data structure used to render Speaker/Organizer fields */
-	public static function get_people_group_rows(array $people, int $max_items = 5, bool $include_presence_dates = false): array {
+	public static function get_people_group_rows(array $people, int $max_items = 5, bool $is_speaker = false): array {
 		$rows = [];
 	
 		foreach ($people as $person) {
@@ -483,10 +483,10 @@ final class TMV_EM_Admin_Event_Editor {
 				'last_name'   => $last_name,
 				'affiliation' => $affiliation,
 				'email'       => $email,
-				'website'     => $website,
 			];
 			
-			if ($include_presence_dates) {
+			if ($is_speaker) {
+				$row['website'] = isset($person['website']) ? trim((string) $person['website']) : '';
 				$row['presence_date_start'] = isset($person['presence_date_start']) ? trim((string) $person['presence_date_start']) : '';
 				$row['presence_date_end'] = isset($person['presence_date_end'])? trim((string) $person['presence_date_end']): '';
 			}
