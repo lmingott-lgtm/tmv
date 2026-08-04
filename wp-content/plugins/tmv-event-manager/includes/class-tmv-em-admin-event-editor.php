@@ -300,55 +300,16 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Save the single/container relationship submitted from the admin Taxonomies meta box */
+	/* Save submitted event relationships */
 	private static function save_event_relationships(int $post_id): void {
 		$event_type_slug = self::get_submitted_event_type_slug();
-
-		if (TMV_EM_Event_Relationships::is_single_event_type($event_type_slug)) {
-			self::remove_contained_events($post_id);
-
-			$container_event_id = isset($_POST['tmv_container_event_id_admin'])
-				? absint(wp_unslash($_POST['tmv_container_event_id_admin']))
-				: 0;
-
-			if (
-				$container_event_id > 0
-				&& self::submitted_admin_container_is_valid($post_id,$event_type_slug,$container_event_id
-				)
-			) {
-				TMV_EM_Event_Relationships::set_container_event($post_id, $container_event_id);
-			} else {
-				TMV_EM_Event_Relationships::remove_container_event($post_id);
-			}
-
-			return;
-		}
-
-		TMV_EM_Event_Relationships::remove_container_event($post_id);
-
-		if (!TMV_EM_Event_Relationships::is_container_event_type($event_type_slug)) {
-			self::remove_contained_events($post_id);
-			return;
-		}
-
-		$selected_single_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
+	
+		$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
+		$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
 			? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
 			: [];
-
-		$valid_single_event_ids = [];
-
-		foreach ($selected_single_event_ids as $single_event_id) {
-			$single_type_slug = TMV_EM_Event_Relationships::get_event_type_slug($single_event_id);
-
-			if ($single_event_id !== $post_id
-				&& self::current_user_can_use_related_event($single_event_id)
-				&& TMV_EM_Event_Relationships::is_valid_event_type_association($single_type_slug, $event_type_slug)
-			) {
-				$valid_single_event_ids[] = $single_event_id;
-			}
-		}
-
-		self::synchronize_contained_events($post_id, $valid_single_event_ids);
+	
+		TMV_EM_Event_Relationships::save_event_relationships($post_id, $event_type_slug, $container_event_id, $contained_event_ids);
 	}
 
 	/* Return the Event Type slug submitted in the admin editor */
@@ -379,40 +340,6 @@ final class TMV_EM_Admin_Event_Editor {
 		$container_type_slug = TMV_EM_Event_Relationships::get_event_type_slug($container_event_id);
 
 		return TMV_EM_Event_Relationships::is_valid_event_type_association($single_type_slug, $container_type_slug);
-	}
-
-	/* Synchronize all single events selected for one container */
-	private static function synchronize_contained_events(int $container_event_id, array $selected_single_event_ids): void {
-		$current_contained_events = TMV_EM_Event_Relationships::get_contained_events($container_event_id);
-
-		$current_contained_event_ids = array_map(
-			static function (array $event): int {
-				return absint($event['id'] ?? 0);
-			},
-			$current_contained_events
-		);
-
-		foreach ($current_contained_event_ids as $single_event_id) {
-			if (!in_array($single_event_id, $selected_single_event_ids, true)) {
-				TMV_EM_Event_Relationships::remove_container_event($single_event_id);
-			}
-		}
-
-		foreach ($selected_single_event_ids as $single_event_id) {
-			TMV_EM_Event_Relationships::set_container_event($single_event_id,$container_event_id);
-		}
-	}
-
-	/* Remove all single events currently contained in one event */
-	private static function remove_contained_events(int $event_id): void {
-		$contained_events = TMV_EM_Event_Relationships::get_contained_events($event_id);
-
-		foreach ($contained_events as $contained_event) {
-			$single_event_id = absint($contained_event['id'] ?? 0);
-
-			if ($single_event_id > 0) {TMV_EM_Event_Relationships::remove_container_event($single_event_id);
-			}
-		}
 	}
 
 	/* Prepare all event meta values needed by the Event Details template */
