@@ -481,8 +481,8 @@ if (have_posts()) :
 						</div>
 					
 					<?php endforeach; ?>
+
 				</div>
-						
 			<?php endif; ?>
 
 			<!-------- ORGANIZATION BLOCK -------->
@@ -499,38 +499,36 @@ if (have_posts()) :
 					<?php foreach ($organizers as $organizer) :
 						$organizer_name = TMV_EM_Event_Data::get_person_name($organizer);?>
 
-							<!-- Organizer block -->
-							<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
-								<div class="tmv-se-organizer-content">
+						<!-- Organizer block -->
+						<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
+							<div class="tmv-se-organizer-content">
 
-									<!-- Name -->
-									<?php if ($organizer_name !== '') : ?>
-										<span class="tmv-highlight tmv-text-small">
-											<?php echo esc_html($organizer_name);?>
-										</span>
-									<?php endif; ?>
+								<!-- Name -->
+								<?php if ($organizer_name !== '') : ?>
+									<span class="tmv-highlight tmv-text-small">
+										<?php echo esc_html($organizer_name);?>
+									</span>
+								<?php endif; ?>
 
-									<!-- Affiliation -->
-									<?php if (!empty($organizer['affiliation'])) :?>
-										<br>
-										<span class="tmv-description tmv-text-small">
-											<?php echo esc_html($organizer['affiliation']);?>
-										</span>
-									<?php endif; ?>
+								<!-- Affiliation -->
+								<?php if (!empty($organizer['affiliation'])) :?>
+									<br>
+									<span class="tmv-description tmv-text-small">
+										<?php echo esc_html($organizer['affiliation']);?>
+									</span>
+								<?php endif; ?>
 
-								</div>
-								<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
 							</div>
+							<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
+						</div>
 
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-
-			</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
 			
 		</main>
 
-		<?php endwhile;
+	<?php endwhile;
 endif;
 
 get_footer();
