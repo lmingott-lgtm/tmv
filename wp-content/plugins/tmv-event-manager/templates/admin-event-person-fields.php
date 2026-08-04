@@ -47,7 +47,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_first_name"
 					class="tmv-admin-label"
 				>
-					First name*
+					<?php esc_html_e('First Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -70,7 +70,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_last_name"
 					class="tmv-admin-label"
 				>
-					Last name*
+					<?php esc_html_e('Last Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -98,7 +98,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
 					class="tmv-admin-label"
 				>
-					Affiliation
+					<?php esc_html_e('Affiliation', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -120,7 +120,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 					for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_email"
 					class="tmv-admin-label"
 				>
-					E-mail
+					<?php esc_html_e('E-mail', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -148,7 +148,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 						for="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_website"
 						class="tmv-admin-label"
 					>
-						Personal website
+						<?php esc_html_e('Personal Website', 'tmv-event-manager');?>
 					</label>
 	
 					<!-- Input box -->
@@ -175,7 +175,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
 						class="tmv-admin-label"
 					>
-						In Trieste from
+						<?php esc_html_e('In Trieste from', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
@@ -197,7 +197,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 						for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
 						class="tmv-admin-label"
 					>
-						In Trieste until
+						<?php esc_html_e('In Trieste until', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
