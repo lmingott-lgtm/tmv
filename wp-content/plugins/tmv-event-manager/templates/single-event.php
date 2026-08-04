@@ -22,8 +22,8 @@ if (have_posts()) :
 		$is_single_event = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
 		$is_container_event = TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
 
-		$container_event = $is_single_event ? TMV_EM_Public_Templates::get_public_container_event((int) $event['id']): [];
-		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']): [];
+		$container_event = $is_single_event ? TMV_EM_Public_Templates::get_public_container_event((int) $event['id']) : [];
+		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']) : [];
 
 		$contained_events_by_date = [];
 		
@@ -59,21 +59,21 @@ if (have_posts()) :
 		$has_venue_fields  = $event['has_venue'];
 		$has_online_fields = $event['has_online'];
 
-		$venue_name_display = $event['venue']['full_name'];
-		$venue_building     = $event['venue']['building'];
-		$venue_room         = $event['venue']['room'];
-		$venue_address      = $event['venue']['address'];
-		$venue_notes        = $event['venue']['notes'];
+		$venue_name_display = $event['venue']['full_name'] ?? '';
+		$venue_building     = $event['venue']['building'] ?? '';
+		$venue_room         = $event['venue']['room'] ?? '';
+		$venue_address      = $event['venue']['address'] ?? '';
+		$venue_notes        = $event['venue']['notes'] ?? '';
 
-		$online_platform = $event['online']['platform'];
+		$online_platform = $event['online']['platform'] ?? '';
 
 		$online_url_display = TMV_EM_Public_Templates::normalize_url($event['online']['url']);
 
-		$abstract      = $event['abstract'];
-		$notes         = $event['notes'];
-		$contact_email = $event['contact_email'];
-		$speakers      = $event['speakers'];
-		$organizers    = $event['organizers'];
+		$abstract      = $event['abstract'] ?? '';
+		$notes         = $event['notes'] ?? '';
+		$contact_email = $event['contact_email'] ?? '';
+		$speakers      = $event['speakers'] ?? [];
+		$organizers    = $event['organizers'] ?? [];
 		?>
 
 		<main class="tmv-se-wrapper">
@@ -98,10 +98,10 @@ if (have_posts()) :
 				</div>
 			<?php endif; ?>
 
-			<!-------- COLUMNS -------->
+			<!------ COLUMNS ------>
 			<div class="tmv-se-columns">
 
-				<!----- LEFT COLUMN ----->
+				<!---- LEFT COLUMN ---->
 				<div class="tmv-se-column-left">
 
 					<!-- Occurrences -->
@@ -282,7 +282,7 @@ if (have_posts()) :
 
 				</div>
 
-				<!----- RIGHT COLUMN ----->
+				<!---- RIGHT COLUMN ---->
 				<div class="tmv-se-column-right">
 
 					<!-- Abstract -->
@@ -336,7 +336,7 @@ if (have_posts()) :
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
 									<div class="tmv-se-speaker-content">
 
-										<!-- Name and Surname -->
+										<!-- Full Name -->
 										<?php if ($speaker_name !== '') :?>
 											<span class="tmv-highlight">
 												<?php echo esc_html($speaker_name);?>
@@ -374,11 +374,11 @@ if (have_posts()) :
 				</div>
 			</div>
 
-			<!-------- CONTAINED EVENTS -------->
+			<!------ CONTAINED EVENTS ------>
 			<?php if (!empty($contained_events)) : ?>
 				<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
 
-				<!----- CONTAINED EVENTS LIST ----->
+				<!---- CONTAINED EVENTS LIST ---->
 				<div class="tmv-wrapper tmv-wrapper--small">
 					<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :
 						$contained_date_object = DateTimeImmutable::createFromFormat('!Y-m-d',$contained_date_key);
@@ -485,7 +485,7 @@ if (have_posts()) :
 				</div>
 			<?php endif; ?>
 
-			<!-------- ORGANIZATION BLOCK -------->
+			<!------ ORGANIZATION BLOCK ------>
 			<h3><?php esc_html_e('Organized by', 'tmv-event-manager');?></h3>
 
 			<!-- Organizing Institutions -->
@@ -503,7 +503,7 @@ if (have_posts()) :
 						<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
 							<div class="tmv-se-organizer-content">
 
-								<!-- Name -->
+								<!-- Full Name -->
 								<?php if ($organizer_name !== '') : ?>
 									<span class="tmv-highlight tmv-text-small">
 										<?php echo esc_html($organizer_name);?>
