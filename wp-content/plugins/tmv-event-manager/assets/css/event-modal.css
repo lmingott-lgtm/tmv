@@ -24,6 +24,7 @@
 .tmv-modal-content {
 	background: white;
 	margin-block: auto;
+	max-height: calc(100vh - 2 * var(--tmv-space-l));
 	overflow-y: auto;
 	padding: var(--tmv-space-l);
 	position: relative;
