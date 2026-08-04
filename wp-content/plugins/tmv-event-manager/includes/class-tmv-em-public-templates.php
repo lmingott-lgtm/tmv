@@ -209,7 +209,7 @@ class TMV_EM_Public_Templates {
 		);
 		
 		wp_enqueue_style(
-			'tmv-public-calendar',
+			'tmv-public-archive',
 			TMV_EM_URL . 'assets/css/public-archive.css',
 			['tmv-em-shared'],
 			file_exists($archive_css_file) ? (string) filemtime($archive_css_file) : null
