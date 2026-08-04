@@ -417,7 +417,6 @@ input[type="submit"]:hover {
 
 .tmv-options--type .tmv-option {
 	break-inside: avoid;
-	display: block;
 }
 
 /* Checkboxes and radio buttons */
