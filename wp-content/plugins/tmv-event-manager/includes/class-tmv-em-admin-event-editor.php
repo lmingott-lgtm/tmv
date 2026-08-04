@@ -148,17 +148,12 @@ final class TMV_EM_Admin_Event_Editor {
 			];
 		}
 
-		$relationship_data = self::get_relationship_template_data($post->ID);
-
 		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
 	}
 
 	/* Render the Event Relationships meta box */
 	public static function render_event_relationships_meta_box(WP_Post $post): void {
-		$details = self::get_event_details_template_data($post->ID);
-	
-		$selected_container_event  = TMV_EM_Event_Relationships::get_container_event($post->ID);
-		$selected_contained_events = TMV_EM_Event_Relationships::get_contained_events($post->ID);
+		$relationship_data = self::get_relationship_template_data($post->ID);
 	
 		require TMV_EM_PATH . 'templates/admin-event-relationships-meta-box.php';
 	}
