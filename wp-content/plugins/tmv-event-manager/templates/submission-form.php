@@ -2,11 +2,13 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* ==================================
-   TEMPLATE: EVENT SUBMISSION FORM
-================================== */
+<!-- ===================================
+     TEMPLATE: EVENT SUBMISSION FORM
+==================================== -->
 
+<?php
 /* -------- OLD VALUES -------- */
 
 $old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
@@ -122,7 +124,8 @@ if (!is_array($old_research_area_values)) {
 			class="tmv-form-honeypot"
 		>
 		
-		<input type="hidden"
+		<input
+			type="hidden"
 			name="tmv_public_event_form_submitted"
 			value="1"
 		>
@@ -254,7 +257,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_first_name"
 									class="tmv-heading"
 								>
-									First name*
+									First Name*
 								</label>
 
 								<!-- Input box -->
@@ -277,7 +280,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_last_name"
 									class="tmv-heading"
 								>
-									Last name*
+									Last Name*
 								</label>
 
 								<!-- Input box -->
@@ -694,7 +697,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_start"
 									class="tmv-heading"
 								>
-									Start date*
+									Start Date*
 								</label>
 
 								<!-- Input box -->
@@ -720,7 +723,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_end"
 									class="tmv-heading"
 								>
-									End date*
+									End Date*
 								</label>
 
 								<!-- Input box -->
@@ -750,7 +753,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_start"
 									class="tmv-heading"
 								>
-									Start time*
+									Start Time*
 								</label>
 
 								<!-- Input box -->
@@ -772,7 +775,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_end"
 									class="tmv-heading"
 								>
-									End time*
+									End Time*
 								</label>
 
 								<!-- Input box -->
@@ -879,7 +882,7 @@ if (!is_array($old_research_area_values)) {
 						<!-- Dropdown menu -->
 						<select
 							id="tmv_venue_name"
-							class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"ù
+							class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 							name="tmv_venue_name"
 						>
 	
@@ -1058,7 +1061,7 @@ if (!is_array($old_research_area_values)) {
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_venue_notes"
 							>
-								0 / 5000 characters
+								0 / 3000 characters
 							</p>
 							
 						</div>
@@ -1215,7 +1218,7 @@ if (!is_array($old_research_area_values)) {
 						<!-- Organizer number + REMOVE button  -->
 						<div class="tmv-form-input-block-header">
 
-							<!-- Speaker number  -->
+							<!-- Organizer number  -->
 							<span class="tmv-heading-large">
 								Organizer <span class="tmv-item-number"></span>
 							</span>
@@ -1243,7 +1246,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_first_name"
 									class="tmv-heading"
 								>
-									First name*
+									First Name*
 								</label>
 
 								<!-- Input box -->
@@ -1266,7 +1269,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_last_name"
 									class="tmv-heading"
 								>
-									Last name*
+									Last Name*
 								</label>
 
 								<!-- Input box -->
@@ -1469,7 +1472,7 @@ if (!is_array($old_research_area_values)) {
 			<input
 				type="submit"
 				class="tmv-button tmv-button--large"
-				value="<?php echo !empty($is_edit_mode) ? 'Update Event' : 'Submit Event';?>"
+				value="<?php echo esc_attr(!empty($is_edit_mode) ? 'Update Event' : 'Submit Event');?>"
 			>
 		</div>
 		
@@ -1512,7 +1515,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___first_name"
 					class="tmv-heading"
 				>
-					First name*
+					First Name*
 				</label>
 
 				<!-- Input box -->
@@ -1534,7 +1537,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___last_name"
 					class="tmv-heading"
 				>
-					Last name*
+					Last Name*
 				</label>
 
 				<!-- Input box -->
@@ -1679,7 +1682,7 @@ if (!is_array($old_research_area_values)) {
 		<!-- Occurrence number + REMOVE button  -->
 		<div class="tmv-form-input-block-header">
 
-			<!-- Speaker number  -->
+			<!-- Occurrence number  -->
 			<span class="tmv-heading-large">
 				Occurrence <span class="tmv-item-number"></span>
 			</span>
@@ -1707,7 +1710,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___date_start"
 					class="tmv-heading"
 				>
-					Start date*
+					Start Date*
 				</label>
 
 				<!-- Input box -->
@@ -1732,7 +1735,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___date_end"
 					class="tmv-heading"
 				>
-					End date*
+					End Date*
 				</label>
 
 				<!-- Input box -->
@@ -1761,7 +1764,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___time_start"
 					class="tmv-heading"
 				>
-					Start time*
+					Start Time*
 				</label>
 
 				<!-- Input box -->
@@ -1782,7 +1785,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___time_end"
 					class="tmv-heading"
 				>
-					End time*
+					End Time*
 				</label>
 
 				<!-- Input box -->
@@ -1831,7 +1834,7 @@ if (!is_array($old_research_area_values)) {
 <template id="tmv-organizer-template">
 	<div class="tmv-form-input-block">
 
-		<!-- Occurrence number + REMOVE button  -->
+		<!-- Organizer number + REMOVE button  -->
 		<div class="tmv-form-input-block-header">
 
 			<!-- Organizer number  -->
@@ -1862,7 +1865,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___first_name"
 					class="tmv-heading"
 				>
-					First name*
+					First Name*
 				</label>
 
 				<!-- Input box -->
@@ -1884,7 +1887,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___last_name"
 					class="tmv-heading"
 				>
-					Last name*
+					Last Name*
 				</label>
 
 				<!-- Input box -->
