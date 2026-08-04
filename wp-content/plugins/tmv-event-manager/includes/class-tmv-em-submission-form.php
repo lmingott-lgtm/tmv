@@ -193,7 +193,7 @@ final class TMV_EM_Submission_Form {
 		$raw_occurrences = isset($_POST['tmv_occurrences']) && is_array($_POST['tmv_occurrences']) ? wp_unslash($_POST['tmv_occurrences']) : [];
 		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
 
-		/* Event type and container/contained events */
+		/* Event Type and container/contained events */
 		$event_type_id = self::get_posted_single_term_id('tmv_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
 		$container_event_id = isset($_POST['tmv_container_event_id']) && !is_array($_POST['tmv_container_event_id'])
