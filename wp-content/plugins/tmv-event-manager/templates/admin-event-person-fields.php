@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 /* Renders the fields for a single speaker or organizer */
-function tmv_em_render_single_person_fields(string $type, $index, array $person): void {
+function render_single_person_fields(string $type, $index, array $person): void {
 	$label = ucfirst($type);
 	$name_prefix = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 ?>
