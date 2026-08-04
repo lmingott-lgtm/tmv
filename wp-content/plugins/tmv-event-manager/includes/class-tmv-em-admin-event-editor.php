@@ -624,8 +624,14 @@ final class TMV_EM_Admin_Event_Editor {
 		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
 			? wp_unslash($_POST['tmv_occurrences_admin'])
 			: [];
+
+		if ($raw_occurrences !== null) {
+			$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
 		
-		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+			if (!empty($occurrences)) {
+				TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrences);
+			}
+		}
 		
 		TMV_EM_Event_Datetime::save_event_occurrences($post_id,$occurrences);
 
@@ -781,7 +787,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$validation_error =
-			self::get_admin_relationship_datetime_error();
+			self::get_admin_relationship_datetime_error($post_id);
 
 		if ($validation_error === '') {
 			return $data;
@@ -797,7 +803,7 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Validate submitted admin relationship dates */
-	private static function get_admin_relationship_datetime_error(): string {
+	private static function get_admin_relationship_datetime_error(int $post_id): string {
 		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
 			? wp_unslash($_POST['tmv_occurrences_admin'])
 			: [];
@@ -819,6 +825,15 @@ final class TMV_EM_Admin_Event_Editor {
 				&& !TMV_EM_Event_Datetime::occurrences_fit_container($occurrences, $container_event_id)
 			) {
 				return 'The single event must take place entirely within the selected container event.';
+			}
+
+			if ($container_event_id > 0
+				&& !TMV_EM_Event_Relationships::container_is_valid_for_single_type($container_event_id, $event_type_slug, $post_id)
+			) {
+				return __(
+					'The selected container event is not compatible with this Event Type.',
+					'tmv-event-manager'
+				);
 			}
 
 			return '';
