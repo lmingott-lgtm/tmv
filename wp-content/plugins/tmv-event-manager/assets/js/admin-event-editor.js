@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	TMVEventUI.initSpeakerPresenceDateRules({
 		containerId: 'tmv-admin-speakers-container',
-		blockSelector: '.tmv-admin-person-block',
+		blockSelector: '.tmv-admin-input-block',
 		errorMessage: 'The final presence date cannot be earlier than the initial presence date.'
 	});
 
