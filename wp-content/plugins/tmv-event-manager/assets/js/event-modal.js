@@ -66,7 +66,10 @@ window.TMVEventModal = window.TMVEventModal || {};
 		document.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape' && modalElement.classList.contains('is-open')) {
 				close();
+				return;
 			}
+		
+			trapFocus(event);
 		});
 
 		initialized = true;
@@ -727,6 +730,59 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		return element;
+	}
+
+	/* Return all currently focusable elements inside the modal */
+	function getFocusableElements() {
+		if (!modalDialogElement) {
+			return [];
+		}
+	
+		return Array.from(modalDialogElement.querySelectorAll(
+			[
+				'a[href]',
+				'button:not([disabled])',
+				'input:not([disabled])',
+				'select:not([disabled])',
+				'textarea:not([disabled])',
+				'[tabindex]:not([tabindex="-1"])'
+			].join(', ')
+		)).filter(function (element) {
+			return (element instanceof HTMLElement && !element.hidden && element.offsetParent !== null);
+		});
+	}
+	
+	/* Keep keyboard focus inside the open modal */
+	function trapFocus(event) {
+		if (event.key !== 'Tab' || !modalElement || !modalElement.classList.contains('is-open')) {
+			return;
+		}
+	
+		const focusableElements = getFocusableElements();
+	
+		if (!focusableElements.length) {
+			event.preventDefault();
+	
+			if (modalDialogElement) {
+				modalDialogElement.focus();
+			}
+	
+			return;
+		}
+	
+		const firstElement = focusableElements[0];
+		const lastElement = focusableElements[focusableElements.length - 1];
+	
+		if (event.shiftKey && document.activeElement === firstElement) {
+			event.preventDefault();
+			lastElement.focus();
+			return;
+		}
+	
+		if (!event.shiftKey && document.activeElement === lastElement) {
+			event.preventDefault();
+			firstElement.focus();
+		}
 	}
 
 	/* -------- OPEN AND CLOSE -------- */
