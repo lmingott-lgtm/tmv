@@ -405,7 +405,7 @@ input[type="submit"]:hover {
 	align-items: flex-start;
 	cursor: pointer;
 	display: inline-flex;
-	gap: var(--tmv-space-xs);
+	gap: var(--tmv-space-s);
 }
 
 /* Event Type filter */
@@ -431,7 +431,7 @@ input[type="submit"]:hover {
 	height: var(--tmv-icon-size-m);
 	margin: 0;
 	position: relative;
-	top: 0.15em;
+	top: var(--tmv-space-xs);
 	transition: all 0.2s ease;
 	width: var(--tmv-icon-size-m);
 }
