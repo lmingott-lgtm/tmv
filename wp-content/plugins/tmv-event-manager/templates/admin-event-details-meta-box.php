@@ -64,13 +64,13 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($speaker_rows as $index => $person) :?>
-				<?php tmv_em_render_single_person_fields('speaker', $index, $person);?>
+				<?php render_single_person_fields('speaker', $index, $person);?>
 			<?php endforeach;?>
 		</div>
 
 		<!---- SPEAKER TEMPLATE ---->
 		<template id="tmv-admin-speaker-template">
-			<?php tmv_em_render_single_person_fields('speaker','__INDEX__',
+			<?php render_single_person_fields('speaker','__INDEX__',
 				[
 					'first_name'         => '',
 					'last_name'          => '',
@@ -642,13 +642,13 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($organizer_rows as $index => $person) :?>
-				<?php tmv_em_render_single_person_fields('organizer', $index, $person);?>
+				<?php render_single_person_fields('organizer', $index, $person);?>
 			<?php endforeach;?>
 		</div>
 
 		<!---- ORGANIZER TEMPLATE ---->
 		<template id="tmv-admin-organizer-template">
-			<?php tmv_em_render_single_person_fields('organizer','__INDEX__',
+			<?php render_single_person_fields('organizer','__INDEX__',
 				[
 					'first_name'         => '',
 					'last_name'          => '',
