@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 /* ========================================================================================================
-   TMV EM ADMIN COLUMNS
+   TMV EM PUBLIC TEMPLATES
 -----------------------------------------------------------------------------------------------------------
    Manages templates, shortcodes, and resources for the public calendar, archive, and single-event pages
 ======================================================================================================== */
@@ -258,7 +258,7 @@ class TMV_EM_Public_Templates {
 					'of'            => __('of', 'tmv-event-manager'),
 					'speakers'      => __('Speakers', 'tmv-event-manager'),
 					'venue'         => __('Venue', 'tmv-event-manager'),
-					'eventTypes'    => __('Event type', 'tmv-event-manager'),
+					'eventTypes'    => __('Event Type', 'tmv-event-manager'),
 					'institutions'  => __('Institution', 'tmv-event-manager'),
 					'formats'       => __('Format', 'tmv-event-manager'),
 				],
