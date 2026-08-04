@@ -104,7 +104,7 @@
 /* Explanation */
 .tmv-admin-explanation {
 	font-style: italic;
-	marin-bottom: var(--tmv-space-s);
+	margin-bottom: var(--tmv-space-s);
 	margin-top: 0;
 }
 
