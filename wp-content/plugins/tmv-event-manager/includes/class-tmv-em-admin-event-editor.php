@@ -39,7 +39,7 @@ final class TMV_EM_Admin_Event_Editor {
 	public static function add_meta_boxes(): void {		
 		add_meta_box(
 			'tmv_taxonomies_box',
-			'Taxonomies',
+			__('Taxonomies', 'tmv-event-manager'),
 			[__CLASS__, 'render_taxonomies_meta_box'],
 			TMV_EM_Event_Types::CPT,
 			'side',
@@ -48,7 +48,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		add_meta_box(
 			'tmv-event-relationships',
-			'Event Relationships',
+			__('Event Relationships', 'tmv-event-manager'),
 			[__CLASS__, 'render_event_relationships_meta_box'],
 			TMV_EM_Event_Types::CPT,
 			'side',
@@ -57,7 +57,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		add_meta_box(
 			'tmv_editorial_review_box',
-			'Editorial Review',
+			__('Editorial Review', 'tmv-event-manager'),
 			[__CLASS__, 'render_editorial_review_meta_box'],
 			TMV_EM_Event_Types::CPT,
 			'normal',
@@ -66,7 +66,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		add_meta_box(
 			'tmv_event_details_box',
-			'Event Details',
+			__('Event Details', 'tmv-event-manager'),
 			[__CLASS__, 'render_event_details_meta_box'],
 			TMV_EM_Event_Types::CPT,
 			'normal',
@@ -176,28 +176,28 @@ final class TMV_EM_Admin_Event_Editor {
 	private static function get_taxonomy_configs(): array {
 		return [
 			TMV_EM_Event_Types::TAX_EVENT_TYPE => [
-				'label'    => 'Event Type',
+				'label'    => __('Event Type', 'tmv-event-manager'),
 				'multiple' => false,
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_event_type',
 				'field'    => 'tmv_tax_event_type',
 			],
 			TMV_EM_Event_Types::TAX_INSTITUTION => [
-				'label'    => 'Institutions',
+				'label'    => __('Institutions', 'tmv-event-manager'),
 				'multiple' => true,
 				'input'    => 'checkbox',
 				'name'     => 'tmv_tax_institutions[]',
 				'field'    => 'tmv_tax_institutions',
 			],
 			TMV_EM_Event_Types::TAX_FORMAT => [
-				'label'    => 'Format',
+				'label'    => __('Format', 'tmv-event-manager'),
 				'multiple' => false,
 				'input'    => 'radio',
 				'name'     => 'tmv_tax_format',
 				'field'    => 'tmv_tax_format',
 			],
 			TMV_EM_Event_Types::TAX_RESEARCH_AREA => [
-				'label'    => 'Research Areas',
+				'label'    => __('Research Areas', 'tmv-event-manager'),
 				'multiple' => true,
 				'input'    => 'checkbox',
 				'name'     => 'tmv_tax_research_areas[]',
@@ -748,12 +748,12 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields( 
 			[
-				'venue_name' => isset($_POST['tmv_venue_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin'])) : '',
-				'venue_custom_name' => isset($_POST['tmv_venue_custom_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin'])) : '',
-				'venue_building' => isset($_POST['tmv_venue_building_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin'])) : '',
-				'venue_room' => isset($_POST['tmv_venue_room_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin'])) : '',
-				'venue_address' => isset($_POST['tmv_venue_address_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin'])) : '',
-				'venue_notes' => isset($_POST['tmv_venue_notes_admin']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin'])) : '',
+				'venue_name'		=> isset($_POST['tmv_venue_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin'])) : '',
+				'venue_custom_name'	=> isset($_POST['tmv_venue_custom_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin'])) : '',
+				'venue_building'	=> isset($_POST['tmv_venue_building_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin'])) : '',
+				'venue_room'		=> isset($_POST['tmv_venue_room_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin'])) : '',
+				'venue_address'		=> isset($_POST['tmv_venue_address_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin'])) : '',
+				'venue_notes'		=> isset($_POST['tmv_venue_notes_admin']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin'])) : '',
 			],
 			$has_venue_fields
 		);
@@ -762,8 +762,8 @@ final class TMV_EM_Admin_Event_Editor {
 			$error_message = implode(' ', array_map('strval', $venue_validation['errors']));
 		
 			wp_die(
-				esc_html($error_message !== '' ? $error_message : 'Please enter valid venue information.'),
-				esc_html__('Event not saved', 'tmv-em'),
+				esc_html($error_message !== '' ? $error_message : __('Please enter valid venue information.', 'tmv-event-manager'),
+				esc_html__('Event not saved', 'tmv-event-manager'),
 				[
 					'back_link' => true,
 				]
@@ -778,8 +778,8 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		if (empty($occurrences)) {
 			wp_die(
-				esc_html('Please enter at least one complete and valid occurrence.'),
-				esc_html__('Event not saved', 'tmv-em'),
+				esc_html,__('Please enter at least one complete and valid occurrence.', 'tmv-event-manager'),
+				esc_html__('Event not saved', 'tmv-event-manager'),
 				[
 					'back_link' => true,
 				]
@@ -795,7 +795,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		wp_die(
 			esc_html($validation_error),
-			esc_html__('Event not saved', 'tmv-em'),
+			esc_html__('Event not saved', 'tmv-event-manager'),
 			[
 				'back_link' => true,
 			]
@@ -824,16 +824,13 @@ final class TMV_EM_Admin_Event_Editor {
 			if ($container_event_id > 0
 				&& !TMV_EM_Event_Datetime::occurrences_fit_container($occurrences, $container_event_id)
 			) {
-				return 'The single event must take place entirely within the selected container event.';
+				return __('The single event must take place entirely within the selected container event.', 'tmv-event-manager');
 			}
 
 			if ($container_event_id > 0
 				&& !TMV_EM_Event_Relationships::container_is_valid_for_single_type($container_event_id, $event_type_slug, $post_id)
 			) {
-				return __(
-					'The selected container event is not compatible with this Event Type.',
-					'tmv-event-manager'
-				);
+				return __('The selected container event is not compatible with this Event Type.', 'tmv-event-manager');
 			}
 
 			return '';
@@ -861,8 +858,8 @@ final class TMV_EM_Admin_Event_Editor {
 		)));
 
 		return empty($titles)
-			? 'The container dates are not compatible with the selected contained events.'
-			: 'The container dates are not compatible with the following contained events: ' . implode(', ', $titles) . '.';
+			? return __('The container dates are not compatible with the selected contained events.', 'tmv-event-manager')
+			: __('The container dates are not compatible with the following contained events: ', 'tmv-event-manager') . implode(', ', $titles) . '.';
 	}
 
 	/* Prevent incomplete events from being saved as published from the full admin editor */
@@ -906,7 +903,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$missing = [];
 	
 		if (trim((string) ($data['post_title'] ?? '')) === '') {
-			$missing[] = 'Title';
+			$missing[] = __('Title', 'tmv-event-manager');
 		}
 	
 		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
@@ -916,7 +913,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
 	
 		if (empty($occurrences)) {
-			$missing[] = 'Dates and times';
+			$missing[] = __('Dates and times', 'tmv-event-manager');
 		}
 	
 		$event_type_id = isset($_POST['tmv_tax_event_type']) && !is_array($_POST['tmv_tax_event_type'])
@@ -924,12 +921,12 @@ final class TMV_EM_Admin_Event_Editor {
 				: 0;
 		
 		if ($event_type_id <= 0) {
-			$missing[] = 'Event type';
+			$missing[] = __('Event type', 'tmv-event-manager');
 		} else {
 			$event_type_term = get_term($event_type_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 		
 			if (!$event_type_term instanceof WP_Term || is_wp_error($event_type_term)) {
-				$missing[] = 'Valid event type';
+				$missing[] = __('Valid event type', 'tmv-event-manager');
 			}
 		}
 	
@@ -940,20 +937,20 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		if (empty($institution_ids)) {
-			$missing[] = 'Institution';
+			$missing[] = __('Institution', 'tmv-event-manager');
 		}
 	
 		$format_id = isset($_POST['tmv_tax_format']) ? absint(wp_unslash($_POST['tmv_tax_format'])) : 0;
 	
 		if ($format_id <= 0) {
-			$missing[] = 'Format';
+			$missing[] = __('Format', 'tmv-event-manager');
 			return array_values(array_unique($missing));
 		}
 	
 		$format_term = get_term($format_id, TMV_EM_Event_Types::TAX_FORMAT);
 	
 		if (!$format_term instanceof WP_Term || is_wp_error($format_term)) {
-			$missing[] = 'Format';
+			$missing[] = __('Format', 'tmv-event-manager');
 			return array_values(array_unique($missing));
 		}
 	
@@ -1049,13 +1046,13 @@ final class TMV_EM_Admin_Event_Editor {
 		$post = get_post($post_id);
 	
 		if (!$post || trim($post->post_title) === '') {
-			$missing[] = 'Title';
+			$missing[] = __('Title', 'tmv-event-manager');
 		}
 	
 		$occurrences =TMV_EM_Event_Datetime::get_event_occurrences($post_id);
 		
 		if (empty($occurrences)) {
-			$missing[] = 'Dates and times';
+			$missing[] = __('Dates and times', 'tmv-event-manager');
 		}
 	
 		$event_type_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_EVENT_TYPE, ['fields' => 'ids']);
@@ -1064,19 +1061,19 @@ final class TMV_EM_Admin_Event_Editor {
 			is_wp_error($event_type_ids)
 			|| count($event_type_ids) !== 1
 		) {
-			$missing[] = 'Exactly one event type';
+			$missing[] = __('Exactly one event type', 'tmv-event-manager');
 		}
 	
 		$institution_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION, ['fields' => 'ids']);
 	
 		if (is_wp_error($institution_ids) || empty($institution_ids)) {
-			$missing[] = 'Institution';
+			$missing[] = __('Institution', 'tmv-event-manager');
 		}
 	
 		$format_terms = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
 	
 		if (is_wp_error($format_terms) || empty($format_terms)) {
-			$missing[] = 'Format';
+			$missing[] = __('Format', 'tmv-event-manager');
 			return $missing;
 		}
 	
@@ -1088,7 +1085,7 @@ final class TMV_EM_Admin_Event_Editor {
 			in_array($format_slug, ['in-person', 'hybrid'], true) &&
 			$venue_name === ''
 		) {
-			$missing[] = 'Venue name';
+			$missing[] = __('Venue name', 'tmv-event-manager');
 		}
 
 		$raw_speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
@@ -1100,11 +1097,11 @@ final class TMV_EM_Admin_Event_Editor {
 			: [];
 		
 		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers, true)) {
-			$missing[] = 'First and last name for every speaker, and valid speaker presence dates';
+			$missing[] = __('First and last name for every speaker, and valid speaker presence dates', 'tmv-event-manager');
 		}
 		
 		if (!TMV_EM_Event_Data::validate_people_group($raw_organizers)) {
-			$missing[] = 'First and last name for every organizer';
+			$missing[] = __('First and last name for every organizer', 'tmv-event-manager');
 		}
 	
 		return $missing;
@@ -1122,7 +1119,8 @@ final class TMV_EM_Admin_Event_Editor {
 		delete_transient($transient_key);
 	
 		echo '<div class="notice notice-error is-dismissible">';
-		echo '<p><strong>Event not published.</strong> The event was moved back to draft because the following required fields are missing or invalid:</p>';
+		echo '<p><strong>' . esc_html__('Event not published.', 'tmv-event-manager') . '</strong><br>'
+			. esc_html__('The event was moved back to draft because the following required fields are missing or invalid:', 'tmv-event-manager') . '</p>';
 		echo '<ul>';
 	
 		foreach ($missing_fields as $field) {
@@ -1187,7 +1185,7 @@ final class TMV_EM_Admin_Event_Editor {
 		delete_transient($transient_key);
 
 		echo '<div class="notice notice-error is-dismissible">';
-		echo '<p><strong>TMV:</strong> Please add a review note before requesting corrections from the contributor.</p>';
+		echo '<p>' . esc_html__('Please add a review note before requesting corrections from the contributor.', 'tmv-event-manager') . '</p>';
 		echo '</div>';
 	}
 
