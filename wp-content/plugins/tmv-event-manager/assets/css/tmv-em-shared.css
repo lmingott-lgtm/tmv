@@ -400,6 +400,14 @@ input[type="submit"]:hover {
 	flex-direction: column;
 }
 
+/* Single option */
+.tmv-option {
+	align-items: flex-start;
+	cursor: pointer;
+	display: inline-flex;
+	gap: var(--tmv-space-xs);
+}
+
 /* Event Type filter */
 .tmv-options--type {
 	columns: 4;
@@ -421,9 +429,9 @@ input[type="submit"]:hover {
 	cursor: pointer;
 	flex-shrink: 0;
 	height: var(--tmv-icon-size-m);
-	margin-right: var(--tmv-space-xs);
+	margin: 0;
 	position: relative;
-	top: 2px;
+	top: 0.15em;
 	transition: all 0.2s ease;
 	width: var(--tmv-icon-size-m);
 }
@@ -433,7 +441,37 @@ input[type="submit"]:hover {
 	border-color: var(--tmv-color-base-1);
 }
 
-.tmv-option input:checked::before {
+.tmv-option input:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+
+.tmv-option:has(input:disabled) {
+	cursor: not-allowed;
+	opacity: 0.7;
+}
+
+.tmv-option input:focus {
+	outline: none;
+}
+
+.tmv-option input:focus-visible {
+	box-shadow:
+		0 0 0 2px var(--tmv-color-xlight),
+		0 0 0 4px var(--tmv-color-dark);
+	outline: none;
+}
+
+.tmv-option:hover input:not(:disabled) {
+	border-color: var(--tmv-color-dark);
+}
+
+/* Checkboxes */
+.tmv-option input[type="checkbox"] {
+	border-radius: var(--tmv-radius-xs);
+}
+
+.tmv-option input[type="checkbox"]:checked::before {
 	border: solid var(--tmv-color-xlight);
 	border-width: 0 2px 2px 0;
 	content: "";
@@ -446,14 +484,21 @@ input[type="submit"]:hover {
 	width: 5px;
 }
 
-/* Checkboxes */
-.tmv-option input[type="checkbox"] {
-	border-radius: var(--tmv-radius-xs);
-}
-
 /* Radio buttons */
 .tmv-option input[type="radio"] {
 	border-radius: var(--tmv-radius-pill);
+}
+
+.tmv-option input[type="radio"]:checked::before {
+	background-color: var(--tmv-color-xlight);
+	border-radius: 50%;
+	content: "";
+	height: 6px;
+	left: 50%;
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 6px;
 }
 
 /* -------- CUSTOM BLOCKS -------- */
@@ -624,6 +669,7 @@ input[type="submit"]:hover {
 	font-weight: var(--tmv-font-weight-m);
 }
 
+
 /* ====================
    RESPONSIVE DESIGN
 ==================== */
@@ -648,6 +694,27 @@ input[type="submit"]:hover {
 	.tmv-option {
 		line-height: 1.2;
 		margin: var(--tmv-space-xs) 0;
+		min-height: 1.5rem;
 	}
 	
+}
+
+
+/* ================
+   FORCED COLORS
+================ */
+
+@media (forced-colors: active) {
+	.tmv-option input {
+		appearance: auto;
+		-webkit-appearance: auto;
+		background: Canvas;
+		border: initial;
+		height: auto;
+		width: auto;
+	}
+
+	.tmv-option input::before {
+		display: none;
+	}
 }
