@@ -24,6 +24,7 @@ if (!defined('ABSPATH')) {
 		role="dialog"
 		aria-modal="true"
 		aria-label="<?php esc_attr_e('Event details', 'tmv-event-manager'); ?>"
+		tabindex="-1"
 	>
 
 		<!-- Close button -->
