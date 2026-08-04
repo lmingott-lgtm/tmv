@@ -37,10 +37,10 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 		</div>
 
 		<!---- FIRST NAME & LAST NAME ---->
-		<div class="tmv-admin-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- First name -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -63,7 +63,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			</div>
 
 			<!-- Last name -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -88,10 +88,10 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 		</div>
 
 		<!---- AFFILIATION & E-MAIL ---->
-		<div class="tmv-admin-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- Affiliation -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -113,7 +113,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			</div>
 
 			<!-- Email address -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -140,8 +140,8 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 		<?php if ($type === 'speaker') :?>
 
 			<!---- PERSONAL WEBSITE ---->
-			<div class="tmv-admin-flex-row">
-				<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-row">
+				<div class="tmv-flex-col">
 	
 					<!-- Label -->
 					<label
@@ -165,10 +165,10 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			</div>
 
 			<!---- SPEAKER PRESENCE DATES ---->
-			<div class="tmv-admin-flex-row">
+			<div class="tmv-flex-row">
 
 				<!-- In Trieste from -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -190,7 +190,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 				</div>
 
 				<!-- In Trieste until -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
