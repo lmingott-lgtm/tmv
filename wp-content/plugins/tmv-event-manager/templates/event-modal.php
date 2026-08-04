@@ -59,10 +59,10 @@ if (!defined('ABSPATH')) {
 <template id="tmv-event-summary-template">
 	<div class="tmv-event-summary">
 
-		<!-- Event title -->
+		<!-- Event Title -->
 		<h2 data-tmv-event-title></h2>
 
-		<!-- Event type -->
+		<!-- Event Type -->
 		<div
 			class="tmv-modal-section tmv-badge tmv-badge--event-type"
 			data-tmv-event-type
@@ -159,10 +159,10 @@ if (!defined('ABSPATH')) {
 <template id="tmv-event-summary-short-template">
 	<div class="tmv-event-summary-short">
 
-		<!-- Event title -->
+		<!-- Event Title -->
 		<h3 data-tmv-event-title></h3>
 
-		<!-- Event type -->
+		<!-- Event Type -->
 		<div
 			class="tmv-modal-section tmv-badge tmv-badge--event-type"
 			data-tmv-event-type
@@ -258,7 +258,7 @@ if (!defined('ABSPATH')) {
 			data-tmv-day-event-time>
 		</div>
 
-		<!-- Event title -->
+		<!-- Event Title -->
 		<div
 			class="tmv-heading-large"
 			data-tmv-day-event-title>
@@ -386,23 +386,23 @@ if (!defined('ABSPATH')) {
 <template id="tmv-contained-event-template">
 	<article class="tmv-contained-event">
 
-		<!-- Start/end time -->
+		<!-- Start/End Time -->
 		<div
 			class="tmv-highlight"
 			data-tmv-contained-time
 			hidden
 		></div>
 
-		<!-- Event title, type, format, venue -->
+		<!-- Event Title, Type, Format, Venue -->
 		<div class="tmv-contained-event-content">
 
-			<!-- Event title -->
+			<!-- Event Title -->
 			<div
 				class="tmv-heading-large"
 				data-tmv-contained-title
 			></div>
 
-			<!-- Event type -->
+			<!-- Event Type -->
 			<div
 				class="tmv-badge tmv-badge--small tmv-badge--event-type"
 				data-tmv-contained-type
@@ -454,23 +454,23 @@ if (!defined('ABSPATH')) {
 <template id="tmv-contained-event-short-template">
 	<article class="tmv-contained-event-short">
 
-		<!-- Start/end time -->
+		<!-- Start/End Time -->
 		<div
 			class="tmv-highlight"
 			data-tmv-contained-time
 			hidden
 		></div>
 
-		<!-- Event title, type, format, venue -->
+		<!-- Event Title & Type -->
 		<div class="tmv-contained-event-content-short">
 
-			<!-- Event title -->
+			<!-- Event Title -->
 			<div
 				class="tmv-heading"
 				data-tmv-contained-title
 			></div>
 
-			<!-- Event type -->
+			<!-- Event Type -->
 			<div
 				class="tmv-badge tmv-badge--small tmv-badge--event-type"
 				data-tmv-contained-type
