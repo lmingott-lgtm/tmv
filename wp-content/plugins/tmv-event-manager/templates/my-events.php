@@ -142,7 +142,7 @@ if (!defined('ABSPATH')) {
 								<?php echo wp_kses_post($event['date']);?>
 							</td>
 
-							<!-- 3rd column: event status -->
+							<!-- 3rd column: Event status -->
 							<td class="tmv-me-col-status">
 								<div class="tmv-badges-stack">
 
@@ -305,7 +305,7 @@ if (!defined('ABSPATH')) {
 								<?php echo wp_kses_post($event['date']);?>
 							</td>
 
-							<!-- 3rd column: event status -->
+							<!-- 3rd column: Event status -->
 							<td class="tmv-me-col-status">
 								<div class="tmv-badges-stack">
 
