@@ -47,7 +47,7 @@
 }
 
 /* Input block last row */
-.tmv-admin-input-block > .tmv-admin-flex-row:last-child {
+.tmv-admin-input-block > .tmv-flex-row:last-child {
 	margin-bottom: 0;
 }
 
