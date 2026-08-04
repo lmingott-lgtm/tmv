@@ -401,7 +401,7 @@ final class TMV_EM_Admin_Event_Editor {
 			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
 			$website     = isset($person['website']) ? trim((string) $person['website']) : '';
 	
-			if (TMV_EM_Event_Data::is_empty_person($person, $include_presence_dates)) {
+			if (TMV_EM_Event_Data::is_empty_person($person, $is_speaker)) {
 				continue;
 			}
 	
