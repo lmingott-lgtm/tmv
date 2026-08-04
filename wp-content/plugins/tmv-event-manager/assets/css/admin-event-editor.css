@@ -172,8 +172,8 @@
 
 /* Checkbox / Radio button */
 .tmv-admin-option input {
-	position: relative;
-	top: 5px;
+	margin-top: 0.15em;
+	position: static;
 }
 
 /* -------- AUTOCOMPLETE BLOCK -------- */
