@@ -36,19 +36,6 @@
 	gap: var(--tmv-space-m);
 }
 
-/* Flex row */
-.tmv-admin-flex-row {
-	display: flex;
-	gap: var(--tmv-space-m);
-	margin-bottom: var(--tmv-space-m);
-}
-
-/* Flex column */
-.tmv-admin-flex-col {
-	flex: 1;
-	min-width: 0;
-}
-
 /* -------- INPUT BLOCKS & BOXES -------- */
 
 /* Input block */
