@@ -853,8 +853,8 @@ if (!is_array($old_research_area_values)) {
 
 		</fieldset>
 
-		<!---- VENUE ---->
-		<div
+		<!---- VENUE INFORMATION ---->
+		<fieldset
 			id="tmv_venue_fields"
 			class="tmv-form-field tmv-hidden"
 		>
@@ -1071,10 +1071,10 @@ if (!is_array($old_research_area_values)) {
 				
 			</div>
 			
-		</div>
+		</fieldset>
 
-		<!---- VIDEOCONFERENCE ---->
-		<div
+		<!---- VIDEOCONFERENCE INFORMATION ---->
+		<fieldset
 			id="tmv_online_fields"
 			class="tmv-form-field tmv-hidden"
 		>
@@ -1184,7 +1184,8 @@ if (!is_array($old_research_area_values)) {
 				</div>
 
 			</div>
-		</div>
+			
+		</fieldset>
 
 		<!---- ORGANIZERS ---->
 		<fieldset
