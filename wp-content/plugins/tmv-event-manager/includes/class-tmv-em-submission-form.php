@@ -32,7 +32,7 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		if (!current_user_can('edit_posts')) {
-			wp_die('You are not allowed to access this page.');
+			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
 		}
 
 		$edit_event_id = self::get_edit_event_id_from_request();
@@ -64,16 +64,28 @@ final class TMV_EM_Submission_Form {
 			$status = sanitize_text_field(wp_unslash($_GET['tmv_form_status']));
 		
 			if ($status === 'success') {
-				$message = '<div class="tmv-notice tmv-notice--success">Event submitted successfully.</div>';
+				$message = sprintf(
+					'<div class="tmv-notice tmv-notice--success">%s</div>',
+					esc_html__('Event submitted successfully.', 'tmv-event-manager')
+				);
 				self::delete_old_values();
 			} elseif ($status === 'updated') {
-				$message = '<div class="tmv-notice tmv-notice--success">Event updated successfully.</div>';
+				$message = sprintf(
+					'<div class="tmv-notice tmv-notice--success">%s</div>',
+					esc_html__('Event updated successfully.', 'tmv-event-manager')
+				);
 				self::delete_old_values();
 			} elseif ($status === 'updated_pending_review') {
-				$message = '<div class="tmv-notice tmv-notice--warning">Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.</div>';
+				$message = sprintf(
+					'<div class="tmv-notice tmv-notice--warning">%s</div>',
+					esc_html__('Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.', 'tmv-event-manager')
+				);
 				self::delete_old_values();
 			} elseif ($status === 'missing_field') {
-				$message = '<div class="tmv-notice tmv-notice--error">Please check that all required fields are completed correctly.</div>';
+				$message = sprintf(
+					'<div class="tmv-notice tmv-notice--error">%s</div>',
+					esc_html__('Please check that all required fields are completed correctly.', 'tmv-event-manager')
+				);
 				$old_values = self::get_old_values();
 				self::delete_old_values();
 			} elseif ($status === 'relationship_datetime_error') {
@@ -97,8 +109,8 @@ final class TMV_EM_Submission_Form {
 				if (count($event_titles) === 1) {
 					$message = sprintf(
 						'<div class="tmv-form-notice tmv-form-error">'
-						. 'The selected dates and times are incompatible with the associated event: %s. '
-						. 'Modify the occurrences or remove the incompatible relationships.'
+						. esc_html__('The selected dates and times are incompatible with the associated event: %s. ', 'tmv-event-manager')
+						. esc_html__('Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager')
 						. '</div>',
 						esc_html($event_titles[0])
 					);
@@ -106,8 +118,8 @@ final class TMV_EM_Submission_Form {
 				} elseif (count($event_titles) > 1) {
 					$message = sprintf(
 						'<div class="tmv-form-notice tmv-form-error">'
-						. 'The selected dates and times are incompatible with the following contained events: %s. '
-						. 'Modify the container occurrences or remove the incompatible events.'
+						. esc_html__('The selected dates and times are incompatible with the following contained events: %s. ', 'tmv-event-manager')
+						. esc_html__('Modify the container occurrences or remove the incompatible events.', 'tmv-event-manager')
 						. '</div>',
 						esc_html(implode(', ', $event_titles))
 					);
@@ -115,8 +127,8 @@ final class TMV_EM_Submission_Form {
 				} else {
 					$message =
 						'<div class="tmv-form-notice tmv-form-error">'
-						. 'The selected dates and times are incompatible with one or more associated events. '
-						. 'Modify the occurrences or remove the incompatible relationships.'
+						. esc_html__('The selected dates and times are incompatible with one or more associated events. ', 'tmv-event-manager')
+						. esc_html__('Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager')
 						. '</div>';
 				}
 			
@@ -125,7 +137,9 @@ final class TMV_EM_Submission_Form {
 				self::delete_relationship_datetime_error();
 				
 			} elseif ($status === 'error') {
-				$message = '<div class="tmv-form-notice tmv-form-error">There was an error while submitting the event.</div>';
+				$message = '<div class="tmv-form-notice tmv-form-error">'
+					. esc_html__('There was an error while submitting the event.', 'tmv-event-manager')
+					. '</div>';
 				$old_values = self::get_old_values();
 				self::delete_old_values();
 			}
@@ -136,7 +150,7 @@ final class TMV_EM_Submission_Form {
 		$template_path = TMV_EM_PATH . 'templates/submission-form.php';
 	
 		if (!file_exists($template_path)) {
-			return '<div class="tmv-form-notice tmv-form-error">Form template not found.</div>';
+			return '<div class="tmv-form-notice tmv-form-error">' . esc_html__('Form template not found.', 'tmv-event-manager') . '</div>';
 		}
 	
 		include $template_path;
@@ -159,7 +173,7 @@ final class TMV_EM_Submission_Form {
 		}
 
 		if (!empty($_POST['tmv_honeypot'])) {
-			wp_die('Spam detected');
+			wp_die(__('Spam detected', 'tmv-event-manager'));
 		}
 
 		if (empty($_POST['tmv_public_event_form_nonce'])
@@ -479,7 +493,7 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		if (!self::current_user_can_edit_frontend_event($event_id)) {
-			wp_die('You are not allowed to edit this event.');
+			wp_die(__('You are not allowed to edit this event.', 'tmv-event-manager'));
 		}
 	
 		return $event_id;
