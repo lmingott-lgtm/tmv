@@ -17,10 +17,10 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 	<!------ PERSON CARD ------>
 	<div class="tmv-admin-input-block tmv-admin-<?php echo esc_attr($type);?>-block">
 
-		<!---- HEADER (PERSON NUMBER + REMOVE BUTTON) ---->
+		<!---- HEADER (LABEL + REMOVE BUTTON) ---->
 		<div class="tmv-admin-header">
 
-			<!-- Person number  -->
+			<!-- Speaker/Organizer label  -->
 			<p class="tmv-admin-heading">
 				<?php echo esc_html($label);?>
 			</p>
@@ -36,7 +36,7 @@ function tmv_em_render_single_person_fields(string $type, $index, array $person)
 			
 		</div>
 
-		<!---- NAME & SURNAME ---->
+		<!---- FIRST NAME & LAST NAME ---->
 		<div class="tmv-admin-flex-row">
 
 			<!-- First name -->
