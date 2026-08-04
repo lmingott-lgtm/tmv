@@ -90,30 +90,6 @@ final class TMV_EM_Event_Data {
 		];
 	}
 
-	/* Return the normalized reference data of one related event */
-	private static function get_event_reference(int $event_id): array {
-		$post = get_post($event_id);
-
-		if (!$post instanceof WP_Post|| $post->post_type !== TMV_EM_Event_Types::CPT) {
-			return [];
-		}
-
-		$event_type = TMV_EM_Event_Relationships::get_event_type_term($event_id);
-
-		return [
-			'id' => $event_id,
-			'title' => get_the_title($event_id),
-			'status' => get_post_status($event_id),
-			'event_type' => $event_type instanceof WP_Term
-				? [
-					'id'   => (int) $event_type->term_id,
-					'name' => $event_type->name,
-					'slug' => $event_type->slug,
-				]
-				: [],
-		];
-	}
-
 	/* Return a scalar meta value as a trimmed string */
 	public static function get_meta(int $post_id, string $key): string {
 		$value = get_post_meta($post_id, $key, true);
