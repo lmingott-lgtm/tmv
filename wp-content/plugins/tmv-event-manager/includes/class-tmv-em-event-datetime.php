@@ -212,37 +212,6 @@ final class TMV_EM_Event_Datetime {
 			&& $single_end_timestamp <= $container_end_timestamp);
 	}
 
-	/* Check a submitted single range against one existing container */
-	public static function single_fits_container(string $single_start, string $single_end, int $container_event_id): bool {
-		$container_range = self::get_event_range($container_event_id);
-
-		return self::range_contains($container_range['start'], $container_range['end'], $single_start, $single_end);
-	}
-
-	/* Return contained events that do not fit the submitted container range */
-	public static function get_incompatible_contained_events(string $container_start, string $container_end, array $single_event_ids): array {
-		$incompatible_events = [];
-
-		$single_event_ids = array_values(array_unique(array_filter(array_map('absint', $single_event_ids))));
-
-		foreach ($single_event_ids as $single_event_id) {
-			$single_range = self::get_event_range($single_event_id);
-
-			if (self::range_contains($container_start, $container_end, $single_range['start'], $single_range['end'])) {
-				continue;
-			}
-
-			$incompatible_events[] = [
-				'id'    => $single_event_id,
-				'title' => get_the_title(
-					$single_event_id
-				),
-			];
-		}
-
-		return $incompatible_events;
-	}
-
 	/* Sanitize, sort and deduplicate event occurrences */
 	public static function sanitize_occurrences(mixed $raw_occurrences): array {
 		if (!is_array($raw_occurrences)) {
