@@ -174,10 +174,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					</div>
 
 					<!---- START/END DATE ---->
-					<div class="tmv-admin-flex-row">
+					<div class="tmv-flex-row">
 			
 						<!-- Start Date -->
-						<div class="tmv-admin-flex-col">
+						<div class="tmv-flex-col">
 			
 							<!-- Label -->
 							<label
@@ -201,7 +201,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			
 						<!-- End Date -->
 						<div
-							class="tmv-admin-flex-col tmv-hidden"
+							class="tmv-flex-col tmv-hidden"
 							data-tmv-occurrence-end-date
 						>
 			
@@ -228,12 +228,12 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 					<!---- START/END TIME ---->
 					<div
-						class="tmv-admin-flex-row tmv-hidden"
+						class="tmv-flex-row tmv-hidden"
 						data-tmv-occurrence-time-block
 					>
 			
 						<!-- Start Time -->
-						<div class="tmv-admin-flex-col">
+						<div class="tmv-flex-col">
 			
 							<!-- Label -->
 							<label
@@ -255,7 +255,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						</div>
 			
 						<!-- End Time -->
-						<div class="tmv-admin-flex-col">
+						<div class="tmv-flex-col">
 			
 							<!-- Label -->
 							<label
@@ -326,8 +326,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		<div class="tmv-admin-input-block">
 
 			<!-- Venue Name -->
-			<div class="tmv-admin-flex-row">
-				<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-row">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -379,11 +379,11 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			<!-- Building & Room -->
 			<div
 				id="tmv-admin-known-venue-fields"
-				class="tmv-admin-flex-row tmv-hidden"
+				class="tmv-flex-row tmv-hidden"
 			>
 
 				<!-- Building -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -410,7 +410,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 				</div>
 
 				<!-- Venue Room -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -444,10 +444,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			>
 
 				<!-- Specify Venue & Address -->
-				<div class="tmv-admin-flex-row">
+				<div class="tmv-flex-row">
 	
 					<!-- Specify Venue -->
-					<div class="tmv-admin-flex-col">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -469,7 +469,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					</div>
 	
 					<!-- Address -->
-					<div class="tmv-admin-flex-col">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -493,8 +493,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 				</div>
 	
 				<!-- Notes about the venue -->
-				<div class="tmv-admin-flex-row">
-					<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-row">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -537,10 +537,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		<div class="tmv-admin-input-block">
 
 			<!-- Videoconference platform & URL -->
-			<div class="tmv-admin-flex-row">
+			<div class="tmv-flex-row">
 
 				<!-- Videoconference platform -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -562,7 +562,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 				</div>
 
 				<!-- Videoconference URL -->
-				<div class="tmv-admin-flex-col">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -586,8 +586,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			</div>
 
 			<!-- Notes about the videoconference -->
-			<div class="tmv-admin-flex-row">
-				<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-row">
+				<div class="tmv-flex-col">
 
 					<!-- Label -->
 					<label
@@ -664,8 +664,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 	<div class="tmv-admin-section">
 
 		<!---- CONTACT E-MAIL ---->
-		<div class="tmv-admin-flex-row">
-			<div class="tmv-admin-flex-col">
+		<div class="tmv-flex-row">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -689,8 +689,8 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
 
-		<div class="tmv-admin-flex-row">
-			<div class="tmv-admin-flex-col">
+		<div class="tmv-flex-row">
+			<div class="tmv-flex-col">
 	
 				<!-- Label -->
 				<label
@@ -742,10 +742,10 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 		</div>
 
 		<!---- START/END DATE ---->
-		<div class="tmv-admin-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- Start Date -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -768,7 +768,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 			<!-- End Date -->
 			<div
-				class="tmv-admin-flex-col tmv-hidden"
+				class="tmv-flex-col tmv-hidden"
 				data-tmv-occurrence-end-date
 			>
 
@@ -794,12 +794,12 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- START/END TIME ---->
 		<div
-			class="tmv-admin-flex-row tmv-hidden"
+			class="tmv-flex-row tmv-hidden"
 			data-tmv-occurrence-time-block
 		>
 
 			<!-- Start Time -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -820,7 +820,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			</div>
 
 			<!-- End Time -->
-			<div class="tmv-admin-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
