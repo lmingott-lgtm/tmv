@@ -17,12 +17,12 @@ if (!defined('ABSPATH')) {
 
 	<!---- LABEL ---->
 	<p class="tmv-admin-label">
-		Container event
+		<?php esc_html_e('Container event', 'tmv-event-manager');?>
 	</p>
 
 	<!---- EXPLANATION ---->
 	<p class="tmv-admin-explanation">
-		Start typing and select one compatible container event.
+		<?php esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
 	</p>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
@@ -36,7 +36,7 @@ if (!defined('ABSPATH')) {
 			type="text"
 			id="tmv_container_event_search_admin"
 			class="widefat tmv-autocomplete-input"
-			placeholder="Start typing an event title"
+			placeholder="<?php esc_attr__('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
 		>
 
@@ -67,12 +67,12 @@ if (!defined('ABSPATH')) {
 
 	<!---- LABEL ---->
 	<p class="tmv-admin-label">
-		Contained events
+		<?php esc_html_e('Contained events', 'tmv-event-manager');?>
 	</p>
 
 	<!---- EXPLANATION ---->
 	<p class="tmv-admin-explanation">
-		Start typing and select one or more compatible contained event.
+		<?php esc_html_e('Start typing and select one or more compatible contained events.', 'tmv-event-manager');?>
 	</p>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
