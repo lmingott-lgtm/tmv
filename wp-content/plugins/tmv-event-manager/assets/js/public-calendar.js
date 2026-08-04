@@ -484,6 +484,11 @@ document.addEventListener('DOMContentLoaded', function() {
                                     event_id: eventId,
                                     occurrence_index: occurrence.occurrence_index,
                                     slug: commonData.slug || '',
+
+                                   	published_at: commonData.published_at || '',
+                                 	updated_at: commonData.updated_at || '',
+
+                                   	abstract: commonData.abstract || '',
                                     
                                     institutions: commonData.institutions || [],
                                     event_types: commonData.event_types || [],
