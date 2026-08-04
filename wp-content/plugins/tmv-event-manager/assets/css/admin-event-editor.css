@@ -23,7 +23,7 @@
 }
 
 .tmv-admin-section:not(:first-child) {
-	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-xlight);
+	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-light);
 }
 
 .tmv-admin-section:not(:last-child) {
