@@ -78,15 +78,18 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] New event submitted: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] New event submitted: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"A new event has been submitted and is awaiting review.\n\n"
-			. "Event: %s\n"
-			. "Status: %s\n"
-			. "Submitted by: %s\n\n"
-			. "%s"
-			. "Review the event here:\n%s",
+			__(
+				"A new event has been submitted and is awaiting review.\n\n"
+				. "Event: %s\n"
+				. "Status: %s\n"
+				. "Submitted by: %s\n\n"
+				. "%s"
+				. "Review the event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -111,15 +114,18 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Critical event update: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Critical event update: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"A published event has been critically modified by its owner and now requires renewed review.\n\n"
-			. "Event: %s\n"
-			. "Current status: %s\n"
-			. "Owner: %s\n\n"
-			. "%s"
-			. "Review the event here:\n%s",
+			__(
+				"A published event has been critically modified by its owner and now requires renewed review.\n\n"
+				. "Event: %s\n"
+				. "Current status: %s\n"
+				. "Owner: %s\n\n"
+				. "%s"
+				. "Review the event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -144,15 +150,18 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Restored event requires review: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Restored event requires review: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"A previously trashed event has been restored from the front-end interface.\n\n"
-			. "Event: %s\n"
-			. "Current status: %s\n"
-			. "Owner: %s\n\n"
-			. "%s"
-			. "Review the event here:\n%s",
+			__(
+				"A previously trashed event has been restored from the front-end interface.\n\n"
+				. "Event: %s\n"
+				. "Current status: %s\n"
+				. "Owner: %s\n\n"
+				. "%s"
+				. "Review the event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -177,14 +186,17 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Corrections requested: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Corrections requested: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\n"
-			. "Event: %s\n"
-			. "Current status: %s\n\n"
-			. "%s"
-			. "You can edit your event here:\n%s",
+			__(
+				"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\n"
+				. "Event: %s\n"
+				. "Current status: %s\n\n"
+				. "%s"
+				. "Edit your event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::format_review_note($review_note),
@@ -208,15 +220,18 @@ class TMV_EM_Notifications {
 			return;
 		}
 	
-		$subject = sprintf('[TMV] Correction submitted: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Correction submitted: %s', 'tmv-event-manager'), self::get_event_title($post));
 	
 		$message = sprintf(
-			"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\n"
-			. "Event: %s\n"
-			. "Current status: %s\n"
-			. "Owner: %s\n\n"
-			. "%s"
-			. "Review the event here:\n%s",
+			__(
+				"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\n"
+				. "Event: %s\n"
+				. "Current status: %s\n"
+				. "Owner: %s\n\n"
+				. "%s"
+				. "Review the event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			self::get_author_display_name($post),
@@ -235,13 +250,16 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Event published: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Event published: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"Your event has been published on Trieste Math Village.\n\n"
-			. "Event: %s\n"
-			. "Status: %s\n\n"
-			. "View the event here:\n%s",
+			__(
+				"Your event has been published on Trieste Math Village.\n\n"
+				. "Event: %s\n"
+				. "Status: %s\n\n"
+				. "View the event here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			get_permalink($post)
@@ -258,14 +276,17 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Event trashed: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Event trashed: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"Your event has been moved to trash by the editorial team.\n\n"
-			. "Event: %s\n"
-			. "Previous status: Pending Review\n"
-			. "New status: Trash\n\n"
-			. "You can review your events here:\n%s",
+			__(
+				"Your event has been moved to trash by the editorial team.\n\n"
+				. "Event: %s\n"
+				. "Previous status: Pending Review\n"
+				. "New status: Trash\n\n"
+				. "Review your events here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_frontend_my_events_url()
 		);
@@ -281,15 +302,18 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		$subject = sprintf('[TMV] Event publication status changed: %s', self::get_event_title($post));
+		$subject = sprintf(__('[TMV] Event publication status changed: %s', 'tmv-event-manager'), self::get_event_title($post));
 
 		$message = sprintf(
-			"The publication status of your event has changed.\n\n"
-			. "Event: %s\n"
-			. "Previous status: %s\n"
-			. "New status: %s\n\n"
-			. "This usually reflects an editorial or administrative action.\n\n"
-			. "You can review your events here:\n%s",
+			__(
+				"The publication status of your event has changed.\n\n"
+				. "Event: %s\n"
+				. "Previous status: %s\n"
+				. "New status: %s\n\n"
+				. "This usually reflects an editorial or administrative action.\n\n"
+				. "Review your events here:\n%s",
+				'tmv-event-manager'
+			),
 			self::get_event_title($post),
 			self::get_status_label($old_status),
 			self::get_status_label($new_status),
@@ -368,7 +392,7 @@ class TMV_EM_Notifications {
 		$user = get_userdata((int) $post->post_author);
 
 		if (!$user) {
-			return 'Unknown user';
+			return __('Unknown user', 'tmv-event-manager');
 		}
 
 		return $user->display_name ?: $user->user_login;
@@ -379,7 +403,7 @@ class TMV_EM_Notifications {
 		$title = get_the_title($post);
 
 		if (!$title) {
-			return '(Untitled event)';
+			return __('(Untitled event)', 'tmv-event-manager');
 		}
 
 		return wp_strip_all_tags($title);
@@ -398,12 +422,12 @@ class TMV_EM_Notifications {
 	/* Convert WordPress post status values into clearer labels */
 	private static function get_status_label(string $status): string {
 		$labels = [
-			'publish' => 'Published',
-			'pending' => 'Pending Review',
-			'draft'   => 'Draft',
-			'trash'   => 'Trash',
-			'future'  => 'Scheduled',
-			'private' => 'Private',
+			'publish' => __('Published', 'tmv-event-manager'),
+			'pending' => __('Pending Review', 'tmv-event-manager'),
+			'draft'   => __('Draft', 'tmv-event-manager'),
+			'trash'   => __('Trash', 'tmv-event-manager'),
+			'future'  => __('Scheduled', 'tmv-event-manager'),
+			'private' => __('Private', 'tmv-event-manager'),
 		];
 
 		return $labels[$status] ?? ucfirst($status);
@@ -417,7 +441,7 @@ class TMV_EM_Notifications {
 			return '';
 		}
 
-		return sprintf("Reviewer note:\n%s\n\n", $review_note);
+		return sprintf(__("Reviewer note:\n%s\n\n", 'tmv-event-manager'), $review_note);
 	}
 
 	/* Format an optional note for reviewers for plain-text emails */
@@ -429,7 +453,7 @@ class TMV_EM_Notifications {
 			return '';
 		}
 	
-		return sprintf("Notes to Reviewer:\n%s\n\n", $notes);
+		return sprintf(__("Notes to Reviewer:\n%s\n\n", 'tmv-event-manager'), $notes);
 	}
 
 	/* Send a plain-text email */
