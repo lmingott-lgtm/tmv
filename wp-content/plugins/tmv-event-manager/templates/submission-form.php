@@ -90,10 +90,7 @@ if (!is_array($old_research_area_values)) {
 			class="tmv-notice tmv-notice--warning"
 			role="alert"
 		>
-			<p>
-				A Reviewer has requested some changes before this event can be published.<br>
-				Please review the following note and update the event accordingly.
-			</p>
+			<p><?php echo esc_html_e('A Reviewer has requested some changes before this event can be published.<br>Please review the following note and update the event accordingly.', 'tmv-event-manager');?></p>
 
 			<!-- Note text -->
 			<div class="tmv-notice__note">
@@ -144,7 +141,7 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_title"
 				class="tmv-heading-large"
 			>
-				Title*
+				<?php echo esc_html_e('Title*', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -162,7 +159,7 @@ if (!is_array($old_research_area_values)) {
 			<p
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_title">
-				0 / 250 characters
+				<?php echo esc_html_e('0 / 250 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -175,7 +172,7 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_abstract"
 				class="tmv-heading-large"
 			>
-				Abstract
+				<?php echo esc_html_e('Abstract', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -192,7 +189,7 @@ if (!is_array($old_research_area_values)) {
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_abstract"
 			>
-				0 / 5000 characters
+				<?php echo esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -206,15 +203,15 @@ if (!is_array($old_research_area_values)) {
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading-large">Speakers</span>
+				<span class="tmv-heading-large"><?php echo esc_html_e('Speakers', 'tmv-event-manager');?></span>
 
 				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-speaker"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="Add speaker"
-					data-tooltip="Add speaker"
+					aria-label="<?php echo esc_attr__('Add speaker', 'tmv-event-manager');?>"
+					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
 				>
 					+
 				</button>
@@ -231,15 +228,16 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Speaker number  -->
 							<span class="tmv-heading-large">
-								Speaker <span class="tmv-item-number"></span>
+								<span><?php echo esc_html_e('Speaker ', 'tmv-event-manager');?></span>
+								<span class="tmv-item-number"></span>
 							</span>
 
 							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
-								aria-label="Remove speaker"
-								data-tooltip="Remove speaker"
+								aria-label="<?php echo esc_attr__('Remove speaker', 'tmv-event-manager');?>"
+								data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 							>
 								−
 							</button>
@@ -257,7 +255,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_first_name"
 									class="tmv-heading"
 								>
-									First Name*
+									<?php echo esc_html_e('First Name*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -280,7 +278,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_last_name"
 									class="tmv-heading"
 								>
-									Last Name*
+									<?php echo esc_html_e('Last Name*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -308,7 +306,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_affiliation"
 									class="tmv-heading"
 								>
-									Affiliation
+									<?php echo esc_html_e('Affiliation', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -330,7 +328,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_email"
 									class="tmv-heading"
 								>
-									E-mail
+									<?php echo esc_html_e('E-mail', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -356,7 +354,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_website"
 									class="tmv-heading"
 								>
-									Personal website
+									<?php echo esc_html_e('Personal Website', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -383,7 +381,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_start"
 									class="tmv-heading"
 								>
-									In Trieste from
+									<?php echo esc_html_e('In Trieste from', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -405,7 +403,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_speaker_<?php echo esc_attr($index);?>_presence_date_end"
 									class="tmv-heading"
 								>
-									In Trieste until
+									<?php echo esc_html_e('In Trieste until', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -436,7 +434,7 @@ if (!is_array($old_research_area_values)) {
 
 					<!-- Legend -->
 					<legend class="tmv-heading-large">
-						Organizing Institutions*
+						<?php echo esc_html_e('Organizing Institutions*', 'tmv-event-manager');?>
 					</legend>
 
 					<!-- Options -->
@@ -466,7 +464,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_event_type"
 					class="tmv-heading-large"
 				>
-					Event Type*
+					<?php echo esc_html_e('Event Type*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Dropdown menu -->
@@ -478,7 +476,7 @@ if (!is_array($old_research_area_values)) {
 				>
 					<!-- Placeholder -->
 					<option value="" selected disabled hidden>
-						Select an event type
+						<?php echo esc_html_e('Select and event type', 'tmv-event-manager');?>
 					</option>
 
 					<!-- Valid options -->
@@ -516,12 +514,12 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_container_event_search"
 				class="tmv-heading-large"
 			>
-				Container event
+				<?php echo esc_html_e('Container Event', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Explanation -->
 			<div class="tmv-explanation tmv-text-small">
-				Start typing and select one compatible container event.
+				<?php echo esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
 			</div>
 
 			<!-- Autocomplete block -->
@@ -574,12 +572,12 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Label -->
 				<legend class="tmv-heading-large">
-					Contained events
+					<?php echo esc_html_e('Contained Events', 'tmv-event-manager');?>
 				</legend>
 
 				<!-- Explanation -->
 				<div class="tmv-explanation tmv-text-small">
-					Start typing and select one or more compatible single events.
+					<?php echo esc_html_e('Start typing and select one or more compatible single events.', 'tmv-event-manager');?>
 				</div>
 
 				<!-- Autocomplete block -->
@@ -622,7 +620,7 @@ if (!is_array($old_research_area_values)) {
 					id="tmv-no-compatible-contained-events"
 					class="tmv-hidden"
 				>
-					No compatible single events are currently available.
+					<?php echo esc_html_e('No compatible single events are currently available.', 'tmv-event-manager');?>
 				</p>
 				
 			</fieldset>
@@ -639,15 +637,17 @@ if (!is_array($old_research_area_values)) {
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading-large">Dates and times*</span>
+				<span class="tmv-heading-large">
+					<?php echo esc_html_e('Dates and Times*', 'tmv-event-manager');?>
+				</span>
 
 				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-occurrence"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="Add occurrence"
-					data-tooltip="Add occurrence"
+					aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
+					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
 				>
 					+
 				</button>
@@ -656,7 +656,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Explanation -->
 			<p class="tmv-explanation tmv-text-small">
-				Add a separate occurrence for each distinct date or date range.
+				<?php echo esc_html_e('Add a separate occurrence for each distinct date or date range.', 'tmv-event-manager');?>
 			</p>
 
 			<!-- Occurrences container -->
@@ -671,15 +671,16 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Occurrence number  -->
 							<span class="tmv-heading-large">
-								Occurrence <span class="tmv-item-number"></span>
+								<span><?php echo esc_html_e('Occurrence ', 'tmv-event-manager');?></span>
+								<span class="tmv-item-number"></span>
 							</span>
 
 							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
-								aria-label="Remove occurrence"
-								data-tooltip="Remove occurrence"
+								aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
+								data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 							>
 								−
 							</button>
@@ -697,7 +698,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_start"
 									class="tmv-heading"
 								>
-									Start Date*
+									<?php echo esc_html_e('Start Date*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -723,7 +724,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_date_end"
 									class="tmv-heading"
 								>
-									End Date*
+									<?php echo esc_html_e('End Date*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -753,7 +754,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_start"
 									class="tmv-heading"
 								>
-									Start Time*
+									<?php echo esc_html_e('Start Time*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -775,7 +776,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_occurrence_<?php echo esc_attr($index);?>_time_end"
 									class="tmv-heading"
 								>
-									End Time*
+									<?php echo esc_html_e('End Time*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -803,7 +804,7 @@ if (!is_array($old_research_area_values)) {
 									class="tmv-occurrence-multi-day"
 									<?php checked(!empty($occurrence['is_multi_day']));?>
 								>
-								Multi-day occurrence
+								<?php echo esc_html_e('Multi-day occurrence', 'tmv-event-manager');?>
 							</label>
 
 							<!-- Specify time -->
@@ -815,7 +816,7 @@ if (!is_array($old_research_area_values)) {
 									class="tmv-occurrence-has-time"
 									<?php checked(!empty($occurrence['has_time']));?>
 								>
-								Specify time
+								<?php echo esc_html_e('Specify time', 'tmv-event-manager');?>
 							</label>
 							
 						</fieldset>
@@ -832,7 +833,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				Format*
+				<?php echo esc_html_e('Format*', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Radio buttons -->
@@ -861,7 +862,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				Venue information
+				<?php echo esc_html_e('Venue information', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Venue block -->
@@ -876,7 +877,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_venue_name"
 							class="tmv-heading"
 						>
-							Venue name*
+							<?php echo esc_html_e('Venue name*', 'tmv-event-manager');?>
 						</label>
 	
 						<!-- Dropdown menu -->
@@ -888,7 +889,7 @@ if (!is_array($old_research_area_values)) {
 	
 							<!-- Placeholder -->
 							<option value="" selected disabled hidden>
-								Select venue
+								<?php echo esc_html_e('Select venue', 'tmv-event-manager');?>
 							</option>
 	
 							<!-- Pre-established options -->
@@ -913,7 +914,7 @@ if (!is_array($old_research_area_values)) {
 								value="other"
 								<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), 'other');?>
 							>
-								Other
+								<?php echo esc_html_e('Other', 'tmv-event-manager');?>
 							</option>
 							
 						</select>
@@ -936,7 +937,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_building"
 								class="tmv-heading"
 							>
-								Building
+								<?php echo esc_html_e('Building', 'tmv-event-manager');?>
 							</label>
 
 							<!-- Dropdown menu -->
@@ -947,7 +948,7 @@ if (!is_array($old_research_area_values)) {
 								data-old-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
-									Select building
+									<?php echo esc_html_e('Select building', 'tmv-event-manager');?>
 								</option>
 							</select>
 							
@@ -961,7 +962,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_room"
 								class="tmv-heading"
 							>
-								Room
+								<?php echo esc_html_e('Room', 'tmv-event-manager');?>
 							</label>
 
 							<!-- Dropdown menu -->
@@ -972,7 +973,7 @@ if (!is_array($old_research_area_values)) {
 								data-old-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
-									Select room
+									<?php echo esc_html_e('Select room', 'tmv-event-manager');?>
 								</option>
 							</select>
 							
@@ -998,7 +999,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_custom_name"
 								class="tmv-heading"
 							>
-								Specify venue*
+								<?php echo esc_html_e('Specify venue*', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1020,7 +1021,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_address"
 								class="tmv-heading"
 							>
-								Address
+								<?php echo esc_html_e('Address', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1044,7 +1045,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_notes"
 								class="tmv-heading"
 							>
-								Notes about the venue
+								<?php echo esc_html_e('Notes about the venue', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1061,7 +1062,7 @@ if (!is_array($old_research_area_values)) {
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_venue_notes"
 							>
-								0 / 3000 characters
+								<?php echo esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
 							
 						</div>
@@ -1081,7 +1082,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				Videoconference information
+				<?php echo esc_html_e('Videoconference information', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Videoconference block -->
@@ -1098,7 +1099,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_online_platform"
 							class="tmv-heading"
 						>
-							Videoconference platform
+							<?php echo esc_html_e('Videoconference platform', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1120,7 +1121,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_online_url"
 							class="tmv-heading"
 						>
-							Videoconference URL
+							<?php echo esc_html_e('Videoconference URL', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1135,8 +1136,8 @@ if (!is_array($old_research_area_values)) {
 
 						<!-- Notes -->
 						<div class="tmv-notes">
-							If inserted here, the videoconference URL will be publicly accessible.<br>
-							If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.
+							<?php echo esc_html_e('If inserted here, the videoconference URL will be publicly accessible.<br>', 'tmv-event-manager');?>
+							<?php echo esc_html_e('If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.', 'tmv-event-manager');?>
 						</div>
 						
 					</div>
@@ -1151,7 +1152,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_online_notes"
 							class="tmv-heading"
 						>
-							Notes about the videoconference
+							<?php echo esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1168,14 +1169,14 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Notes -->
 							<div class="tmv-notes">
-								These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.
+								<?php echo esc_html_e('These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.', 'tmv-event-manager');?>
 							</div>
 
 							<p
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_online_notes"
 							>
-								0 / 3000 characters
+								<?php echo esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
 							
 						</div>
@@ -1196,15 +1197,17 @@ if (!is_array($old_research_area_values)) {
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading-large">Organizers</span>
+				<span class="tmv-heading-large">
+					<?php echo esc_html_e('Organizers', 'tmv-event-manager');?>
+				</span>
 
 				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-organizer"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="Add organizer"
-					data-tooltip="Add organizer"
+					aria-label="<?php echo esc_attr__('Add organizer', 'tmv-event-manager');?>"
+					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
 				>
 					+
 				</button>
@@ -1221,15 +1224,16 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Organizer number  -->
 							<span class="tmv-heading-large">
-								Organizer <span class="tmv-item-number"></span>
+								<span><?php echo esc_html_e('Organizer ', 'tmv-event-manager');?></span>
+								<span class="tmv-item-number"></span>
 							</span>
 
 							<!-- REMOVE button -->
 							<button
 								type="button"
 								class="tmv-button tmv-button--small tmv-button--remove"
-								aria-label="Remove organizer"
-								data-tooltip="Remove organizer"
+								aria-label="<?php echo esc_attr__('Remove speaker', 'tmv-event-manager');?>"
+								data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 							>
 								−
 							</button>
@@ -1247,7 +1251,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_first_name"
 									class="tmv-heading"
 								>
-									First Name*
+									<?php echo esc_html_e('First Name*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -1270,7 +1274,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_last_name"
 									class="tmv-heading"
 								>
-									Last Name*
+									<?php echo esc_html_e('Last Name*', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -1298,7 +1302,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_affiliation"
 									class="tmv-heading"
 								>
-									Affiliation
+									<?php echo esc_html_e('Affiliation', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -1320,7 +1324,7 @@ if (!is_array($old_research_area_values)) {
 									for="tmv_organizer_<?php echo esc_attr($index);?>_email"
 									class="tmv-heading"
 								>
-									E-mail
+									<?php echo esc_html_e('E-mail', 'tmv-event-manager');?>
 								</label>
 
 								<!-- Input box -->
@@ -1348,7 +1352,7 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Legend -->
 				<legend class="tmv-heading-large">
-					Research Areas
+					<?php echo esc_html_e('Research Areas', 'tmv-event-manager');?>
 				</legend>
 
 				<!-- Options -->
@@ -1378,7 +1382,7 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_contact_email"
 				class="tmv-heading-large"
 			>
-				Contact E-mail
+				<?php echo esc_html_e('Contact E-mail', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -1402,7 +1406,7 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_notes"
 				class="tmv-heading-large"
 			>
-				General notes about the event
+				<?php echo esc_html_e('General notes about the event', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -1419,7 +1423,7 @@ if (!is_array($old_research_area_values)) {
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_notes"
 			>
-				0 / 5000 characters
+				<?php echo esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -1432,12 +1436,12 @@ if (!is_array($old_research_area_values)) {
 				for="tmv_notes_to_reviewer"
 				class="tmv-heading-large"
 			>
-				Editorial notes to reviewers
+				<?php echo esc_html_e('Editorial Notes to Reviewers', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Explanation -->
 			<p class="tmv-explanation tmv-text-small">
-				Use this field to provide information that may be useful during the review process.
+				<?php echo esc_html_e('Use this field to provide information that may be useful during the review process.', 'tmv-event-manager');?>
 			</p>
 
 			<!-- Input box -->
@@ -1454,14 +1458,14 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Notes -->
 				<div class="tmv-notes">
-					These notes will be visible only to the editorial team and will not be published.
+					<?php echo esc_html_e('These notes will be visible only to the editorial team and will not be published.', 'tmv-event-manager');?>
 				</div>
 
 				<p
 					class="tmv-form-counter"
 					data-tmv-counter-for="tmv_notes_to_reviewer"
 				>
-					0 / 2000 characters
+					<?php echo esc_html_e('0 / 2000 characters', 'tmv-event-manager');?>
 				</p>
 				
 			</div>
@@ -1473,7 +1477,7 @@ if (!is_array($old_research_area_values)) {
 			<input
 				type="submit"
 				class="tmv-button tmv-button--large"
-				value="<?php echo esc_attr(!empty($is_edit_mode) ? 'Update Event' : 'Submit Event');?>"
+				value="<?php echo esc_attr(!empty($is_edit_mode) ? esc_html_e('Update Event', 'tmv-event-manager') : esc_html_e('Submit Event', 'tmv-event-manager');?>
 			>
 		</div>
 		
@@ -1490,15 +1494,16 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Speaker number  -->
 			<span class="tmv-heading-large">
-				Speaker <span class="tmv-item-number"></span>
+				<span><?php echo esc_html_e('Speaker ', 'tmv-event-manager');?></span>
+				<span class="tmv-item-number"></span>
 			</span>
 
 			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
-				aria-label="Remove speaker"
-				data-tooltip="Remove speaker"
+				aria-label="<?php echo esc_attr__('Remove speaker', 'tmv-event-manager');?>"
+				data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 			>
 				−
 			</button>
@@ -1516,7 +1521,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___first_name"
 					class="tmv-heading"
 				>
-					First Name*
+					<?php echo esc_html_e('First Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1538,7 +1543,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___last_name"
 					class="tmv-heading"
 				>
-					Last Name*
+					<?php echo esc_html_e('Last Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1565,7 +1570,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___affiliation"
 					class="tmv-heading"
 				>
-					Affiliation
+					<?php echo esc_html_e('Affiliation', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1586,7 +1591,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___email"
 					class="tmv-heading"
 				>
-					E-mail
+					<?php echo esc_html_e('E-mail', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1611,7 +1616,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___website"
 					class="tmv-heading"
 				>
-					Personal website
+					<?php echo esc_html_e('Personal Website', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1637,7 +1642,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___presence_date_start"
 					class="tmv-heading"
 				>
-					In Trieste from
+					<?php echo esc_html_e('In Trieste from', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1658,7 +1663,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_speaker___INDEX___presence_date_end"
 					class="tmv-heading"
 				>
-					In Trieste until
+					<?php echo esc_html_e('In Trieste until', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1685,15 +1690,16 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Occurrence number  -->
 			<span class="tmv-heading-large">
-				Occurrence <span class="tmv-item-number"></span>
+				<span><?php echo esc_html_e('Occurrence ', 'tmv-event-manager');?></span>
+				<span class="tmv-item-number"></span>
 			</span>
 
 			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
-				aria-label="Remove occurrence"
-				data-tooltip="Remove occurrence"
+				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
+				data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 			>
 				−
 			</button>
@@ -1711,7 +1717,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___date_start"
 					class="tmv-heading"
 				>
-					Start Date*
+					<?php echo esc_html_e('Start Date*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1736,7 +1742,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___date_end"
 					class="tmv-heading"
 				>
-					End Date*
+					<?php echo esc_html_e('End Date*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1765,7 +1771,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___time_start"
 					class="tmv-heading"
 				>
-					Start Time*
+					<?php echo esc_html_e('Start Time*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1786,7 +1792,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_occurrence___INDEX___time_end"
 					class="tmv-heading"
 				>
-					End Time*
+					<?php echo esc_html_e('End Time*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1812,7 +1818,7 @@ if (!is_array($old_research_area_values)) {
 					value="1"
 					class="tmv-occurrence-multi-day"
 				>
-				Multi-day occurrence
+				<?php echo esc_html_e('Multi-day occurrence', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Specify time -->
@@ -1823,7 +1829,7 @@ if (!is_array($old_research_area_values)) {
 					value="1"
 					class="tmv-occurrence-has-time"
 				>
-				Specify time
+				<?php echo esc_html_e('Specify time', 'tmv-event-manager');?>
 			</label>
 			
 		</fieldset>
@@ -1840,15 +1846,16 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Organizer number  -->
 			<span class="tmv-heading-large">
-				Organizer <span class="tmv-item-number"></span>
+				<?php echo esc_html_e('Organizer ', 'tmv-event-manager');?>
+				<span class="tmv-item-number"></span>
 			</span>
 
 			<!-- REMOVE button -->
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--remove"
-				aria-label="Remove organizer"
-				data-tooltip="Remove organizer"
+				aria-label="<?php echo esc_attr__('Remove organizer', 'tmv-event-manager');?>"
+				data-tooltip="<?php echo esc_attr__('Remove', 'tmv-event-manager');?>"
 			>
 				−
 			</button>
@@ -1866,7 +1873,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___first_name"
 					class="tmv-heading"
 				>
-					First Name*
+					<?php echo esc_html_e('First Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1888,7 +1895,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___last_name"
 					class="tmv-heading"
 				>
-					Last Name*
+					<?php echo esc_html_e('Last Name*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1915,7 +1922,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___affiliation"
 					class="tmv-heading"
 				>
-					Affiliation
+					<?php echo esc_html_e('Affiliation', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -1936,7 +1943,7 @@ if (!is_array($old_research_area_values)) {
 					for="tmv_organizer___INDEX___email"
 					class="tmv-heading"
 				>
-					E-mail
+					<?php echo esc_html_e('E-mail', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
