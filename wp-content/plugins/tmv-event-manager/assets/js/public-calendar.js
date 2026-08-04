@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const calendarEl            = document.getElementById('tmv-calendar');
     const filtersForm           = document.getElementById('tmv-calendar-filters');
-    const filtersResetButton    = document.getElementById('tmv-calendar-filters-reset');
 
     if (!calendarEl || typeof FullCalendar === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
         return;
@@ -671,12 +670,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /* Reset calendar and filters */
-    if (filtersForm && filtersResetButton) {
-        filtersResetButton.addEventListener('click', function() {
-            filtersForm.reset();
-            calendar.refetchEvents();
-        });
-    }
+   if (filtersForm) {
+       filtersForm.addEventListener('reset', function () {
+           window.requestAnimationFrame(function () {
+               calendar.refetchEvents();
+           });
+       });
+   }
 
     /* Update the toolbar and convert Week/Day when crossing the mobile breakpoint */
     mobileMediaQuery.addEventListener('change', function(event) {
