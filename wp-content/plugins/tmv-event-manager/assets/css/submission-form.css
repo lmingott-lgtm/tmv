@@ -15,22 +15,6 @@
 	justify-content: flex-end;
 }
 
-/* Flex row */
-.tmv-form-flex-row {
-	display: flex;
-	gap: var(--tmv-space-m);
-}
-
-.tmv-form-input-block .tmv-form-flex-row:not(:last-child) {
-	margin-bottom: var(--tmv-space-m);
-}
-
-/* Flex column */
-.tmv-form-flex-col {
-	flex: 1;
-	min-width: 0;
-}
-
 /* Field footer */
 .tmv-form-footer {
 	align-items: flex-start;
@@ -84,6 +68,11 @@
 	margin-bottom: var(--tmv-space-m);
 	margin-top: var(--tmv-space-s);
 	padding: var(--tmv-space-m);
+}
+
+/* Input block last row */
+.tmv-form-input-block > .tmv-flex-row:last-child {
+	margin-bottom: 0;
 }
 
 /* Input block header (item number + REMOVE button) */
