@@ -12,9 +12,65 @@ if (!defined('ABSPATH')) {
 
 class TMV_EM_REST_API {
 
+	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
+	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
+
+	/* Invalidate every cached public REST response */
+	public static function invalidate_public_cache(): void {
+		update_option(self::CACHE_VERSION_OPTION, self::get_cache_version() + 1, false);
+	}
+
+	/* Return the current public REST cache version */
+	private static function get_cache_version(): int {
+		return max(1, absint(get_option(self::CACHE_VERSION_OPTION, 1)));
+	}
+
+	/* Build a deterministic REST cache key */
+	private static function get_cache_key(string $endpoint, array $parameters): string {
+		ksort($parameters);
+	
+		return 'tmv_em_rest_' . md5(wp_json_encode([
+				'version'    => self::get_cache_version(),
+				'endpoint'   => $endpoint,
+				'parameters' => $parameters,
+		]));
+	}
+
 	/* Register hooks */
 	public static function init() {
 		add_action('rest_api_init', [__CLASS__, 'register_routes']);
+		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache']);
+		add_action('trashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
+		add_action('untrashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
+		add_action('deleted_post', [__CLASS__, 'maybe_invalidate_public_cache']);
+		add_action('set_object_terms', [__CLASS__, 'maybe_invalidate_taxonomy_cache'], 10, 6);
+	}
+
+	public static function maybe_invalidate_public_cache(int $post_id): void {
+		if (get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+	
+		self::invalidate_public_cache();
+	}
+	
+	public static function maybe_invalidate_taxonomy_cache(int $object_id, array|string $terms, array $tt_ids, string $taxonomy, bool $append, array $old_tt_ids): void {
+		if (get_post_type($object_id) !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+	
+		if (!in_array($taxonomy,
+			[
+				TMV_EM_Event_Types::TAX_EVENT_TYPE,
+				TMV_EM_Event_Types::TAX_INSTITUTION,
+				TMV_EM_Event_Types::TAX_FORMAT,
+				TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+			], true)
+		) {
+			return;
+		}
+	
+		self::invalidate_public_cache();
 	}
 
 	/* Register REST routes */
@@ -221,6 +277,22 @@ class TMV_EM_REST_API {
 	/* Return published events as FullCalendar-compatible JSON */
 	public static function get_events($request) {
 		$range = self::get_requested_range($request);
+		
+		$cache_parameters = [
+			'start' => $range['start'],
+			'end'   => $range['end'],
+			'event_type'	=> self::get_slug_list_parameter($request, 'event_type'),
+			'institution'	=> self::get_slug_list_parameter($request, 'institution'),
+			'format'		=> self::get_slug_list_parameter($request, 'format'),
+			'research_area' => self::get_slug_list_parameter($request, 'research_area'),
+		];
+		
+		$cache_key = self::get_cache_key('events', $cache_parameters);
+		$cached_response = get_transient($cache_key);
+		
+		if (is_array($cached_response)) {
+			return rest_ensure_response($cached_response);
+		}
 	
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
@@ -335,6 +407,11 @@ class TMV_EM_REST_API {
 				'slug'	=> $data['slug'],
 				'title'	=> $data['title'],
 				'url'	=> $data['url'],
+				
+				'published_at'	=> $data['published_at'] ?? '',
+				'updated_at'	=> $data['updated_at'] ?? '',
+
+				'abstract' => $data['abstract'] ?? '',
 		
 				'institutions' => $data['institutions'],
 				'event_types'  => $data['event_types'],
@@ -362,11 +439,15 @@ class TMV_EM_REST_API {
 				$occurrences[] = $occurrence;
 			}
 		}
-	
-		return rest_ensure_response([
+
+		$response_data = [
 			'event_data'  => $event_data,
 			'occurrences' => $occurrences,
-		]);
+		];
+
+		set_transient($cache_key, $response_data, self::CACHE_DURATION);
+
+		return rest_ensure_response($response_data);
 	}
 
 	/* Return contained events overlapping one container occurrence */
@@ -534,6 +615,23 @@ class TMV_EM_REST_API {
 
 	/* Return paginated archived events */
 	public static function get_archive_events(WP_REST_Request $request): WP_REST_Response {
+		$cache_parameters = [
+			'page'     => $page,
+			'per_page' => $per_page,
+			'event_type'	=> self::get_slug_list_parameter($request, 'event_type'),
+			'institution'	=> self::get_slug_list_parameter($request, 'institution'),
+			'format'		=> self::get_slug_list_parameter($request, 'format'),
+			'research_area' => self::get_slug_list_parameter($request, 'research_area'),
+		];
+		
+		$cache_key = self::get_cache_key('archive', $cache_parameters);
+		
+		$cached_response = get_transient($cache_key);
+		
+		if (is_array($cached_response)) {
+			return new WP_REST_Response($cached_response, 200);
+		}
+		
 		$page = max(1, absint($request->get_param('page')));
 		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
 	
@@ -677,19 +775,20 @@ class TMV_EM_REST_API {
 			$events[] = $data;
 		}
 	
-		return new WP_REST_Response(
-			[
-				'events' => $events,
-	
-				'pagination' => [
-					'page'        => $page,
-					'per_page'    => $per_page,
-					'total'       => (int) $query->found_posts,
-					'total_pages' => (int) $query->max_num_pages,
-				],
+		$response_data = [
+			'events' => $events,
+		
+			'pagination' => [
+				'page'        => $page,
+				'per_page'    => $per_page,
+				'total'       => (int) $query->found_posts,
+				'total_pages' => (int) $query->max_num_pages,
 			],
-			200
-		);
+		];
+		
+		set_transient($cache_key, $response_data, self::CACHE_DURATION);
+		
+		return new WP_REST_Response($response_data, 200);
 	}
 
 	/* Build the public event taxonomy query */
