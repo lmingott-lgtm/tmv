@@ -121,6 +121,21 @@
 	font-size: var(--tmv-font-size-s);
 }
 
+/* -------- ROWS AND COLUMNS -------- */
+
+/* Flex row */
+.tmv-flex-row {
+	display: flex;
+	gap: var(--tmv-space-m);
+	margin-bottom: var(--tmv-space-m);
+}
+
+/* Flex column */
+.tmv-flex-col {
+	flex: 1;
+	min-width: 0;
+}
+
 /* -------- TEXT -------- */
 
 /* Headings */
