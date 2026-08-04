@@ -26,7 +26,7 @@ final class TMV_EM_My_Events {
 		}
 
 		if (!current_user_can('edit_posts')) {
-			wp_die('You are not allowed to access this page.');
+			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
 		}
 
 		self::enqueue_assets();
@@ -44,7 +44,7 @@ final class TMV_EM_My_Events {
 		if (file_exists($template_path)) {
 			require $template_path;
 		} else {
-			echo '<p>My Events template not found.</p>';
+			echo '<p>' . esc_html__('My Events template not found.', 'tmv-event-manager') . '</p>';
 		}
 
 		wp_reset_postdata();
@@ -224,7 +224,7 @@ final class TMV_EM_My_Events {
 		check_admin_referer(self::get_nonce_action($action, $event_id));
 
 		if (!self::current_user_owns_event($event_id)) {
-			wp_die('You are not allowed to manage this event.');
+			wp_die(__('You are not allowed to manage this event.', 'tmv-event-manager'));
 		}
 
 		if ($action === 'trash') {
@@ -235,11 +235,7 @@ final class TMV_EM_My_Events {
 			self::restore_event($event_id);
 		}
 
-		wp_safe_redirect(remove_query_arg([
-			self::ACTION_QUERY_VAR,
-			'event_id',
-			'_wpnonce',
-		]));
+		wp_safe_redirect(remove_query_arg([self::ACTION_QUERY_VAR, 'event_id', '_wpnonce']));
 
 		exit;
 	}
@@ -298,10 +294,10 @@ final class TMV_EM_My_Events {
 	/* Return a readable label for the event status */
 	public static function get_status_label(string $status): string {
 		$labels = [
-			'draft'   => 'Draft',
-			'pending' => 'Pending Review',
-			'publish' => 'Published',
-			'trash'   => 'Deleted',
+			'draft'   => __('Draft', 'tmv-event-manager'),
+			'pending' => __('Pending Review', 'tmv-event-manager'),
+			'publish' => __('Published', 'tmv-event-manager'),
+			'trash'   => __('Deleted', 'tmv-event-manager'),
 		];
 
 		return $labels[$status] ?? '—';
@@ -312,7 +308,7 @@ final class TMV_EM_My_Events {
 		$flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 	
 		if ($flag === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
-			return 'Corrections requested';
+			return __('Corrections requested', 'tmv-event-manager');
 		}
 	
 		return '';
