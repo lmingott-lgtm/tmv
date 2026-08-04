@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Heading --> 
 		<p class="tmv-admin-heading">
-			Notes to Reviewer
+			<?php esc_html_e('Notes to Reviewer', 'tmv-event-manager');?>
 		</p>
 
 		<!-- Notes --> 
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Explanation --> 
 		<p class="tmv-admin-note">
-			This note was provided by the Contributor and is not publicly visible.
+			<?php esc_html_e('This note was provided by the Contributor and is not publicly visible.', 'tmv-event-manager');?>
 		</p>
 		
 	</div>
@@ -40,7 +40,7 @@ if (!defined('ABSPATH')) {
 			for="tmv_review_note"
 			class="tmv-admin-label"
 		>
-			Review Notes to Contributor
+			<?php esc_html_e('Review notes to Contributor', 'tmv-event-manager');?>
 		</label>
 	
 		<!-- Input box --> 
@@ -49,7 +49,7 @@ if (!defined('ABSPATH')) {
 			name="tmv_review_note"
 			rows="5"
 			class="tmv-admin-input"
-			placeholder="Explain what needs to be corrected before publication."
+			placeholder="<?php esc_attr__('Explain what needs to be corrected before publication.', 'tmv-event-manager');?>"
 		><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
 	
 		<!---- CORRECTION REQUEST ---->
@@ -61,12 +61,12 @@ if (!defined('ABSPATH')) {
 				name="tmv_request_corrections"
 				value="1"
 			>
-			<span>Request corrections from contributor</span>
+			<span><?php esc_html_e('Request corrections from Contributor', 'tmv-event-manager');?></span>
 		</label>
 	
 		<!-- Note --> 
 		<p class="tmv-admin-note">
-			If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.
+			<?php esc_html_e('If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.', 'tmv-event-manager');?>
 		</p>
 
 	</div>
@@ -81,12 +81,12 @@ if (!defined('ABSPATH')) {
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
-				Current Editorial Status:
+				<?php esc_html_e('Current editorial status:', 'tmv-event-manager');?>
 			</span>
 	
 			<!-- NEEDS CORRECTION badge -->
 			<span class="tmv-badge tmv-badge--small tmv-badge--admin">
-				Needs correction
+				<?php esc_html_e('Needs correction', 'tmv-event-manager');?>
 			</span>
 			
 		</div>
@@ -98,21 +98,22 @@ if (!defined('ABSPATH')) {
 
 			<!-- Label --> 
 			<span class="tmv-admin-label">
-				Last Review Note:
+				<?php esc_html_e('Last review note:', 'tmv-event-manager');?>
 			</span>
 	
 			<!-- Last review author -->
 			<?php if (!empty($details['review_note_by'])) :?>
-				by <?php echo esc_html($details['review_note_by']);?>
+				<?php esc_html_e('by ', 'tmv-event-manager');?>
+				<?php echo esc_html($details['review_note_by']);?>
 			<?php endif;?>
 	
 			<!-- Last review timestamp -->
 			<?php if (!empty($details['review_note_at'])) :?>
-				on <?php echo esc_html($details['review_note_at']);?>
+				<?php esc_html_e('on ', 'tmv-event-manager');?>
+				<?php echo esc_html($details['review_note_at']);?>
 			<?php endif; ?>
 
 		</div>
 	<?php endif; ?>
 	
 </div>
-
