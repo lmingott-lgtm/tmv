@@ -260,7 +260,7 @@ class TMV_EM_REST_API {
 			return new WP_REST_Response(
 				[
 					'code' => 'tmv_relationship_event_forbidden',
-					'message' => 'You are not allowed to edit this event.',
+					'message' => __('You are not allowed to edit this event.', 'tmv-event-manager'),
 				],
 				403
 			);
