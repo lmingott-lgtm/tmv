@@ -81,7 +81,7 @@ if (have_posts()) :
 			<!-- Event title -->
 			<h1><?php echo esc_html($event['title']); ?></h1>
 
-			<!-- Event type -->
+			<!-- Event Type -->
 			<?php if ($event_type !== '') : ?>
 				<div class="tmv-badge tmv-badge--event-type">
 					<?php echo esc_html($event_type); ?>
@@ -436,7 +436,7 @@ if (have_posts()) :
 											<?php echo esc_html($contained_event['title']); ?>
 										</div>
 
-										<!-- Event type -->
+										<!-- Event Type -->
 										<?php if ($contained_event_type !== '') : ?>
 											<div class="tmv-badge tmv-badge--small tmv-badge--event-type">
 												<?php echo esc_html($contained_event_type); ?>
