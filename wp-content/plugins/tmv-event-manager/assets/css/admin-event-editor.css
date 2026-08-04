@@ -192,8 +192,8 @@
 /* -------- AUTOCOMPLETE BLOCK -------- */
 
 /* Results/selected events wrappers */
-.tmv-autocomplete-results,
-.tmv-autocomplete-selected {
+.tmv-admin-autocomplete .tmv-autocomplete-results,
+.tmv-admin-autocomplete .tmv-autocomplete-selected {
 	display: flex;
 	flex-direction: column;
 	gap: var(--tmv-space-s);
@@ -201,7 +201,7 @@
 }
 
 /* Single result/selected event */
-.tmv-autocomplete-selected-item {
+.tmv-admin-autocomplete .tmv-autocomplete-selected-item {
 	align-items: center;
 	display: inline-flex;
 	gap: var(--tmv-space-s);
