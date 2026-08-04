@@ -785,7 +785,7 @@ final class TMV_EM_Admin_Event_Editor {
 		)));
 
 		return empty($titles)
-			? return __('The container dates are not compatible with the selected contained events.', 'tmv-event-manager')
+			? __('The container dates are not compatible with the selected contained events.', 'tmv-event-manager')
 			: __('The container dates are not compatible with the following contained events: ', 'tmv-event-manager') . implode(', ', $titles) . '.';
 	}
 
