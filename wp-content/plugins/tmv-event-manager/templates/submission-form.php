@@ -1477,7 +1477,7 @@ if (!is_array($old_research_area_values)) {
 			<input
 				type="submit"
 				class="tmv-button tmv-button--large"
-				value="<?php echo esc_attr(!empty($is_edit_mode) ? esc_html_e('Update Event', 'tmv-event-manager') : esc_html_e('Submit Event', 'tmv-event-manager');?>
+				value="<?php echo esc_attr(!empty($is_edit_mode) ? esc_html_e('Update Event', 'tmv-event-manager') : esc_html_e('Submit Event', 'tmv-event-manager'));?>
 			>
 		</div>
 		
