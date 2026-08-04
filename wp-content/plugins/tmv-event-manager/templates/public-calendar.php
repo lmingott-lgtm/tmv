@@ -17,14 +17,6 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
         class="tmv-calendar">
 	</div>
 
-    <!------ EVENT MODAL ------>
-    <div id="tmv-event-modal" class="tmv-modal">
-        <div class="tmv-modal-content">
-            <button id="tmv-event-modal-close" class="tmv-modal-close" type="button">&times;</button>
-            <div id="tmv-event-modal-body"></div>
-        </div>
-    </div>
-
     <!------ FILTERS ------>
     <?php
     $institutions = get_terms([
