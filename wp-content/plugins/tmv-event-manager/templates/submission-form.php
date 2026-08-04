@@ -247,10 +247,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- First and Last Name -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- First Name -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -273,7 +273,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- Last Name -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -298,10 +298,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Affiliation and E-mail -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- Affiliation -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -323,7 +323,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- E-mail -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -348,8 +348,8 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Personal website -->
-						<div class="tmv-form-flex-row">
-							<div class="tmv-form-flex-col">
+						<div class="tmv-flex-row">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -373,10 +373,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 						
 						<!-- In Trieste from/until -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- In Trieste from -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -398,7 +398,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- In Trieste until -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -428,10 +428,10 @@ if (!is_array($old_research_area_values)) {
 		</fieldset>
 
 		<!---- INSTITUTIONS AND EVENT TYPE ---->
-		<div class="tmv-form-field tmv-form-flex-row">
+		<div class="tmv-form-field tmv-flex-row">
 			
 			<!-- Institutions -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 				<fieldset class="tmv-form-input--full">
 
 					<!-- Legend -->
@@ -459,7 +459,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- Event Type -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -687,10 +687,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Start & End Date -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- Start Date -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -714,7 +714,7 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- End Date -->
 							<div
-								class="tmv-form-flex-col tmv-hidden"
+								class="tmv-flex-col tmv-hidden"
 								data-tmv-occurrence-end-date
 							>
 
@@ -741,12 +741,12 @@ if (!is_array($old_research_area_values)) {
 
 						<!-- Start & End Time -->
 						<div
-							class="tmv-form-flex-row tmv-hidden"
+							class="tmv-flex-row tmv-hidden"
 							data-tmv-occurrence-time-block
 						>
 
 							<!-- Start Time -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -768,7 +768,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- End Time -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -868,8 +868,8 @@ if (!is_array($old_research_area_values)) {
 			<div class="tmv-form-input-block">
 
 				<!-- Venue Name -->
-				<div class="tmv-form-flex-row">
-					<div class="tmv-form-flex-col">
+				<div class="tmv-flex-row">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -926,10 +926,10 @@ if (!is_array($old_research_area_values)) {
 					id="tmv_known_venue_fields"
 					class="tmv-hidden"
 				>
-					<div class="tmv-form-flex-row">
+					<div class="tmv-flex-row">
 
 						<!-- Building -->
-						<div class="tmv-form-flex-col">
+						<div class="tmv-flex-col">
 
 							<!-- Label -->
 							<label
@@ -954,7 +954,7 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Room -->
-						<div class="tmv-form-flex-col">
+						<div class="tmv-flex-col">
 
 							<!-- Label -->
 							<label
@@ -988,10 +988,10 @@ if (!is_array($old_research_area_values)) {
 				>
 					
 					<!-- Specify Venue & Address -->
-					<div class="tmv-form-flex-row">
+					<div class="tmv-flex-row">
 
 						<!-- Specify Venue -->
-						<div class="tmv-form-flex-col">
+						<div class="tmv-flex-col">
 
 							<!-- Label -->
 							<label
@@ -1013,7 +1013,7 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Address -->
-						<div class="tmv-form-flex-col">
+						<div class="tmv-flex-col">
 	
 							<!-- Label -->
 							<label
@@ -1036,8 +1036,8 @@ if (!is_array($old_research_area_values)) {
 					</div>
 
 					<!-- Venue notes -->
-					<div class="tmv-form-flex-row">
-						<div class="tmv-form-flex-col">
+					<div class="tmv-flex-row">
+						<div class="tmv-flex-col">
 
 							<!-- Label -->
 							<label
@@ -1088,10 +1088,10 @@ if (!is_array($old_research_area_values)) {
 			<div class="tmv-form-input-block">
 
 				<!-- Videoconference platform & URL -->
-				<div class="tmv-form-flex-row">
+				<div class="tmv-flex-row">
 
 					<!-- Videoconference platform -->
-					<div class="tmv-form-flex-col">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -1113,7 +1113,7 @@ if (!is_array($old_research_area_values)) {
 					</div>
 
 					<!-- Videoconference URL -->
-					<div class="tmv-form-flex-col">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -1143,8 +1143,8 @@ if (!is_array($old_research_area_values)) {
 				</div>
 
 				<!-- Videoconference notes -->
-				<div class="tmv-form-flex-row">
-					<div class="tmv-form-flex-col">
+				<div class="tmv-flex-row">
+					<div class="tmv-flex-col">
 
 						<!-- Label -->
 						<label
@@ -1236,10 +1236,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- First and Last Name -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- First Name -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -1262,7 +1262,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- Last Name -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -1287,10 +1287,10 @@ if (!is_array($old_research_area_values)) {
 						</div>
 
 						<!-- Affiliation and E-mail -->
-						<div class="tmv-form-flex-row">
+						<div class="tmv-flex-row">
 
 							<!-- Affiliation -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -1312,7 +1312,7 @@ if (!is_array($old_research_area_values)) {
 							</div>
 
 							<!-- E-mail -->
-							<div class="tmv-form-flex-col">
+							<div class="tmv-flex-col">
 
 								<!-- Label -->
 								<label
@@ -1505,10 +1505,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- First and Last Name -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- First Name -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1530,7 +1530,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- Last Name -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1554,10 +1554,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Affiliation and E-mail -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- Affiliation -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1578,7 +1578,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- E-mail -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1602,8 +1602,8 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Personal website -->
-		<div class="tmv-form-flex-row">
-			<div class="tmv-form-flex-col">
+		<div class="tmv-flex-row">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1626,10 +1626,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 		
 		<!-- In Trieste from/until -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- In Trieste from -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1650,7 +1650,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- In Trieste until -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1700,10 +1700,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Start & End Date -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- Start Date -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1726,7 +1726,7 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- End Date -->
 			<div
-				class="tmv-form-flex-col tmv-hidden"
+				class="tmv-flex-col tmv-hidden"
 				data-tmv-occurrence-end-date
 			>
 
@@ -1752,12 +1752,12 @@ if (!is_array($old_research_area_values)) {
 
 		<!-- Start & End Time -->
 		<div
-			class="tmv-form-flex-row tmv-hidden"
+			class="tmv-flex-row tmv-hidden"
 			data-tmv-occurrence-time-block
 		>
 
 			<!-- Start Time -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1778,7 +1778,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- End Time -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1855,10 +1855,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- First and Last Name -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- First Name -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1880,7 +1880,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- Last Name -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1904,10 +1904,10 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!-- Affiliation and E-mail -->
-		<div class="tmv-form-flex-row">
+		<div class="tmv-flex-row">
 
 			<!-- Affiliation -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
@@ -1928,7 +1928,7 @@ if (!is_array($old_research_area_values)) {
 			</div>
 
 			<!-- E-mail -->
-			<div class="tmv-form-flex-col">
+			<div class="tmv-flex-col">
 
 				<!-- Label -->
 				<label
