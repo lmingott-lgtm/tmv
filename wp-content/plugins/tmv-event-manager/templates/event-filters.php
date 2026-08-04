@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 /* Renders the Institution/Format/Research Area/Event Type filters form */
-function tmv_em_render_event_filters($institutions, $event_types, $formats, $research_areas, string $form_id): void {
+function render_event_filters($institutions, $event_types, $formats, $research_areas, string $form_id): void {
 
 	$institutions   = is_wp_error($institutions) ? [] : $institutions;
 	$event_types    = is_wp_error($event_types) ? [] : $event_types;
