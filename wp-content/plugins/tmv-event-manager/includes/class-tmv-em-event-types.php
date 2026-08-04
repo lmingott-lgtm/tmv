@@ -13,62 +13,62 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Event_Types {
 	const CPT = 'tmv_event';
 
-	const TAX_EVENT_TYPE = 'tmv_event_type';
-	const TAX_INSTITUTION = 'tmv_institution';
-	const TAX_FORMAT = 'tmv_format';
-	const TAX_RESEARCH_AREA = 'tmv_research_area';
+	const TAX_EVENT_TYPE	= 'tmv_event_type';
+	const TAX_INSTITUTION	= 'tmv_institution';
+	const TAX_FORMAT		= 'tmv_format';
+	const TAX_RESEARCH_AREA	= 'tmv_research_area';
 
-	const META_ABSTRACT = 'tmv_abstract';
-	const META_CONTACT_EMAIL = 'tmv_contact_email';
-	const META_NOTES = 'tmv_notes';
+	const META_ABSTRACT			= 'tmv_abstract';
+	const META_CONTACT_EMAIL	= 'tmv_contact_email';
+	const META_NOTES			= 'tmv_notes';
 	
-	const META_SPEAKERS = 'tmv_speakers';
-	const META_ORGANIZERS = 'tmv_organizers';
+	const META_SPEAKERS		= 'tmv_speakers';
+	const META_ORGANIZERS	= 'tmv_organizers';
 	
-	const META_DATETIME_START = 'tmv_datetime_start';
-	const META_DATETIME_END = 'tmv_datetime_end';
-	const META_OCCURRENCES = 'tmv_occurrences';
+	const META_DATETIME_START	= 'tmv_datetime_start';
+	const META_DATETIME_END		= 'tmv_datetime_end';
+	const META_OCCURRENCES		= 'tmv_occurrences';
 
-	const META_VENUE_NAME = 'tmv_venue_name';
-	const META_VENUE_BUILDING = 'tmv_venue_building';
-	const META_VENUE_ROOM = 'tmv_venue_room';
-	const META_VENUE_ADDRESS = 'tmv_venue_address';
-	const META_VENUE_NOTES = 'tmv_venue_notes';
+	const META_VENUE_NAME		= 'tmv_venue_name';
+	const META_VENUE_BUILDING	= 'tmv_venue_building';
+	const META_VENUE_ROOM		= 'tmv_venue_room';
+	const META_VENUE_ADDRESS	= 'tmv_venue_address';
+	const META_VENUE_NOTES		= 'tmv_venue_notes';
 
-	const META_ONLINE_PLATFORM = 'tmv_online_platform';
-	const META_ONLINE_URL = 'tmv_online_url';
-	const META_ONLINE_NOTES = 'tmv_online_notes';
+	const META_ONLINE_PLATFORM	= 'tmv_online_platform';
+	const META_ONLINE_URL		= 'tmv_online_url';
+	const META_ONLINE_NOTES		= 'tmv_online_notes';
 
 	const META_CONTAINER_EVENT_ID = 'tmv_container_event_id';
 
 	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
 
-	const FLAG_NEEDS_CORRECTION = 'needs_correction';
-	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted';
-	const FLAG_CRITICAL_UPDATE = 'critical_update';
-	const FLAG_RESTORED = 'restored';
+	const FLAG_NEEDS_CORRECTION		= 'needs_correction';
+	const FLAG_CORRECTION_SUBMITTED	= 'correction_submitted';
+	const FLAG_CRITICAL_UPDATE		= 'critical_update';
+	const FLAG_RESTORED				= 'restored';
 
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
 			'labels' => [
-				'name'          		=> 'Events',
-				'singular_name' 		=> 'Event',
-				'menu_name'             => 'Events',
-				'name_admin_bar'        => 'Event',
-				'add_new'               => 'Add Event',
-				'add_new_item'          => 'Add New Event',
-				'new_item'              => 'New Event',
-				'edit_item'             => 'Edit Event',
-				'view_item'             => 'View Event',
-				'all_items'             => 'All Events',
-				'search_items'          => 'Search Events',
-				'not_found'             => 'No events found.',
-				'not_found_in_trash'    => 'No events found in Trash.',
-				'archives'              => 'Event Archives',
-				'attributes'            => 'Event Attributes',
-				'insert_into_item'      => 'Insert into event',
-				'uploaded_to_this_item' => 'Uploaded to this event',
+				'name'          		=> __('Events', 'tmv-event-manager'),
+				'singular_name' 		=> __('Event', 'tmv-event-manager'),
+				'menu_name'             => __('Events', 'tmv-event-manager'),
+				'name_admin_bar'        => __('Event', 'tmv-event-manager'),
+				'add_new'               => __('Add Event', 'tmv-event-manager'),
+				'add_new_item'          => __('Add New Event', 'tmv-event-manager'),
+				'new_item'              => __('New Event', 'tmv-event-manager'),
+				'edit_item'             => __('Edit Event', 'tmv-event-manager'),
+				'view_item'             => __('View Event', 'tmv-event-manager'),
+				'all_items'             => __('All Events', 'tmv-event-manager'),
+				'search_items'          => __('Search Events', 'tmv-event-manager'),
+				'not_found'             => __('No events found.', 'tmv-event-manager'),
+				'not_found_in_trash'    => __('No events found in Trash', 'tmv-event-manager'),
+				'archives'              => __('Event Archives', 'tmv-event-manager'),
+				'attributes'            => __('Event Attributes', 'tmv-event-manager'),
+				'insert_into_item'      => __('Insert into event', 'tmv-event-manager'),
+				'uploaded_to_this_item' => __('Uploaded to this event', 'tmv-event-manager'),
 			],
 			'rewrite' => [
 				'slug' => 'events',
@@ -85,15 +85,15 @@ final class TMV_EM_Event_Types {
 
 		register_taxonomy(self::TAX_EVENT_TYPE, [self::CPT], [
 			'labels' => [
-				'name'              => 'Event Types',
-				'singular_name'     => 'Event Type',
-				'search_items'      => 'Search Event Types',
-				'all_items'         => 'All Event Types',
-				'edit_item'         => 'Edit Event Type',
-				'update_item'       => 'Update Event Type',
-				'add_new_item'      => 'Add New Event Type',
-				'new_item_name'     => 'New Event Type Name',
-				'menu_name'         => 'Event Types',
+				'name'              => __('Event Types', 'tmv-event-manager'),
+				'singular_name'     => __('Event Type', 'tmv-event-manager'),
+				'search_items'      => __('Search Event Types', 'tmv-event-manager'),
+				'all_items'         => __('All Event Types', 'tmv-event-manager'),
+				'edit_item'         => __('Edit Event Types', 'tmv-event-manager'),
+				'update_item'       => __('Update Event Type', 'tmv-event-manager'),
+				'add_new_item'      => __('Add New Event Type', 'tmv-event-manager'),
+				'new_item_name'     => __('New Event Type Name', 'tmv-event-manager'),
+				'menu_name'         => __('Event Types', 'tmv-event-manager'),
 			],
 			'rewrite' => [
 				'slug' => 'event-type',
@@ -108,15 +108,15 @@ final class TMV_EM_Event_Types {
 
 		register_taxonomy(self::TAX_INSTITUTION, [self::CPT], [
 			'labels' => [
-				'name'              => 'Institutions',
-				'singular_name'     => 'Institution',
-				'search_items'      => 'Search Institutions',
-				'all_items'         => 'All Institutions',
-				'edit_item'         => 'Edit Institution',
-				'update_item'       => 'Update Institution',
-				'add_new_item'      => 'Add New Institution',
-				'new_item_name'     => 'New Institution Name',
-				'menu_name'         => 'Institutions',
+				'name'              => __('Institutions', 'tmv-event-manager'),
+				'singular_name'     => __('Institution', 'tmv-event-manager'),
+				'search_items'      => __('Search Institutions', 'tmv-event-manager'),
+				'all_items'         => __('All Institutions', 'tmv-event-manager'),
+				'edit_item'         => __('Edit Institutions', 'tmv-event-manager'),
+				'update_item'       => __('Update Institution', 'tmv-event-manager'),
+				'add_new_item'      => __('Add New Institution', 'tmv-event-manager'),
+				'new_item_name'     => __('New Institution Name', 'tmv-event-manager'),
+				'menu_name'         => __('Institutions', 'tmv-event-manager'),
 			],
 			'rewrite' => [
 				'slug' => 'institution',
@@ -131,15 +131,15 @@ final class TMV_EM_Event_Types {
 		
 		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
 			'labels' => [
-				'name'              => 'Formats',
-				'singular_name'     => 'Format',
-				'search_items'      => 'Search Formats',
-				'all_items'         => 'All Formats',
-				'edit_item'         => 'Edit Format',
-				'update_item'       => 'Update Format',
-				'add_new_item'      => 'Add New Format',
-				'new_item_name'     => 'New Format Name',
-				'menu_name'         => 'Formats',
+				'name'              => __('Formats', 'tmv-event-manager'),
+				'singular_name'     => __('Format', 'tmv-event-manager'),
+				'search_items'      => __('Search Formats', 'tmv-event-manager'),
+				'all_items'         => __('All Formats', 'tmv-event-manager'),
+				'edit_item'         => __('Edit Formats', 'tmv-event-manager'),
+				'update_item'       => __('Update Format', 'tmv-event-manager'),
+				'add_new_item'      => __('Add New Format', 'tmv-event-manager'),
+				'new_item_name'     => __('New Format Name', 'tmv-event-manager'),
+				'menu_name'         => __('Formats', 'tmv-event-manager'),
 			],
 			'rewrite' => [
 				'slug' => 'format',
@@ -154,15 +154,15 @@ final class TMV_EM_Event_Types {
 
 		register_taxonomy(self::TAX_RESEARCH_AREA, [self::CPT], [
 			'labels' => [
-				'name'          	=> 'Research Areas',
-				'singular_name' 	=> 'Research Area',
-				'search_items'      => 'Search Research Areas',
-				'all_items'         => 'All Research Areas',
-				'edit_item'         => 'Edit Research Area',
-				'update_item'       => 'Update Research Area',
-				'add_new_item'      => 'Add New Research Area',
-				'new_item_name'     => 'New Research Area Name',
-				'menu_name'         => 'Research Areas',
+				'name'              => __('Research Areas', 'tmv-event-manager'),
+				'singular_name'     => __('Research Area', 'tmv-event-manager'),
+				'search_items'      => __('Search Research Areas', 'tmv-event-manager'),
+				'all_items'         => __('All Research Areas', 'tmv-event-manager'),
+				'edit_item'         => __('Edit Research Areas', 'tmv-event-manager'),
+				'update_item'       => __('Update Research Area', 'tmv-event-manager'),
+				'add_new_item'      => __('Add New Research Area', 'tmv-event-manager'),
+				'new_item_name'     => __('New Research Area Name', 'tmv-event-manager'),
+				'menu_name'         => __('Research Areas', 'tmv-event-manager'),
 			],
 			'rewrite' => [
 				'slug' => 'research-area',
@@ -448,12 +448,12 @@ final class TMV_EM_Event_Types {
 		}
 	
 		if ($venue_name === '') {
-			$errors['tmv_venue_name'] = 'Please select a venue.';
+			$errors['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
 		}
 	
 		if ($venue_name === 'other') {
 			if ($venue_custom_name === '') {
-				$errors['tmv_venue_custom_name'] = 'Please specify the venue name.';
+				$errors['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
 			}
 	
 			$venue_name = $venue_custom_name;
@@ -463,24 +463,24 @@ final class TMV_EM_Event_Types {
 			$venue_data = self::get_venue_data();
 	
 			if ($venue_name !== '' && !isset($venue_data[$venue_name])) {
-				$errors['tmv_venue_name'] = 'The selected venue is not valid.';
+				$errors['tmv_venue_name'] = __('The selected venue is not valid.', 'tmv-event-manager');
 			}
 	
 			if ($venue_name !== '' && isset($venue_data[$venue_name])) {
 				$buildings = $venue_data[$venue_name]['buildings'];
 	
 				if ($venue_building !== '' && !isset($buildings[$venue_building])) {
-					$errors['tmv_venue_building'] = 'The selected building is not valid for this venue.';
+					$errors['tmv_venue_building'] = __('The selected building is not valid for this venue.', 'tmv-event-manager');
 				}
 	
 				if ($venue_room !== '') {
 					if ($venue_building === '') {
-						$errors['tmv_venue_room'] = 'Please select a building before selecting a room.';
+						$errors['tmv_venue_room'] = __('Please select a building before selecting a room.', 'tmv-event-manager');
 					} elseif (
 						isset($buildings[$venue_building]) &&
 						!in_array($venue_room, $buildings[$venue_building], true)
 					) {
-						$errors['tmv_venue_room'] = 'The selected room is not valid for this building.';
+						$errors['tmv_venue_room'] = __('The selected room is not valid for this building.', 'tmv-event-manager');
 					}
 				}
 			}
