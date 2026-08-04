@@ -96,12 +96,13 @@
 	padding: var(--tmv-space-s) !important;
 }
 
-.tmv-form-input:focus {
-	border: var(--tmv-thick-m) solid var(--tmv-color-dark) !important;
+.tmv-form-input {
+    border: var(--tmv-thick-m) solid transparent !important;
 }
 
-body:not(.using-mouse) .tmv-form-input:focus {
-	outline: none !important;
+.tmv-form-input:focus-visible {
+    border-color: var(--tmv-color-dark) !important;
+    outline: none;
 }
 
 /* Full-width input box */
