@@ -527,7 +527,7 @@ if (!is_array($old_research_area_values)) {
 			<!-- Autocomplete block -->
 			<div
 				id="tmv-container-event-autocomplete"
-				class="tmv-autocomplete"
+				class="tmv-form-autocomplete"
 			>
 
 				<!-- Autocomplete input box -->
