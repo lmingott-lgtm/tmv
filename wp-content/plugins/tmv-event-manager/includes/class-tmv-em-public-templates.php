@@ -247,7 +247,7 @@ class TMV_EM_Public_Templates {
 			'TMVEventArchive',
 			[
 				'endpoint' => rest_url('v1/archive'),
-				'perPage'  => 2,
+				'perPage'  => 10,
 				'labels'   => [
 					'loading'       => __('Loading events…', 'tmv-event-manager'),
 					'error'         => __('Events could not be loaded.', 'tmv-event-manager'),
