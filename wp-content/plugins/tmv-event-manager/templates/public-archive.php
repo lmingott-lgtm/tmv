@@ -3,11 +3,13 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* =================================
-   TEMPLATE: PUBLIC EVENT ARCHIVE
-================================= */
+<!-- ==================================
+     TEMPLATE: PUBLIC EVENT ARCHIVE
+=================================== -->
 
+<?php
 $institutions	= is_wp_error($institutions) ? [] : $institutions;
 $event_types	= is_wp_error($event_types) ? [] : $event_types;
 $formats		= is_wp_error($formats) ? [] : $formats;
