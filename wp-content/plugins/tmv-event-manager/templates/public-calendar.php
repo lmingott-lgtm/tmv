@@ -45,9 +45,14 @@ if (!defined('ABSPATH')) {
     	'taxonomy'   => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
     	'hide_empty' => false,
     ]);
-    ?>
     
-    <?php if (!is_wp_error($institutions) && !empty($institutions)) : ?>
+	$institutions   = is_wp_error($institutions) ? [] : $institutions;
+	$event_types    = is_wp_error($event_types) ? [] : $event_types;
+	$formats        = is_wp_error($formats) ? [] : $formats;
+	$research_areas = is_wp_error($research_areas) ? [] : $research_areas;
+	?>
+	
+	<?php if (!empty($institutions) || !empty($event_types) || !empty($formats) || !empty($research_areas)) : ?>
 
         <form
             id="tmv-calendar-filters"
