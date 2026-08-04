@@ -21,7 +21,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			for="tmv_abstract_admin"
 			class="tmv-admin-label"
 		>
-			Abstract
+			<?php esc_html_e('Abstract', 'tmv-event-manager');?>
 		</label>
 
 		<!-- Input box -->
@@ -43,7 +43,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 			<!-- Heading -->
 			<p class="tmv-admin-heading">
-				Speakers
+				<?php esc_html_e('Speakers', 'tmv-event-manager');?>
 			</p>
 
 			<!-- ADD button -->
@@ -123,12 +123,12 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 				<!-- Heading -->
 				<p class="tmv-admin-heading">
-					Dates and times*
+					<?php esc_html_e('Dates and times*', 'tmv-event-manager');?>
 				</p>
 				
 				<!-- Explanation -->
 				<p class="tmv-admin-explanation">
-					Add a separate occurrence for each distinct date or date range.
+					<?php esc_html_e('Add a separate occurrence for each distinct date or date range.', 'tmv-event-manager');?>
 				</p>				
 
 			</div>
@@ -138,7 +138,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 				type="button"
 				id="tmv-admin-add-occurrence"
 				class="tmv-admin-button tmv-admin-button--add"
-				aria-label="Add occurrence"
+				aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
 			>
 				+
 			</button>
@@ -158,7 +158,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			
 						<!-- Person number  -->
 						<p class="tmv-admin-heading">
-							Occurrence
+							<?php esc_html_e('Occurrence', 'tmv-event-manager');?>
 							<span class="tmv-item-number"></span>
 						</p>
 			
@@ -166,7 +166,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						<button
 							type="button"
 							class="tmv-admin-button tmv-admin-button--remove"
-							aria-label="Remove occurrence"
+							aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
 						>
 							−
 						</button>
@@ -184,7 +184,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_start"
 								class="tmv-admin-label"
 							>
-								Start date*
+								<?php esc_html_e('Start Date*', 'tmv-event-manager');?>
 							</label>
 			
 							<!-- Input box -->
@@ -210,7 +210,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_date_end"
 								class="tmv-admin-label"
 							>
-								End date*
+								<?php esc_html_e('End Date*', 'tmv-event-manager');?>
 							</label>
 			
 							<!-- Input box -->
@@ -240,7 +240,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_start"
 								class="tmv-admin-label"
 							>
-								Start time*
+								<?php esc_html_e('Start Time*', 'tmv-event-manager');?>
 							</label>
 			
 							<!-- Input box -->
@@ -262,7 +262,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								for="tmv_occurrence_admin_<?php echo esc_attr($index);?>_time_end"
 								class="tmv-admin-label"
 							>
-								End time*
+								<?php esc_html_e('End Time*', 'tmv-event-manager');?>
 							</label>
 			
 							<!-- Input box -->
@@ -289,7 +289,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								value="1"
 								<?php checked(!empty($occurrence['is_multi_day']));?>
 							>
-							<span>Multi-day occurrence</span>
+							<span><?php esc_html_e('Multi-day occurrence', 'tmv-event-manager');?></span>
 						</label>
 
 						<!-- Time option -->
@@ -300,7 +300,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 								value="1"
 								<?php checked(!empty($occurrence['has_time']));?>
 							>
-							<span>Specify time</span>
+							<span><?php esc_html_e('Specify time', 'tmv-event-manager');?></span>
 						</label>
 						
 					</fieldset>
@@ -319,7 +319,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- HEADING ---->
 		<p class="tmv-admin-heading">
-			Venue information
+			<?php esc_html_e('Venue information', 'tmv-event-manager');?>
 		</p>
 
 		<!---- VENUE BLOCK ---->
@@ -334,7 +334,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_venue_name_admin"
 						class="tmv-admin-label"
 					>
-						Venue name
+						<?php esc_html_e('Venue name', 'tmv-event-manager');?>
 					</label>
 	
 					<!-- Dropdown menu -->
@@ -345,7 +345,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					>
 						<!-- Placeholder -->
 						<option value="" disabled hidden <?php selected(empty($details['venue_name']));?>>
-							Select venue
+							<?php esc_html_e('Select venue', 'tmv-event-manager');?>
 						</option>
 	
 						<!-- Valid options -->
@@ -368,7 +368,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 							value="other"
 							<?php selected($details['venue_is_other'], true);?>
 						>
-							Other
+							<?php esc_html_e('Other', 'tmv-event-manager');?>
 						</option>
 						
 					</select>
@@ -390,7 +390,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_venue_building_admin"
 						class="tmv-admin-label"
 					>
-						Building
+						<?php esc_html_e('Building', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Dropdown menu -->
@@ -402,7 +402,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					>
 						<!-- Placeholder -->
 						<option value="" disabled selected hidden>
-							Select building
+							<?php esc_html_e('Select building', 'tmv-event-manager');?>
 						</option>
 						
 					</select>
@@ -417,7 +417,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_venue_room_admin"
 						class="tmv-admin-label"
 					>
-						Room
+						<?php esc_html_e('Room', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Dropdown menu -->
@@ -429,7 +429,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					>
 						<!-- Placeholder -->
 						<option value="" disabled selected hidden>
-							Select room
+							<?php esc_html_e('Select room', 'tmv-event-manager');?>
 						</option>
 						
 					</select>
@@ -454,7 +454,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 							for="tmv_venue_custom_name_admin"
 							class="tmv-admin-label"
 						>
-							Specify venue
+							<?php esc_html_e('Specify venue', 'tmv-event-manager');?>
 						</label>
 
 						<!--Input box -->
@@ -476,7 +476,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 							for="tmv_venue_address_admin"
 							class="tmv-admin-label"
 						>
-							Address
+							<?php esc_html_e('Address', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -501,7 +501,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 							for="tmv_venue_notes_admin"
 							class="tmv-admin-label"
 						>
-							Notes about the venue
+							<?php esc_html_e('Notes about the venue', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -530,7 +530,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 		<!---- HEADING ---->
 		<p class="tmv-admin-heading">
-			Videoconference information
+			<?php esc_html_e('Videoconference information', 'tmv-event-manager');?>
 		</p>
 
 		<!----VIDEOCONFERENCE BLOCK ---->
@@ -547,7 +547,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_online_platform_admin"
 						class="tmv-admin-label"
 					>
-						Videoconference platform
+						<?php esc_html_e('Videoconference platform', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
@@ -569,7 +569,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_online_url_admin"
 						class="tmv-admin-label"
 					>
-						Videoconference URL
+						<?php esc_html_e('Videoconference URL', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
@@ -594,7 +594,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						for="tmv_online_notes_admin"
 						class="tmv-admin-label"
 					>
-						Notes about the videoconference
+						<?php esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
@@ -621,7 +621,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 			<!-- Heading -->
 			<p class="tmv-admin-heading">
-				Organizers
+				<?php esc_html_e('Organizers', 'tmv-event-manager');?>
 			</p>
 
 			<!-- ADD button -->
@@ -672,7 +672,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_contact_email_admin"
 					class="tmv-admin-label"
 				>
-					Contact E-mail
+					<?php esc_html_e('Contact E-mail', 'tmv-event-manager');?>
 				</label>
 		
 				<!-- Input box -->
@@ -697,7 +697,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_notes_admin"
 					class="tmv-admin-label"
 				>
-					General notes about the event
+					<?php esc_html_e('General notes about the event', 'tmv-event-manager');?>
 				</label>
 		
 				<!-- Input box -->
@@ -726,7 +726,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 
 			<!-- Person number  -->
 			<p class="tmv-admin-heading">
-				Occurrence
+				<?php esc_html_e('Occurrence', 'tmv-event-manager');?>
 				<span class="tmv-item-number"></span>
 			</p>
 
@@ -734,7 +734,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 			<button
 				type="button"
 				class="tmv-admin-button tmv-admin-button--remove"
-				aria-label="Remove occurrence"
+				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
 			>
 				−
 			</button>
@@ -752,7 +752,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_occurrence_admin___INDEX___date_start"
 					class="tmv-admin-label"
 				>
-					Start date*
+					<?php esc_html_e('Start Date*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -777,7 +777,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_occurrence_admin___INDEX___date_end"
 					class="tmv-admin-label"
 				>
-					End date*
+					<?php esc_html_e('End Date*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -806,7 +806,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_occurrence_admin___INDEX___time_start"
 					class="tmv-admin-label"
 				>
-					Start time*
+					<?php esc_html_e('Start Time*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -827,7 +827,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_occurrence_admin___INDEX___time_end"
 					class="tmv-admin-label"
 				>
-					End time*
+					<?php esc_html_e('End Date*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
@@ -852,7 +852,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					name="tmv_occurrences_admin[__INDEX__][is_multi_day]"
 					value="1"
 				>
-				<span>Multi-day occurrence</span>
+				<span><?php esc_html_e('Multi-day occurrence', 'tmv-event-manager');?></span>
 			</label>
 
 			<!-- Time option -->
@@ -862,7 +862,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					name="tmv_occurrences_admin[__INDEX__][has_time]"
 					value="1"
 				>
-				<span>Specify time</span>
+				<span><?php esc_html_e('Specify time', 'tmv-event-manager');?></span>
 			</label>
 			
 		</fieldset>
