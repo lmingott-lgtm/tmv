@@ -11,10 +11,10 @@ if (!defined('ABSPATH')) {
 <div class="tmv-calendar-wrapper">
 
     <!------ CALENDAR ------>
-    <div
-        id="tmv-calendar"
+	<div
+    	id="tmv-calendar"
         class="tmv-calendar">
-    </div>
+	</div>
 
     <!------ EVENT MODAL ------>
     <div id="tmv-event-modal" class="tmv-modal">
@@ -51,7 +51,7 @@ if (!defined('ABSPATH')) {
 
         <form
             id="tmv-calendar-filters"
-            class="tmv-filters"
+        	class="tmv-filters"
         >
         
             <h3><?php esc_html_e('Filter by', 'tmv-event-manager');?></h3>
