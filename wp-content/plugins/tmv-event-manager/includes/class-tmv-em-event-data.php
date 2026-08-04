@@ -18,10 +18,10 @@ final class TMV_EM_Event_Data {
 		'last_name',
 		'affiliation',
 		'email',
-		'website',
 	];
 
-	private const SPEAKER_PRESENCE_FIELDS = [
+	private const SPEAKER_FIELDS = [
+		'website',
 		'presence_date_start',
 		'presence_date_end',
 	];
@@ -165,14 +165,14 @@ final class TMV_EM_Event_Data {
 			}
 		
 			$person = [
-				'first_name' => sanitize_text_field($raw_person['first_name'] ?? ''),
-				'last_name' => sanitize_text_field($raw_person['last_name'] ?? ''),
-				'affiliation' => sanitize_text_field($raw_person['affiliation'] ?? ''),
-				'email' => TMV_EM_Event_Types::sanitize_optional_email((string) ($raw_person['email'] ?? '')),
-				'website' => TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? '')),
+				'first_name'	=> sanitize_text_field($raw_person['first_name'] ?? ''),
+				'last_name'		=> sanitize_text_field($raw_person['last_name'] ?? ''),
+				'affiliation'	=> sanitize_text_field($raw_person['affiliation'] ?? ''),
+				'email'			=> TMV_EM_Event_Types::sanitize_optional_email((string) ($raw_person['email'] ?? '')),
 			];
 		
 			if ($include_presence_dates) {
+				$person['website'] = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
 				$person['presence_date_start'] = self::sanitize_date($raw_person['presence_date_start'] ?? '');
 				$person['presence_date_end'] = self::sanitize_date($raw_person['presence_date_end'] ?? '');
 			}
@@ -212,7 +212,7 @@ final class TMV_EM_Event_Data {
 		$fields = self::PERSON_FIELDS;
 	
 		if ($include_presence_dates) {
-			$fields = array_merge($fields, self::SPEAKER_PRESENCE_FIELDS);
+			$fields = array_merge($fields, self::SPEAKER_FIELDS);
 		}
 	
 		foreach ($fields as $field) {
@@ -283,21 +283,16 @@ final class TMV_EM_Event_Data {
 		}
 	
 		$normalized = [
-			'first_name' => self::get_array_value($person, 'first_name'),
-			'last_name' => self::get_array_value($person, 'last_name'),
-			'affiliation' => self::get_array_value($person, 'affiliation'),
-			'email' => sanitize_email(self::get_array_value($person, 'email')),
-			'website' => esc_url_raw(self::get_array_value($person, 'website')),
+			'first_name'	=> self::get_array_value($person, 'first_name'),
+			'last_name'		=> self::get_array_value($person, 'last_name'),
+			'affiliation'	=> self::get_array_value($person, 'affiliation'),
+			'email'			=> sanitize_email(self::get_array_value($person, 'email')),
 		];
 	
 		if ($include_presence_dates) {
-			$normalized['presence_date_start'] = self::sanitize_date(
-				self::get_array_value($person, 'presence_date_start')
-			);
-	
-			$normalized['presence_date_end'] = self::sanitize_date(
-				self::get_array_value($person, 'presence_date_end')
-			);
+			$normalized['website'] = esc_url_raw(self::get_array_value($person, 'website'));
+			$normalized['presence_date_start'] = self::sanitize_date(self::get_array_value($person, 'presence_date_start'));
+			$normalized['presence_date_end'] = self::sanitize_date(self::get_array_value($person, 'presence_date_end'));
 		}
 	
 		return $normalized;
@@ -308,13 +303,13 @@ final class TMV_EM_Event_Data {
 		$venue_slug = self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME);
 
 		return [
-			'slug' => $venue_slug,
-			'name' => TMV_EM_Event_Types::get_venue_label($venue_slug, true),
-			'full_name' => TMV_EM_Event_Types::get_venue_label($venue_slug),
-			'building' => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
-			'room' => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM),
-			'address' => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
-			'notes' => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES),
+			'slug'		=> $venue_slug,
+			'name'		=> TMV_EM_Event_Types::get_venue_label($venue_slug, true),
+			'full_name'	=> TMV_EM_Event_Types::get_venue_label($venue_slug),
+			'building'	=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
+			'room'		=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM),
+			'address'	=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
+			'notes'		=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES),
 		];
 	}
 
