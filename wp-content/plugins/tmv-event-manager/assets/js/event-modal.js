@@ -819,6 +819,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		if (modalCloseElement) {
 			modalCloseElement.focus();
+		} else if (modalDialogElement) {
+			modalDialogElement.focus();
 		}
 	}
 
