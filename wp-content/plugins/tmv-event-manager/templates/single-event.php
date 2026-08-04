@@ -79,24 +79,24 @@ if (have_posts()) :
 		<main class="tmv-se-wrapper">
 
 			<!-- Event title -->
-			<h1><?php echo esc_html($event['title']); ?></h1>
+			<h1><?php echo esc_html($event['title']);?></h1>
 
 			<!-- Event Type -->
-			<?php if ($event_type !== '') : ?>
+			<?php if ($event_type !== '') :?>
 				<div class="tmv-badge tmv-badge--event-type">
-					<?php echo esc_html($event_type); ?>
+					<?php echo esc_html($event_type);?>
 				</div>
-			<?php endif; ?>
+			<?php endif;?>
 
 			<!-- Container event -->
-			<?php if (!empty($container_event)) : ?>
+			<?php if (!empty($container_event)) :?>
 				<div class="tmv-wrapper tmv-wrapper--small tmv-se-container-event">
-					<?php esc_html_e( 'This event is part of ', 'tmv-event-manager');?>
+					<?php esc_html_e('This event is part of ', 'tmv-event-manager');?>
 					<a href="<?php echo esc_url($container_event['url']);?>">
 						<?php echo esc_html($container_event['title']);?>
 					</a>
 				</div>
-			<?php endif; ?>
+			<?php endif;?>
 
 			<!------ COLUMNS ------>
 			<div class="tmv-se-columns">
@@ -107,7 +107,7 @@ if (have_posts()) :
 					<!-- Occurrences -->
 					<div class="tmv-occurrences">
 		
-						<?php foreach ($event_occurrences as $event_occurrence) : ?>
+						<?php foreach ($event_occurrences as $event_occurrence) :?>
 							<?php
 							$occurrence_start_raw = (string) ($event_occurrence['start'] ?? '');
 							$occurrence_end_raw   = (string) ($event_occurrence['end'] ?? '');
@@ -132,34 +132,34 @@ if (have_posts()) :
 							<div class="tmv-occurrence">
 
 								<!-- Occurrence dates -->
-								<?php if ($occurrence_date_start !== '') : ?>
+								<?php if ($occurrence_date_start !== '') :?>
 									<div class="tmv-heading-large">
 										<?php echo esc_html($occurrence_date_start);
 										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
-											echo esc_html(' to ' . $occurrence_date_end);
+											echo esc_html(__(' to %1$s', 'tmv-event-manager'), esc_html($occurrence_date_end));
 										}?>
 									</div>
-								<?php endif; ?>
+								<?php endif;?>
 
 								<!-- Occurrence times -->
-								<?php if ($occurrence_has_time) : ?>
+								<?php if ($occurrence_has_time) :?>
 									<div class="tmv-heading">
-										<?php echo esc_html('from ' . $occurrence_time_start);
+										<?php echo esc_html(__('from %1$s', 'tmv-event-manager'), esc_html($occurrence_time_start));
 										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
-											echo esc_html(' to ' . $occurrence_time_end);
+											echo esc_html(__(' to %1$s', 'tmv-event-manager'), esc_html($occurrence_time_end));
 										}?>
 									</div>
-								<?php endif; ?>
+								<?php endif;?>
 					
 							</div>
-						<?php endforeach; ?>
+						<?php endforeach;?>
 					</div>
 
 					<!-- Venue fields -->
 					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								Venue
+								<?php echo esc_html_e('Venue', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Venue name -->
@@ -168,53 +168,53 @@ if (have_posts()) :
 							</div>
 
 							<!-- Building -->
-							<?php if ($venue_building !== '') : ?>
+							<?php if ($venue_building !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									Building
+									<?php echo esc_html_e('Building', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_building);?>
 								</div>
-							<?php endif; ?>
+							<?php endif;?>
 
 							<!-- Room -->
-							<?php if ($venue_room !== '') : ?>
+							<?php if ($venue_room !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									Room
+									<?php echo esc_html_e('Room', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_room);?>
 								</div>
-							<?php endif; ?>
+							<?php endif;?>
 
 							<!-- Address -->
-							<?php if ($venue_address !== '') : ?>
+							<?php if ($venue_address !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									Address
+									<?php echo esc_html_e('Address', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_address);?>
 								</div>
-							<?php endif; ?>
+							<?php endif;?>
 
 							<!-- Venue notes  -->
-							<?php if ($venue_notes !== '') : ?>
+							<?php if ($venue_notes !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									Notes
+									<?php echo esc_html_e('Notes', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description tmv-text-small">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
 								</div>
-							<?php endif; ?>
+							<?php endif;?>
 
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 					<!-- Online fields -->
 					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								Videoconference
+								<?php echo esc_html_e('Videoconference', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Videoconference platform (+ URL) -->
@@ -235,36 +235,36 @@ if (have_posts()) :
 									</a>
 								
 								<!-- Platform only -->
-								<?php elseif ($online_platform !== '') : ?>
+								<?php elseif ($online_platform !== '') :?>
 									<span class="tmv-description">
 										<?php esc_html_e('The event will be available on', 'tmv-event-manager');?>
 									</span>
 									<span class="tmv-highlight">
 										<?php echo esc_html($online_platform);?>
 									</span>
-								<?php endif; ?>
+								<?php endif;?>
 							</div>
 
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 					<!-- General notes about the event -->
-					<?php if ($notes !== '') : ?>
+					<?php if ($notes !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								Notes about the event
+								<?php echo esc_html_e('Notes about the event', 'tmv-event-manager');?>
 							</div>
 							<div class="tmv-description tmv-text-small">
 								<?php echo wp_kses_post(wpautop($notes));?>
 							</div>
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 					<!-- Contact e-mail -->
-					<?php if ($contact_email !== '') : ?>
+					<?php if ($contact_email !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-se-contact-email">
 							<span class="tmv-highlight">
-								<?php esc_html_e('Contact email', 'tmv-event-manager');?>
+								<?php esc_html_e('Contact e-mail', 'tmv-event-manager');?>
 							</span>
 							<a
 								class="tmv-icon"
@@ -278,7 +278,7 @@ if (have_posts()) :
 								></span>
 							</a>
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 				</div>
 
@@ -286,26 +286,26 @@ if (have_posts()) :
 				<div class="tmv-se-column-right">
 
 					<!-- Abstract -->
-					<?php if ($abstract !== '') : ?>
+					<?php if ($abstract !== '') :?>
 						<div class="tmv-description">
 							<?php echo wp_kses_post(wpautop($abstract));?>
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 					<!-- Research Areas -->
-					<?php if (!empty($research_areas)) : ?>
+					<?php if (!empty($research_areas)) :?>
 						<div class="tmv-badges">
 							<?php foreach ($research_areas as $research_area) :?>
 								<span class="tmv-badge tmv-badge--small tmv-badge--research-area">
 									<?php echo esc_html($research_area);?>
 								</span>
-							<?php endforeach; ?>
+							<?php endforeach;?>
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 					<!-- Speakers -->
 					<?php if (!empty($speakers)) : ?>
-						<h3>Speakers</h3>
+						<h3><?php echo esc_html_e('Speakers', 'tmv-event-manager');?></h3>
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :
 								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
@@ -318,7 +318,7 @@ if (have_posts()) :
 									$start_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_start);
 								
 									if ($start_date) {
-										$presence_parts[] = 'from ' . $start_date->format('d/m/Y');
+										$presence_parts[] = esc_html_e('from ', 'tmv-event-manager') . $start_date->format('d/m/Y');
 									}
 								}
 								
@@ -326,11 +326,11 @@ if (have_posts()) :
 									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
 								
 									if ($end_date) {
-										$presence_parts[] = 'until ' . $end_date->format('d/m/Y');
+										$presence_parts[] = esc_html_e('until ', 'tmv-event-manager') . $end_date->format('d/m/Y');
 									}
 								}
 								
-								$speaker_presence = !empty($presence_parts) ? 'In Trieste ' . implode(' ', $presence_parts) : '';?>
+								$speaker_presence = !empty($presence_parts) ? esc_html_e('In Trieste ', 'tmv-event-manager') . implode(' ', $presence_parts) : '';?>
 
 								<!-- Speaker block -->
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
@@ -341,7 +341,7 @@ if (have_posts()) :
 											<span class="tmv-highlight">
 												<?php echo esc_html($speaker_name);?>
 											</span>
-										<?php endif; ?>
+										<?php endif;?>
 	
 										<!-- Affiliation -->
 										<?php if (!empty($speaker['affiliation'])) :?>
@@ -349,7 +349,7 @@ if (have_posts()) :
 											<span class="tmv-description">
 												<?php echo esc_html($speaker['affiliation']);?>
 											</span>
-										<?php endif; ?>
+										<?php endif;?>
 
 									</div>
 
@@ -359,17 +359,17 @@ if (have_posts()) :
 									</div>
 
 									<!-- Presence dates -->
-									<?php if ($speaker_presence !== '') : ?>
+									<?php if ($speaker_presence !== '') :?>
 										<span class="tmv-description tmv-text-small">
 											<?php echo esc_html($speaker_presence);?>
 										</span>
-									<?php endif; ?>
+									<?php endif;?>
 			
 								</div>
 
-							<?php endforeach; ?>
+							<?php endforeach;?>
 						</div>
-					<?php endif; ?>
+					<?php endif;?>
 
 				</div>
 			</div>
@@ -420,12 +420,12 @@ if (have_posts()) :
 
 									<!-- Start/End time -->
 									<div class="tmv-highlight">
-										<?php if ($contained_has_time) : ?>
+										<?php if ($contained_has_time) :?>
 											<?php echo esc_html($contained_time_start);
 											if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
 												echo esc_html('–' . $contained_time_end);
-											} ?>
-										<?php endif; ?>
+											}?>
+										<?php endif;?>
 									</div>
 
 									<!-- Event title, type, format, venue -->
@@ -433,57 +433,57 @@ if (have_posts()) :
 
 										<!-- Event title -->
 										<div class="tmv-heading">
-											<?php echo esc_html($contained_event['title']); ?>
+											<?php echo esc_html($contained_event['title']);?>
 										</div>
 
 										<!-- Event Type -->
-										<?php if ($contained_event_type !== '') : ?>
+										<?php if ($contained_event_type !== '') :?>
 											<div class="tmv-badge tmv-badge--small tmv-badge--event-type">
 												<?php echo esc_html($contained_event_type); ?>
 											</div>
-										<?php endif; ?>
+										<?php endif;?>
 
 										<!-- Format and venue -->
-										<?php if ($contained_format !== '' || $contained_venue !== '') : ?>
+										<?php if ($contained_format !== '' || $contained_venue !== '') :?>
 											<div class="tmv-format-venue">
 
 												<!-- Format -->
-												<?php if ($contained_format !== '') : ?>
+												<?php if ($contained_format !== '') :?>
 													<span class="tmv-badge tmv-badge--small tmv-badge--format">
 														<?php echo esc_html($contained_format);?>
 													</span>
-												<?php endif; ?>
+												<?php endif;?>
 
 												<!-- Venue -->
-												<?php if ($contained_venue !== '') : ?>
+												<?php if ($contained_venue !== '') :?>
 													<span class="tmv-description">
 														<?php echo esc_html($contained_venue);?>
 													</span>
-												<?php endif; ?>
+												<?php endif;?>
 										
 											</div>
-										<?php endif; ?>
+										<?php endif;?>
 
 										<!-- Button -->
 										<div class="tmv-contained-event-button">
 											<a
 												class="tmv-button tmv-button--small tmv-button--view"
-												href="<?php echo esc_url($contained_event['url']); ?>"
+												href="<?php echo esc_url($contained_event['url']);?>"
 												aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
-												data-tooltip="View"
+												data-tooltip="<?php esc_attr__('View', 'tmv-event-manager');?>"
 											></a>
 										</div>
 							
 									</div>
 								</article>
 							
-							<?php endforeach; ?>
+							<?php endforeach;?>
 						</div>
 					
-					<?php endforeach; ?>
+					<?php endforeach;?>
 
 				</div>
-			<?php endif; ?>
+			<?php endif;?>
 
 			<!------ ORGANIZATION BLOCK ------>
 			<h3><?php esc_html_e('Organized by', 'tmv-event-manager');?></h3>
@@ -494,7 +494,7 @@ if (have_posts()) :
 			</span>
 
 			<!-- Organizers -->
-			<?php if (!empty($organizers)) : ?>
+			<?php if (!empty($organizers)) :?>
 				<div class="tmv-se-organizers">
 					<?php foreach ($organizers as $organizer) :
 						$organizer_name = TMV_EM_Event_Data::get_person_name($organizer);?>
@@ -504,11 +504,11 @@ if (have_posts()) :
 							<div class="tmv-se-organizer-content">
 
 								<!-- Full Name -->
-								<?php if ($organizer_name !== '') : ?>
+								<?php if ($organizer_name !== '') :?>
 									<span class="tmv-highlight tmv-text-small">
 										<?php echo esc_html($organizer_name);?>
 									</span>
-								<?php endif; ?>
+								<?php endif;?>
 
 								<!-- Affiliation -->
 								<?php if (!empty($organizer['affiliation'])) :?>
@@ -516,15 +516,15 @@ if (have_posts()) :
 									<span class="tmv-description tmv-text-small">
 										<?php echo esc_html($organizer['affiliation']);?>
 									</span>
-								<?php endif; ?>
+								<?php endif;?>
 
 							</div>
 							<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
 						</div>
 
-					<?php endforeach; ?>
+					<?php endforeach;?>
 				</div>
-			<?php endif; ?>
+			<?php endif;?>
 			
 		</main>
 
