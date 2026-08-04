@@ -418,7 +418,7 @@ if (have_posts()) :
 								<!-- Event -->
 								<article class="tmv-contained-event">
 
-									<!-- Start/end time -->
+									<!-- Start/End time -->
 									<div class="tmv-highlight">
 										<?php if ($contained_has_time) : ?>
 											<?php echo esc_html($contained_time_start);
