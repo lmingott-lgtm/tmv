@@ -240,7 +240,7 @@ if (!defined('ABSPATH')) {
 	<div class="tmv-day-summary">
 		
 		<!-- Day -->
-		<h3 data-tmv-day-title></h2>
+		<h3 data-tmv-day-title></h3>
 		
 		<!-- Event list -->
 		<div data-tmv-day-events></div>
@@ -353,7 +353,7 @@ if (!defined('ABSPATH')) {
 			data-tmv-speaker-affiliation
 			hidden
 		></span>
-	<div>
+	</div>
 </template>
 
 <!------ RESEARCH AREA ------>
