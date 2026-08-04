@@ -204,14 +204,14 @@ final class TMV_EM_Event_Data {
 	}
 
 	/* A person is empty only when all public fields are empty */
-	public static function is_empty_person(mixed $person, bool $include_presence_dates = false): bool {
+	public static function is_empty_person(mixed $person, bool $is_speaker = false): bool {
 		if (!is_array($person)) {
 			return true;
 		}
 	
 		$fields = self::PERSON_FIELDS;
 	
-		if ($include_presence_dates) {
+		if ($is_speaker) {
 			$fields = array_merge($fields, self::SPEAKER_FIELDS);
 		}
 	
@@ -225,7 +225,7 @@ final class TMV_EM_Event_Data {
 	}
 
 	/* Check whether every submitted person has both first and last name */
-	public static function validate_people_group(mixed $people,bool $validate_presence_dates = false): bool {
+	public static function validate_people_group(mixed $people, bool $validate_presence_dates = false): bool {
 		if (!is_array($people)) {
 			return true;
 		}
