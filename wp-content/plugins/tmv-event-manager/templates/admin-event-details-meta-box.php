@@ -510,7 +510,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 							name="tmv_venue_notes_admin"
 							rows="4"
 							class="tmv-admin-input"
-							maxlength="2000"
+							maxlength="3000"
 						><?php echo esc_textarea($details['venue_notes']);?></textarea>
 											
 					</div>
@@ -602,7 +602,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 						id="tmv_online_notes_admin"
 						name="tmv_online_notes_admin"
 						rows="4"
-						maxlength="2000"
+						maxlength="3000"
 						class="tmv-admin-input"
 					><?php echo esc_textarea($details['online_notes']);?></textarea>
 
@@ -705,7 +705,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					id="tmv_notes_admin"
 					name="tmv_notes_admin"
 					rows="6"
-					maxlength="3000"
+					maxlength="5000"
 					class="tmv-admin-input"
 				><?php echo esc_textarea($details['notes']);?></textarea>
 
