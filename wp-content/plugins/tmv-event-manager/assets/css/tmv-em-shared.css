@@ -551,7 +551,7 @@ input[type="submit"]:hover {
 	grid-area: location;
 }
 
-.tmv-contained-event-content > .tmv-contained-event-action {
+.tmv-contained-event-content > .tmv-contained-event-button {
 	grid-area: action;
 }
 
@@ -573,7 +573,7 @@ input[type="submit"]:hover {
 	grid-area: type;
 }
 
-.tmv-contained-event-content-short > .tmv-contained-event-action {
+.tmv-contained-event-content-short > .tmv-contained-event-button {
 	grid-area: action;
 }
 
@@ -587,7 +587,6 @@ input[type="submit"]:hover {
 /* Button */
 .tmv-contained-event-button {
 	align-self: center;
-	grid-area: action;
 	justify-self: end;
 }
 
