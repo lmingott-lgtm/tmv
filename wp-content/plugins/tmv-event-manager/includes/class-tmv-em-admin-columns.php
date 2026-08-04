@@ -146,7 +146,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		/* Event types */
+		/* Event Types */
 		if ($column === 'tmv_event_types') {
 			$terms = get_the_terms($post_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
