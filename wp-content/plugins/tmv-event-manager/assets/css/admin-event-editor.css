@@ -165,7 +165,7 @@
 
 /* Single option */
 .tmv-admin-option {
-	align-self: left;
+	align-self: flex-start;
 	display: inline-flex;
 	gap: var(--tmv-space-xs);
 }
