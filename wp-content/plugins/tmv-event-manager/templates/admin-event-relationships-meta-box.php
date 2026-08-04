@@ -96,7 +96,7 @@ if (!defined('ABSPATH')) {
 			class="tmv-autocomplete-results tmv-hidden"
 		></div>
 
-		<!-- Selected event -->
+		<!-- Selected events -->
 		<div
 			id="tmv-admin-contained-events-selected"
 			class="tmv-autocomplete-selected"
