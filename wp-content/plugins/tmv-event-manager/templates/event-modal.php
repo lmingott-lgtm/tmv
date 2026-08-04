@@ -296,8 +296,8 @@ if (!defined('ABSPATH')) {
 			<a
 				class="tmv-button tmv-button--small tmv-button--view"
 				data-tmv-day-event-link
-				aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
-				data-tooltip="View"
+				aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
+				data-tooltip="<?php echo esc_attr__('View', 'tmv-event-manager');?>"
 			>
 			</a>
 		</div>
@@ -441,8 +441,8 @@ if (!defined('ABSPATH')) {
 				<a
 					class="tmv-button tmv-button--small tmv-button--view"
 					data-tmv-contained-link
-					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
-					data-tooltip="View"
+					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
+					data-tooltip="<?php echo esc_attr__('View', 'tmv-event-manager');?>"
 				></a>
 			</div>
 			
@@ -486,8 +486,8 @@ if (!defined('ABSPATH')) {
 				<a
 					class="tmv-button tmv-button--small tmv-button--view"
 					data-tmv-contained-link
-					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager'); ?>"
-					data-tooltip="View"
+					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
+					data-tooltip="<?php echo esc_attr__('View', 'tmv-event-manager');?>"
 				></a>
 			</div>
 			
