@@ -82,7 +82,7 @@ class TMV_EM_Public_Templates {
 		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
 		$calendar_css_file	= TMV_EM_PATH . 'assets/css/public-calendar.css';
 		
-		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
 		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
 		$calendar_js_file	= TMV_EM_PATH . 'assets/js/public-calendar.js';
 	
@@ -131,8 +131,8 @@ class TMV_EM_Public_Templates {
 		);
 
 		wp_enqueue_script(
-			'tmv-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
+			'tmv-em-event-ui-shared',
+			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
 			[],
 			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
 			true
@@ -141,7 +141,7 @@ class TMV_EM_Public_Templates {
 		wp_enqueue_script(
 			'tmv-event-modal',
 			TMV_EM_URL . 'assets/js/event-modal.js',
-			['tmv-event-ui-shared'],
+			['tmv-em-event-ui-shared'],
 			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
@@ -153,7 +153,7 @@ class TMV_EM_Public_Templates {
 				'tmv-fullcalendar',
 				'tmv-fullcalendar-locales',
 				'tmv-event-modal',
-				'tmv-event-ui-shared',
+				'tmv-em-event-ui-shared',
 			],
 			file_exists($calendar_js_file) ? (string) filemtime($calendar_js_file) : null,
 			true
@@ -190,7 +190,7 @@ class TMV_EM_Public_Templates {
 		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
 		$archive_css_file	= TMV_EM_PATH . 'assets/css/public-archive.css';
 		
-		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
 		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
 		$archive_js_file	= TMV_EM_PATH . 'assets/js/public-archive.js';
 		
@@ -216,8 +216,8 @@ class TMV_EM_Public_Templates {
 		);
 		
 		wp_enqueue_script(
-			'tmv-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
+			'tmv-em-event-ui-shared',
+			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
 			[],
 			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
 			true
@@ -226,7 +226,7 @@ class TMV_EM_Public_Templates {
 		wp_enqueue_script(
 			'tmv-event-modal',
 			TMV_EM_URL . 'assets/js/event-modal.js',
-			['tmv-event-ui-shared'],
+			['tmv-em-event-ui-shared'],
 			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
 			true
 		);
@@ -236,7 +236,7 @@ class TMV_EM_Public_Templates {
 			TMV_EM_URL . 'assets/js/public-archive.js',
 			[
 				'tmv-event-modal',
-				'tmv-event-ui-shared',
+				'tmv-em-event-ui-shared',
 			],
 			file_exists($archive_js_file) ? (string) filemtime($archive_js_file) : null,
 			true
