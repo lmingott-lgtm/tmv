@@ -14,6 +14,10 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 	<p><?php echo esc_html($empty_message);?></p>
 <?php else :?>
 
+<!-- ==================================
+   TEMPLATE: "MY EVENTS" PAGE TABLE
+=================================== -->
+
 	<!------ EVENTS TABLE ------>
 	<div class="tmv-me-table-wrapper">
 		<table class="tmv-me-table">
