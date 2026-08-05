@@ -203,6 +203,12 @@
 	color: white;
 }
 
+.tmv-form-autocomplete .tmv-autocomplete-result.is-active,
+.tmv-form-autocomplete .tmv-autocomplete-result[aria-selected="true"] {
+	outline: var(--tmv-thick-m) solid var(--tmv-color-dark);
+	outline-offset: 2px;
+}
+
 /* Single selected event */
 .tmv-form-autocomplete .tmv-autocomplete-selected-item {
 	align-items: center;
