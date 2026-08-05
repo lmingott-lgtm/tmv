@@ -58,6 +58,16 @@ class TMV_EM_Event_Relationships {
 		'private',
 	];
 
+	/* Define all statuses that must remain visible to relationship-management methods */
+	private const RELATIONSHIP_STATUSES = [
+		'publish',
+		'pending',
+		'draft',
+		'future',
+		'private',
+		'trash',
+	];
+
 	/* Return all configured single-event type slugs */
 	public static function get_single_event_type_slugs(): array {
 		static $single_event_types = null;
@@ -177,7 +187,7 @@ class TMV_EM_Event_Relationships {
 
 		$event_ids = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => array_merge(['publish'],self::OWN_NON_PUBLIC_STATUSES),
+			'post_status' 	 => self::RELATIONSHIP_STATUSES,
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'orderby'        => 'title',
@@ -193,14 +203,7 @@ class TMV_EM_Event_Relationships {
 			],
 		]);
 
-		return array_values(array_filter(array_map('absint', $event_ids),
-			static function (int $single_event_id) use ($container_event_id): bool {
-				return self::events_can_be_associated(
-					$single_event_id,
-					$container_event_id
-				);
-			}
-		));
+		return array_values(array_unique(array_filter(array_map('absint', $event_ids))));
 	}
 
 	/* Return all single events associated with one container event */
@@ -390,26 +393,37 @@ class TMV_EM_Event_Relationships {
 	/* Save all relationships submitted for one event */
 	public static function save_event_relationships(int $event_id, string $event_type_slug, int $container_event_id, array $contained_event_ids): void {
 		$event_id = absint($event_id);
+	
 		$event_type_slug = sanitize_title($event_type_slug);
+	
 		$container_event_id = absint($container_event_id);
-
+	
+		if ($event_id <= 0) {
+			return;
+		}
+	
 		if (self::is_single_event_type($event_type_slug)) {
 			self::remove_all_contained_events($event_id);
-
+	
 			if ($container_event_id > 0) {
 				self::set_container_event($event_id, $container_event_id, true);
 			} else {
 				self::remove_container_event($event_id);
 			}
-
+	
 			return;
 		}
-
-		self::remove_container_event($event_id);
-
+	
 		if (self::is_container_event_type($event_type_slug)) {
+			self::remove_container_event($event_id);
+	
 			self::synchronize_contained_events($event_id, $contained_event_ids);
+	
+			return;
 		}
+	
+		self::remove_container_event($event_id);
+		self::remove_all_contained_events($event_id);
 	}
 
 	/* Synchronize all single events associated with one container */
@@ -458,7 +472,9 @@ class TMV_EM_Event_Relationships {
 	public static function get_event_reference(int $event_id): array {
 		$post = get_post($event_id);
 
-		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
+		if (!$post instanceof WP_Post
+			|| $post->post_type !== TMV_EM_Event_Types::CPT
+			|| !in_array($post->post_status, self::RELATIONSHIP_STATUSES, true)) {
 			return [];
 		}
 
