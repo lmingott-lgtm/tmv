@@ -42,7 +42,7 @@ class TMV_EM_Auth {
 		$role = get_role('reviewer');
 
 		if (!$role) {
-			add_role('reviewer', 'Reviewer', $caps);
+			add_role('reviewer', __('Reviewer', 'tmv-event-manager'), $caps);
 			return;
 		}
 
