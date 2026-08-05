@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
 
 /* Renders the fields for a single speaker or organizer */
 function render_single_person_fields(string $type, $index, array $person): void {
+	$label		  = $type === 'speaker' ? 'Speaker' : 'Organizer';
 	$remove_label = $type === 'speaker' ? __('Remove speaker', 'tmv-event-manager') : __('Remove organizer', 'tmv-event-manager');
 	$name_prefix  = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 ?>
@@ -17,12 +18,15 @@ function render_single_person_fields(string $type, $index, array $person): void 
 	<!------ PERSON CARD ------>
 	<div class="tmv-admin-input-block tmv-admin-<?php echo esc_attr($type);?>-block">
 
-		<!---- HEADER (LABEL + REMOVE BUTTON) ---->
+		<!---- HEADER (PERSON NUMBER + REMOVE BUTTON) ---->
 		<div class="tmv-admin-header">
 
-			<!-- Speaker/Organizer label  -->
+			<!-- Speaker/Organizer number  -->
 			<p class="tmv-admin-heading">
 				<?php echo esc_html($label);?>
+				<span class="tmv-item-number">
+					<?php echo esc_html((string) ($index + 1));?>
+				</span>
 			</p>
 
 			<!-- REMOVE button  -->
