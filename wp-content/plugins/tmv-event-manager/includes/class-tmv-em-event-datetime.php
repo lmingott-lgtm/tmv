@@ -248,55 +248,88 @@ final class TMV_EM_Event_Datetime {
 			&& $single_end_timestamp <= $container_end_timestamp);
 	}
 
-	/* Sanitize, sort and deduplicate event occurrences */
-	public static function sanitize_occurrences(mixed $raw_occurrences): array {
-		if (!is_array($raw_occurrences)) {
-			return [];
-		}
+	/* Validate an occurrence collection */
+	public static function validate_occurrences(array $occurrences): array {
+		$errors = [];
 	
-		$occurrences = [];
-	
-		foreach ($raw_occurrences as $raw_occurrence) {
-			if (!is_array($raw_occurrence)) {
-				continue;
-			}
-	
-			$start = self::sanitize_utc_mysql($raw_occurrence['start'] ?? '');
-			$end = self::sanitize_utc_mysql($raw_occurrence['end'] ?? '');
-	
-			if ($start === '' || $end === '' || strtotime($end) <= strtotime($start)) {
-				continue;
-			}
-	
-			$key = $start . '|' . $end;
-
-			$is_multi_day = array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
-			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
-	
-			$occurrences[$key] = [
-				'start' 		=> $start,
-				'end'   		=> $end,
-				'is_multi_day'	=> $is_multi_day,
-				'has_time'     	=> $has_time,
+		if ($occurrences === []) {
+			return [
+				0 => __('At least one occurrence is required.', 'tmv-event-manager'),
 			];
 		}
 	
-		$occurrences = array_values($occurrences);
+		foreach ($occurrences as $index => $occurrence) {
+			$number = $index + 1;
 	
-		usort(
-			$occurrences,
-			static function (array $first, array $second): int {
-				$start_comparison = strcmp((string) $first['start'], (string) $second['start']);
+			if (!is_array($occurrence)) {
+				$errors[$index] = sprintf(__('Occurrence %d is invalid.', 'tmv-event-manager'), $number);
 	
-				if ($start_comparison !== 0) {
-					return $start_comparison;
-				}
-	
-				return strcmp((string) $first['end'], (string) $second['end']);
+				continue;
 			}
-		);
 	
-		return $occurrences;
+			$start = self::sanitize_utc_mysql($occurrence['start'] ?? '');
+			$end   = self::sanitize_utc_mysql($occurrence['end'] ?? '');
+	
+			if ($start === '' || $end === '') {
+				$errors[$index] = sprintf(__('Occurrence %d contains an invalid start or end date.', 'tmv-event-manager'), $number);
+	
+				continue;
+			}
+	
+			if ($end <= $start) {
+				$errors[$index] = sprintf(__('Occurrence %d must end after it starts.', 'tmv-event-manager'), $number);
+	
+				continue;
+			}
+	
+			$is_multi_day = !empty($occurrence['is_multi_day']);
+			$has_time     = !empty($occurrence['has_time']);
+	
+			if (!$is_multi_day && self::get_local_date($start) !== self::get_local_date($end)) {
+				$errors[$index] = sprintf(__('Occurrence %d is marked as single-day but spans multiple dates.', 'tmv-event-manager'), $number);
+			}
+	
+			if (!$has_time && !self::matches_date_only_sentinels($start, $end)) {
+				$errors[$index] = sprintf(
+					__('Occurrence %d is marked as having no specified time but contains an explicit time range.', 'tmv-event-manager'), $number);
+			}
+		}
+	
+		return $errors;
+	}
+
+	/**/
+	private static function get_local_date(string $utc_datetime): string {
+		return self::utc_to_local($utc_datetime, 'Y-m-d');
+	}
+
+	/**/
+	private static function matches_date_only_sentinels(string $start, string $end): bool {
+		return self::utc_to_local($start, 'H:i') === '00:00' && self::utc_to_local($end, 'H:i') === '23:59';
+	}
+
+	/* Sanitize, sort and deduplicate event occurrences */
+	public static function sanitize_occurrences(mixed $value): array {
+		if (!is_array($value)) {
+			return [];
+		}
+	
+		if (self::validate_occurrences($value) !== []) {
+			return [];
+		}
+	
+		$sanitized = [];
+	
+		foreach ($value as $occurrence) {
+			$sanitized[] = [
+				'start'        => self::sanitize_utc_mysql($occurrence['start']),
+				'end'          => self::sanitize_utc_mysql($occurrence['end']),
+				'is_multi_day' => !empty($occurrence['is_multi_day']),
+				'has_time'     => !empty($occurrence['has_time']),
+			];
+		}
+	
+		return $sanitized;
 	}
 
 	/* Build and validate occurrences submitted through a form */
