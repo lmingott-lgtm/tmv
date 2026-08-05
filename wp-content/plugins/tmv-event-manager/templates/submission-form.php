@@ -535,7 +535,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_title"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('Title*', 'tmv-event-manager');?>
+				<?php esc_html_e('Title*', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -553,7 +553,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<p
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_title">
-				<?php echo esc_html_e('0 / 250 characters', 'tmv-event-manager');?>
+				<?php esc_html_e('0 / 250 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -566,7 +566,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_abstract"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('Abstract', 'tmv-event-manager');?>
+				<?php esc_html_e('Abstract', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -583,7 +583,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_abstract"
 			>
-				<?php echo esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
+				<?php esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -597,7 +597,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading-large"><?php echo esc_html_e('Speakers', 'tmv-event-manager');?></span>
+				<span class="tmv-heading-large"><?php esc_html_e('Speakers', 'tmv-event-manager');?></span>
 
 				<!-- ADD button -->
 				<button
@@ -630,7 +630,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 					<!-- Legend -->
 					<legend class="tmv-heading-large">
-						<?php echo esc_html_e('Organizing Institutions*', 'tmv-event-manager');?>
+						<?php esc_html_e('Organizing Institutions*', 'tmv-event-manager');?>
 					</legend>
 
 					<!-- Options -->
@@ -660,7 +660,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					for="tmv_event_type"
 					class="tmv-heading-large"
 				>
-					<?php echo esc_html_e('Event Type*', 'tmv-event-manager');?>
+					<?php esc_html_e('Event Type*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Dropdown menu -->
@@ -672,7 +672,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				>
 					<!-- Placeholder -->
 					<option value="" selected disabled hidden>
-						<?php echo esc_html_e('Select and event type', 'tmv-event-manager');?>
+						<?php esc_html_e('Select and event type', 'tmv-event-manager');?>
 					</option>
 
 					<!-- Valid options -->
@@ -710,12 +710,12 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_container_event_search"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('Container Event', 'tmv-event-manager');?>
+				<?php esc_html_e('Container Event', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Explanation -->
 			<div class="tmv-explanation tmv-text-small">
-				<?php echo esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
+				<?php esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
 			</div>
 
 			<!-- Autocomplete block -->
@@ -768,12 +768,12 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Label -->
 				<legend class="tmv-heading-large">
-					<?php echo esc_html_e('Contained Events', 'tmv-event-manager');?>
+					<?php esc_html_e('Contained Events', 'tmv-event-manager');?>
 				</legend>
 
 				<!-- Explanation -->
 				<div class="tmv-explanation tmv-text-small">
-					<?php echo esc_html_e('Start typing and select one or more compatible single events.', 'tmv-event-manager');?>
+					<?php esc_html_e('Start typing and select one or more compatible single events.', 'tmv-event-manager');?>
 				</div>
 
 				<!-- Autocomplete block -->
@@ -816,7 +816,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					id="tmv-no-compatible-contained-events"
 					class="tmv-hidden"
 				>
-					<?php echo esc_html_e('No compatible single events are currently available.', 'tmv-event-manager');?>
+					<?php esc_html_e('No compatible single events are currently available.', 'tmv-event-manager');?>
 				</p>
 				
 			</fieldset>
@@ -834,7 +834,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Legend -->
 				<span class="tmv-heading-large">
-					<?php echo esc_html_e('Dates and Times*', 'tmv-event-manager');?>
+					<?php esc_html_e('Dates and Times*', 'tmv-event-manager');?>
 				</span>
 
 				<!-- ADD button -->
@@ -852,7 +852,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 			<!-- Explanation -->
 			<p class="tmv-explanation tmv-text-small">
-				<?php echo esc_html_e('Add a separate occurrence for each distinct date or date range.', 'tmv-event-manager');?>
+				<?php esc_html_e('Add a separate occurrence for each distinct date or date range.', 'tmv-event-manager');?>
 			</p>
 
 			<!-- Occurrences block -->
@@ -869,7 +869,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				<?php echo esc_html_e('Format*', 'tmv-event-manager');?>
+				<?php esc_html_e('Format*', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Radio buttons -->
@@ -898,7 +898,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				<?php echo esc_html_e('Venue information', 'tmv-event-manager');?>
+				<?php esc_html_e('Venue information', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Venue block -->
@@ -913,7 +913,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 							for="tmv_venue_name"
 							class="tmv-heading"
 						>
-							<?php echo esc_html_e('Venue name*', 'tmv-event-manager');?>
+							<?php esc_html_e('Venue name*', 'tmv-event-manager');?>
 						</label>
 	
 						<!-- Dropdown menu -->
@@ -925,7 +925,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 	
 							<!-- Placeholder -->
 							<option value="" selected disabled hidden>
-								<?php echo esc_html_e('Select venue', 'tmv-event-manager');?>
+								<?php esc_html_e('Select venue', 'tmv-event-manager');?>
 							</option>
 	
 							<!-- Pre-established options -->
@@ -950,7 +950,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								value="other"
 								<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), 'other');?>
 							>
-								<?php echo esc_html_e('Other', 'tmv-event-manager');?>
+								<?php esc_html_e('Other', 'tmv-event-manager');?>
 							</option>
 							
 						</select>
@@ -973,7 +973,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								for="tmv_venue_building"
 								class="tmv-heading"
 							>
-								<?php echo esc_html_e('Building', 'tmv-event-manager');?>
+								<?php esc_html_e('Building', 'tmv-event-manager');?>
 							</label>
 
 							<!-- Dropdown menu -->
@@ -984,7 +984,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								data-old-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
-									<?php echo esc_html_e('Select building', 'tmv-event-manager');?>
+									<?php esc_html_e('Select building', 'tmv-event-manager');?>
 								</option>
 							</select>
 							
@@ -998,7 +998,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								for="tmv_venue_room"
 								class="tmv-heading"
 							>
-								<?php echo esc_html_e('Room', 'tmv-event-manager');?>
+								<?php esc_html_e('Room', 'tmv-event-manager');?>
 							</label>
 
 							<!-- Dropdown menu -->
@@ -1009,7 +1009,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								data-old-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
-									<?php echo esc_html_e('Select room', 'tmv-event-manager');?>
+									<?php esc_html_e('Select room', 'tmv-event-manager');?>
 								</option>
 							</select>
 							
@@ -1035,7 +1035,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								for="tmv_venue_custom_name"
 								class="tmv-heading"
 							>
-								<?php echo esc_html_e('Specify venue*', 'tmv-event-manager');?>
+								<?php esc_html_e('Specify venue*', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1057,7 +1057,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								for="tmv_venue_address"
 								class="tmv-heading"
 							>
-								<?php echo esc_html_e('Address', 'tmv-event-manager');?>
+								<?php esc_html_e('Address', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1081,7 +1081,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								for="tmv_venue_notes"
 								class="tmv-heading"
 							>
-								<?php echo esc_html_e('Notes about the venue', 'tmv-event-manager');?>
+								<?php esc_html_e('Notes about the venue', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -1098,7 +1098,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_venue_notes"
 							>
-								<?php echo esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
+								<?php esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
 							
 						</div>
@@ -1118,7 +1118,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 			<!-- Legend -->
 			<legend class="tmv-heading-large">
-				<?php echo esc_html_e('Videoconference information', 'tmv-event-manager');?>
+				<?php esc_html_e('Videoconference information', 'tmv-event-manager');?>
 			</legend>
 
 			<!-- Videoconference block -->
@@ -1135,7 +1135,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 							for="tmv_online_platform"
 							class="tmv-heading"
 						>
-							<?php echo esc_html_e('Videoconference platform', 'tmv-event-manager');?>
+							<?php esc_html_e('Videoconference platform', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1157,7 +1157,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 							for="tmv_online_url"
 							class="tmv-heading"
 						>
-							<?php echo esc_html_e('Videoconference URL', 'tmv-event-manager');?>
+							<?php esc_html_e('Videoconference URL', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1188,7 +1188,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 							for="tmv_online_notes"
 							class="tmv-heading"
 						>
-							<?php echo esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
+							<?php esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -1205,14 +1205,14 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 							<!-- Notes -->
 							<div class="tmv-notes">
-								<?php echo esc_html_e('These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.', 'tmv-event-manager');?>
+								<?php esc_html_e('These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.', 'tmv-event-manager');?>
 							</div>
 
 							<p
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_online_notes"
 							>
-								<?php echo esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
+								<?php esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
 							
 						</div>
@@ -1234,7 +1234,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Legend -->
 				<span class="tmv-heading-large">
-					<?php echo esc_html_e('Organizers', 'tmv-event-manager');?>
+					<?php esc_html_e('Organizers', 'tmv-event-manager');?>
 				</span>
 
 				<!-- ADD button -->
@@ -1265,7 +1265,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Legend -->
 				<legend class="tmv-heading-large">
-					<?php echo esc_html_e('Research Areas', 'tmv-event-manager');?>
+					<?php esc_html_e('Research Areas', 'tmv-event-manager');?>
 				</legend>
 
 				<!-- Options -->
@@ -1295,7 +1295,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_contact_email"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('Contact E-mail', 'tmv-event-manager');?>
+				<?php esc_html_e('Contact E-mail', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -1319,7 +1319,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_notes"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('General notes about the event', 'tmv-event-manager');?>
+				<?php esc_html_e('General notes about the event', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Input box -->
@@ -1336,7 +1336,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				class="tmv-form-counter"
 				data-tmv-counter-for="tmv_notes"
 			>
-				<?php echo esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
+				<?php esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
 			
 		</div>
@@ -1349,12 +1349,12 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_notes_to_reviewer"
 				class="tmv-heading-large"
 			>
-				<?php echo esc_html_e('Editorial Notes to Reviewers', 'tmv-event-manager');?>
+				<?php esc_html_e('Editorial Notes to Reviewers', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Explanation -->
 			<p class="tmv-explanation tmv-text-small">
-				<?php echo esc_html_e('Use this field to provide information that may be useful during the review process.', 'tmv-event-manager');?>
+				<?php esc_html_e('Use this field to provide information that may be useful during the review process.', 'tmv-event-manager');?>
 			</p>
 
 			<!-- Input box -->
@@ -1371,14 +1371,14 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Notes -->
 				<div class="tmv-notes">
-					<?php echo esc_html_e('These notes will be visible only to the editorial team and will not be published.', 'tmv-event-manager');?>
+					<?php esc_html_e('These notes will be visible only to the editorial team and will not be published.', 'tmv-event-manager');?>
 				</div>
 
 				<p
 					class="tmv-form-counter"
 					data-tmv-counter-for="tmv_notes_to_reviewer"
 				>
-					<?php echo esc_html_e('0 / 2000 characters', 'tmv-event-manager');?>
+					<?php esc_html_e('0 / 2000 characters', 'tmv-event-manager');?>
 				</p>
 				
 			</div>
