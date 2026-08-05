@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	/* Populate the room options for the selected venue and building */
 	function populateRooms(venue, building, selectedRoom = '') {
-		resetSelect(roomSelect, 'Select room');
+		resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
 	
 		if (!venueData[venue] || !venueData[venue].buildings || !venueData[venue].buildings[building]) {
 			return;
