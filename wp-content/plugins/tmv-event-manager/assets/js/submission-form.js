@@ -15,8 +15,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 		containerId: 'tmv-occurrences-container',
 		blockSelector: '.tmv-form-input-block',
-		singleErrorMessage: 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
-		containerErrorMessage: 'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
+		singleErrorMessage: tmvSubmissionFormL10n.singleRelationshipError,
+		containerErrorMessage: tmvSubmissionFormL10n.containerRelationshipError
 	});
 
 	TMVEventUI.initEventRelationshipFields({
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 
 		institutionInputs.forEach(function (input) {
-			input.setCustomValidity(hasInstitution ? '' : 'Please select at least one organizing institution.');
+			input.setCustomValidity(hasInstitution ? '' : tmvSubmissionFormL10n.institutionRequired);
 		});
 
 		return hasInstitution;
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	TMVEventUI.initSpeakerPresenceDateRules({
 		containerId: 'tmv-speakers-container',
 		blockSelector: '.tmv-form-input-block',
-		errorMessage: 'The final presence date cannot be earlier than the initial presence date.'
+		errorMessage: tmvSubmissionFormL10n.presenceDateError
 	});
 
 	TMVEventUI.initRepeatableGroup({
@@ -292,8 +292,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			return;
 		}
 
-		resetSelect(buildingSelect, 'Select building');
-		resetSelect(roomSelect, 'Select room');
+		resetSelect(buildingSelect, tmvSubmissionFormL10n.selectBuilding);
+		resetSelect(roomSelect, tmvSubmissionFormL10n.selectRoom);
 
 		if (!venueData[venue] || !venueData[venue].buildings) {
 			return;
@@ -378,13 +378,13 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		if (isOtherVenue) {
-			resetSelect(buildingSelect, 'Select building');
-			resetSelect(roomSelect, 'Select room');
+			resetSelect(buildingSelect, tmvSubmissionFormL10n.selectBuilding);
+			resetSelect(roomSelect, tmvSubmissionFormL10n.selectRoom);
 		}
 
 		if (!isKnownVenue && !isOtherVenue) {
-			resetSelect(buildingSelect, 'Select building');
-			resetSelect(roomSelect, 'Select room');
+			resetSelect(buildingSelect, tmvSubmissionFormL10n.selectBuilding);
+			resetSelect(roomSelect, tmvSubmissionFormL10n.selectRoom);
 		}
 	}
 
