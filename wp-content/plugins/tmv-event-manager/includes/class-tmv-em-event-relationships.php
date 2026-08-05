@@ -424,7 +424,7 @@ class TMV_EM_Event_Relationships {
 		}
 
 		foreach ($selected_single_event_ids as $single_event_id) {
-			self::set_container_event($single_event_id, $container_event_id, true);
+			self::set_container_event($single_event_id, $container_event_id);
 		}
 	}
 
