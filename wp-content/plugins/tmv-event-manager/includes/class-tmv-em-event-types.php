@@ -284,49 +284,29 @@ final class TMV_EM_Event_Types {
 		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
 	}
 
-	/* Assign names and slugs to taxonomy terms */
+	/* Insert missing default taxonomy terms without modifying existing ones */
 	private static function ensure_named_slug_terms(string $taxonomy, array $terms): void {
 		foreach ($terms as $term) {
-			$name = isset($term['name']) ? (string) $term['name'] : '';
-			$slug = isset($term['slug']) ? (string) $term['slug'] : '';
-
+			$name = isset($term['name']) ? trim((string) $term['name']) : '';
+			$slug = isset($term['slug']) ? sanitize_title((string) $term['slug']) : '';
+	
 			if ($name === '' || $slug === '') {
 				continue;
 			}
-
+	
 			$term_by_slug = get_term_by('slug', $slug, $taxonomy);
-
+	
 			if ($term_by_slug instanceof WP_Term) {
-				wp_update_term(
-					(int) $term_by_slug->term_id,
-					$taxonomy,
-					[
-						'name' => $name,
-						'slug' => $slug,
-					]
-				);
-
 				continue;
 			}
-
+	
 			$term_by_name = get_term_by('name', $name, $taxonomy);
-
+	
 			if ($term_by_name instanceof WP_Term) {
-				wp_update_term(
-					(int) $term_by_name->term_id,
-					$taxonomy,
-					[
-						'name' => $name,
-						'slug' => $slug,
-					]
-				);
-
 				continue;
 			}
-
-			wp_insert_term(
-				$name,
-				$taxonomy,
+	
+			wp_insert_term($name, $taxonomy,
 				[
 					'slug' => $slug,
 				]
