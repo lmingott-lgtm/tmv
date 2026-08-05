@@ -273,7 +273,7 @@ class TMV_EM_Event_Relationships {
 		foreach ($event_ids as $event_id) {
 			$event_id = absint($event_id);
 
-			if ($role === 'contained'&& !self::contained_candidate_is_available($event_id, $current_event_id)) {
+			if ($role === 'contained' && !self::contained_candidate_is_available($event_id, $current_event_id)) {
 				continue;
 			}
 
@@ -354,14 +354,34 @@ class TMV_EM_Event_Relationships {
 	}
 
 	/* Assign one valid container event to a single event */
-	public static function set_container_event(int $single_event_id, int $container_event_id): bool {
+	public static function set_container_event(int $single_event_id, int $container_event_id, bool $allow_reassignment = false): bool {
 		if (!self::events_can_be_associated($single_event_id, $container_event_id)) {
 			return false;
 		}
-
+	
+		$current_container_event_id = absint(get_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
+	
+		if ($current_container_event_id === $container_event_id) {
+			return true;
+		}
+	
+		if ($current_container_event_id > 0 && !$allow_reassignment) {
+			return false;
+		}
+	
+		$single_occurrences = TMV_EM_Event_Datetime::get_event_occurrences($single_event_id);
+	
+		if ($single_occurrences === []) {
+			return false;
+		}
+	
+		if (!TMV_EM_Event_Datetime::occurrences_fit_container($single_occurrences, $container_event_id)) {
+			return false;
+		}
+	
 		return false !== update_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, $container_event_id);
 	}
-
+	
 	/* Remove the container association from one single event */
 	public static function remove_container_event(int $single_event_id): void {
 		delete_post_meta($single_event_id,TMV_EM_Event_Types::META_CONTAINER_EVENT_ID); 
