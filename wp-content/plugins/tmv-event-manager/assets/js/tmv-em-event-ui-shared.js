@@ -1069,6 +1069,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		let visibleItems = [];
 		let debounceTimer = null;
 		let requestController = null;
+		let activeResultIndex = -1;
 
 		/* Return the visible label of one event */
 		function getItemLabel(item) {
@@ -1078,12 +1079,24 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return eventTypeName ? title + ' – ' + eventTypeName : title;
 		}
 
+		/* Update the autocomplete expanded state */
+		function setExpanded(expanded) {
+			input.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+		
+			if (!expanded) {
+				input.removeAttribute('aria-activedescendant');
+			}
+		}
+
 		/* Close and clear the result list */
 		function closeResults() {
 			visibleItems = [];
-
+			activeResultIndex = -1;
+		
 			results.innerHTML = '';
 			results.classList.add(hiddenClass);
+		
+			setExpanded(false);
 		}
 
 		/* Render selected events and their hidden inputs */
@@ -1159,6 +1172,42 @@ window.TMVEventUI = window.TMVEventUI || {};
 			renderSelectedItems();
 		}
 
+		/* Set the active autocomplete result */
+		function setActiveResult(index) {
+			const resultButtons = Array.from(results.querySelectorAll('.tmv-autocomplete-result'));
+		
+			if (!resultButtons.length) {
+				activeResultIndex = -1;
+				input.removeAttribute('aria-activedescendant');
+				return;
+			}
+		
+			if (index < 0) {
+				index = resultButtons.length - 1;
+			}
+		
+			if (index >= resultButtons.length) {
+				index = 0;
+			}
+		
+			activeResultIndex = index;
+		
+			resultButtons.forEach(function (button, buttonIndex) {
+				const isActive = buttonIndex === activeResultIndex;
+		
+				button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+				button.classList.toggle('is-active', isActive);
+			});
+		
+			const activeButton = resultButtons[activeResultIndex];
+		
+			input.setAttribute('aria-activedescendant', activeButton.id);
+		
+			activeButton.scrollIntoView({
+				block: 'nearest'
+			});
+		}
+
 		/* Render results returned by the REST endpoint */
 		function renderResults(items) {
 			results.innerHTML = '';
@@ -1175,12 +1224,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			visibleItems.forEach(function (item) {
+			visibleItems.forEach(function (item, index) {
 				const button = document.createElement('button');
 
 				button.type = 'button';
 				button.className = 'tmv-autocomplete-result';
 				button.textContent = getItemLabel(item);
+				button.id = config.resultsId + '-option-' + index;
+				button.setAttribute('role', 'option');
+				button.setAttribute('aria-selected', 'false');
 
 				/* Prevent the input from losing focus before the click selection has been registered */
 				button.addEventListener('mousedown', function (event) {
@@ -1195,6 +1247,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 
 			results.classList.remove(hiddenClass);
+
+			activeResultIndex = -1;
+			setExpanded(true);
 		}
 
 		/* Request fuzzy-matched events from the REST API */
@@ -1262,15 +1317,50 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Prevent Enter from submitting the whole form; select the first ranked result instead */
 		input.addEventListener('keydown', function (event) {
-			if (event.key === 'Enter') {
-				event.preventDefault();
-				if (visibleItems.length > 0) {
-					selectItem(visibleItems[0]);
+			if (event.key === 'ArrowDown') {
+				if (!visibleItems.length) {
+					return;
 				}
-
+		
+				event.preventDefault();
+				setActiveResult(activeResultIndex + 1);
 				return;
 			}
-
+		
+			if (event.key === 'ArrowUp') {
+				if (!visibleItems.length) {
+					return;
+				}
+		
+				event.preventDefault();
+				setActiveResult(activeResultIndex - 1);
+				return;
+			}
+		
+			if (event.key === 'Home' && visibleItems.length) {
+				event.preventDefault();
+				setActiveResult(0);
+				return;
+			}
+		
+			if (event.key === 'End' && visibleItems.length) {
+				event.preventDefault();
+				setActiveResult(visibleItems.length - 1);
+				return;
+			}
+		
+			if (event.key === 'Enter') {
+				event.preventDefault();
+		
+				if (activeResultIndex >= 0 && visibleItems[activeResultIndex]) {
+					selectItem(visibleItems[activeResultIndex]);
+				} else if (visibleItems.length > 0) {
+					selectItem(visibleItems[0]);
+				}
+		
+				return;
+			}
+		
 			if (event.key === 'Escape') {
 				closeResults();
 			}
