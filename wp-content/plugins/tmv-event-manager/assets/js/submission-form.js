@@ -100,19 +100,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	validateInstitutions();
 
 	/* -------- DROPDOWN MENUS -------- */
-
-	/* Define first option as placeholder */
-	function updateSelectPlaceholder(select) {
-		select.classList.toggle('tmv-placeholder', select.value === '');
-	}
 	
-	const select = document.getElementById('tmv_event_type');
-	
-	updateSelectPlaceholder(select);
-	
-	select.addEventListener('change', function () {
-		updateSelectPlaceholder(select);
-	});
+	const eventTypeSelect = document.getElementById('tmv_event_type');
 	
 	/* -------- DATE AND TIME -------- */
 
@@ -238,6 +227,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			updateSelectPlaceholder(select);
 		});
 	}
+
+	initPlaceholderSelect(eventTypeSelect);
 
 	/* Reset a select field and restore its placeholder option */
 	function resetSelect(select, placeholder) {
