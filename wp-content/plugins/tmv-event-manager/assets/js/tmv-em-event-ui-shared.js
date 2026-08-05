@@ -244,7 +244,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const endTime			= document.getElementById(config.endTimeId);
 
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
-		const singleDayEndTimeError = config.singleDayEndTimeError || 'For a single-day event, start time cannot be 23:59.';
+		const singleDayEndTimeError = config.singleDayEndTimeError || tmvEventUIL10n.singleDayLastMinuteError;
 
 		/* Update end-date visibility and minimum value */
 		function updateEndDateVisibility() {
@@ -373,8 +373,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 	
 		const blockSelector = config.blockSelector;
-		const singleErrorMessage = config.singleErrorMessage || 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.';
-		const containerErrorMessage = config.containerErrorMessage || 'Every occurrence of each contained event must take place entirely within one occurrence of the container event.';
+		const singleErrorMessage = config.singleErrorMessage || tmvEventUIL10n.singleRelationshipError;
+		const containerErrorMessage = config.containerErrorMessage || tmvEventUIL10n.containerRelationshipError;
 	
 		let selectedContainerItems = [];
 		let selectedContainedItems = [];
