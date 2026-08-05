@@ -397,7 +397,7 @@ class TMV_EM_Event_Relationships {
 			self::remove_all_contained_events($event_id);
 
 			if ($container_event_id > 0) {
-				self::set_container_event($event_id, $container_event_id);
+				self::set_container_event($event_id, $container_event_id, true);
 			} else {
 				self::remove_container_event($event_id);
 			}
@@ -424,7 +424,7 @@ class TMV_EM_Event_Relationships {
 		}
 
 		foreach ($selected_single_event_ids as $single_event_id) {
-			self::set_container_event($single_event_id,$container_event_id);
+			self::set_container_event($single_event_id, $container_event_id, true);
 		}
 	}
 
