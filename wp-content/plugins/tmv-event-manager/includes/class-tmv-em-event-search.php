@@ -23,40 +23,85 @@ class TMV_EM_Event_Search {
 		return trim((string) $value);
 	}
 
-	/* Return the closest Levenshtein distance between the search text and the title or one of its words */
-	public static function get_closest_distance(string $title, string $search): int {
-		$normalized_title = self::normalize_text($title);
-		$normalized_search = self::normalize_text($search);
+	/* Calculate the Levenshtein distance between two UTF-8 strings */
+	private static function multibyte_levenshtein(string $first, string $second): int {
+		if ($first === $second) {
+			return 0;
+		}
+	
+		if ($first === '') {
+			return mb_strlen($second);
+		}
+	
+		if ($second === '') {
+			return mb_strlen($first);
+		}
+	
+		$first_characters  = preg_split('//u', $first, -1, PREG_SPLIT_NO_EMPTY);
+		$second_characters = preg_split('//u', $second, -1, PREG_SPLIT_NO_EMPTY);
+	
+		if (!is_array($first_characters) || !is_array($second_characters)) {
+			return max(mb_strlen($first), mb_strlen($second));
+		}
+	
+		if (count($first_characters) > count($second_characters)) {
+			[$first_characters, $second_characters] = [$second_characters, $first_characters];
+		}
+	
+		$first_length  = count($first_characters);
+		$second_length = count($second_characters);
+	
+		$previous_row = range(0, $first_length);
+	
+		for ($second_index = 1; $second_index <= $second_length; $second_index++) {
+			$current_row = [$second_index];
+	
+			for ($first_index = 1; $first_index <= $first_length; $first_index++) {
+				$substitution_cost = $first_characters[$first_index - 1] === $second_characters[$second_index - 1] ? 0 : 1;
+	
+				$current_row[$first_index] = min($current_row[$first_index - 1] + 1, $previous_row[$first_index] + 1, $previous_row[$first_index - 1] + $substitution_cost);
+			}
+	
+			$previous_row = $current_row;
+		}
+	
+		return $previous_row[$first_length];
+	}
 
+	/* Return the closest multibyte Levenshtein distance for a title */
+	public static function get_closest_distance(string $title, string $search): int {
+		$normalized_title  = self::normalize_text($title);
+		$normalized_search = self::normalize_text($search);
+	
 		if ($normalized_search === '') {
 			return 0;
 		}
-
-		$distances = [
-			levenshtein($normalized_title, $normalized_search),
-		];
-
+	
+		if ($normalized_title === '') {
+			return mb_strlen($normalized_search);
+		}
+	
+		$closest_distance = self::multibyte_levenshtein($normalized_title, $normalized_search);
+	
 		$title_words = preg_split('/\s+/u', $normalized_title, -1, PREG_SPLIT_NO_EMPTY);
-
+	
 		if (!is_array($title_words)) {
-			$title_words = [];
+			return $closest_distance;
 		}
-
+	
 		foreach ($title_words as $word) {
-			$distances[] = levenshtein($word, $normalized_search);
-		}
-
-		$search_length = mb_strlen($normalized_search);
-		$title_length = mb_strlen($normalized_title);
-
-		if ($search_length > 0 && $title_length > $search_length) {
-			for ($offset = 0; $offset <= $title_length - $search_length; $offset++) {
-				$title_fragment = mb_substr($normalized_title, $offset, $search_length);
-				$distances[] = levenshtein($title_fragment, $normalized_search);
+			$word_distance = self::multibyte_levenshtein($word, $normalized_search);
+	
+			if ($word_distance < $closest_distance) {
+				$closest_distance = $word_distance;
+			}
+	
+			if ($closest_distance === 0) {
+				break;
 			}
 		}
-
-		return min($distances);
+	
+		return $closest_distance;
 	}
 
 	/* Rank a title by exact, initial, partial and Levenshtein similarity */
