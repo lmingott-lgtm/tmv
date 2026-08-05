@@ -185,39 +185,50 @@ final class TMV_EM_Event_Types {
 
 	/* Meta fields registration */
 	public static function register_meta(): void {
-		self::register_protected_meta(self::META_ABSTRACT, 'string', 'sanitize_textarea_field');
-		self::register_protected_meta(self::META_CONTACT_EMAIL, 'string', 'sanitize_email');
-		self::register_protected_meta(self::META_NOTES, 'string', 'sanitize_textarea_field');
+		self::register_protected_meta(self::META_ABSTRACT, 'string', 'sanitize_textarea_field', '');
+		self::register_protected_meta(self::META_CONTACT_EMAIL, 'string', 'sanitize_email', '');
+		self::register_protected_meta(self::META_NOTES, 'string', 'sanitize_textarea_field', '');
 
-		self::register_protected_meta(self::META_SPEAKERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], false);
-		self::register_protected_meta(self::META_ORGANIZERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], false);
+		self::register_protected_meta(self::META_SPEAKERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], [], true);
+		self::register_protected_meta(self::META_ORGANIZERS, 'array', [TMV_EM_Event_Data::class, 'sanitize_people_group'], [], false);
 		
-		self::register_protected_meta(self::META_DATETIME_START, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']);
-		self::register_protected_meta(self::META_DATETIME_END, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql']);
-		self::register_protected_meta(self::META_OCCURRENCES, 'array', [TMV_EM_Event_Datetime::class, 'sanitize_occurrences'], false);
+		self::register_protected_meta(self::META_DATETIME_START, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql'], '');
+		self::register_protected_meta(self::META_DATETIME_END, 'string', [TMV_EM_Event_Datetime::class, 'sanitize_utc_mysql'], '');
+		self::register_protected_meta(self::META_OCCURRENCES, 'array', [TMV_EM_Event_Datetime::class, 'sanitize_occurrences'], '', false);
 
-		self::register_protected_meta(self::META_VENUE_NAME, 'string', 'sanitize_text_field');
-		self::register_protected_meta(self::META_VENUE_BUILDING, 'string', 'sanitize_text_field');
-		self::register_protected_meta(self::META_VENUE_ROOM, 'string', 'sanitize_text_field');
-		self::register_protected_meta(self::META_VENUE_ADDRESS, 'string', 'sanitize_text_field');
-		self::register_protected_meta(self::META_VENUE_NOTES, 'string', 'sanitize_textarea_field');
+		self::register_protected_meta(self::META_VENUE_NAME, 'string', 'sanitize_text_field', '');
+		self::register_protected_meta(self::META_VENUE_BUILDING, 'string', 'sanitize_text_field', '');
+		self::register_protected_meta(self::META_VENUE_ROOM, 'string', 'sanitize_text_field', '');
+		self::register_protected_meta(self::META_VENUE_ADDRESS, 'string', 'sanitize_text_field', '');
+		self::register_protected_meta(self::META_VENUE_NOTES, 'string', 'sanitize_textarea_field', '');
 		
-		self::register_protected_meta(self::META_ONLINE_PLATFORM, 'string', 'sanitize_text_field');
-		self::register_protected_meta(self::META_ONLINE_URL, 'string', 'esc_url_raw');
-		self::register_protected_meta(self::META_ONLINE_NOTES, 'string', 'sanitize_textarea_field');
+		self::register_protected_meta(self::META_ONLINE_PLATFORM, 'string', 'sanitize_text_field', '');
+		self::register_protected_meta(self::META_ONLINE_URL, 'string', 'esc_url_raw', '');
+		self::register_protected_meta(self::META_ONLINE_NOTES, 'string', 'sanitize_textarea_field', '');
 
-		self::register_protected_meta(self::META_CONTAINER_EVENT_ID, 'integer', 'absint');
+		self::register_protected_meta(self::META_CONTAINER_EVENT_ID, 'integer', 'absint', '');
 	}
 
 	/* Generalize meta field registration */
-	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback, bool|array $show_in_rest = true): void {
-		register_post_meta(self::CPT, $meta_key, [
-			'type'              => $type,
-			'single'            => true,
-			'show_in_rest'      => $show_in_rest,
-			'sanitize_callback' => $sanitize_callback,
-			'auth_callback'     => [__CLASS__, 'auth_edit_event_meta'],
-		]);
+	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback, mixed $default, ?bool $sanitize_people_with_speaker_fields = null): void {
+		if ($sanitize_people_with_speaker_fields !== null) {
+			$sanitize_callback = static function ($value) use ($sanitize_callback, $sanitize_people_with_speaker_fields) {
+				return call_user_func($sanitize_callback, $value, $sanitize_people_with_speaker_fields);
+			};
+		}
+	
+		register_post_meta(self::CPT, $meta_key,
+			[
+				'type'              => $type,
+				'single'            => true,
+				'show_in_rest'      => false,
+				'sanitize_callback' => $sanitize_callback,
+				'auth_callback'     => static function (): bool {
+					return current_user_can('edit_posts');
+				},
+				'default'           => $default,
+			]
+		);
 	}
 
 	/* Give "Edit Post" capability to all authorized users */
