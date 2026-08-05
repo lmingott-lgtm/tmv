@@ -159,11 +159,20 @@ class TMV_EM_Public_Templates {
 			true
 		);
 
-		wp_localize_script(
-			'tmv-public-calendar',
-			'tmvPublicCalendar',
+		wp_localize_script('tmv-public-calendar', 'tmvPublicCalendar',
 			[
 				'eventsEndpoint' => rest_url('v1/events'),
+						   
+				'labels' => [
+					'today' => __('Today', 'tmv-event-manager'),
+					'month'	=> __('Month', 'tmv-event-manager'),
+					'week'	=> __('Week', 'tmv-event-manager'),
+					'day'	=> __('Day', 'tmv-event-manager'),
+					'list'	=> __('List', 'tmv-event-manager'),
+					'openOneEvent'			=> __('Open 1 event on %s', 'tmv-event-manager'),
+					'openMultipleEvents'	=> __('Open %1$d events on %2$s', 'tmv-event-manager'),
+					'eventsLoadError'		=> __('Events could not be loaded.', 'tmv-event-manager'),
+				],
 			]
 		);
 	
