@@ -1032,44 +1032,6 @@ final class TMV_EM_Submission_Form {
 		);
 	}
 
-	/* Build datetime from date and time fields */
-	public static function build_datetime_local_input(string $date, string $time): string {
-		$date = trim($date);
-		$time = trim($time);
-	
-		if ($date === '') {
-			return '';
-		}
-	
-		if ($time === '') {
-			$time = '00:00';
-		}
-	
-		$date_object = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-		$date_errors = DateTimeImmutable::getLastErrors();
-	
-		if (
-			!$date_object ||
-			($date_errors !== false && ($date_errors['warning_count'] > 0 || $date_errors['error_count'] > 0)) ||
-			$date_object->format('Y-m-d') !== $date
-		) {
-			return '';
-		}
-	
-		$time_object = DateTimeImmutable::createFromFormat('!H:i', $time);
-		$time_errors = DateTimeImmutable::getLastErrors();
-	
-		if (
-			!$time_object ||
-			($time_errors !== false && ($time_errors['warning_count'] > 0 || $time_errors['error_count'] > 0)) ||
-			$time_object->format('H:i') !== $time
-		) {
-			return '';
-		}
-	
-		return $date . 'T' . $time;
-	}
-
 	/* Validate taxonomy terms */
 	private static function validate_term_values_for_taxonomy(array $values, string $taxonomy): array {
 		$valid_term_ids = [];
