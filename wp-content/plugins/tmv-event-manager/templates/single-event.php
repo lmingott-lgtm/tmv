@@ -159,7 +159,7 @@ if (have_posts()) :
 					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								<?php echo esc_html_e('Venue', 'tmv-event-manager');?>
+								<?php esc_html_e('Venue', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Venue name -->
@@ -170,7 +170,7 @@ if (have_posts()) :
 							<!-- Building -->
 							<?php if ($venue_building !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									<?php echo esc_html_e('Building', 'tmv-event-manager');?>
+									<?php esc_html_e('Building', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_building);?>
@@ -180,7 +180,7 @@ if (have_posts()) :
 							<!-- Room -->
 							<?php if ($venue_room !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									<?php echo esc_html_e('Room', 'tmv-event-manager');?>
+									<?php esc_html_e('Room', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_room);?>
@@ -190,7 +190,7 @@ if (have_posts()) :
 							<!-- Address -->
 							<?php if ($venue_address !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									<?php echo esc_html_e('Address', 'tmv-event-manager');?>
+									<?php esc_html_e('Address', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description">
 									<?php echo esc_html($venue_address);?>
@@ -200,7 +200,7 @@ if (have_posts()) :
 							<!-- Venue notes  -->
 							<?php if ($venue_notes !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									<?php echo esc_html_e('Notes', 'tmv-event-manager');?>
+									<?php esc_html_e('Notes', 'tmv-event-manager');?>
 								</div>
 								<div class="tmv-description tmv-text-small">
 									<?php echo wp_kses_post(wpautop($venue_notes));?>
@@ -214,7 +214,7 @@ if (have_posts()) :
 					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								<?php echo esc_html_e('Videoconference', 'tmv-event-manager');?>
+								<?php esc_html_e('Videoconference', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Videoconference platform (+ URL) -->
@@ -252,7 +252,7 @@ if (have_posts()) :
 					<?php if ($notes !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
-								<?php echo esc_html_e('Notes about the event', 'tmv-event-manager');?>
+								<?php esc_html_e('Notes about the event', 'tmv-event-manager');?>
 							</div>
 							<div class="tmv-description tmv-text-small">
 								<?php echo wp_kses_post(wpautop($notes));?>
@@ -305,7 +305,7 @@ if (have_posts()) :
 
 					<!-- Speakers -->
 					<?php if (!empty($speakers)) : ?>
-						<h3><?php echo esc_html_e('Speakers', 'tmv-event-manager');?></h3>
+						<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :
 								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
