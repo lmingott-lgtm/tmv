@@ -269,10 +269,15 @@ final class TMV_EM_Event_Datetime {
 			}
 	
 			$key = $start . '|' . $end;
+
+			$is_multi_day = array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
+			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
 	
 			$occurrences[$key] = [
-				'start' => $start,
-				'end'   => $end,
+				'start' 		=> $start,
+				'end'   		=> $end,
+				'is_multi_day'	=> $is_multi_day,
+				'has_time'     	=> $has_time,
 			];
 		}
 	
@@ -349,8 +354,10 @@ final class TMV_EM_Event_Datetime {
 			}
 	
 			$occurrences[] = [
-				'start' => $start_utc,
-				'end'   => $end_utc,
+				'start' 		=> $start_utc,
+				'end'   		=> $end_utc,
+				'is_multi_day' 	=> $is_multi_day,
+				'has_time'     	=> $has_time,
 			];
 		}
 	
@@ -400,8 +407,8 @@ final class TMV_EM_Event_Datetime {
 				'date_end'     => $is_multi_day ? $end['date'] : '',
 				'time_start'   => $has_time ? $start['time'] : '',
 				'time_end'     => $has_time ? $end['time'] : '',
-				'is_multi_day' => $is_multi_day ? '1' : '',
-				'has_time'     => $has_time ? '1' : '',
+				'is_multi_day' => array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end),
+				'has_time'     => array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end),
 			];
 		}
 	
