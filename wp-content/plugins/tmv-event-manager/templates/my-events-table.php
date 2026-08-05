@@ -64,6 +64,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 						
 						$is_contained	= !empty($event['is_contained']);
 						$is_owned		= !empty($event['is_owned']);
+						$is_preview		= !empty($event['is_preview']);
 						
 						$title			= isset($event['title']) ? (string) $event['title'] : '';
 						$view_url		= isset($event['view_url']) ? (string) $event['view_url'] : '';
@@ -85,7 +86,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 										<a
 											class="tmv-me-event-title"
 											href="<?php echo esc_url($view_url);?>"
-											<?php if ($status !== 'publish') :?>
+											<?php if ($is_preview) :?>
 												target="_blank"
 												rel="noopener"
 											<?php endif;?>
