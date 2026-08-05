@@ -72,7 +72,7 @@ final class TMV_EM_Event_Datetime {
 			return '';
 		}
 
-		$datetime->setTimezone(wp_timezone());
+		$datetime = $datetime->setTimezone(wp_timezone());
 
 		return $datetime->format($format);
 	}
@@ -220,32 +220,27 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Check whether one complete event range is contained in another */
+	/* Check whether one complete event range is contained in another */
 	public static function range_contains(string $container_start, string $container_end, string $single_start, string $single_end): bool {
 		$container_start = self::sanitize_utc_mysql($container_start);
-		$container_end = self::sanitize_utc_mysql($container_end);
-		$single_start = self::sanitize_utc_mysql($single_start);
-		$single_end = self::sanitize_utc_mysql($single_end);
-
+		$container_end   = self::sanitize_utc_mysql($container_end);
+		$single_start    = self::sanitize_utc_mysql($single_start);
+		$single_end		 = self::sanitize_utc_mysql($single_end);
+	
 		if ($container_start === '' || $container_end === '' || $single_start === '' || $single_end === '') {
 			return false;
 		}
-
+	
 		$container_start_timestamp = strtotime($container_start);
-		$container_end_timestamp = strtotime($container_end);
-		$single_start_timestamp = strtotime($single_start);
-		$single_end_timestamp = strtotime($single_end);
-
-		if (
-			$container_start_timestamp === false
-			|| $container_end_timestamp === false
-			|| $single_start_timestamp === false
-			|| $single_end_timestamp === false
-		) {
+		$container_end_timestamp   = strtotime($container_end);
+		$single_start_timestamp	   = strtotime($single_start);
+		$single_end_timestamp	   = strtotime($single_end);
+	
+		if ($container_start_timestamp === false || $container_end_timestamp === false || $single_start_timestamp === false || $single_end_timestamp === false) {
 			return false;
 		}
-
-		return ($single_start_timestamp >= $container_start_timestamp
-			&& $single_end_timestamp <= $container_end_timestamp);
+	
+		return ($single_start_timestamp >= $container_start_timestamp && $single_end_timestamp <= $container_end_timestamp);
 	}
 
 	/* Check whether two half-open datetime ranges overlap */
@@ -291,16 +286,17 @@ final class TMV_EM_Event_Datetime {
 				continue;
 			}
 	
-			$is_multi_day = !empty($occurrence['is_multi_day']);
-			$has_time     = !empty($occurrence['has_time']);
+			$is_multi_day	= array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
+			$has_time		= array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
 	
 			if (!$is_multi_day && self::get_local_date($start) !== self::get_local_date($end)) {
 				$errors[$index] = sprintf(__('Occurrence %d is marked as single-day but spans multiple dates.', 'tmv-event-manager'), $number);
+			
+				continue;
 			}
-	
+
 			if (!$has_time && !self::matches_date_only_sentinels($start, $end)) {
-				$errors[$index] = sprintf(
-					__('Occurrence %d is marked as having no specified time but contains an explicit time range.', 'tmv-event-manager'), $number);
+				$errors[$index] = sprintf(__('Occurrence %d is marked as having no specified time but contains an explicit time range.', 'tmv-event-manager'), $number);
 			}
 		}
 	
@@ -319,26 +315,78 @@ final class TMV_EM_Event_Datetime {
 
 	/* Sanitize, sort and deduplicate event occurrences */
 	public static function sanitize_occurrences(mixed $value): array {
-		if (!is_array($value)) {
+		if (!is_array($value) || $value === []) {
 			return [];
 		}
 	
-		if (self::validate_occurrences($value) !== []) {
-			return [];
-		}
-	
-		$sanitized = [];
+		$normalized = [];
 	
 		foreach ($value as $occurrence) {
-			$sanitized[] = [
-				'start'        => self::sanitize_utc_mysql($occurrence['start']),
-				'end'          => self::sanitize_utc_mysql($occurrence['end']),
-				'is_multi_day' => !empty($occurrence['is_multi_day']),
-				'has_time'     => !empty($occurrence['has_time']),
+			if (!is_array($occurrence)) {
+				return [];
+			}
+	
+			$start	= self::sanitize_utc_mysql($occurrence['start'] ?? '');
+			$end	= self::sanitize_utc_mysql($occurrence['end'] ?? '');
+	
+			if ($start === '' || $end === '') {
+				return [];
+			}
+	
+			$is_multi_day	= array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
+			$has_time		= array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
+	
+			$normalized[] = [
+				'start'        => $start,
+				'end'          => $end,
+				'is_multi_day' => $is_multi_day,
+				'has_time'     => $has_time,
 			];
 		}
 	
-		return $sanitized;
+		if (self::validate_occurrences($normalized) !== []) {
+			return [];
+		}
+	
+		usort(
+			$normalized,
+			static function (
+				array $first,
+				array $second
+			): int {
+				$start_comparison = strcmp(
+					$first['start'],
+					$second['start']
+				);
+	
+				if ($start_comparison !== 0) {
+					return $start_comparison;
+				}
+	
+				return strcmp(
+					$first['end'],
+					$second['end']
+				);
+			}
+		);
+	
+		$deduplicated = [];
+	
+		foreach ($normalized as $occurrence) {
+			$key = implode(
+				'|',
+				[
+					$occurrence['start'],
+					$occurrence['end'],
+					$occurrence['is_multi_day'] ? '1' : '0',
+					$occurrence['has_time'] ? '1' : '0',
+				]
+			);
+	
+			$deduplicated[$key] = $occurrence;
+		}
+	
+		return array_values($deduplicated);
 	}
 
 	/* Build and validate occurrences submitted through a form */
@@ -527,8 +575,8 @@ final class TMV_EM_Event_Datetime {
 				'date_end'     => $is_multi_day ? $end['date'] : '',
 				'time_start'   => $has_time ? $start['time'] : '',
 				'time_end'     => $has_time ? $end['time'] : '',
-				'is_multi_day' => array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end),
-				'has_time'     => array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end),
+				'is_multi_day' => $is_multi_day,
+				'has_time'     => $has_time,
 			];
 		}
 	
