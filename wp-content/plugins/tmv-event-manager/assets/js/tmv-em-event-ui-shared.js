@@ -187,48 +187,52 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 	};
 
-	/* Return the day after a YYYY-MM-DD date string */
+	/* Return the day after an exact YYYY-MM-DD date */
 	api.getNextDate = function (dateString) {
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-		    return '';
+			return '';
 		}
-		
-		const parts = dateString.split('-');
-
-		const year  = parseInt(parts[0], 10);
-		const month = parseInt(parts[1], 10) - 1;
-		const day   = parseInt(parts[2], 10);
-
-		const date = new Date(year, month, day);
-		date.setDate(date.getDate() + 1);
-
-		const nextYear  = date.getFullYear();
-		const nextMonth = String(date.getMonth() + 1).padStart(2, '0');
-		const nextDay   = String(date.getDate()).padStart(2, '0');
-
+	
+		const [year, month, day] = dateString.split('-').map(Number);
+	
+		const timestamp = Date.UTC(year, month - 1, day);
+	
+		const date = new Date(timestamp);
+	
+		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+			return '';
+		}
+	
+		date.setUTCDate(date.getUTCDate() + 1);
+	
+		const nextYear  = date.getUTCFullYear();
+		const nextMonth = String(date.getUTCMonth() + 1).padStart(2, '0');
+		const nextDay   = String(date.getUTCDate()).padStart(2, '0');
+	
 		return `${nextYear}-${nextMonth}-${nextDay}`;
 	};
 
-	/* Return the time immediately after a HH:MM time string */
+	/* Return the time immediately after an exact HH:MM value */
 	api.addOneMinute = function (timeString) {
 		if (!/^\d{2}:\d{2}$/.test(timeString)) {
-		    return '';
+			return '';
 		}
-		
-		const parts = timeString.split(':');
-
-		const hours   = parseInt(parts[0], 10);
-		const minutes = parseInt(parts[1], 10);
-
+	
+		const [hours, minutes] = timeString.split(':').map(Number);
+	
+		if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+			return '';
+		}
+	
 		const totalMinutes = (hours * 60) + minutes + 1;
-
+	
 		if (totalMinutes >= 24 * 60) {
 			return '';
 		}
-
+	
 		const nextHours   = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
 		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
-
+	
 		return `${nextHours}:${nextMinutes}`;
 	};
 
@@ -243,69 +247,144 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 	
 		const blockSelector = config.blockSelector;
-		const singleErrorMessage = config.singleErrorMessage || tmvEventUIL10n.singleRelationshipError;
-		const containerErrorMessage = config.containerErrorMessage || tmvEventUIL10n.containerRelationshipError;
+	
+		const singleErrorMessage	= typeof config.singleErrorMessage === 'string' ? config.singleErrorMessage : '';
+		const containerErrorMessage = typeof config.containerErrorMessage === 'string' ? config.containerErrorMessage : '';
 	
 		let selectedContainerItems = [];
 		let selectedContainedItems = [];
 	
-		/* Return the complete range represented by one occurrence block. */
-		function getBlockRange(block) {
-			const startDate = block.querySelector('input[name$="[date_start]"]');
-			const endDate   = block.querySelector('input[name$="[date_end]"]');
-			const startTime = block.querySelector('input[name$="[time_start]"]');
-			const endTime = block.querySelector('input[name$="[time_end]"]');
-			const multiDayCheckbox = block.querySelector('input[name$="[is_multi_day]"]');
-			const timeCheckbox = block.querySelector('input[name$="[has_time]"]');
-	
-			if (!startDate || !endDate || !startTime || !endTime || !multiDayCheckbox || !timeCheckbox || !startDate.value) {
+		/* Convert an exact local YYYY-MM-DDTHH:mm value into a timezone-independent number suitable for comparisons */
+		function parseLocalDateTime(value) {
+			if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
 				return null;
 			}
 	
-			const finalEndDate = multiDayCheckbox.checked ? endDate.value : startDate.value;
+			const [datePart, timePart] = value.split('T');
+			const [year, month, day] = datePart.split('-').map(Number);
+			const [hours, minutes] = timePart.split(':').map(Number);
+	
+			const timestamp = Date.UTC(year, month - 1, day, hours, minutes);
+	
+			const check = new Date(timestamp);
+	
+			if (
+				check.getUTCFullYear() !== year
+				|| check.getUTCMonth() !== month - 1
+				|| check.getUTCDate() !== day
+				|| check.getUTCHours() !== hours
+				|| check.getUTCMinutes() !== minutes
+			) {
+				return null;
+			}
+	
+			return timestamp;
+		}
+	
+		/* Return whether one occurrence field is currently visible */
+		function fieldIsVisible(field) {
+			return Boolean(field && !field.disabled && field.offsetParent !== null);
+		}
+	
+		/* Return the complete range represented by one occurrence block */
+		function getBlockRange(block) {
+			const startDate = block.querySelector('input[name$="[date_start]"]');
+			const endDate	= block.querySelector('input[name$="[date_end]"]');
+			const startTime = block.querySelector('input[name$="[time_start]"]');
+			const endTime	= block.querySelector('input[name$="[time_end]"]');
+	
+			const multiDayCheckbox	= block.querySelector('input[name$="[is_multi_day]"]');
+			const timeCheckbox 		= block.querySelector('input[name$="[has_time]"]');
+	
+			if (
+				!startDate
+				|| !endDate
+				|| !startTime
+				|| !endTime
+				|| !multiDayCheckbox
+				|| !timeCheckbox
+				|| !startDate.value
+			) {
+				return null;
+			}
+	
+			const isMultiDay = multiDayCheckbox.checked;
+			const hasTime = timeCheckbox.checked;
+	
+			const finalEndDate = isMultiDay ? endDate.value : startDate.value;
 	
 			if (!finalEndDate) {
 				return null;
 			}
 	
-			const finalStartTime = timeCheckbox.checked ? startTime.value : '00:00';
-			const finalEndTime = timeCheckbox.checked ? endTime.value : '23:59';
+			const finalStartTime = hasTime ? startTime.value : '00:00';
+			const finalEndTime	 = hasTime ? endTime.value : '23:59';
 	
 			if (!finalStartTime || !finalEndTime) {
 				return null;
 			}
 	
+			const startValue = startDate.value + 'T' + finalStartTime;
+			const endValue	 = finalEndDate + 'T' + finalEndTime;
+	
+			const start = parseLocalDateTime(startValue);
+			const end   = parseLocalDateTime(endValue);
+	
+			if (start === null || end === null || end <= start) {
+				return null;
+			}
+	
 			return {
-				start: startDate.value + 'T' + finalStartTime,
-				end: finalEndDate + 'T' + finalEndTime,
-				fields: [startDate, endDate, startTime, endTime]
+				start: start,
+				end: end,
+				hasTime: hasTime,
+	
+				fields: {
+					startDate: startDate,
+					endDate: endDate,
+					startTime: startTime,
+					endTime: endTime
+				}
 			};
 		}
 	
 		/* Return all valid occurrences currently entered in the form */
 		function getCurrentOccurrences() {
-			return Array.from(
-				container.querySelectorAll(blockSelector)
-			)
-				.map(getBlockRange)
-				.filter(Boolean);
+			return Array.from(container.querySelectorAll(blockSelector)).map(getBlockRange).filter(Boolean);
+		}
+	
+		/* Normalize one occurrence received with a related event */
+		function normalizeRelatedOccurrence(occurrence) {
+			if (!occurrence || typeof occurrence !== 'object') {
+				return null;
+			}
+	
+			const startValue = typeof occurrence.start_local === 'string' ? occurrence.start_local : '';
+			const endValue	 = typeof occurrence.end_local === 'string' ? occurrence.end_local : '';
+	
+			const start = parseLocalDateTime(startValue);
+			const end = parseLocalDateTime(endValue);
+	
+			if (start === null || end === null || end <= start) {
+				return null;
+			}
+	
+			return {
+				start: start,
+				end: end
+			};
 		}
 	
 		/* Return normalized occurrences from one related event */
 		function getItemOccurrences(item) {
 			if (item && Array.isArray(item.occurrences) && item.occurrences.length) {
-				return item.occurrences.filter(function (occurrence) {
-					return occurrence && occurrence.start && occurrence.end;
-				});
+				return item.occurrences.map(normalizeRelatedOccurrence).filter(Boolean);
 			}
 	
-			if (item && item.datetime && item.datetime.start && item.datetime.end) {
-				return [
-					{
-						start: item.datetime.start,
-						end: item.datetime.end
-					}
-				];
+			if (item && item.datetime && typeof item.datetime === 'object') {
+				const occurrence = normalizeRelatedOccurrence(item.datetime);
+	
+				return occurrence ? [occurrence] : [];
 			}
 	
 			return [];
@@ -316,12 +395,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return Boolean(
 				containerRange
 				&& childRange
-				&& containerRange.start
-				&& containerRange.end
-				&& childRange.start
-				&& childRange.end
-				&& containerRange.start <= childRange.start
-				&& containerRange.end >= childRange.end
+				&& Number.isFinite(containerRange.start)
+				&& Number.isFinite(containerRange.end)
+				&& Number.isFinite(childRange.start)
+				&& Number.isFinite(childRange.end)
+				&& childRange.start >= containerRange.start
+				&& childRange.end <= containerRange.end
 			);
 		}
 	
@@ -334,32 +413,117 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Clear occurrence validation messages */
 		function clearValidation() {
-			container.querySelectorAll(blockSelector).forEach(function (block) {
-				[
-					'input[name$="[date_start]"]',
-					'input[name$="[date_end]"]',
-					'input[name$="[time_start]"]',
-					'input[name$="[time_end]"]'
-				].forEach(function (selector) {
-					const field = block.querySelector(selector);
-	
-					if (field) {
+			container.querySelectorAll(blockSelector)
+				.forEach(function (block) {
+					block.querySelectorAll(
+						[
+							'input[name$="[date_start]"]',
+							'input[name$="[date_end]"]',
+							'input[name$="[time_start]"]',
+							'input[name$="[time_end]"]'
+						].join(', ')).forEach(function (field) {
 						field.setCustomValidity('');
-					}
-				});
-			});
-		}
-	
-		/* Apply one validation message to all fields of an occurrence */
-		function setOccurrenceError(occurrence, message) {
-			occurrence.fields.forEach(function (field) {
-				if (field) {
-					field.setCustomValidity(message);
+					});
 				}
-			});
+			);
 		}
 	
-		/* Recalculate relationship-based limits and validation */
+		/* Apply one validation message to one occurrence field */
+		function setOccurrenceError(occurrence, message, fieldName) {
+			if (!occurrence || !occurrence.fields || !message) {
+				return;
+			}
+	
+			const field = occurrence.fields[fieldName];
+	
+			if (field) {
+				field.setCustomValidity(message);
+			}
+		}
+	
+		/* Return the best start-boundary field */
+		function getStartFieldName(occurrence) {
+			if (occurrence.hasTime && fieldIsVisible(occurrence.fields.startTime)) {
+				return 'startTime';
+			}
+	
+			return 'startDate';
+		}
+	
+		/* Return the best end-boundary field */
+		function getEndFieldName(occurrence) {
+			if (occurrence.hasTime && fieldIsVisible(occurrence.fields.endTime)) {
+				return 'endTime';
+			}
+	
+			if (fieldIsVisible(occurrence.fields.endDate)) {
+				return 'endDate';
+			}
+	
+			return 'startDate';
+		}
+	
+		/* Return the field corresponding to a containment violation */
+		function getViolationField(occurrence, allowedRanges) {
+			if (!allowedRanges.length) {
+				return getStartFieldName(occurrence);
+			}
+	
+			const earliestStart = Math.min(...allowedRanges.map(function (range) {
+				return range.start;
+			}));
+	
+			const latestEnd = Math.max(...allowedRanges.map(function (range) {
+					return range.end;
+			}));
+	
+			if (occurrence.start < earliestStart) {
+				return getStartFieldName(occurrence);
+			}
+	
+			if (occurrence.end > latestEnd) {
+				return getEndFieldName(occurrence);
+			}
+	
+			return getStartFieldName(occurrence);
+		}
+	
+		/* Apply container errors to the relevant current occurrence */
+		function applyContainedOccurrenceError(containedOccurrence, currentOccurrences) {
+			if (!currentOccurrences.length) {
+				return;
+			}
+	
+			const orderedOccurrences = currentOccurrences.slice().sort(function (first, second) {
+				return first.start - second.start;
+			});
+	
+			const firstOccurrence = orderedOccurrences[0];
+	
+			const lastOccurrence = orderedOccurrences[orderedOccurrences.length - 1];
+	
+			if (containedOccurrence.start < firstOccurrence.start) {
+				setOccurrenceError(firstOccurrence, containerErrorMessage, getStartFieldName(firstOccurrence));
+	
+				return;
+			}
+	
+			if (containedOccurrence.end > lastOccurrence.end) {
+				setOccurrenceError(lastOccurrence, containerErrorMessage, getEndFieldName(lastOccurrence));
+	
+				return;
+			}
+	
+			const followingOccurrence = orderedOccurrences.find(function (occurrence) {
+				return occurrence.start > containedOccurrence.start;
+			});
+	
+			const target = followingOccurrence || firstOccurrence;
+	
+			setOccurrenceError(target, containerErrorMessage, getStartFieldName(target));
+		}
+	
+		/* Recalculate relationship-based validation */
 		function updateRestrictions() {
 			clearValidation();
 	
@@ -372,11 +536,19 @@ window.TMVEventUI = window.TMVEventUI || {};
 			if (selectedContainerItems.length) {
 				const containerOccurrences = getItemOccurrences(selectedContainerItems[0]);
 	
-				currentOccurrences.forEach(function (occurrence) {
-					if (!occurrenceFitsRanges(occurrence, containerOccurrences)) {
-						setOccurrenceError(occurrence, singleErrorMessage);
+				if (!containerOccurrences.length) {
+					return;
+				}
+	
+				currentOccurrences.forEach(
+					function (occurrence) {
+						if (occurrenceFitsRanges(occurrence, containerOccurrences)) {
+							return;
+						}
+	
+						setOccurrenceError(occurrence, singleErrorMessage, getViolationField(occurrence, containerOccurrences));
 					}
-				});
+				);
 	
 				return;
 			}
@@ -386,15 +558,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 	
 			const containedOccurrences = selectedContainedItems.flatMap(getItemOccurrences);
-			const allContainedOccurrencesFit = containedOccurrences.every(function (occurrence) {
-				return occurrenceFitsRanges(occurrence, currentOccurrences);
-			});
 	
-			if (!allContainedOccurrencesFit) {
-				currentOccurrences.forEach(function (occurrence) {
-					setOccurrenceError(occurrence, containerErrorMessage);
-				});
+			if (!containedOccurrences.length) {
+				return;
 			}
+	
+			containedOccurrences.forEach(function (containedOccurrence) {
+				if (occurrenceFitsRanges(containedOccurrence, currentOccurrences)) {
+					return;
+				}
+	
+				applyContainedOccurrenceError(containedOccurrence, currentOccurrences);
+			});
 		}
 	
 		/* Initialize listeners that refresh occurrence restrictions */
@@ -406,10 +581,19 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 	
 			container.addEventListener('change', function (event) {
-				if (event.target.matches('input[type="date"], input[type="time"], input[type="checkbox"]')) {
+				if (event.target.matches(
+						[
+							'input[type="date"]',
+							'input[type="time"]',
+							'input[type="checkbox"]'
+						].join(', ')
+					)
+				) {
 					updateRestrictions();
 				}
 			});
+	
+			container.addEventListener('tmv:occurrences-changed', updateRestrictions);
 		}
 	
 		initializeFieldListeners();
@@ -560,6 +744,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
 		const maxItems = Number(config.maxItems) || 50;
+
+		/* Notify dependent components that occurrence blocks changed */
+		function notifyOccurrenceChange() {
+			container.dispatchEvent(new CustomEvent('tmv:occurrences-changed', {bubbles: false}));
+		}
 	
 		/* Return the repeatable blocks currently present */
 		function getBlocks() {
@@ -670,31 +859,33 @@ window.TMVEventUI = window.TMVEventUI || {};
 					return;
 				}
 	
-				if (!isMultiDay && startTime.value) {
-					const minimumEndTime = api.addOneMinute(startTime.value);
-	
-					if (!minimumEndTime) {
-						endTime.value = '';
-						startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
-						return;
-					}
-	
-					endTime.min = minimumEndTime;
-	
-					if (!endTime.value || endTime.value < minimumEndTime) {
-						endTime.value = minimumEndTime;
-					}
+				if (isMultiDay) {
+					endTime.removeAttribute('min');
+					return;
+				}
+				
+				if (!startTime.value) {
+					endTime.removeAttribute('min');
+					return;
+				}
+				
+				const minimumEndTime = api.addOneMinute(startTime.value);
+				
+				if (!minimumEndTime) {
+					endTime.value = '';
+					startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
+				
+					return;
+				}
+				
+				endTime.min = minimumEndTime;
+				
+				if (!endTime.value || endTime.value < minimumEndTime) {
+					endTime.value = minimumEndTime;
 				}
 			}
 	
-			[
-				startDate,
-				endDate,
-				startTime,
-				endTime,
-				multiDay,
-				hasTime
-			].forEach(function (field) {
+			[startDate, endDate, startTime, endTime, multiDay, hasTime].forEach(function (field) {
 				field.addEventListener('change', updateRules);
 			});
 	
@@ -705,11 +896,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 	
 		/* Refresh numbering, listeners and controls for all occurrence blocks */
-		function refresh() {
+		function refresh(notify = true) {
 			renumberBlocks();
 			getBlocks().forEach(initialiseBlock);
 			updateRemoveButtons();
 			updateAddButton();
+
+			if (notify) {
+				notifyOccurrenceChange();
+			}
 		}
 	
 		/* Add one repeatable block from its template */
@@ -757,7 +952,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		if (!getBlocks().length) {
 			addBlock();
 		} else {
-			refresh();
+			refresh(false);
 		}
 	
 		return {
@@ -766,7 +961,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	};
 	
-	/* Initialise a repeatable group with add/remove buttons and automatic reindexing */
+	/* Initialize a repeatable group with add/remove buttons and automatic reindexing */
 	api.initRepeatableGroup = function (config) {
 		const container = document.getElementById(config.containerId);
 		const addButton = document.getElementById(config.addButtonId);
