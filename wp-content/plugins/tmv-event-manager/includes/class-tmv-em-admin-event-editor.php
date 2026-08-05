@@ -482,8 +482,8 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		self::save_standard_taxonomies($post_id);
-		self::save_event_relationships($post_id);
 		self::save_meta_fields($post_id);
+		self::save_event_relationships($post_id);
 		self::save_people_groups($post_id);
 		self::save_editorial_review_action($post_id);
 		self::maybe_prevent_incomplete_publication($post_id);
