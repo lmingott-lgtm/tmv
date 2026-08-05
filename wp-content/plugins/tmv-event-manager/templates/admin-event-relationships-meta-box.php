@@ -36,7 +36,7 @@ if (!defined('ABSPATH')) {
 			type="text"
 			id="tmv_container_event_search_admin"
 			class="widefat tmv-autocomplete-input"
-			placeholder="<?php esc_attr__('Start typing an event title', 'tmv-event-manager');?>"
+			placeholder="<?php echo esc_attr__('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
 		>
 
