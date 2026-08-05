@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			return;
 		}
 
-		resetSelect(roomSelect, 'Select room');
+		resetSelect(roomSelect, tmvSubmissionFormL10n.selectRoom);
 
 		if (!venueData[venue] || !venueData[venue].buildings || !venueData[venue].buildings[building]) {
 			return;
