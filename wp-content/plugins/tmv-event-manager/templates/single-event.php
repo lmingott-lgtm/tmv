@@ -310,27 +310,39 @@ if (have_posts()) :
 							<?php foreach ($speakers as $speaker) :
 								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
 			
-								$presence_parts = [];
 								$presence_date_start = $speaker['presence_date_start'] ?? '';
-								$presence_date_end = $speaker['presence_date_end'] ?? '';
+								$presence_date_end   = $speaker['presence_date_end'] ?? '';
+								
+								$presence_start_label = '';
+								$presence_end_label   = '';
 								
 								if ($presence_date_start !== '') {
 									$start_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_start);
 								
-									if ($start_date) {
-										$presence_parts[] = esc_html_e('from ', 'tmv-event-manager') . $start_date->format('d/m/Y');
+									if ($start_date instanceof DateTimeImmutable) {
+										$presence_start_label = $start_date->format('d/m/Y');
 									}
 								}
 								
 								if ($presence_date_end !== '') {
 									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
 								
-									if ($end_date) {
-										$presence_parts[] = esc_html_e('until ', 'tmv-event-manager') . $end_date->format('d/m/Y');
+									if ($end_date instanceof DateTimeImmutable) {
+										$presence_end_label = $end_date->format('d/m/Y');
 									}
 								}
 								
-								$speaker_presence = !empty($presence_parts) ? esc_html_e('In Trieste ', 'tmv-event-manager') . implode(' ', $presence_parts) : '';?>
+								$speaker_presence = '';
+								
+								if ($presence_start_label !== '' && $presence_end_label !== '') {
+									$speaker_presence = sprintf(__('In Trieste from %1$s until %2$s', 'tmv-event-manager'), $presence_start_label, $presence_end_label);
+									
+								} elseif ($presence_start_label !== '') {
+									$speaker_presence = sprintf(__('In Trieste from %s', 'tmv-event-manager'), $presence_start_label);
+									
+								} elseif ($presence_end_label !== '') {
+									$speaker_presence = sprintf(__('In Trieste until %s', 'tmv-event-manager'), $presence_end_label);
+								}?>
 
 								<!-- Speaker block -->
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
