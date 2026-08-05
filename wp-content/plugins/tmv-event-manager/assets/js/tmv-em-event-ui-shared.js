@@ -71,6 +71,97 @@ window.TMVEventUI = window.TMVEventUI || {};
 			.join(',');
 	};
 
+	/* -------- FILTERS -------- */
+
+	/* Initialize URL synchronization for a taxonomy-filter form */
+	api.initUrlSyncedFilters = function (config) {
+		const form = typeof config.form === 'string' ? document.querySelector(config.form) : config.form;
+	
+		if (!form) {
+			return null;
+		}
+	
+		const filters = Array.isArray(config.filters) ? config.filters : [];
+	
+		const managedParameters = filters.map(function (filter) {
+			return filter.parameter;
+		}).filter(Boolean);
+	
+		/* Return the URL values assigned to one parameter */
+		function getParameterValues(parameter) {
+			const url = new URL(window.location.href);
+	
+			return (url.searchParams.get(parameter) || '').split(',').map(function (value) {
+				return value.trim();
+			}).filter(Boolean);
+		}
+	
+		/* Restore checkbox selections from the current URL */
+		function restore() {
+			filters.forEach(function (filter) {
+				if (!filter.field || !filter.parameter) {
+					return;
+				}
+	
+				const values = getParameterValues(
+					filter.parameter
+				);
+	
+				form.querySelectorAll(`input[name="${filter.field}[]"]`).forEach(function (input) {
+					input.checked = values.includes(input.value);
+				});
+			});
+		}
+	
+		/* Synchronize the current filter values with the URL */
+		function update(extraParameters = {}) {
+			const url = new URL(window.location.href);
+	
+			filters.forEach(function (filter) {
+				if (!filter.field || !filter.parameter) {
+					return;
+				}
+	
+				const value = api.getSelectedValues(form, filter.field);
+	
+				if (value) {
+					url.searchParams.set(filter.parameter, value);
+				} else {
+					url.searchParams.delete(filter.parameter);
+				}
+			});
+	
+			Object.entries(extraParameters).forEach(function ([parameter, value]) {
+				if (value === null || value === undefined || value === '' || value === false) {
+					url.searchParams.delete(parameter);
+				} else {
+					url.searchParams.set(parameter, String(value));
+				}
+			});
+	
+			window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+		}
+	
+		/* Remove all managed filter parameters from the URL */
+		function clear(extraParameters = []) {
+			const url = new URL(window.location.href);
+	
+			managedParameters.concat(extraParameters).forEach(function (parameter) {
+				url.searchParams.delete(parameter);
+			});
+	
+			window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+		}
+	
+		restore();
+	
+		return {
+			form: form,
+			restore: restore,
+			update: update,
+			clear: clear
+		};
+	};
 	
 	/* -------- DATE AND TIME UTILITIES -------- */
 
