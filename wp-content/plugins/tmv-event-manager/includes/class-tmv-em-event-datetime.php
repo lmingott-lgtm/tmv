@@ -307,12 +307,12 @@ final class TMV_EM_Event_Datetime {
 		return $errors;
 	}
 
-	/**/
+	/* Return the local calendar date of a stored UTC datetime */
 	private static function get_local_date(string $utc_datetime): string {
 		return self::utc_to_local($utc_datetime, 'Y-m-d');
 	}
 
-	/**/
+	/* Check whether a date-only occurrence uses the expected local sentinel times */
 	private static function matches_date_only_sentinels(string $start, string $end): bool {
 		return self::utc_to_local($start, 'H:i') === '00:00' && self::utc_to_local($end, 'H:i') === '23:59';
 	}
