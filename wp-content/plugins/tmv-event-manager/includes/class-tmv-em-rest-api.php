@@ -533,7 +533,8 @@ class TMV_EM_REST_API {
 				continue;
 			}
 	
-			$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
+			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
+			$all_day = !$has_time;
 	
 			$contained_events = self::prepare_public_contained_events_for_occurrence($event_id, $start, $end);
 	
@@ -962,10 +963,12 @@ class TMV_EM_REST_API {
 			$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
 	
 			$serialized_occurrences[] = [
-				'index'		=> (int) $occurrence_index,
-				'start'		=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
-				'end'		=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
-				'allDay'	=> $all_day,
+				'index'			=> (int) $occurrence_index,
+				'start'			=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
+				'end'			=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
+				'is_multi_day'	=> !empty($occurrence['is_multi_day']),
+				'has_time'     	=> !empty($occurrence['has_time']),
+				'allDay'		=> $all_day,
 			];
 		}
 	
