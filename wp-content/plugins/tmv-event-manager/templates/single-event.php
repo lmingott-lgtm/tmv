@@ -136,7 +136,7 @@ if (have_posts()) :
 									<div class="tmv-heading-large">
 										<?php echo esc_html($occurrence_date_start);
 										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
-											echo esc_html(__(' to %1$s', 'tmv-event-manager'), esc_html($occurrence_date_end));
+											echo esc_html(sprintf(__(' to %s', 'tmv-event-manager'), $occurrence_date_end));
 										}?>
 									</div>
 								<?php endif;?>
@@ -144,9 +144,9 @@ if (have_posts()) :
 								<!-- Occurrence times -->
 								<?php if ($occurrence_has_time) :?>
 									<div class="tmv-heading">
-										<?php echo esc_html(__('from %1$s', 'tmv-event-manager'), esc_html($occurrence_time_start));
+										<?php echo esc_html(sprintf(__('from %s', 'tmv-event-manager'), $occurrence_time_start));
 										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
-											echo esc_html(__(' to %1$s', 'tmv-event-manager'), esc_html($occurrence_time_end));
+											echo esc_html(sprintf(__('to %s', 'tmv-event-manager'), $occurrence_time_end));
 										}?>
 									</div>
 								<?php endif;?>
