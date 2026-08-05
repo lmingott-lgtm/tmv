@@ -119,6 +119,16 @@ final class TMV_EM_Admin_Event_Editor {
 			file_exists($js_file) ? filemtime($js_file) : false,
 			true
 		);
+
+		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n',
+			[
+				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
+				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
+				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
+				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
+				'presenceDateError'				=> __('The final presence date cannot be earlier than the initial presence date.', 'tmv-event-manager'),
+			]
+		);
 	}
 
 	/* Render the Taxonomies meta box */
