@@ -34,6 +34,29 @@ document.addEventListener('DOMContentLoaded', function () {
 	let currentPage = Math.max(1, parseInt(initialParameters.get('page'), 10) || 1);
 	let totalPages = 1;
 
+	/* Initialize filter synchronization */
+	const urlSyncedFilters = TMVEventUI.initUrlSyncedFilters({
+		form: filtersForm,
+		filters: [
+			{
+				field: 'institution',
+				parameter: 'institution'
+			},
+			{
+				field: 'format',
+				parameter: 'format'
+			},
+			{
+				field: 'research_area',
+				parameter: 'research_area'
+			},
+			{
+				field: 'event_type',
+				parameter: 'event_type'
+			}
+		]
+	});
+
 	/* -------- EVENT RENDERING -------- */
 
 	/* Render the current archive event page */
@@ -111,6 +134,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	
 		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+
+		if (urlSyncedFilters) {
+			urlSyncedFilters.update({
+				page: currentPage > 1 ? currentPage : null
+			});
+		}
 	}
 
 	/* -------- DATA LOADING -------- */
@@ -150,12 +179,26 @@ document.addEventListener('DOMContentLoaded', function () {
 		event.preventDefault();
 
 		currentPage = 1;
+
+		if (urlSyncedFilters) {
+			urlSyncedFilters.update({
+				page: null
+			});
+		}
+
 		loadEvents();
 	});
 
 	form.addEventListener('reset', function () {
-		window.requestAnimationFrame(function () {
+		window.requestAnimationFrame( function () {
 			currentPage = 1;
+
+			if (urlSyncedFilters) {
+				urlSyncedFilters.clear([
+					'page'
+				]);
+			}
+
 			loadEvents();
 		});
 	});
