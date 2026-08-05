@@ -447,6 +447,21 @@ final class TMV_EM_Admin_Event_Editor {
 		return $rows;
 	}
 
+	/* Render one Speaker or Organizer field block */
+	public static function render_single_person_fields(string $type, int|string $index, array $person): void {
+		$template_path = TMV_EM_PATH . 'templates/admin-event-person-fields.php';
+	
+		if (!is_readable($template_path)) {
+			return;
+		}
+	
+		$type = $type === 'speaker' ? 'speaker' : 'organizer';
+		$label = $type === 'speaker' ? __('Speaker', 'tmv-event-manager') : __('Organizer', 'tmv-event-manager');
+		$remove_label = $type === 'speaker' ? __('Remove speaker', 'tmv-event-manager')	: __('Remove organizer', 'tmv-event-manager');
+	
+		require $template_path;
+	}
+
 	/* Save all taxonomy and meta-box values submitted from the admin editor */
 	public static function save_admin_meta_boxes(int $post_id): void {
 		if (!isset($_POST['tmv_admin_event_meta_nonce'])
