@@ -6,8 +6,8 @@ if (!defined('ABSPATH')) {
 
 /* Renders the fields for a single speaker or organizer */
 function render_single_person_fields(string $type, $index, array $person): void {
-	$label = ucfirst($type);
-	$name_prefix = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
+	$remove_label = $type === 'speaker' ? __('Remove speaker', 'tmv-event-manager') : __('Remove organizer', 'tmv-event-manager');
+	$name_prefix  = $type === 'speaker' ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 ?>
 
 <!-- =====================================================
@@ -29,7 +29,7 @@ function render_single_person_fields(string $type, $index, array $person): void 
 			<button
 				type="button"
 				class="tmv-admin-button tmv-admin-button--remove"
-				aria-label="Remove <?php echo esc_attr(strtolower($label));?>"
+				aria-label="<?php echo esc_attr($remove_label);?>"
 			>
 				−
 			</button>
