@@ -307,7 +307,7 @@ final class TMV_EM_Submission_Form {
 		}
 		
 		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers, true);
-		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
+		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers, false);
 
 		if ($title === '' || $event_type_id <= 0 || empty($institution_ids) || $format_id <= 0 || $format_slug === '' || empty($occurrences)) {
 			self::redirect_with_status('missing_field', true);
@@ -841,7 +841,7 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		if (isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])) {
-			$old_values['tmv_organizers'] = TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_organizers']));
+			$old_values['tmv_organizers'] = TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_organizers']), false);
 		}
 	
 		set_transient(self::get_old_values_transient_key(), $old_values, 10 * MINUTE_IN_SECONDS);
