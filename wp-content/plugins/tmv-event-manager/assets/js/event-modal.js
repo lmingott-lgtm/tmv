@@ -651,7 +651,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const format	 = TMVEventUI.getTermNames(props.format);
 		const venue		 = TMVEventUI.getVenueText(props.venue);
 
-		let timeLabel = labels.timeNotSpecified;
+		let timeLabel = labels.allDay;
 
 		if (!event.allDay && event.start) {
 			timeLabel = TMVEventUI.formatTimeOnly(event.start);
