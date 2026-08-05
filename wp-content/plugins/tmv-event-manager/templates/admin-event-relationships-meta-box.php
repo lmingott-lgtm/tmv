@@ -36,14 +36,19 @@ if (!defined('ABSPATH')) {
 			type="text"
 			id="tmv_container_event_search_admin"
 			class="widefat tmv-autocomplete-input"
-			placeholder="<?php echo esc_attr__('Start typing an event title', 'tmv-event-manager');?>"
+			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
+			role="combobox"
+			aria-autocomplete="list"
+			aria-controls="tmv-admin-container-event-results"
+			aria-expanded="false"
 		>
 
 		<!-- Results -->
 		<div
 			id="tmv-admin-container-event-results"
 			class="tmv-autocomplete-results tmv-hidden"
+			role="listbox"
 		></div>
 
 		<!-- Selected event -->
@@ -86,14 +91,19 @@ if (!defined('ABSPATH')) {
 			type="text"
 			id="tmv_contained_events_search_admin"
 			class="widefat tmv-autocomplete-input"
-			placeholder="Start typing an event title"
+			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
+			role="combobox"
+			aria-autocomplete="list"
+			aria-controls="tmv-admin-contained-events-results"
+			aria-expanded="false"
 		>
 
 		<!-- Results -->
 		<div
 			id="tmv-admin-contained-events-results"
 			class="tmv-autocomplete-results tmv-hidden"
+			role="listbox"
 		></div>
 
 		<!-- Selected events -->
