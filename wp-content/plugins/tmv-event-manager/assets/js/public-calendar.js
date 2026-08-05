@@ -309,9 +309,8 @@ document.addEventListener('DOMContentLoaded', function() {
             dotButton.dataset.date = dateValue;
 
             dotButton.setAttribute(
-                'aria-label',
-                dayEvents.length === 1 ? `Open 1 event on ${dateValue}` : `Open ${dayEvents.length} events on ${dateValue}`
-            );
+               'aria-label',
+               dayEvents.length === 1 ? `${tmvPublicCalendar.labels.openEvent} ${dateValue}` : `${tmvPublicCalendar.labels.openEvents} ${dateValue}: ${dayEvents.length}`);
 
             eventsContainer.appendChild(dotButton);
         });
@@ -343,11 +342,11 @@ document.addEventListener('DOMContentLoaded', function() {
             },
 
             buttonText: {
-                today: 'Today',
-                month: 'Month',
-                week: 'Week',
-                day: 'Day',
-                list: 'List'
+            	today: tmvPublicCalendar.labels.today,
+            	month: tmvPublicCalendar.labels.month,
+            	week: tmvPublicCalendar.labels.week,
+            	day: tmvPublicCalendar.labels.day,
+            	list: tmvPublicCalendar.labels.list
             },
 
             datesSet: function(info) {
@@ -455,7 +454,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     .then(function(response) {
                         if (!response.ok) {
-                            throw new Error('Events could not be loaded.');
+                            throw new Error(tmvPublicCalendar.labels.eventsLoadError);
                         }
             
                         return response.json();
