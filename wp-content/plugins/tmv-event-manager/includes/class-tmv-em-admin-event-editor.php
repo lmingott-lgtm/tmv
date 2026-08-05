@@ -669,9 +669,10 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
+		$post_id = absint($postarr['ID'] ?? 0);
 		$format_slug = self::get_submitted_format_slug();
 
-		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'],true); 
+		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true); 
 		
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields( 
 			[
@@ -713,8 +714,7 @@ final class TMV_EM_Admin_Event_Editor {
 			);
 		}
 
-		$validation_error =
-			self::get_admin_relationship_datetime_error($post_id);
+		$validation_error = self::get_admin_relationship_validation_error($post_id, $occurrences);
 
 		if ($validation_error === '') {
 			return $data;
@@ -729,64 +729,68 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Validate submitted admin relationship dates */
-	private static function get_admin_relationship_datetime_error(int $post_id): string {
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
-			? wp_unslash($_POST['tmv_occurrences_admin'])
-			: [];
-		
-		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
-		
-		if (empty($occurrences)) {
-			return '';
-		}
-
+	/* Validate submitted admin event relationships and their dates */
+	private static function get_admin_relationship_validation_error(int $post_id, array $occurrences): string {
 		$event_type_slug = self::get_submitted_event_type_slug();
-
+	
+		if ($event_type_slug === '') {
+			return __('Please select a valid Event Type.', 'tmv-event-manager');
+		}
+	
 		if (TMV_EM_Event_Relationships::is_single_event_type($event_type_slug)) {
-			$container_event_id = isset($_POST['tmv_container_event_id_admin'])
-				? absint(wp_unslash($_POST['tmv_container_event_id_admin']))
-				: 0;
-
-			if ($container_event_id > 0
-				&& !TMV_EM_Event_Datetime::occurrences_fit_container($occurrences, $container_event_id)
-			) {
-				return __('The single event must take place entirely within the selected container event.', 'tmv-event-manager');
+			$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
+	
+			if ($container_event_id <= 0) {
+				return '';
 			}
-
-			if ($container_event_id > 0
-				&& !TMV_EM_Event_Relationships::container_is_valid_for_single_type($container_event_id, $event_type_slug, $post_id)
-			) {
-				return __('The selected container event is not compatible with this Event Type.', 'tmv-event-manager');
+	
+			if (!TMV_EM_Event_Relationships::container_is_valid_for_single_type($container_event_id, $event_type_slug, $post_id)) {
+				return __('The selected container event is not compatible with this Event Type or cannot be associated with this event.', 'tmv-event-manager');
 			}
-
+	
+			if (!TMV_EM_Event_Datetime::occurrences_fit_container($occurrences, $container_event_id)) {
+				return __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager');
+			}
+	
 			return '';
 		}
-
-		if (!TMV_EM_Event_Relationships::is_container_event_type($event_type_slug)) {
-			return '';
+	
+		if (TMV_EM_Event_Relationships::is_container_event_type($event_type_slug)) {
+			$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
+					? array_values(array_unique(array_filter(array_map('absint',wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
+					: [];
+	
+			if (empty($contained_event_ids)) {
+				return '';
+			}
+	
+			if (!TMV_EM_Event_Relationships::contained_events_are_valid_for_container_type($contained_event_ids, $event_type_slug, $post_id, get_current_user_id())) {
+				return __('One or more selected contained events are not compatible or cannot be associated with this event.', 'tmv-event-manager');
+			}
+	
+			$incompatible_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($occurrences, $contained_event_ids);
+	
+			if (!empty($incompatible_events)) {
+				$titles = [];
+	
+				foreach ($incompatible_events as $event) {
+					$title = trim((string) ($event['title'] ?? ''));
+	
+					if ($title !== '') {
+						$titles[] = $title;
+					}
+				}
+	
+				if (!empty($titles)) {
+					return sprintf(
+						__('The container occurrences are not compatible with the following contained events: %s.', 'tmv-event-manager'), implode(', ', $titles));
+				}
+	
+				return __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager');
+			}
 		}
-
-		$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
-			? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
-			: [];
-
-		$incompatible_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($occurrences, $contained_event_ids);
-
-		if (empty($incompatible_events)) {
-			return '';
-		}
-
-		$titles = array_values(array_filter(array_map(
-			static function (array $event): string {
-				return trim((string) ($event['title'] ?? ''));
-				},
-			$incompatible_events
-		)));
-
-		return empty($titles)
-			? __('The container dates are not compatible with the selected contained events.', 'tmv-event-manager')
-			: __('The container dates are not compatible with the following contained events: ', 'tmv-event-manager') . implode(', ', $titles) . '.';
+	
+		return '';
 	}
 
 	/* Prevent incomplete events from being saved as published from the full admin editor */
