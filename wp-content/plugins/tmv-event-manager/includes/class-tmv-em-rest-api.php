@@ -480,7 +480,7 @@ class TMV_EM_REST_API {
 	                continue;
 	            }
 	
-	            if (!TMV_EM_Event_Datetime::ranges_overlap($contained_start, $contained_end, $container_start, $container_end) {
+	            if (!TMV_EM_Event_Datetime::ranges_overlap($contained_start, $contained_end, $container_start, $container_end)) {
 	                continue;
 	            }
 	
@@ -529,11 +529,11 @@ class TMV_EM_REST_API {
 				continue;
 			}
 	
-			if (!TMV_EM_Event_Datetime::ranges_overlap($start, $end, $range['start'], $range['end']) {
+			if (!TMV_EM_Event_Datetime::ranges_overlap($start, $end, $range['start'], $range['end'])) {
 				continue;
 			}
 	
-			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
+			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : TMV_EM_Event_Datetime::has_time($start, $end);
 			$all_day = !$has_time;
 	
 			$contained_events = self::prepare_public_contained_events_for_occurrence($event_id, $start, $end);
@@ -559,7 +559,7 @@ class TMV_EM_REST_API {
 		return TMV_EM_Event_Datetime::local_to_utc_mysql(
 			$today
 				->modify('-180 days')
-				->format('Y-m-d H:i:s')
+				->format('Y-m-d\TH:i')
 		);
 	}
 
@@ -618,6 +618,9 @@ class TMV_EM_REST_API {
 
 	/* Return paginated archived events */
 	public static function get_archive_events(WP_REST_Request $request): WP_REST_Response {
+		$page = max(1, absint($request->get_param('page')));
+		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
+		
 		$cache_parameters = [
 			'page'     => $page,
 			'per_page' => $per_page,
@@ -634,9 +637,6 @@ class TMV_EM_REST_API {
 		if (is_array($cached_response)) {
 			return new WP_REST_Response($cached_response, 200);
 		}
-		
-		$page = max(1, absint($request->get_param('page')));
-		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
 	
 		$cutoff = self::get_archive_cutoff();
 
@@ -960,15 +960,18 @@ class TMV_EM_REST_API {
 				continue;
 			}
 	
-			$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
-	
+			$is_multi_day = array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : TMV_EM_Event_Datetime::is_multi_day($start, $end);
+			$has_time	  = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : TMV_EM_Event_Datetime::has_time($start, $end);
+			
+			$all_day = !$has_time;
+			
 			$serialized_occurrences[] = [
-				'index'			=> (int) $occurrence_index,
-				'start'			=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
-				'end'			=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
-				'is_multi_day'	=> !empty($occurrence['is_multi_day']),
-				'has_time'     	=> !empty($occurrence['has_time']),
-				'allDay'		=> $all_day,
+				'index'        => (int) $occurrence_index,
+				'start'        => TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
+				'end'          => TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
+				'is_multi_day' => $is_multi_day,
+				'has_time'     => $has_time,
+				'allDay'       => $all_day,
 			];
 		}
 	
@@ -1039,11 +1042,11 @@ class TMV_EM_REST_API {
 	
 		$minimum_start_local = $today
 			->modify('-180 days')
-			->format('Y-m-d H:i:s');
+			->format('Y-m-d\TH:i');
 	
 		$maximum_end_local = $today
 			->modify('+365 days')
-			->format('Y-m-d H:i:s');
+			->format('Y-m-d\TH:i');
 	
 		$minimum_start = TMV_EM_Event_Datetime::local_to_utc_mysql($minimum_start_local);
 		$maximum_end = TMV_EM_Event_Datetime::local_to_utc_mysql($maximum_end_local);
