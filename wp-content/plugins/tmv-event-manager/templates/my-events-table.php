@@ -81,16 +81,22 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 								<div class="tmv-me-event-title-cell">
 
 									<!-- Event title -->
-									<a
-										class="tmv-me-event-title"
-										href="<?php echo esc_url($view_url);?>"
-										<?php if ($status !== 'publish') :?>
-											target="_blank"
-											rel="noopener"
-										<?php endif;?>
-									>
-										<?php echo esc_html($title);?>
-									</a>
+									<?php if ($view_url !== '') :?>
+										<a
+											class="tmv-me-event-title"
+											href="<?php echo esc_url($view_url);?>"
+											<?php if ($status !== 'publish') :?>
+												target="_blank"
+												rel="noopener"
+											<?php endif;?>
+										>
+											<?php echo esc_html($title);?>
+										</a>
+									<?php else :?>
+										<span class="tmv-me-event-title">
+											<?php echo esc_html($title);?>
+										</span>
+									<?php endif;?>
 
 									<!-- Actions -->
 									<?php if ($is_owned) :?>
