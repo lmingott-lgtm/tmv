@@ -13,43 +13,55 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Event_Datetime {
 
 	private const MYSQL_FORMAT = 'Y-m-d H:i:s';
+	private const LOCAL_INPUT_FORMAT = 'Y-m-d\TH:i';
 
-	/* Convert a datetime expressed in the WordPress local timezone to a UTC MySQL datetime */
-	public static function local_to_utc_mysql(string $input): string {
-		$input = trim($input);
-
-		if ($input === '') {
-			return '';
+	/* Parse a datetime only when it exactly matches the expected format */
+	private static function create_from_exact_format(string $value, string $format, DateTimeZone $timezone): ?DateTimeImmutable {
+		$value = trim($value);
+	
+		if ($value === '') {
+			return null;
 		}
-
-		try {
-			$datetime = new DateTime($input, wp_timezone());
-			$datetime->setTimezone(new DateTimeZone('UTC'));
-
-			return $datetime->format(self::MYSQL_FORMAT);
-		} catch (Exception $exception) {
-			return '';
+	
+		$datetime = DateTimeImmutable::createFromFormat('!' . $format, $value, $timezone);
+		$errors   = DateTimeImmutable::getLastErrors();
+	
+		if (!$datetime instanceof DateTimeImmutable
+			|| ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+			|| $datetime->format($format) !== $value
+		) {
+			return null;
 		}
+	
+		return $datetime;
 	}
 
-	/* Sanitize an already-UTC MySQL datetime */
+	/* Convert an exact local form datetime to a UTC MySQL datetime */
+	public static function local_to_utc_mysql(string $input): string {
+		$datetime = self::create_from_exact_format($input, self::LOCAL_INPUT_FORMAT, wp_timezone());
+	
+		if (!$datetime instanceof DateTimeImmutable) {
+			return '';
+		}
+	
+		return $datetime
+			->setTimezone(new DateTimeZone('UTC'))
+			->format(self::MYSQL_FORMAT);
+	}
+
+	/* Sanitize an exact UTC MySQL datetime */
 	public static function sanitize_utc_mysql(mixed $value): string {
-		$value = is_string($value) ? trim($value) : '';
-
-		if ($value === '') {
+		if (!is_string($value)) {
 			return '';
 		}
-
-		try {
-			$utc_timezone = new DateTimeZone('UTC');
-			$datetime     = new DateTime($value, $utc_timezone);
-
-			$datetime->setTimezone($utc_timezone);
-
-			return $datetime->format(self::MYSQL_FORMAT);
-		} catch (Exception $exception) {
+	
+		$datetime = self::create_from_exact_format($value, self::MYSQL_FORMAT, new DateTimeZone('UTC'));
+	
+		if (!$datetime instanceof DateTimeImmutable) {
 			return '';
 		}
+	
+		return $datetime->format(self::MYSQL_FORMAT);
 	}
 
 	/* Convert a UTC datetime to the WordPress local timezone */
@@ -68,6 +80,30 @@ final class TMV_EM_Event_Datetime {
 	/* Convert UTC storage format to a datetime-local input value */
 	public static function utc_to_datetime_local(string $input): string {
 		return self::utc_to_local($input, 'Y-m-d\TH:i');
+	}
+
+	/* Build an exact local datetime from separate date and time fields */
+	public static function build_datetime_local_input(string $date, string $time): string {
+		$date = trim($date);
+		$time = trim($time);
+	
+		if ($date === '') {
+			return '';
+		}
+	
+		if ($time === '') {
+			$time = '00:00';
+		}
+	
+		$value = $date . 'T' . $time;
+	
+		$datetime = self::create_from_exact_format($value, self::LOCAL_INPUT_FORMAT, wp_timezone());
+	
+		if (!$datetime instanceof DateTimeImmutable) {
+			return '';
+		}
+	
+		return $value;
 	}
 
 	/* Return date and time formatted for public display */
@@ -298,8 +334,8 @@ final class TMV_EM_Event_Datetime {
 				return [];
 			}
 	
-			$start_local = TMV_EM_Submission_Form::build_datetime_local_input($date_start, $has_time ? $time_start : '00:00');
-			$end_local = TMV_EM_Submission_Form::build_datetime_local_input($is_multi_day ? $date_end : $date_start, $has_time ? $time_end : '23:59');
+			$start_local = self::build_datetime_local_input($date_start, $has_time ? $time_start : '00:00');
+			$end_local = self::build_datetime_local_input($is_multi_day ? $date_end : $date_start, $has_time ? $time_end : '23:59');
 	
 			if ($start_local === '' || $end_local === '') {
 				return [];
