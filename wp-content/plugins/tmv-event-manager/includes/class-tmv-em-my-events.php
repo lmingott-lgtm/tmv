@@ -192,6 +192,8 @@ final class TMV_EM_My_Events {
 		if (!$post instanceof WP_Post) {
 			return [];
 		}
+
+		$is_publicly_accessible = self::event_is_publicly_accessible($event_id);
 	
 		return [
 			'id'           => $event_id,
@@ -199,6 +201,7 @@ final class TMV_EM_My_Events {
 			'status'       => (string) $post->post_status,
 			'date'         => self::get_event_date($event_id),
 			'view_url'     => self::get_event_view_url($event_id),
+			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
 			'trash_url'    => self::get_trash_url($event_id),
 			'restore_url'  => self::get_restore_url($event_id),
@@ -206,6 +209,23 @@ final class TMV_EM_My_Events {
 			'is_owned'     => (int) $post->post_author === get_current_user_id(),
 			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
 		];
+	}
+
+	/* Check whether an event is publicly accessible */
+	private static function event_is_publicly_accessible(int $event_id): bool {
+		$post = get_post($event_id);
+	
+		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT || $post->post_status !== 'publish') {
+			return false;
+		}
+	
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
+	
+		if ($container_event_id > 0 && get_post_status($container_event_id) !== 'publish') {
+			return false;
+		}
+	
+		return true;
 	}
 
 	/* Handle trash and restore actions */
@@ -410,17 +430,7 @@ final class TMV_EM_My_Events {
 			return '';
 		}
 	
-		$is_publicly_accessible = $post->post_status === 'publish';
-	
-		if ($is_publicly_accessible) {
-			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
-	
-			if ($container_event_id > 0 && get_post_status($container_event_id) !== 'publish') {
-				$is_publicly_accessible = false;
-			}
-		}
-	
-		if ($is_publicly_accessible) {
+		if (self::event_is_publicly_accessible($event_id)) {
 			return (string) get_permalink($event_id);
 		}
 	
