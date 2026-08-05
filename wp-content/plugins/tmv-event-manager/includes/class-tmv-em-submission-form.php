@@ -209,7 +209,14 @@ final class TMV_EM_Submission_Form {
 
 		/* Event occurrences */
 		$raw_occurrences = isset($_POST['tmv_occurrences']) && is_array($_POST['tmv_occurrences']) ? wp_unslash($_POST['tmv_occurrences']) : [];
-		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+
+		$occurrences = $occurrence_result['occurrences'];
+		$occurrence_errors = $occurrence_result['errors'];
+
+		if ($occurrence_errors !== []) {
+			self::redirect_with_status('missing_field', true);
+		}
 
 		/* Event Type and container/contained events */
 		$event_type_id = self::get_posted_single_term_id('tmv_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
