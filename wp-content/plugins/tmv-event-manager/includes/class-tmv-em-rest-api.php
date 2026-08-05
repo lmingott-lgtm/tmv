@@ -46,6 +46,7 @@ class TMV_EM_REST_API {
 		add_action('set_object_terms', [__CLASS__, 'maybe_invalidate_taxonomy_cache'], 10, 6);
 	}
 
+	/* Invalidate the public REST cache when an event is trashed, restored, or permanently deleted */
 	public static function maybe_invalidate_public_cache(int $post_id): void {
 		if (get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
 			return;
@@ -53,7 +54,8 @@ class TMV_EM_REST_API {
 	
 		self::invalidate_public_cache();
 	}
-	
+
+	/* Invalidate the public REST cache when the public taxonomy assignments of an event change */
 	public static function maybe_invalidate_taxonomy_cache(int $object_id, array|string $terms, array $tt_ids, string $taxonomy, bool $append, array $old_tt_ids): void {
 		if (get_post_type($object_id) !== TMV_EM_Event_Types::CPT) {
 			return;
