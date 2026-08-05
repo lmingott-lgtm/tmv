@@ -69,18 +69,21 @@ final class TMV_EM_Submission_Form {
 					esc_html__('Event submitted successfully.', 'tmv-event-manager')
 				);
 				self::delete_old_values();
+				
 			} elseif ($status === 'updated') {
 				$message = sprintf(
 					'<div class="tmv-notice tmv-notice--success">%s</div>',
 					esc_html__('Event updated successfully.', 'tmv-event-manager')
 				);
 				self::delete_old_values();
+				
 			} elseif ($status === 'updated_pending_review') {
 				$message = sprintf(
 					'<div class="tmv-notice tmv-notice--warning">%s</div>',
 					esc_html__('Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.', 'tmv-event-manager')
 				);
 				self::delete_old_values();
+				
 			} elseif ($status === 'missing_field') {
 				$message = sprintf(
 					'<div class="tmv-notice tmv-notice--error">%s</div>',
@@ -88,6 +91,7 @@ final class TMV_EM_Submission_Form {
 				);
 				$old_values = self::get_old_values();
 				self::delete_old_values();
+				
 			} elseif ($status === 'relationship_datetime_error') {
 				$incompatible_events =
 					self::get_relationship_datetime_error();
@@ -1005,6 +1009,17 @@ final class TMV_EM_Submission_Form {
 			['tmv-em-event-ui-shared'],
 			file_exists($js_file) ? filemtime($js_file) : false,
 			true
+		);
+
+		wp_localize_script('tmv-em-submission-form', 'tmvSubmissionFormL10n',
+			[
+				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
+				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
+				'institutionRequired'			=> __('Please select at least one organizing institution.', 'tmv-event-manager'),
+				'presenceDateError'				=> __('The final presence date cannot be earlier than the initial presence date.', 'tmv-event-manager'),
+				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
+				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
+			]
 		);
 	}
 
