@@ -81,8 +81,400 @@ if (!is_array($old_research_area_values)) {
 }
 
 /* -------- REPEATABLE BLOCKS -------- */
-?>
 
+/* Render one repeatable Speaker or Organizer block */
+$render_person_fields = static function (string $type, string|int $index, array $person = []): void {
+	$is_speaker = $type === 'speaker';
+
+	$type_slug 		= $is_speaker ? 'speaker' : 'organizer';
+	$name_prefix 	= $is_speaker ? 'tmv_speakers' : 'tmv_organizers';
+	$label 			= $is_speaker ? __('Speaker', 'tmv-event-manager') : __('Organizer', 'tmv-event-manager');
+	$remove_label	= $is_speaker ? __('Remove speaker', 'tmv-event-manager') : __('Remove organizer', 'tmv-event-manager');
+
+	$index_attribute = esc_attr((string) $index);
+	?>
+
+	<div class="tmv-form-input-block">
+
+		<!---- PERSON NUMBER + REMOVE BUTTON ---->
+		<div class="tmv-form-input-block-header">
+
+			<!-- Person number -->
+			<span class="tmv-heading-large">
+				<?php echo esc_html($label);?>
+				<span class="tmv-item-number"></span>
+			</span>
+
+			<!-- REMOVE button -->
+			<button
+				type="button"
+				class="tmv-button tmv-button--small tmv-button--remove"
+				aria-label="<?php echo esc_attr($remove_label);?>"
+				data-tooltip="<?php echo esc_attr($remove_label);?>"
+			>
+				−
+			</button>
+
+		</div>
+
+		<!---- FIRST NAME & LAST NAME ---->
+		<div class="tmv-flex-row">
+
+			<!-- First Name -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_first_name"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('First Name*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_first_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][first_name]"
+					value="<?php echo esc_attr($person['first_name'] ?? '');?>"
+					required
+				>
+			</div>
+
+			<!-- Last Name -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_last_name"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('Last Name*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_last_name"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][last_name]"
+					value="<?php echo esc_attr($person['last_name'] ?? '');?>"
+					required
+				>
+
+			</div>
+
+		</div>
+
+		<!---- AFFILIATION & E-MAIL ---->
+		<div class="tmv-flex-row">
+
+			<!-- Affiliation -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_affiliation"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('Affiliation', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_affiliation"
+					class="tmv-form-input tmv-form-input--full"
+					type="text"
+					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][affiliation]"
+					value="<?php echo esc_attr($person['affiliation'] ?? '')?>"
+				>
+
+			</div>
+
+			<!-- E-mail -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_email"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('E-mail', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_email"
+					class="tmv-form-input tmv-form-input--full"
+					type="email"
+					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][email]"
+					placeholder="name@example.com"
+					value="<?php echo esc_attr($person['email'] ?? '');?>"
+				>
+
+			</div>
+
+		</div>
+
+		<?php if ($is_speaker) :?>
+
+			<!---- PERSONAL WEBSITE ---->
+			<div class="tmv-flex-row">
+				<div class="tmv-flex-col">
+
+					<!-- Label -->
+					<label
+						for="tmv_speaker_<?php echo $index_attribute;?>_website"
+						class="tmv-heading"
+					>
+						<?php esc_html_e('Personal website', 'tmv-event-manager');?>
+					</label>
+
+					<!-- Input box -->
+					<input
+						id="tmv_speaker_<?php echo $index_attribute;?>_website"
+						class="tmv-form-input tmv-form-input--full"
+						type="url"
+						name="tmv_speakers[<?php echo $index_attribute;?>][website]"
+						placeholder="https://example.com"
+						value="<?php echo esc_attr($person['website'] ?? '');?>"
+					>
+
+				</div>
+			</div>
+
+			<!---- PRESENCE DATES ---->
+			<div class="tmv-flex-row">
+
+				<!-- In Trieste from -->
+				<div class="tmv-flex-col">
+
+					<!-- Label -->
+					<label
+						for="tmv_speaker_<?php echo $index_attribute;?>_presence_date_start"
+						class="tmv-heading"
+					>
+						<?php esc_html_e('In Trieste from', 'tmv-event-manager');?>
+					</label>
+
+					<!-- Input box -->
+					<input
+						id="tmv_speaker_<?php echo $index_attribute;?>_presence_date_start"
+						class="tmv-form-input tmv-form-input--full"
+						type="date"
+						name="tmv_speakers[<?php echo $index_attribute;?>][presence_date_start]"
+						value="<?php echo esc_attr($person['presence_date_start'] ?? '');?>"
+					>
+
+				</div>
+
+				<!-- In Trieste until -->
+				<div class="tmv-flex-col">
+
+					<!-- Label -->
+					<label
+						for="tmv_speaker_<?php echo $index_attribute;?>_presence_date_end"
+						class="tmv-heading"
+					>
+						<?php esc_html_e('In Trieste until', 'tmv-event-manager');?>
+					</label>
+
+					<!-- Input box -->
+					<input
+						id="tmv_speaker_<?php echo $index_attribute;?>_presence_date_end"
+						class="tmv-form-input tmv-form-input--full"
+						type="date"
+						name="tmv_speakers[<?php echo $index_attribute;?>][presence_date_end]"
+						value="<?php echo esc_attr($person['presence_date_end'] ?? '');?>"
+					>
+
+				</div>
+
+			</div>
+
+		<?php endif;?>
+
+	</div>
+
+<?php };
+
+/* Render one repeatable occurrence block */
+$render_occurrence_fields = static function (string|int $index, array $occurrence = []): void {
+	$index_attribute = esc_attr((string) $index);
+
+	$date_start = (string) ($occurrence['date_start'] ?? '');
+	$date_end	= (string) ($occurrence['date_end'] ?? '');
+	$time_start	= (string) ($occurrence['time_start'] ?? '');
+	$time_end	= (string) ($occurrence['time_end'] ?? '');
+	
+	$is_multi_day = !empty($occurrence['is_multi_day']);
+	$has_time = !empty($occurrence['has_time']);
+	?>
+
+	<div class="tmv-form-input-block">
+
+		<!---- OCCURRENCE NUMBER + REMOVE BUTTON ---->
+		<div class="tmv-form-input-block-header">
+
+			<!-- Occurrence number -->
+			<span class="tmv-heading-large">
+				<?php esc_html_e('Occurrence', 'tmv-event-manager');?>
+				<span class="tmv-item-number"></span>
+			</span>
+
+			<!-- REMOVE button -->
+			<button
+				type="button"
+				class="tmv-button tmv-button--small tmv-button--remove"
+				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
+				data-tooltip="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
+			>
+				−
+			</button>
+
+		</div>
+
+		<!---- START & END DATE ---->
+		<div class="tmv-flex-row">
+
+			<!-- Start Date -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_<?php echo $index_attribute;?>_date_start"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('Start Date*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="date"
+					id="tmv_occurrence_<?php echo $index_attribute;?>_date_start"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][date_start]"
+					class="tmv-form-input tmv-form-input--full"
+					value="<?php echo esc_attr($date_start);?>"
+					required
+				>
+
+			</div>
+
+			<!-- End Date -->
+			<div
+				class="tmv-flex-col tmv-hidden"
+				data-tmv-occurrence-end-date
+			>
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_<?php echo $index_attribute;?>_date_end"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('End Date*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="date"
+					id="tmv_occurrence_<?php echo $index_attribute;?>_date_end"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][date_end]"
+					class="tmv-form-input tmv-form-input--full"
+					value="<?php echo esc_attr($date_end);?>"
+				>
+
+			</div>
+
+		</div>
+
+		<!---- START & END TIME ---->
+		<div
+			class="tmv-flex-row tmv-hidden"
+			data-tmv-occurrence-time-block
+		>
+
+			<!-- Start Time -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_<?php echo $index_attribute;?>_time_start"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('Start Time*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="time"
+					id="tmv_occurrence_<?php echo $index_attribute;?>_time_start"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][time_start]"
+					class="tmv-form-input tmv-form-input--full"
+					value="<?php echo esc_attr($time_start);?>"
+				>
+
+			</div>
+
+			<!-- End Time -->
+			<div class="tmv-flex-col">
+
+				<!-- Label -->
+				<label
+					for="tmv_occurrence_<?php echo $index_attribute;?>_time_end"
+					class="tmv-heading"
+				>
+					<?php esc_html_e('End Time*', 'tmv-event-manager');?>
+				</label>
+
+				<!-- Input box -->
+				<input
+					type="time"
+					id="tmv_occurrence_<?php echo $index_attribute;?>_time_end"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][time_end]"
+					class="tmv-form-input tmv-form-input--full"
+					value="<?php echo esc_attr($time_end);?>"
+				>
+
+			</div>
+
+		</div>
+
+		<!---- OCCURRENCE OPTIONS ---->
+		<fieldset class="tmv-options">
+
+			<!-- Multi-day occurrence -->
+			<label class="tmv-option">
+				<input
+					type="checkbox"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][is_multi_day]"
+					value="1"
+					class="tmv-occurrence-multi-day"
+					<?php checked($is_multi_day);?>
+				>
+				<?php esc_html_e('Multi-day occurrence', 'tmv-event-manager');?>
+			</label>
+
+			<!-- Specify time -->
+			<label class="tmv-option">
+				<input
+					type="checkbox"
+					name="tmv_occurrences[<?php echo $index_attribute;?>][has_time]"
+					value="1"
+					class="tmv-occurrence-has-time"
+					<?php checked($has_time);?>
+				>
+				<?php esc_html_e('Specify time', 'tmv-event-manager');?>
+			</label>
+
+		</fieldset>
+
+	</div>
+
+<?php};?>
+
+
+<!------ FORM WRAPPER ------>
 <div class="tmv-form-wrapper">
 	<?php echo wp_kses_post($message); ?>
 
