@@ -22,8 +22,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 			containerId: 'tmv-admin-occurrences-container',
 			blockSelector: '.tmv-admin-input-block',
-			singleErrorMessage: 'Every occurrence of the single event must take place entirely within one occurrence of the selected container event.',
-			containerErrorMessage: 'Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.'
+			singleErrorMessage: tmvAdminEventEditorL10n.singleRelationshipError,
+			containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError
 		});
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
@@ -134,8 +134,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	/* Populate the building options for the selected venue */
 	function populateBuildings(venue, selectedBuilding = '') {
-		resetSelect(buildingSelect, 'Select building');
-		resetSelect(roomSelect, 'Select room');
+		resetSelect(buildingSelect, tmvAdminEventEditorL10n.selectBuilding);
+		resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
 	
 		if (!venueData[venue] || !venueData[venue].buildings) {
 			return;
@@ -204,8 +204,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	
 		if (isOtherVenue) {
-			resetSelect(buildingSelect, 'Select building');
-			resetSelect(roomSelect, 'Select room');
+			resetSelect(buildingSelect, tmvAdminEventEditorL10n.selectBuilding);
+			resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
 		}
 	}
 	
@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	TMVEventUI.initSpeakerPresenceDateRules({
 		containerId: 'tmv-admin-speakers-container',
 		blockSelector: '.tmv-admin-input-block',
-		errorMessage: 'The final presence date cannot be earlier than the initial presence date.'
+		errorMessage: tmvAdminEventEditorL10n.presenceDateError
 	});
 
 	TMVEventUI.initRepeatableGroup({
