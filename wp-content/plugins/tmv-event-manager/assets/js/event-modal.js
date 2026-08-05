@@ -25,11 +25,11 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const dataset = configElement ? configElement.dataset : {};
 
 		return {
-			allDay: dataset.allDay || 'Not specified',
-			from: dataset.from || 'from',
-			to: dataset.to || 'to',
-			event: dataset.event || 'event',
-			eventDetails: dataset.eventDetails || 'Event details'
+			allDay: dataset.allDay || '',
+			from: dataset.from || '',
+			to: dataset.to || '',
+			event: dataset.event || '',
+			eventDetails: dataset.eventDetails || ''
 		};
 	}
 
