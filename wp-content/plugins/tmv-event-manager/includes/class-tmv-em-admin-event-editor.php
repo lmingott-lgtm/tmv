@@ -593,8 +593,6 @@ final class TMV_EM_Admin_Event_Editor {
 				TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrences);
 			}
 		}
-		
-		TMV_EM_Event_Datetime::save_event_occurrences($post_id,$occurrences);
 
 		/* Venue fields */
 		$venue_name = isset($_POST['tmv_venue_name_admin'])
@@ -736,12 +734,13 @@ final class TMV_EM_Admin_Event_Editor {
 			? wp_unslash($_POST['tmv_occurrences_admin'])
 			: [];
 		
-		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
 		
-		if (empty($occurrences)) {
-			wp_die(
-				esc_html,__('Please enter at least one complete and valid occurrence.', 'tmv-event-manager'),
-				esc_html__('Event not saved', 'tmv-event-manager'),
+		$occurrences = $occurrence_result['occurrences'];
+		$occurrence_errors = $occurrence_result['errors'];
+		
+		if ($occurrence_errors !== []) {
+			wp_die(esc_html(implode(' ', $occurrence_errors)), esc_html__('Event not saved', 'tmv-event-manager'),
 				[
 					'back_link' => true,
 				]
@@ -875,9 +874,9 @@ final class TMV_EM_Admin_Event_Editor {
 			? wp_unslash($_POST['tmv_occurrences_admin'])
 			: [];
 	
-		$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
-	
-		if (empty($occurrences)) {
+		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+
+		if ($occurrence_result['errors'] !== [] || $occurrence_result['occurrences'] === []) {
 			$missing[] = __('Dates and times', 'tmv-event-manager');
 		}
 	
