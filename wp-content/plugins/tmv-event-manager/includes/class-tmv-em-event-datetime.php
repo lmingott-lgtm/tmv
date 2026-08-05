@@ -68,7 +68,7 @@ final class TMV_EM_Event_Datetime {
 	public static function utc_to_local(string $input, string $format = 'Y-m-d H:i'): string {
 		$datetime = self::create_utc_datetime($input);
 
-		if (!$datetime instanceof DateTime) {
+		if (!$datetime instanceof DateTimeImmutable) {
 			return '';
 		}
 
@@ -326,7 +326,7 @@ final class TMV_EM_Event_Datetime {
 				return [];
 			}
 	
-			if ($is_multi_day&& ($date_end === '' || $date_end <= $date_start)) {
+			if ($is_multi_day && ($date_end === '' || $date_end <= $date_start)) {
 				return [];
 			}
 	
@@ -499,18 +499,8 @@ final class TMV_EM_Event_Datetime {
 		return $incompatible_events;
 	}
 
-	/* Build a DateTime object from a UTC value */
-	private static function create_utc_datetime(string $input): ?DateTime {
-		$input = trim($input);
-
-		if ($input === '') {
-			return null;
-		}
-
-		try {
-			return new DateTime($input,new DateTimeZone('UTC'));
-		} catch (Exception $exception) {
-			return null;
-		}
+	/* Build an immutable DateTime from an exact UTC MySQL value */
+	private static function create_utc_datetime(string $input): ?DateTimeImmutable {
+		return self::create_from_exact_format($input, self::MYSQL_FORMAT, new DateTimeZone('UTC'));
 	}
 }
