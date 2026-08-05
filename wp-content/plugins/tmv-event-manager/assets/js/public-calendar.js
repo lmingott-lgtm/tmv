@@ -36,12 +36,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const requestedView = urlParams.get('view');
 
+	/* Initialize filter synchronization */
+	const urlSyncedFilters = TMVEventUI.initUrlSyncedFilters({
+		form: filtersForm,
+		filters: [
+			{
+				field: 'institution',
+				parameter: 'institution'
+			},
+			{
+				field: 'format',
+				parameter: 'format'
+			},
+			{
+				field: 'research_area',
+				parameter: 'research_area'
+			},
+			{
+				field: 'event_type',
+				parameter: 'event_type'
+			}
+		]
+	});
+
     /* -------- RESPONSIVE VIEW MANAGEMENT -------- */
     
     /* When no view is specified:
        - desktop/tablet: Month View
-       - mobile: List View
-    */
+       - mobile: List View */
 
     function getResponsiveDefaultView() {
         return mobileMediaQuery.matches ? 'listMonth' : 'dayGridMonth';
@@ -672,21 +694,30 @@ document.addEventListener('DOMContentLoaded', function() {
     }, true);
 
     /* Reload events when filters are applied */
-    if (filtersForm) {
-        filtersForm.addEventListener('submit', function(event) {
-            event.preventDefault();
-            calendar.refetchEvents();
-        });
-    }
+	if (filtersForm) {
+		filtersForm.addEventListener('submit', function (event) {
+			event.preventDefault();
+
+			if (urlSyncedFilters) {
+				urlSyncedFilters.update();
+			}
+
+			calendar.refetchEvents();
+		});
+	}
 
     /* Reset calendar and filters */
-   if (filtersForm) {
-       filtersForm.addEventListener('reset', function () {
-           window.requestAnimationFrame(function () {
-               calendar.refetchEvents();
-           });
-       });
-   }
+	if (filtersForm) {
+		filtersForm.addEventListener('reset', function () {
+			window.requestAnimationFrame(function () {
+				if (urlSyncedFilters) {
+					urlSyncedFilters.update();
+				}
+
+				calendar.refetchEvents();
+			});
+		});
+	}
 
     /* Update the toolbar and convert Week/Day when crossing the mobile breakpoint */
     mobileMediaQuery.addEventListener('change', function(event) {
