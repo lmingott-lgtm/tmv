@@ -437,13 +437,12 @@ final class TMV_EM_Submission_Form {
 		wp_set_post_terms($post_id, [$format_id], TMV_EM_Event_Types::TAX_FORMAT, false);
 		wp_set_post_terms($post_id, $research_area_ids, TMV_EM_Event_Types::TAX_RESEARCH_AREA, false);
 
+		TMV_EM_Event_Datetime::save_event_occurrences((int) $post_id, $occurrences);
 		TMV_EM_Event_Relationships::save_event_relationships((int) $post_id, $event_type_slug, $container_event_id, $contained_event_ids);
 
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, $abstract);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, $notes);
-		
-		TMV_EM_Event_Datetime::save_event_occurrences((int) $post_id, $occurrences);
 		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, $venue_name);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, $venue_building);
