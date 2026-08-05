@@ -169,8 +169,8 @@ class TMV_EM_Public_Templates {
 					'week'	=> __('Week', 'tmv-event-manager'),
 					'day'	=> __('Day', 'tmv-event-manager'),
 					'list'	=> __('List', 'tmv-event-manager'),
-					'openEvent'		=> __('Open 1 event on %s', 'tmv-event-manager'),
-					'openEvents'	=> __('Open %1$d events on %2$s', 'tmv-event-manager'),
+					'openEvent'		=> __('Open 1 event on', 'tmv-event-manager'),
+					'openEvents'	=> __('Open events on', 'tmv-event-manager'),
 					'eventsLoadError'		=> __('Events could not be loaded.', 'tmv-event-manager'),
 				],
 			]
