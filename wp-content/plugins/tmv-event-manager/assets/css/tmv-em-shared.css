@@ -400,14 +400,6 @@ input[type="submit"]:hover {
 	flex-direction: column;
 }
 
-/* Single option */
-.tmv-option {
-	align-items: flex-start;
-	cursor: pointer;
-	display: inline-flex;
-	gap: var(--tmv-space-s);
-}
-
 /* Event Type filter */
 .tmv-options--type {
 	columns: 4;
@@ -416,8 +408,21 @@ input[type="submit"]:hover {
 }
 
 .tmv-options--type .tmv-option {
+	align-items: flex-start;
 	break-inside: avoid;
-	display: block;
+	display: flex;
+	gap: var(--tmv-space-s);
+	page-break-inside: avoid;
+	-webkit-column-break-inside: avoid;
+	width: 100%;
+}
+
+/* Single option */
+.tmv-option {
+	align-items: flex-start;
+	cursor: pointer;
+	display: inline-flex;
+	gap: var(--tmv-space-s);
 }
 
 /* Checkboxes and radio buttons */
@@ -675,7 +680,6 @@ input[type="submit"]:hover {
 ==================== */
 
 /* -------- MOBILE -------- */
-
 @media (max-width: 640px) {
 
 	/* Event block (time + content) */
