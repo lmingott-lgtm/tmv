@@ -25,7 +25,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const dataset = configElement ? configElement.dataset : {};
 
 		return {
-			allDay: dataset.allDay || 'All day',
+			allDay: dataset.allDay || 'Not specified',
 			from: dataset.from || 'from',
 			to: dataset.to || 'to',
 			event: dataset.event || 'event',
@@ -651,7 +651,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const format	 = TMVEventUI.getTermNames(props.format);
 		const venue		 = TMVEventUI.getVenueText(props.venue);
 
-		let timeLabel = labels.allDay;
+		let timeLabel = labels.timeNotSpecified;
 
 		if (!event.allDay && event.start) {
 			timeLabel = TMVEventUI.formatTimeOnly(event.start);
