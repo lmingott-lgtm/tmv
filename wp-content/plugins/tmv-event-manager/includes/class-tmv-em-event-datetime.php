@@ -248,6 +248,15 @@ final class TMV_EM_Event_Datetime {
 			&& $single_end_timestamp <= $container_end_timestamp);
 	}
 
+	/* Check whether two half-open datetime ranges overlap */
+	public static function ranges_overlap(string $first_start, string $first_end, string $second_start, string $second_end): bool {
+		if ($first_start === '' || $first_end === '' || $second_start === '' || $second_end === '') {
+			return false;
+		}
+	
+		return $first_start < $second_end && $first_end > $second_start;
+	}
+
 	/* Validate an occurrence collection */
 	public static function validate_occurrences(array $occurrences): array {
 		$errors = [];
