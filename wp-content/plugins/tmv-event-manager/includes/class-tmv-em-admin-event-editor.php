@@ -667,7 +667,7 @@ final class TMV_EM_Admin_Event_Editor {
 			: [];
 	
 		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers, true);
-		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers);
+		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers, false);
 	
 		update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, is_array($speakers) ? $speakers : []);
 		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, is_array($organizers) ? $organizers : []);
