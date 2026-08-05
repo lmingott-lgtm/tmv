@@ -582,16 +582,12 @@ final class TMV_EM_Admin_Event_Editor {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 
 		/* Event occurrences */
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
-			? wp_unslash($_POST['tmv_occurrences_admin'])
-			: [];
-
-		if ($raw_occurrences !== null) {
-			$occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin']) ? wp_unslash($_POST['tmv_occurrences_admin']) : [];
 		
-			if (!empty($occurrences)) {
-				TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrences);
-			}
+		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		
+		if ($occurrence_result['errors'] === [] && $occurrence_result['occurrences'] !== []) {
+			TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrence_result['occurrences']);
 		}
 
 		/* Venue fields */
