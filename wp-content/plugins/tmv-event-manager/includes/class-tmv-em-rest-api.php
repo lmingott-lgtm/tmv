@@ -37,7 +37,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Register hooks */
-	public static function init() {
+	public static function init(): void {
 		add_action('rest_api_init', [__CLASS__, 'register_routes']);
 		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache']);
 		add_action('trashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
@@ -76,7 +76,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Register REST routes */
-	public static function register_routes() {
+	public static function register_routes(): void {
 
 		/* Event Calendar */
 		register_rest_route(
@@ -277,7 +277,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return published events as FullCalendar-compatible JSON */
-	public static function get_events($request) {
+	public static function get_events(WP_REST_Request $request): WP_REST_Response {
 		$range = self::get_requested_range($request);
 		
 		$cache_parameters = [
@@ -846,7 +846,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return one publicly accessible event as JSON */
-	public static function get_single_event(WP_REST_Request $request) {
+	public static function get_single_event(WP_REST_Request $request): WP_REST_Response|WP_Error {
 		$event_id = absint($request->get_param('id'));
 	
 		if ($event_id <= 0 || !self::event_is_publicly_accessible($event_id)) {
