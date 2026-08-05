@@ -827,7 +827,7 @@ require_once TMV_EM_PATH . 'templates/admin-event-person-fields.php';?>
 					for="tmv_occurrence_admin___INDEX___time_end"
 					class="tmv-admin-label"
 				>
-					<?php esc_html_e('End Date*', 'tmv-event-manager');?>
+					<?php esc_html_e('End Time*', 'tmv-event-manager');?>
 				</label>
 
 				<!-- Input box -->
