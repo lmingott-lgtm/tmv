@@ -152,7 +152,7 @@ final class TMV_EM_Event_Data {
 	}
 
 	/* Sanitize a speakers or organizers group before saving */
-	public static function sanitize_people_group(mixed $people, bool $include_presence_dates = false): array {
+	public static function sanitize_people_group(mixed $people, bool $is_speaker = false): array {
 		if (!is_array($people)) {
 			return [];
 		}
@@ -171,13 +171,13 @@ final class TMV_EM_Event_Data {
 				'email'			=> TMV_EM_Event_Types::sanitize_optional_email((string) ($raw_person['email'] ?? '')),
 			];
 		
-			if ($include_presence_dates) {
+			if ($is_speaker) {
 				$person['website'] = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
 				$person['presence_date_start'] = self::sanitize_date($raw_person['presence_date_start'] ?? '');
 				$person['presence_date_end'] = self::sanitize_date($raw_person['presence_date_end'] ?? '');
 			}
 		
-			if (!self::is_empty_person($person, $include_presence_dates)) {
+			if (!self::is_empty_person($person, $is_speaker)) {
 				$sanitized[] = $person;
 			}
 		}
