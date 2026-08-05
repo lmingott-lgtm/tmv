@@ -222,11 +222,12 @@ class TMV_EM_Event_Relationships {
 	}
 
 	/* Return relationship candidates allowed for the current user and selected Event Type */
-	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0): array {
-		$role = sanitize_key($role);
-		$event_type_slug = sanitize_title($event_type_slug);
-		$current_event_id = absint($current_event_id);
-		$user_id = absint($user_id);
+	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0, string $search = ''): array {
+		$role				= sanitize_key($role);
+		$event_type_slug	= sanitize_title($event_type_slug);
+		$current_event_id	= absint($current_event_id);
+		$user_id			= absint($user_id);
+		$search				= sanitize_text_field($search);
 
 		if ($role === 'container') {
 			$allowed_type_slugs = self::get_allowed_container_types_for_single($event_type_slug);
@@ -241,12 +242,14 @@ class TMV_EM_Event_Relationships {
 		}
 
 		$common_query_args = [
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'post__not_in'   => $current_event_id > 0 ? [$current_event_id] : [],
-			'no_found_rows'  => true,
-			'tax_query'      => [
+			'post_type'      		 => TMV_EM_Event_Types::CPT,
+			'posts_per_page' 		 => 100,
+			'fields'         		 => 'ids',
+			'post__not_in'   		 => $current_event_id > 0 ? [$current_event_id] : [],
+			'no_found_rows'  		 => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'tax_query'      		 => [
 				[
 					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 					'field'    => 'slug',
