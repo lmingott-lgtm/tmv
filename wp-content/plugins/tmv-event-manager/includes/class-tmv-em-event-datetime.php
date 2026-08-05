@@ -343,69 +343,145 @@ final class TMV_EM_Event_Datetime {
 
 	/* Build and validate occurrences submitted through a form */
 	public static function build_occurrences_from_form(mixed $raw_occurrences): array {
+		$result = [
+			'occurrences' => [],
+			'errors'      => [],
+		];
+	
 		if (!is_array($raw_occurrences)) {
-			return [];
+			$result['errors'][] = __('The submitted occurrence data are invalid.', 'tmv-event-manager');
+	
+			return $result;
+		}
+	
+		if ($raw_occurrences === []) {
+			$result['errors'][] = __('At least one occurrence is required.', 'tmv-event-manager');
+	
+			return $result;
 		}
 	
 		$occurrences = [];
 	
-		foreach ($raw_occurrences as $raw_occurrence) {
+		foreach ($raw_occurrences as $index => $raw_occurrence) {
+			$occurrence_number = $index + 1;
+	
 			if (!is_array($raw_occurrence)) {
-				return [];
-			}
+				$result['errors'][] = sprintf(
+					__('Occurrence %d is invalid.', 'tmv-event-manager'), $occurrence_number);
 	
-			$date_start = sanitize_text_field((string) ($raw_occurrence['date_start'] ?? ''));
-			$date_end = sanitize_text_field((string) ($raw_occurrence['date_end'] ?? ''));
-	
-			$time_start = sanitize_text_field((string) ($raw_occurrence['time_start'] ?? ''));
-			$time_end = sanitize_text_field((string) ($raw_occurrence['time_end'] ?? ''));
-	
-			$is_multi_day = !empty($raw_occurrence['is_multi_day']);
-			$has_time = !empty($raw_occurrence['has_time']);
-	
-			$is_completely_empty = ($date_start === '' && $date_end === '' && $time_start === '' && $time_end === '');
-	
-			if ($is_completely_empty) {
 				continue;
 			}
 	
+			$date_start = sanitize_text_field((string) ($raw_occurrence['date_start'] ?? ''));
+			$date_end	= sanitize_text_field((string) ($raw_occurrence['date_end'] ?? ''));
+			$time_start	= sanitize_text_field((string) ($raw_occurrence['time_start'] ?? ''));
+			$time_end	= sanitize_text_field((string) ($raw_occurrence['time_end'] ?? ''));
+			
+			$is_multi_day 	= !empty($raw_occurrence['is_multi_day']);
+			$has_time 		= !empty($raw_occurrence['has_time']);
+	
 			if ($date_start === '') {
-				return [];
+				$result['errors'][] = sprintf(
+					__('Occurrence %d requires a start date.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
 			}
 	
-			if ($is_multi_day && ($date_end === '' || $date_end <= $date_start)) {
-				return [];
+			$start_time_value = $has_time ? $time_start : '00:00';
+			$start_local = self::build_datetime_local_input($date_start, $start_time_value);
+	
+			if ($start_local === '') {
+				$result['errors'][] = sprintf(
+					__('Occurrence %d contains an invalid start date or time.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
+			}
+	
+			if ($is_multi_day) {
+				if ($date_end === '') {
+					$result['errors'][] = sprintf(__('Occurrence %d requires an end date.', 'tmv-event-manager'), $occurrence_number);
+	
+					continue;
+				}
+	
+				$validated_end_date = self::build_datetime_local_input($date_end, '00:00');
+	
+				if ($validated_end_date === '') {
+					$result['errors'][] = sprintf(__('Occurrence %d contains an invalid end date.', 'tmv-event-manager'), $occurrence_number);
+	
+					continue;
+				}
+	
+				if ($date_end <= $date_start) {
+					$result['errors'][] = sprintf(
+						__('Occurrence %d must end on a date later than its start date.', 'tmv-event-manager'), $occurrence_number);
+	
+					continue;
+				}
 			}
 	
 			if ($has_time && ($time_start === '' || $time_end === '')) {
-				return [];
+				$result['errors'][] = sprintf(
+					__('Occurrence %d requires both a start time and an end time.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
 			}
 	
-			$start_local = self::build_datetime_local_input($date_start, $has_time ? $time_start : '00:00');
-			$end_local = self::build_datetime_local_input($is_multi_day ? $date_end : $date_start, $has_time ? $time_end : '23:59');
+			$final_end_date = $is_multi_day ? $date_end : $date_start;
+			$end_time_value = $has_time ? $time_end : '23:59';
+			
+			$end_local = self::build_datetime_local_input($final_end_date, $end_time_value);
 	
-			if ($start_local === '' || $end_local === '') {
-				return [];
+			if ($end_local === '') {
+				$result['errors'][] = sprintf(
+					__('Occurrence %d contains an invalid end date or time.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
 			}
 	
 			$start_utc = self::local_to_utc_mysql($start_local);
-			$end_utc = self::local_to_utc_mysql($end_local);
+			$end_utc   = self::local_to_utc_mysql($end_local);
 	
-			if ($start_utc === '' || $end_utc === '' || strtotime($end_utc) <= strtotime($start_utc)) {
-				return [];
+			if ($start_utc === '' || $end_utc === '') {
+				$result['errors'][] = sprintf(__('Occurrence %d could not be converted to a valid date and time.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
+			}
+	
+			if ($end_utc <= $start_utc) {
+				$result['errors'][] = sprintf(__('Occurrence %d must end after it starts.', 'tmv-event-manager'), $occurrence_number);
+	
+				continue;
 			}
 	
 			$occurrences[] = [
-				'start' 		=> $start_utc,
-				'end'   		=> $end_utc,
-				'is_multi_day' 	=> $is_multi_day,
-				'has_time'     	=> $has_time,
+				'start'        => $start_utc,
+				'end'          => $end_utc,
+				'is_multi_day' => $is_multi_day,
+				'has_time'     => $has_time,
 			];
 		}
 	
-		return self::sanitize_occurrences($occurrences);
+		if ($result['errors'] !== []) {
+			return $result;
+		}
+	
+		if ($occurrences === []) {
+			$result['errors'][] = __('At least one complete and valid occurrence is required.', 'tmv-event-manager');
+	
+			return $result;
+		}
+	
+		$result['occurrences'] = self::sanitize_occurrences($occurrences);
+	
+		if ($result['occurrences'] === [] || count($result['occurrences']) !== count($occurrences)) {
+			$result['occurrences'] = [];
+			$result['errors'][] = __('One or more occurrences could not be normalized.', 'tmv-event-manager');
+		}
+	
+		return $result;
 	}
-
+	
 	/* Return all normalized occurrences of one event */
 	public static function get_event_occurrences(int $event_id): array {
 		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
@@ -427,8 +503,10 @@ final class TMV_EM_Event_Datetime {
 	
 		return [
 			[
-				'start' => $legacy_range['start'],
-				'end'   => $legacy_range['end'],
+				'start'        => $legacy_range['start'],
+				'end'          => $legacy_range['end'],
+				'is_multi_day' => self::is_multi_day($legacy_range['start'], $legacy_range['end']),
+				'has_time' 	   => self::has_time($legacy_range['start'], $legacy_range['end']),
 			],
 		];
 	}
@@ -441,8 +519,8 @@ final class TMV_EM_Event_Datetime {
 			$start = self::for_form((string) $occurrence['start']);
 			$end = self::for_form((string) $occurrence['end']);
 			
-			$is_multi_day = self::is_multi_day((string) $occurrence['start'], (string) $occurrence['end']);
-			$has_time = self::has_time((string) $occurrence['start'], (string) $occurrence['end']);
+			$is_multi_day = array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day((string) $occurrence['start'], (string) $occurrence['end']);
+			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time((string) $occurrence['start'], (string) $occurrence['end']);
 	
 			$rows[] = [
 				'date_start'   => $start['date'],
