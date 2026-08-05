@@ -805,7 +805,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 					if (!minimumEndTime) {
 						endTime.value = '';
-						startTime.setCustomValidity('For a single-day occurrence, start time cannot be 23:59.');
+						startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
 						return;
 					}
 	
@@ -1027,7 +1027,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			counter.textContent = field.value.length + ' / ' + maxLength + ' characters';
+			counter.textContent = field.value.length + ' / ' + maxLength + ' ' + tmvEventUIL10n.characters;
 		}
 
 		characterCounters.forEach(function (counter) {
@@ -1102,7 +1102,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
 				removeButton.className = 'tmv-autocomplete-selected-item-remove';
-				removeButton.setAttribute('aria-label', 'Remove event');
+				removeButton.setAttribute('aria-label', tmvEventUIL10n.removeEvent);
 		
 				const removeIcon = document.createElement('span');
 				removeIcon.setAttribute('aria-hidden', 'true');
@@ -1234,7 +1234,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				);
 
 				if (!response.ok) {
-					throw new Error('Event suggestions could not be loaded.');
+					throw new Error(tmvEventUIL10n.suggestionsError);
 				}
 
 				const items = await response.json();
