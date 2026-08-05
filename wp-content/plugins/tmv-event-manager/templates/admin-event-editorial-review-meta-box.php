@@ -49,7 +49,7 @@ if (!defined('ABSPATH')) {
 			name="tmv_review_note"
 			rows="5"
 			class="tmv-admin-input"
-			placeholder="<?php esc_attr__('Explain what needs to be corrected before publication.', 'tmv-event-manager');?>"
+			placeholder="<?php echo esc_attr__('Explain what needs to be corrected before publication.', 'tmv-event-manager');?>"
 		><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
 	
 		<!---- CORRECTION REQUEST ---->
