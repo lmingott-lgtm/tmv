@@ -322,7 +322,7 @@ class TMV_EM_REST_API {
 					[
 						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
 						'value'   => $range['start'],
-						'compare' => '>=',
+						'compare' => '>',
 						'type'    => 'DATETIME',
 					],
 	
@@ -480,7 +480,7 @@ class TMV_EM_REST_API {
 	                continue;
 	            }
 	
-	            if ($contained_start >= $container_end || $contained_end <= $container_start) {
+	            if (!TMV_EM_Event_Datetime::ranges_overlap($contained_start, $contained_end, $container_start, $container_end) {
 	                continue;
 	            }
 	
@@ -529,7 +529,7 @@ class TMV_EM_REST_API {
 				continue;
 			}
 	
-			if ($start >= $range['end'] || $end < $range['start']) {
+			if (!TMV_EM_Event_Datetime::ranges_overlap($start, $end, $range['start'], $range['end']) {
 				continue;
 			}
 	
