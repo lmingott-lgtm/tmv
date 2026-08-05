@@ -308,9 +308,15 @@ document.addEventListener('DOMContentLoaded', function() {
             dotButton.className = 'tmv-mobile-month-event-dot';
             dotButton.dataset.date = dateValue;
 
+           	const formattedDate = date.toLocaleDateString('en-GB', {
+				day: '2-digit',
+				month: 'long',
+				year: 'numeric'
+			});
+
             dotButton.setAttribute(
                'aria-label',
-               dayEvents.length === 1 ? `${tmvPublicCalendar.labels.openEvent} ${dateValue}` : `${tmvPublicCalendar.labels.openEvents} ${dateValue}: ${dayEvents.length}`);
+               dayEvents.length === 1 ? `${tmvPublicCalendar.labels.openEvent} ${formattedDate}` : `${tmvPublicCalendar.labels.openEvents} ${formattedDate}: ${dayEvents.length}`);
 
             eventsContainer.appendChild(dotButton);
         });
