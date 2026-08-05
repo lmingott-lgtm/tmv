@@ -270,7 +270,7 @@ class TMV_EM_REST_API {
 
 		$search = sanitize_text_field((string) $request->get_param('search'));
 
-		$candidates = TMV_EM_Event_Relationships::get_candidates($role, $event_type_slug, $current_event_id, get_current_user_id());
+		$candidates = TMV_EM_Event_Relationships::get_candidates($role, $event_type_slug, $current_event_id, get_current_user_id(), $search);
 		$candidates = TMV_EM_Event_Search::rank_candidates($candidates, $search, 20);
 
 		return new WP_REST_Response($candidates, 200);
