@@ -14,7 +14,7 @@ class TMV_EM_Auth {
 	const REDIRECT_URL = '/submit-event/';
 
 	/* Register all hooks needed for this class */
-	public static function init() {
+	public static function init(): void {
 		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
 		add_filter('wp_nav_menu_objects',  array(__CLASS__, 'filter_login_menu_item'));
 		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_frontend_editors'));
@@ -23,7 +23,7 @@ class TMV_EM_Auth {
 	}
 
 	/* Create custom role "Reviewer" */
-	public static function register_reviewer_role() {
+	public static function register_reviewer_role(): void {
 		$caps = array(
 			'delete_others_posts'    => true,
 			'delete_posts'           => true,
@@ -65,7 +65,7 @@ class TMV_EM_Auth {
 	}
 
 	/* Redirect front-end submitters to submission form page */
-	public static function login_redirect($redirect_to, $requested_redirect_to, $user) {
+	public static function login_redirect(mixed $redirect_to, mixed $requested_redirect_to, mixed $user): string {
 		if (!($user instanceof WP_User)) {
 			return $redirect_to;
 		}
@@ -78,7 +78,7 @@ class TMV_EM_Auth {
 	}
 
 	/* Hide admin bar for front-end submitters */
-	public static function hide_admin_bar_for_frontend_editors() {
+	public static function hide_admin_bar_for_frontend_editors(): void {
 		if (!is_user_logged_in()) {
 			return;
 		}
@@ -91,7 +91,7 @@ class TMV_EM_Auth {
 	}
 
 	/* Prevent front-end submitters from accessing wp-admin */
-	public static function block_frontend_editors_from_admin() {
+	public static function block_frontend_editors_from_admin(): void {
 		if (!is_user_logged_in()) {
 			return;
 		}
