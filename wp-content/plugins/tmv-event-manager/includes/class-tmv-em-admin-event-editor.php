@@ -87,7 +87,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		$shared_css_file    = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
 		$css_file       	= TMV_EM_PATH . 'assets/css/admin-event-editor.css';
-		$shared_js_file 	= TMV_EM_PATH . 'assets/js/tmv-event-ui-shared.js';
+		$shared_js_file 	= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
 		$js_file        	= TMV_EM_PATH . 'assets/js/admin-event-editor.js';
 
 		wp_enqueue_style(
@@ -106,7 +106,7 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		wp_enqueue_script(
 			'tmv-em-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-event-ui-shared.js',
+			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
 			[],
 			file_exists($shared_js_file) ? filemtime($shared_js_file) : false,
 			true
