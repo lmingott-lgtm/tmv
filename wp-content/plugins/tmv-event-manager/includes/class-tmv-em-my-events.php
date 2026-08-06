@@ -265,10 +265,6 @@ final class TMV_EM_My_Events {
 			'ID'          => $event_id,
 			'post_status' => 'pending',
 		], true);
-		
-		if (!is_wp_error($result) && $result) {
-			TMV_EM_Event_Types::force_event_slug($event_id);
-		}
 
 		if (is_wp_error($result)) {
 			return;
