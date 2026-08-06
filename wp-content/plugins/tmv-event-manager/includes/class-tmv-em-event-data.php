@@ -159,7 +159,7 @@ final class TMV_EM_Event_Data {
 				'first_name'	=> sanitize_text_field($raw_person['first_name'] ?? ''),
 				'last_name'		=> sanitize_text_field($raw_person['last_name'] ?? ''),
 				'affiliation'	=> sanitize_text_field($raw_person['affiliation'] ?? ''),
-				'email'			=> TMV_EM_Event_Types::sanitize_optional_email((string) ($raw_person['email'] ?? '')),
+				'email'			=> sanitize_email((string) ($raw_person['email'] ?? '')),
 			];
 		
 			if ($is_speaker) {
