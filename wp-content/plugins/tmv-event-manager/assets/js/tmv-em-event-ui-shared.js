@@ -716,6 +716,34 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 	/* -------- FORMAT-DEPENDENT FIELDS -------- */
 
+	/* Update placeholder styling for one select field */
+	api.updateSelectPlaceholder = function (select) {
+		if (!select) {
+			return;
+		}
+
+		select.classList.toggle('tmv-placeholder', !select.value && document.activeElement !== select);
+	};
+
+	/* Initialize placeholder styling listeners for one select field */
+	api.initSelectPlaceholder = function (select) {
+		if (!select) {
+			return;
+		}
+
+		select.addEventListener('focus', function () {
+			select.classList.remove('tmv-placeholder');
+		});
+
+		['blur', 'change'].forEach(function (eventName) {
+			select.addEventListener(eventName, function () {
+				api.updateSelectPlaceholder(select);
+			});
+		});
+
+		api.updateSelectPlaceholder(select);
+	};
+
 	/* Initialize shared format-dependent Venue/Online field visibility */
 	api.initFormatToggle = function (config) {
 		const formatInputs 		 = document.querySelectorAll(config.inputSelector);
@@ -764,6 +792,221 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return {
 			getSelectedFormatSlug: getSelectedFormatSlug,
 			update: toggleFormatDependentFields
+		};
+	};
+
+	/* -------- VENUE FIELDS -------- */
+
+	/* Initialize the institution-driven Venue / Building / Room fields */
+	api.initVenueFields = function (config) {
+		const venueSelect      = document.getElementById(config.venueSelectId);
+		const knownVenueFields = document.getElementById(config.knownFieldsId);
+		const otherVenueFields = document.getElementById(config.otherFieldsId);
+
+		if (!venueSelect || !knownVenueFields || !otherVenueFields) {
+			return null;
+		}
+
+		const institutionInputs = document.querySelectorAll(config.institutionSelector);
+
+		const buildingSelect   = document.getElementById(config.buildingSelectId);
+		const roomSelect       = document.getElementById(config.roomSelectId);
+		const customVenueName  = document.getElementById(config.customVenueNameId);
+		const venueFields      = config.venueFieldsId ? document.getElementById(config.venueFieldsId) : null;
+		const venueDataElement = document.getElementById(config.venueDataElementId);
+
+		const hiddenClass = config.hiddenClass || 'tmv-hidden';
+		const labels      = config.labels || {};
+
+		let venueData = {};
+
+		if (venueDataElement) {
+			try {
+				venueData = JSON.parse(venueDataElement.textContent);
+			} catch (error) {
+				venueData = {};
+			}
+		}
+
+		let venueManuallyChanged = Boolean(venueSelect.value);
+
+		/* Return the slug of the first selected institution */
+		function getFirstSelectedInstitutionSlug() {
+			const selected = Array.from(institutionInputs).find(function (input) {
+				return input.checked;
+			});
+
+			if (!selected) {
+				return '';
+			}
+
+			return selected.getAttribute('data-slug') || selected.value || '';
+		}
+
+		/* Return the value stored on a select before the last page load */
+		function getStoredValue(select) {
+			return select ? (select.dataset.currentValue || '') : '';
+		}
+
+		/* Reset a select field and restore its placeholder option */
+		function resetSelect(select, placeholder) {
+			if (!select) {
+				return;
+			}
+
+			select.innerHTML = '';
+
+			const option = document.createElement('option');
+
+			option.value = '';
+			option.textContent = placeholder || '';
+			option.disabled = true;
+			option.selected = true;
+			option.hidden = true;
+
+			select.appendChild(option);
+
+			api.updateSelectPlaceholder(select);
+		}
+
+		/* Fill one select with the given option values */
+		function fillSelect(select, values, selectedValue) {
+			values.forEach(function (value) {
+				const option = document.createElement('option');
+
+				option.value = value;
+				option.textContent = value;
+				option.selected = value === selectedValue;
+
+				select.appendChild(option);
+			});
+
+			api.updateSelectPlaceholder(select);
+		}
+
+		/* Populate the room options for the selected venue and building */
+		function populateRooms(venue, building, restoreStoredValue) {
+			resetSelect(roomSelect, labels.selectRoom);
+
+			if (!roomSelect
+				|| !venueData[venue]
+				|| !venueData[venue].buildings
+				|| !venueData[venue].buildings[building]
+			) {
+				return;
+			}
+
+			fillSelect(roomSelect, venueData[venue].buildings[building], restoreStoredValue ? getStoredValue(roomSelect) : '');
+		}
+
+		/* Populate the building options for the selected venue */
+		function populateBuildings(venue, restoreStoredValue) {
+			resetSelect(buildingSelect, labels.selectBuilding);
+			resetSelect(roomSelect, labels.selectRoom);
+
+			if (!buildingSelect || !venueData[venue] || !venueData[venue].buildings) {
+				return;
+			}
+
+			fillSelect(buildingSelect, Object.keys(venueData[venue].buildings), restoreStoredValue ? getStoredValue(buildingSelect) : '');
+
+			if (restoreStoredValue && buildingSelect.value) {
+				populateRooms(venue, buildingSelect.value, true);
+			}
+		}
+
+		/* Update venue field visibility, requirements and available options */
+		function updateVenueFields(restoreStoredValues) {
+			const venue = venueSelect.value;
+			const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
+			const isOtherVenue = venue === 'other';
+
+			api.updateSelectPlaceholder(venueSelect);
+
+			knownVenueFields.classList.toggle(hiddenClass, !isKnownVenue);
+			otherVenueFields.classList.toggle(hiddenClass, !isOtherVenue);
+
+			if (customVenueName) {
+				const venueFieldsVisible = !venueFields || !venueFields.classList.contains(hiddenClass);
+				const requireCustomVenue = isOtherVenue && venueFieldsVisible;
+
+				customVenueName.required = requireCustomVenue;
+				customVenueName.disabled = !requireCustomVenue;
+
+				if (!requireCustomVenue) {
+					customVenueName.value = '';
+					customVenueName.setCustomValidity('');
+				}
+			}
+
+			if (isKnownVenue) {
+				populateBuildings(venue, Boolean(restoreStoredValues));
+
+				return;
+			}
+
+			resetSelect(buildingSelect, labels.selectBuilding);
+			resetSelect(roomSelect, labels.selectRoom);
+		}
+
+		/* Preselect the venue from the first selected institution */
+		function preselectVenueFromInstitution() {
+			if (venueManuallyChanged) {
+				return;
+			}
+
+			venueSelect.value = getFirstSelectedInstitutionSlug();
+
+			updateVenueFields(false);
+		}
+
+		institutionInputs.forEach(function (input) {
+			input.addEventListener('change', preselectVenueFromInstitution);
+		});
+
+		venueSelect.addEventListener('change', function () {
+			venueManuallyChanged = true;
+
+			if (buildingSelect) {
+				buildingSelect.dataset.currentValue = '';
+			}
+
+			if (roomSelect) {
+				roomSelect.dataset.currentValue = '';
+			}
+
+			updateVenueFields(false);
+		});
+
+		if (buildingSelect) {
+			buildingSelect.addEventListener('change', function () {
+				buildingSelect.dataset.currentValue = buildingSelect.value;
+
+				if (roomSelect) {
+					roomSelect.dataset.currentValue = '';
+				}
+
+				populateRooms(venueSelect.value, buildingSelect.value, false);
+			});
+		}
+
+		if (roomSelect) {
+			roomSelect.addEventListener('change', function () {
+				roomSelect.dataset.currentValue = roomSelect.value;
+			});
+		}
+
+		[venueSelect, buildingSelect, roomSelect].forEach(api.initSelectPlaceholder);
+
+		if (venueSelect.value) {
+			updateVenueFields(true);
+		} else {
+			preselectVenueFromInstitution();
+			updateVenueFields(false);
+		}
+
+		return {
+			update: updateVenueFields
 		};
 	};
 
