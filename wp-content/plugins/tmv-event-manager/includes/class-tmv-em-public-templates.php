@@ -110,7 +110,8 @@ class TMV_EM_Public_Templates {
 				],
 			]
 		);
-	
+
+		$filter_terms = TMV_EM_Event_Types::get_filter_terms();
 		ob_start();
 	
 		$calendar_template_path = TMV_EM_PATH . 'templates/public-calendar.php';
@@ -161,35 +162,8 @@ class TMV_EM_Public_Templates {
 				],
 			]
 		);
-			
-		$institutions = get_terms(
-			[
-				'taxonomy'   => 'tmv_institution',
-				'hide_empty' => false,
-			]
-		);
-	
-		$event_types = get_terms(
-			[
-				'taxonomy'   => 'tmv_event_type',
-				'hide_empty' => false,
-			]
-		);
-	
-		$formats = get_terms(
-			[
-				'taxonomy'   => 'tmv_format',
-				'hide_empty' => false,
-			]
-		);
-	
-		$research_areas = get_terms(
-			[
-				'taxonomy'   => 'tmv_research_area',
-				'hide_empty' => false,
-			]
-		);
-	
+
+		$filter_terms = TMV_EM_Event_Types::get_filter_terms();
 		ob_start();
 
 		$archive_template_path = TMV_EM_PATH . 'templates/public-archive.php';
