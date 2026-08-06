@@ -375,7 +375,7 @@ class TMV_EM_REST_API {
 		foreach ($query->posts as $post) {
 			$event_id = (int) $post->ID;
 		
-			$data = self::prepare_event_data($event_id);
+			$data = self::prepare_event_data($event_id, [], false);
 		
 			if (empty($data)) {
 				continue;
@@ -566,8 +566,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Return visible archive IDs matching directly or through one of their contained events */
-	private static function get_archive_display_match_ids(WP_REST_Request $request): array {
-		$direct_match_ids = self::get_archive_filter_match_ids($request);
+	private static function get_archive_display_match_ids(array $direct_match_ids): array {
 		$display_match_ids = [];
 
 		foreach ($direct_match_ids as $event_id) {
@@ -613,7 +612,8 @@ class TMV_EM_REST_API {
 
 		$has_filters = self::archive_has_filters($request);
 
-		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($request) : [];
+		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
+		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
 	
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
@@ -729,8 +729,6 @@ class TMV_EM_REST_API {
 		$query = new WP_Query($query_args);
 	
 		$events = [];
-
-		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
 	
 		foreach ($query->posts as $event_id) {
 			$event_id = (int) $event_id;
@@ -901,7 +899,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Serialize normalized event data for the public API */
-	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = []): array {		
+	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = [], bool $include_contained_events = true): array {		
 		$event = TMV_EM_Event_Data::get($event_id);
 
 		if (empty($event)) {
@@ -928,7 +926,9 @@ class TMV_EM_REST_API {
 					&& get_post_status(absint($event['event_relationships']['container']['id'])) === 'publish'
 				) ? $event['event_relationships']['container'] : [],
 			
-				'contained_events' => self::prepare_public_contained_events($event_id, $allowed_contained_event_ids),
+				'contained_events' => $include_contained_events
+					? self::prepare_public_contained_events($event_id, $allowed_contained_event_ids)
+					: [],
 			],
 
 			'format' 		 => $event['format'],
