@@ -336,7 +336,7 @@ final class TMV_EM_Event_Relationships {
 				return false;
 			}
 
-			$existing_container_id =self::get_container_event_id($single_event_id);
+			$existing_container_id = self::get_container_event_id($single_event_id);
 
 			if ($existing_container_id > 0 && $existing_container_id !== $current_event_id) {
 				return false;
@@ -465,7 +465,7 @@ final class TMV_EM_Event_Relationships {
 
 	/* Check whether a contained event candidate is available to the current container */
 	private static function contained_candidate_is_available(int $single_event_id, int $current_container_event_id): bool {
-		$assigned_container_event_id =self::get_container_event_id($single_event_id);
+		$assigned_container_event_id = self::get_container_event_id($single_event_id);
 
 		return $assigned_container_event_id <= 0
 			|| ($current_container_event_id > 0 && $assigned_container_event_id === $current_container_event_id);
