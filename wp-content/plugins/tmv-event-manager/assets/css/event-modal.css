@@ -27,8 +27,10 @@ body.tmv-modal-open {
 /* Modal content */
 .tmv-modal-content {
 	background: white;
+	box-sizing: border-box;
 	margin-block: auto;
 	max-height: calc(100vh - 2 * var(--tmv-space-l));
+	max-width: calc(100% - 2 * var(--tmv-space-m));
 	overflow-y: auto;
 	padding: var(--tmv-space-l);
 	position: relative;
@@ -108,4 +110,20 @@ body.tmv-modal-open {
 .tmv-day-event:not(:last-of-type) {
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	padding-bottom: var(--tmv-space-m);
+}
+
+/* ====================
+   RESPONSIVE DESIGN
+==================== */
+
+/* -------- MOBILE -------- */
+
+@media (max-width: 640px) {
+
+	/* Modal content */
+	.tmv-modal-content {
+		max-height: calc(100vh - 2 * var(--tmv-space-m));
+		padding: var(--tmv-space-m);
+	}
+
 }
