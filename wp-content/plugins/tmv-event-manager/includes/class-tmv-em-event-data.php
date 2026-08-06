@@ -140,25 +140,7 @@ final class TMV_EM_Event_Data {
 
 	/* Return normalized speakers or organizers */
 	public static function get_people(int $post_id, string $key): array {
-		$people = get_post_meta($post_id, $key, true);
-
-		if (!is_array($people)) {
-			return [];
-		}
-
-		$normalized = [];
-
-		$include_presence_dates = $key === TMV_EM_Event_Types::META_SPEAKERS;
-
-		foreach ($people as $person) {
-			$person = self::normalize_person($person,$include_presence_dates);
-			
-			if (!self::is_empty_person($person, $include_presence_dates)) {
-				$normalized[] = $person;
-			}
-		}
-
-		return $normalized;
+		return self::sanitize_people_group(get_post_meta($post_id, $key, true), $key === TMV_EM_Event_Types::META_SPEAKERS);
 	}
 
 	/* Sanitize a speakers or organizers group before saving */
@@ -284,28 +266,6 @@ final class TMV_EM_Event_Data {
 		return trim(
 			self::get_array_value($person, 'first_name') . ' ' . self::get_array_value($person, 'last_name')
 		);
-	}
-
-	/* Normalize a person read from post meta */
-	private static function normalize_person(mixed $person, bool $include_presence_dates = false): array {
-		if (!is_array($person)) {
-			return [];
-		}
-	
-		$normalized = [
-			'first_name'	=> self::get_array_value($person, 'first_name'),
-			'last_name'		=> self::get_array_value($person, 'last_name'),
-			'affiliation'	=> self::get_array_value($person, 'affiliation'),
-			'email'			=> sanitize_email(self::get_array_value($person, 'email')),
-		];
-	
-		if ($include_presence_dates) {
-			$normalized['website'] = esc_url_raw(self::get_array_value($person, 'website'));
-			$normalized['presence_date_start'] = self::sanitize_date(self::get_array_value($person, 'presence_date_start'));
-			$normalized['presence_date_end'] = self::sanitize_date(self::get_array_value($person, 'presence_date_end'));
-		}
-	
-		return $normalized;
 	}
 
 	/* Return normalized venue data */
