@@ -50,9 +50,8 @@ if (!defined('ABSPATH')) {
 				type="button"
 				class="tmv-admin-button tmv-admin-button--add"
 				id="tmv-admin-add-speaker"
-			>
-				+
-			</button>
+				aria-label="<?php echo esc_attr__('Add speaker', 'tmv-event-manager');?>"
+			></button>
 			
 		</div>
 
@@ -138,9 +137,7 @@ if (!defined('ABSPATH')) {
 				id="tmv-admin-add-occurrence"
 				class="tmv-admin-button tmv-admin-button--add"
 				aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
-			>
-				+
-			</button>
+			></button>
 
 		</div>
 
@@ -166,9 +163,7 @@ if (!defined('ABSPATH')) {
 							type="button"
 							class="tmv-admin-button tmv-admin-button--remove"
 							aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
-						>
-							−
-						</button>
+						></button>
 						
 					</div>
 
@@ -628,9 +623,8 @@ if (!defined('ABSPATH')) {
 				type="button"
 				class="tmv-admin-button tmv-admin-button--add"
 				id="tmv-admin-add-organizer"
-			>
-				+
-			</button>
+				aria-label="<?php echo esc_attr__('Add organizer', 'tmv-event-manager');?>"
+			></button>
 			
 		</div>
 
@@ -734,9 +728,7 @@ if (!defined('ABSPATH')) {
 				type="button"
 				class="tmv-admin-button tmv-admin-button--remove"
 				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
-			>
-				−
-			</button>
+			></button>
 			
 		</div>
 
