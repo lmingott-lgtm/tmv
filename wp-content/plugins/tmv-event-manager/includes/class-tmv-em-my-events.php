@@ -54,22 +54,8 @@ final class TMV_EM_My_Events {
 
 	/* Enqueue CSS */
 	private static function enqueue_assets(): void {
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file        = TMV_EM_PATH . 'assets/css/my-events.css';
-	
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
-		);
-	
-		wp_enqueue_style(
-			'tmv-em-my-events',
-			TMV_EM_URL . 'assets/css/my-events.css',
-			['tmv-em-shared'],
-			file_exists($css_file) ? filemtime($css_file) : false
-		);
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+		TMV_EM_Plugin::enqueue_style('tmv-em-my-events', 'assets/css/my-events.css', ['tmv-em-shared']);
 	}
 
 	/* Return the current user's events grouped by container */
