@@ -796,13 +796,6 @@ final class TMV_EM_Submission_Form {
 				$old_values[$field] = array_map('sanitize_text_field', wp_unslash($_POST[$field]));
 			}
 		}
-	
-		$checkbox_fields = [
-		];
-	
-		foreach ($checkbox_fields as $field) {
-			$old_values[$field] = !empty($_POST[$field]) ? '1' : '';
-		}
 
 		if (isset($_POST['tmv_occurrences']) && is_array($_POST['tmv_occurrences'])) {
 			$old_occurrences = [];
