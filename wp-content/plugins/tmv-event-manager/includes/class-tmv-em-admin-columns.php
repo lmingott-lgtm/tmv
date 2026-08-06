@@ -73,7 +73,7 @@ final class TMV_EM_Admin_Columns {
 			$flag = self::get_editorial_flag($post_id);
 
 			if ($flag !== '') {
-				$flag_labels = self::get_editorial_flag_labels();
+				$flag_labels = TMV_EM_Event_Types::get_editorial_flag_labels();
 
 				if (isset($flag_labels[$flag])) {
 					echo '<br><span class="tmv-badge tmv-badge--small tmv-badge--admin">';
@@ -190,16 +190,6 @@ final class TMV_EM_Admin_Columns {
 	private static function get_editorial_flag(int $post_id): string {
 		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 		return TMV_EM_Event_Types::is_valid_editorial_flag($flag) ? $flag : '';
-	}
-
-	/* Return labels for editorial flags shown in the Status column */
-	private static function get_editorial_flag_labels(): array {
-		return [
-			TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION 		=> 'Needs correction',
-			TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED 	=> 'Correction submitted',
-			TMV_EM_Event_Types::FLAG_CRITICAL_UPDATE  		=> 'Critical update',
-			TMV_EM_Event_Types::FLAG_RESTORED         		=> 'Restored',
-		];
 	}
 
 	/* Register which custom admin columns can be sorted by clicking on the column header */
