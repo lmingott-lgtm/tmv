@@ -58,7 +58,7 @@ if (!defined('ABSPATH')) {
 
 <!------ COMPLETE EVENT SUMMARY (CALENDAR, SINGLE-EVENT PAGES) ------>
 <template id="tmv-event-summary-template">
-	<div class="tmv-event-summary">
+	<div>
 
 		<!-- Event Title -->
 		<h2 data-tmv-event-title></h2>
@@ -158,7 +158,7 @@ if (!defined('ABSPATH')) {
 
 <!------ SHORT EVENT SUMMARY (ARCHIVE) ------>
 <template id="tmv-event-summary-short-template">
-	<div class="tmv-event-summary-short">
+	<div>
 
 		<!-- Event Title -->
 		<h3 data-tmv-event-title></h3>
@@ -238,7 +238,7 @@ if (!defined('ABSPATH')) {
 
 <!------ WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
 <template id="tmv-day-summary-template">
-	<div class="tmv-day-summary">
+	<div>
 		
 		<!-- Day -->
 		<h3 data-tmv-day-title></h3>
