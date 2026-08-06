@@ -295,11 +295,14 @@ final class TMV_EM_Event_Types {
 			['name' => 'Workshop', 'slug' => 'workshop'],
 		];
 		
-		$institutions = [
-			['name' => 'SISSA – International School for Advanced Studies',	'slug' => 'sissa'],
-			['name' => 'ICTP – International Centre for Theoretical Physics', 'slug' => 'ictp'],
-			['name' => 'University of Trieste', 'slug' => 'units'],
-		];
+		$institutions = [];
+
+		foreach (self::get_venue_data() as $venue_slug => $venue) {
+			$institutions[] = [
+				'name' => (string) ($venue['label'] ?? $venue_slug),
+				'slug' => $venue_slug,
+			];
+		}
 		
 		$formats = [
 			['name' => 'In person',	'slug' => 'in-person'],
@@ -350,8 +353,15 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Get building and room data for each venue */
+	/* NOTE: Venue slugs must match the corresponding Institution taxonomy slugs */
 	public static function get_venue_data(): array {
-		return [
+		static $venue_data = null;
+
+		if ($venue_data !== null) {
+			return $venue_data;
+		}
+
+		$venue_data = [
 			'sissa' => [
 				'label' => 'SISSA – International School for Advanced Studies',
 				'short_label' => 'SISSA',
@@ -411,6 +421,8 @@ final class TMV_EM_Event_Types {
 				],
 			],
 		];
+
+		return $venue_data;
 	}
 
 	/* Get the public display label for a venue value */
@@ -458,112 +470,109 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Validate venue fields */
-	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
+	/* Validate the building and room of a known institutional venue */
+	private static function validate_known_venue(string $venue_name, string $venue_building, string $venue_room): array {
+		if ($venue_name === '') {
+			return [];
+		}
+
+		$venue_data = self::get_venue_data();
+
+		if (!isset($venue_data[$venue_name])) {
+			return [
+				'tmv_venue_name' => __('The selected venue is not valid.', 'tmv-event-manager'),
+			];
+		}
+
+		$buildings = $venue_data[$venue_name]['buildings'] ?? [];
 		$errors = [];
-	
-		$venue_name = isset($venue_fields['venue_name']) ? sanitize_text_field($venue_fields['venue_name']) : '';
-		$venue_custom_name = isset($venue_fields['venue_custom_name']) ? sanitize_text_field($venue_fields['venue_custom_name']) : '';
-		$venue_building = isset($venue_fields['venue_building']) ? sanitize_text_field($venue_fields['venue_building']) : '';
-		$venue_room = isset($venue_fields['venue_room']) ? sanitize_text_field($venue_fields['venue_room']) : '';
-		$venue_address = isset($venue_fields['venue_address']) ? sanitize_text_field($venue_fields['venue_address']) : '';
-		$venue_notes = isset($venue_fields['venue_notes']) ? sanitize_textarea_field($venue_fields['venue_notes']) : '';
-	
+
+		if ($venue_building !== '' && !isset($buildings[$venue_building])) {
+			$errors['tmv_venue_building'] = __('The selected building is not valid for this venue.', 'tmv-event-manager');
+		}
+
+		if ($venue_room === '') {
+			return $errors;
+		}
+
+		if ($venue_building === '') {
+			$errors['tmv_venue_room'] = __('Please select a building before selecting a room.', 'tmv-event-manager');
+		} elseif (isset($buildings[$venue_building]) && !in_array($venue_room, $buildings[$venue_building], true)) {
+			$errors['tmv_venue_room'] = __('The selected room is not valid for this building.', 'tmv-event-manager');
+		}
+
+		return $errors;
+	}
+
+	/* Validate venue fields already sanitized by get_posted_venue_fields() */
+	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
+		$values = [
+			'venue_name'     => '',
+			'venue_building' => '',
+			'venue_room'     => '',
+			'venue_address'  => '',
+			'venue_notes'    => '',
+		];
+
 		if (!$has_venue_fields) {
 			return [
-				'values' => [
-					'venue_name'     => '',
-					'venue_building' => '',
-					'venue_room'     => '',
-					'venue_address'  => '',
-					'venue_notes'    => '',
-				],
+				'values' => $values,
 				'errors' => [],
 			];
 		}
-	
-		if ($venue_name === '') {
+
+		foreach (array_keys($values) as $key) {
+			$values[$key] = (string) ($venue_fields[$key] ?? '');
+		}
+
+		$errors = [];
+
+		if ($values['venue_name'] === '') {
 			$errors['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
 		}
-	
-		if ($venue_name === 'other') {
+
+		if ($values['venue_name'] === 'other') {
+			$venue_custom_name = (string) ($venue_fields['venue_custom_name'] ?? '');
+
 			if ($venue_custom_name === '') {
 				$errors['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
 			}
-	
-			$venue_name = $venue_custom_name;
-			$venue_building = '';
-			$venue_room = '';
-		} else {
-			$venue_data = self::get_venue_data();
-	
-			if ($venue_name !== '' && !isset($venue_data[$venue_name])) {
-				$errors['tmv_venue_name'] = __('The selected venue is not valid.', 'tmv-event-manager');
-			}
-	
-			if ($venue_name !== '' && isset($venue_data[$venue_name])) {
-				$buildings = $venue_data[$venue_name]['buildings'];
-	
-				if ($venue_building !== '' && !isset($buildings[$venue_building])) {
-					$errors['tmv_venue_building'] = __('The selected building is not valid for this venue.', 'tmv-event-manager');
-				}
-	
-				if ($venue_room !== '') {
-					if ($venue_building === '') {
-						$errors['tmv_venue_room'] = __('Please select a building before selecting a room.', 'tmv-event-manager');
-					} elseif (
-						isset($buildings[$venue_building]) &&
-						!in_array($venue_room, $buildings[$venue_building], true)
-					) {
-						$errors['tmv_venue_room'] = __('The selected room is not valid for this building.', 'tmv-event-manager');
-					}
-				}
-			}
-	
-			$venue_address = '';
-			$venue_notes = '';
+
+			$values['venue_name'] = $venue_custom_name;
+			$values['venue_building'] = '';
+			$values['venue_room'] = '';
+
+			return [
+				'values' => $values,
+				'errors' => $errors,
+			];
 		}
-	
+
+		/* Known venue: address and notes do not apply */
+		$errors += self::validate_known_venue($values['venue_name'], $values['venue_building'], $values['venue_room']);
+
+		$values['venue_address'] = '';
+		$values['venue_notes'] = '';
+
 		return [
-			'values' => [
-				'venue_name'     => $venue_name,
-				'venue_building' => $venue_building,
-				'venue_room'     => $venue_room,
-				'venue_address'  => $venue_address,
-				'venue_notes'    => $venue_notes,
-			],
+			'values' => $values,
 			'errors' => $errors,
 		];
 	}
 
-	/* Validate public HTTP/HTTPS URLs */
-	public static function is_valid_public_url(string $url): bool {
-		$url = trim($url);
-	
-		if ($url === '') {
-			return true;
-		}
-	
-		$scheme = wp_parse_url($url, PHP_URL_SCHEME);
-	
-		if (!in_array($scheme, ['http', 'https'], true)) {
-			return false;
-		}
-	
-		return (bool) wp_http_validate_url($url);
-	}
-
 	/* Sanitize public HTTP/HTTPS URLs */
 	public static function sanitize_public_url(string $url): string {
-		$url = trim($url);
-	
+		$url = esc_url_raw(trim($url), ['http', 'https']);
+
 		if ($url === '') {
 			return '';
 		}
-	
-		$url = esc_url_raw($url, ['http', 'https']);
-	
-		return self::is_valid_public_url($url) ? $url : '';
+
+		if (!in_array(wp_parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
+			return '';
+		}
+
+		return wp_http_validate_url($url) ? $url : '';
 	}
 	
 	/* Generate the canonical ID-based slug for an event */
