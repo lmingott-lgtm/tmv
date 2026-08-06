@@ -78,86 +78,21 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
-		$shared_css_file	= TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
-		$calendar_css_file	= TMV_EM_PATH . 'assets/css/public-calendar.css';
-		
-		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
-		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
-		$calendar_js_file	= TMV_EM_PATH . 'assets/js/public-calendar.js';
-	
-		wp_enqueue_style(
-			'tmv-fullcalendar',
-			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css',
-			[],
-			'6.1.19'
-		);
-	
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
-		);
+		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
 
-		wp_enqueue_style(
-			'tmv-event-modal',
-			TMV_EM_URL . 'assets/css/event-modal.css',
-			['tmv-em-shared'],
-			file_exists($modal_css_file) ? (string) filemtime($modal_css_file) : null
-		);
-	
-		wp_enqueue_style(
-			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/css/public-calendar.css',
-			['tmv-em-shared'],
-			file_exists($calendar_css_file) ? (string) filemtime($calendar_css_file) : null
-		);
-	
-		wp_enqueue_script(
+		self::enqueue_shared_public_assets();
+
+		TMV_EM_Plugin::enqueue_style('tmv-public-calendar', 'assets/css/public-calendar.css', ['tmv-em-shared']);
+
+		wp_enqueue_script('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js', [], '6.1.19', true);
+		wp_enqueue_script('tmv-fullcalendar-locales', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js', ['tmv-fullcalendar'], '6.1.19', true);
+
+		TMV_EM_Plugin::enqueue_script('tmv-public-calendar', 'assets/js/public-calendar.js', [
 			'tmv-fullcalendar',
-			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js',
-			[],
-			'6.1.19',
-			true
-		);
-	
-		wp_enqueue_script(
 			'tmv-fullcalendar-locales',
-			'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js',
-			['tmv-fullcalendar'],
-			'6.1.19',
-			true
-		);
-
-		wp_enqueue_script(
-			'tmv-em-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
-			[],
-			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
-			true
-		);
-
-		wp_enqueue_script(
 			'tmv-event-modal',
-			TMV_EM_URL . 'assets/js/event-modal.js',
-			['tmv-em-event-ui-shared'],
-			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
-			true
-		);
-	
-		wp_enqueue_script(
-			'tmv-public-calendar',
-			TMV_EM_URL . 'assets/js/public-calendar.js',
-			[
-				'tmv-fullcalendar',
-				'tmv-fullcalendar-locales',
-				'tmv-event-modal',
-				'tmv-em-event-ui-shared',
-			],
-			file_exists($calendar_js_file) ? (string) filemtime($calendar_js_file) : null,
-			true
-		);
+			'tmv-em-event-ui-shared',
+		]);
 
 		wp_localize_script('tmv-public-calendar', 'tmvPublicCalendar',
 			[
@@ -195,61 +130,14 @@ class TMV_EM_Public_Templates {
 
 	/* Render the public event archive */
 	public static function render_event_archive(): string {
-		$shared_css_file	= TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$modal_css_file		= TMV_EM_PATH . 'assets/css/event-modal.css';
-		$archive_css_file	= TMV_EM_PATH . 'assets/css/public-archive.css';
-		
-		$shared_js_file		= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
-		$modal_js_file		= TMV_EM_PATH . 'assets/js/event-modal.js';
-		$archive_js_file	= TMV_EM_PATH . 'assets/js/public-archive.js';
-		
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? (string) filemtime($shared_css_file) : null
-		);
+		self::enqueue_shared_public_assets();
 
-		wp_enqueue_style(
+		TMV_EM_Plugin::enqueue_style('tmv-public-archive', 'assets/css/public-archive.css', ['tmv-em-shared']);
+
+		TMV_EM_Plugin::enqueue_script('tmv-public-archive', 'assets/js/public-archive.js', [
 			'tmv-event-modal',
-			TMV_EM_URL . 'assets/css/event-modal.css',
-			['tmv-em-shared'],
-			file_exists($modal_css_file) ? (string) filemtime($modal_css_file) : null
-		);
-		
-		wp_enqueue_style(
-			'tmv-public-archive',
-			TMV_EM_URL . 'assets/css/public-archive.css',
-			['tmv-em-shared'],
-			file_exists($archive_css_file) ? (string) filemtime($archive_css_file) : null
-		);
-		
-		wp_enqueue_script(
 			'tmv-em-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
-			[],
-			file_exists($shared_js_file) ? (string) filemtime($shared_js_file) : null,
-			true
-		);
-
-		wp_enqueue_script(
-			'tmv-event-modal',
-			TMV_EM_URL . 'assets/js/event-modal.js',
-			['tmv-em-event-ui-shared'],
-			file_exists($modal_js_file) ? (string) filemtime($modal_js_file) : null,
-			true
-		);
-		
-		wp_enqueue_script(
-			'tmv-public-archive',
-			TMV_EM_URL . 'assets/js/public-archive.js',
-			[
-				'tmv-event-modal',
-				'tmv-em-event-ui-shared',
-			],
-			file_exists($archive_js_file) ? (string) filemtime($archive_js_file) : null,
-			true
-		);
+		]);
 	
 		wp_localize_script(
 			'tmv-public-archive',
@@ -335,22 +223,17 @@ class TMV_EM_Public_Templates {
 	
 		wp_enqueue_style('dashicons');
 
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file = TMV_EM_PATH . 'assets/css/single-event.css';
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+		TMV_EM_Plugin::enqueue_style('tmv-em-single-event', 'assets/css/single-event.css', ['tmv-em-shared']);
+	}
 
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
-		);
+	/* Enqueue the assets shared by the public calendar and archive pages */
+	private static function enqueue_shared_public_assets(): void {
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+		TMV_EM_Plugin::enqueue_style('tmv-event-modal', 'assets/css/event-modal.css', ['tmv-em-shared']);
 
-		wp_enqueue_style(
-			'tmv-em-single-event',
-			TMV_EM_URL . 'assets/css/single-event.css',
-			['tmv-em-shared'],
-			file_exists($css_file) ? filemtime($css_file) : false
-		);
+		TMV_EM_Plugin::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
+		TMV_EM_Plugin::enqueue_script('tmv-event-modal', 'assets/js/event-modal.js', ['tmv-em-event-ui-shared']);
 	}
 
 	/* Return the published container event associated with a single event */
