@@ -364,7 +364,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<!-- End Date -->
 			<div
 				class="tmv-flex-col tmv-hidden"
-				data-tmv-occurrence-end-date
+				data-tmv-occurrence-end-date-block
 			>
 
 				<!-- Label -->
