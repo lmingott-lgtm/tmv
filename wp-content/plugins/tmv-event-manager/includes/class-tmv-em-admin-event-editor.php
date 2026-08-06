@@ -225,97 +225,18 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Check whether the current user may use an event in an admin relationship */
-	private static function current_user_can_use_related_event(int $event_id): bool {
-		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
-			return false;
-		}
-	
-		if (current_user_can('edit_others_posts')) {
-			return current_user_can('edit_post', $event_id);
-		}
-	
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post) {
-			return false;
-		}
-	
-		if ((int) $post->post_author === get_current_user_id()) {
-			return current_user_can('edit_post', $event_id);
-		}
-	
-		return $post->post_status === 'publish';
-	}
-
-	/* Prepare all relationship data needed by the Taxonomies meta-box template */
+	/* Prepare the relationship data needed by the Event Relationships meta-box template */
 	private static function get_relationship_template_data(int $post_id): array {
-		$current_container_event_id = absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
-
-		$current_contained_events = TMV_EM_Event_Relationships::get_contained_events($post_id);
-
 		$current_contained_event_ids = array_map(
 			static function (array $event): int {
 				return absint($event['id'] ?? 0);
 			},
-			$current_contained_events
+			TMV_EM_Event_Relationships::get_contained_events($post_id)
 		);
 
-		$event_ids = get_posts([
-			'post_type'      => TMV_EM_Event_Types::CPT,
-			'post_status'    => [
-				'publish',
-				'pending',
-				'draft',
-				'future',
-				'private',
-			],
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'post__not_in'   => [$post_id],
-		]);
-
-		$containers = [];
-		$single_events = [];
-
-		foreach ($event_ids as $event_id) {
-			$event_id = absint($event_id);
-		
-			if (!self::current_user_can_use_related_event($event_id)) {
-				continue;
-			}
-		
-			$event_type = TMV_EM_Event_Relationships::get_event_type_term($event_id);
-
-			if (!$event_type instanceof WP_Term) {
-				continue;
-			}
-
-			$item = [
-				'id' => $event_id,
-				'title' => get_the_title($event_id),
-				'event_type_name' => $event_type->name,
-				'event_type_slug' => $event_type->slug,
-				'container_event_id' => absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
-			];
-
-			if (TMV_EM_Event_Relationships::is_container_event_type($event_type->slug)) {
-				$containers[] = $item;
-				continue;
-			}
-
-			if (TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)) {
-				$single_events[] = $item;
-			}
-		}
-
 		return [
-			'current_container_event_id' 	=> $current_container_event_id,
-			'current_contained_event_ids'	=> $current_contained_event_ids,
-			'containers' 					=> $containers,
-			'single_events' 				=> $single_events,
+			'current_container_event_id'  => absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
+			'current_contained_event_ids' => $current_contained_event_ids,
 		];
 	}
 
@@ -344,21 +265,6 @@ final class TMV_EM_Admin_Event_Editor {
 		$event_type = get_term($event_type_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
 		return $event_type instanceof WP_Term && !is_wp_error($event_type) ? $event_type->slug : '';
-	}
-
-	/* Validate the container selected for a single event in admin */
-	private static function submitted_admin_container_is_valid(int $single_event_id, string $single_type_slug, int $container_event_id): bool {
-		if ($container_event_id <= 0
-			|| $container_event_id === $single_event_id
-			|| get_post_type($container_event_id) !== TMV_EM_Event_Types::CPT
-			|| !self::current_user_can_use_related_event($container_event_id)
-		) {
-			return false;
-		}
-
-		$container_type_slug = TMV_EM_Event_Relationships::get_event_type_slug($container_event_id);
-
-		return TMV_EM_Event_Relationships::is_valid_event_type_association($single_type_slug, $container_type_slug);
 	}
 
 	/* Prepare all event meta values needed by the Event Details template */
