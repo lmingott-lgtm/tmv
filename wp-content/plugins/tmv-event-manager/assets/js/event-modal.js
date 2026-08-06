@@ -432,9 +432,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setText(timeElement, timeText);
 		}
 
-		if (eventTypes) {
-			setText(typeElement, eventTypes);
-		}
+		setText(typeElement, eventTypes);
 
 		if (format) {
 			setText(formatElement, format);
@@ -664,9 +662,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const typeElement = getElement(element, '[data-tmv-day-event-type]');
 
-		if (eventTypes) {
-			setText(typeElement, eventTypes);
-		}
+		setText(typeElement, eventTypes);
 
 		const formatSection	= getElement(element, '[data-tmv-day-event-location-section]');
 		const formatElement		= getElement(element, '[data-tmv-day-event-format]');
