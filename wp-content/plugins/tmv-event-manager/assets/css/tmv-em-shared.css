@@ -8,9 +8,8 @@
 	--tmv-admin-color-dark: #3c434a;
 	--tmv-admin-color-light: #ddd;
 
-	/* Admin font sizes */
+	/* Admin font sizes (default: 13px) */
 	--tmv-admin-font-size-l: 14px;
-	--tmv-admin-font-size-m: 13px;
 	--tmv-admin-font-size-s: 12px;
 
 	/* Colors */
