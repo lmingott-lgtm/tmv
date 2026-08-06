@@ -33,9 +33,7 @@ $id_prefix		= $is_speaker ? 'tmv_admin_speaker' : 'tmv_admin_organizer';
 			type="button"
 			class="tmv-admin-button tmv-admin-button--remove"
 			aria-label="<?php echo esc_attr($remove_label);?>"
-		>
-			−
-		</button>
+		></button>
 		
 	</div>
 
