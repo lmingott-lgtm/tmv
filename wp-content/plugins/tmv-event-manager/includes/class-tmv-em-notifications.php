@@ -53,123 +53,87 @@ class TMV_EM_Notifications {
 			return;
 		}
 
-		if ($old_status === 'pending' && $new_status === 'trash') {
-			self::notify_event_trashed($post);
+		$notifiable_transitions = [
+			'pending' => ['trash'],
+			'publish' => ['pending', 'draft', 'trash'],
+		];
+
+		if (isset($notifiable_transitions[$old_status]) && in_array($new_status, $notifiable_transitions[$old_status], true)) {
+			self::notify_publication_status_changed($post, $old_status, $new_status);
+		}
+	}
+
+	/* Send one editorial notification to all Reviewers */
+	private static function notify_reviewers(int $event_id, string $subject_label, string $introduction): void {
+		$post = get_post($event_id);
+
+		if (!self::is_tmv_event($post)) {
 			return;
 		}
 
-		if ($old_status === 'publish' && in_array($new_status, ['pending', 'draft', 'trash'], true)) {
-			self::notify_publication_status_changed($post, $old_status, $new_status);
+		$emails = self::get_reviewer_emails();
+
+		if (empty($emails)) {
 			return;
 		}
+
+		$subject = sprintf(__('[TMV] %1$s: %2$s', 'tmv-event-manager'), $subject_label, self::get_event_title($post));
+
+		$message = sprintf(
+			__(
+				"%s\n\n"
+				. "Event: %s\n"
+				. "Current status: %s\n"
+				. "Owner: %s\n\n"
+				. "%s"
+				. "Review the event here:\n%s",
+				'tmv-event-manager'
+			),
+			$introduction,
+			self::get_event_title($post),
+			self::get_status_label($post->post_status),
+			self::get_author_display_name($post),
+			self::format_notes_to_reviewer($post->ID),
+			self::get_admin_event_edit_url($post->ID)
+		);
+
+		self::send_email($emails, $subject, $message);
 	}
 
 	/* Notify all Reviewers when a new event is submitted from the front-end form */
 	public static function notify_new_event_submitted(int $event_id): void {
-		$post = get_post($event_id);
-
-		if (!self::is_tmv_event($post)) {
-			return;
-		}
-
-		$emails = self::get_reviewer_emails();
-
-		if (empty($emails)) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] New event submitted: %s', 'tmv-event-manager'), self::get_event_title($post));
-
-		$message = sprintf(
-			__(
-				"A new event has been submitted and is awaiting review.\n\n"
-				. "Event: %s\n"
-				. "Status: %s\n"
-				. "Submitted by: %s\n\n"
-				. "%s"
-				. "Review the event here:\n%s",
-				'tmv-event-manager'
-			),
-			self::get_event_title($post),
-			self::get_status_label($post->post_status),
-			self::get_author_display_name($post),
-			self::format_notes_to_reviewer($post->ID),
-			self::get_admin_event_edit_url($post->ID)
+		self::notify_reviewers(
+			$event_id,
+			__('New event submitted', 'tmv-event-manager'),
+			__('A new event has been submitted and is awaiting review.', 'tmv-event-manager')
 		);
-
-		self::send_email($emails, $subject, $message);
 	}
 
 	/* Notify all Reviewers when a published event is returned to pending because of critical contributor modifications */
 	public static function notify_critical_update(int $event_id): void {
-		$post = get_post($event_id);
-
-		if (!self::is_tmv_event($post)) {
-			return;
-		}
-
-		$emails = self::get_reviewer_emails();
-
-		if (empty($emails)) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Critical event update: %s', 'tmv-event-manager'), self::get_event_title($post));
-
-		$message = sprintf(
-			__(
-				"A published event has been critically modified by its owner and now requires renewed review.\n\n"
-				. "Event: %s\n"
-				. "Current status: %s\n"
-				. "Owner: %s\n\n"
-				. "%s"
-				. "Review the event here:\n%s",
-				'tmv-event-manager'
-			),
-			self::get_event_title($post),
-			self::get_status_label($post->post_status),
-			self::get_author_display_name($post),
-			self::format_notes_to_reviewer($post->ID),
-			self::get_admin_event_edit_url($post->ID)
+		self::notify_reviewers(
+			$event_id,
+			__('Critical event update', 'tmv-event-manager'),
+			__('A published event has been critically modified by its owner and now requires renewed review.', 'tmv-event-manager')
 		);
-
-		self::send_email($emails, $subject, $message);
 	}
 
 	/* Notify all Reviewers when a trashed event is restored from the front-end */
 	public static function notify_restored_event(int $event_id): void {
-		$post = get_post($event_id);
-
-		if (!self::is_tmv_event($post)) {
-			return;
-		}
-
-		$emails = self::get_reviewer_emails();
-
-		if (empty($emails)) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Restored event requires review: %s', 'tmv-event-manager'), self::get_event_title($post));
-
-		$message = sprintf(
-			__(
-				"A previously trashed event has been restored from the front-end interface.\n\n"
-				. "Event: %s\n"
-				. "Current status: %s\n"
-				. "Owner: %s\n\n"
-				. "%s"
-				. "Review the event here:\n%s",
-				'tmv-event-manager'
-			),
-			self::get_event_title($post),
-			self::get_status_label($post->post_status),
-			self::get_author_display_name($post),
-			self::format_notes_to_reviewer($post->ID),
-			self::get_admin_event_edit_url($post->ID)
+		self::notify_reviewers(
+			$event_id,
+			__('Restored event requires review', 'tmv-event-manager'),
+			__('A previously trashed event has been restored from the front-end interface.', 'tmv-event-manager')
 		);
+	}
 
-		self::send_email($emails, $subject, $message);
+	/* Notify all Reviewers when a Contributor updates an event after corrections were requested */
+	public static function notify_correction_submitted(int $event_id): void {
+		self::notify_reviewers(
+			$event_id,
+			__('Correction submitted', 'tmv-event-manager'),
+			__('A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.', 'tmv-event-manager')
+		);
 	}
 
 	/* Notify the event owner when corrections are requested by a Reviewer */
@@ -206,42 +170,6 @@ class TMV_EM_Notifications {
 		self::send_email($email, $subject, $message);
 	}
 
-	/* Notify all Reviewers when a Contributor updates an event after corrections were requested */
-	public static function notify_correction_submitted(int $event_id): void {
-		$post = get_post($event_id);
-	
-		if (!self::is_tmv_event($post)) {
-			return;
-		}
-	
-		$emails = self::get_reviewer_emails();
-	
-		if (empty($emails)) {
-			return;
-		}
-	
-		$subject = sprintf(__('[TMV] Correction submitted: %s', 'tmv-event-manager'), self::get_event_title($post));
-	
-		$message = sprintf(
-			__(
-				"A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.\n\n"
-				. "Event: %s\n"
-				. "Current status: %s\n"
-				. "Owner: %s\n\n"
-				. "%s"
-				. "Review the event here:\n%s",
-				'tmv-event-manager'
-			),
-			self::get_event_title($post),
-			self::get_status_label($post->post_status),
-			self::get_author_display_name($post),
-			self::format_notes_to_reviewer($post->ID),
-			self::get_admin_event_edit_url($post->ID)
-		);
-	
-		self::send_email($emails, $subject, $message);
-	}
-
 	/* Notify the event owner when the event is published */
 	private static function notify_event_published(WP_Post $post): void {
 		$email = self::get_event_owner_email($post);
@@ -263,32 +191,6 @@ class TMV_EM_Notifications {
 			self::get_event_title($post),
 			self::get_status_label($post->post_status),
 			get_permalink($post)
-		);
-
-		self::send_email($email, $subject, $message);
-	}
-
-	/* Notify the event owner when a pending event is moved to trash by a Reviewer */
-	private static function notify_event_trashed(WP_Post $post): void {
-		$email = self::get_event_owner_email($post);
-
-		if (!$email) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Event trashed: %s', 'tmv-event-manager'), self::get_event_title($post));
-
-		$message = sprintf(
-			__(
-				"Your event has been moved to trash by the editorial team.\n\n"
-				. "Event: %s\n"
-				. "Previous status: Pending Review\n"
-				. "New status: Trash\n\n"
-				. "Review your events here:\n%s",
-				'tmv-event-manager'
-			),
-			self::get_event_title($post),
-			self::get_frontend_my_events_url()
 		);
 
 		self::send_email($email, $subject, $message);
