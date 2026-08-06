@@ -249,29 +249,12 @@ final class TMV_EM_Submission_Form {
 
 		/* Venue fields */
 		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
-		
-		$venue_name = isset($_POST['tmv_venue_name']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name'])) : '';
-		$venue_choice = $venue_name;
-		
-		$venue_custom_name = isset($_POST['tmv_venue_custom_name']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name'])) : '';
-		
-		$venue_building = isset($_POST['tmv_venue_building']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building'])) : '';
-		$venue_room = isset($_POST['tmv_venue_room']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room'])) : '';
-		
-		$venue_address = isset($_POST['tmv_venue_address']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address'])) : '';
-		$venue_notes = isset($_POST['tmv_venue_notes']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes'])) : '';
-		
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
-			[
-				'venue_name'        => $venue_name,
-				'venue_custom_name' => $venue_custom_name,
-				'venue_building'    => $venue_building,
-				'venue_room'        => $venue_room,
-				'venue_address'     => $venue_address,
-				'venue_notes'       => $venue_notes,
-			],
-			$has_venue_fields
-		);
+
+		$venue_fields = TMV_EM_Event_Types::get_posted_venue_fields();
+		$venue_choice = $venue_fields['venue_name'];
+		$venue_custom_name = $venue_fields['venue_custom_name'];
+
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields($venue_fields, $has_venue_fields);
 		
 		if (!empty($venue_validation['errors'])) {
 			self::redirect_with_status('missing_field', true);
