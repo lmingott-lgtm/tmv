@@ -451,10 +451,8 @@ final class TMV_EM_Admin_Event_Editor {
 			update_post_meta($post_id, $meta_key, $value);
 		}
 
-		/* Contact email */
-		$contact_email = isset($_POST['tmv_contact_email_admin'])
-			? TMV_EM_Event_Types::sanitize_optional_email((string) wp_unslash($_POST['tmv_contact_email_admin']))
-			: '';
+		/* Contact e-mail */
+		$contact_email = isset($_POST['tmv_contact_email_admin']) ? sanitize_email((string) wp_unslash($_POST['tmv_contact_email_admin'])) : '';
 		
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 
