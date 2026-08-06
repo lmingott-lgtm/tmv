@@ -629,18 +629,18 @@ final class TMV_EM_Event_Types {
 		self::force_event_slug($post_id);
 	}
 
-	/* Return all valid editorial flag values */
-	public static function get_editorial_flags(): array {
+	/* Return all valid editorial flags with their editorial labels */
+	public static function get_editorial_flag_labels(): array {
 		return [
-			self::FLAG_NEEDS_CORRECTION,
-			self::FLAG_CORRECTION_SUBMITTED,
-			self::FLAG_CRITICAL_UPDATE,
-			self::FLAG_RESTORED,
+			self::FLAG_NEEDS_CORRECTION     => __('Needs correction', 'tmv-event-manager'),
+			self::FLAG_CORRECTION_SUBMITTED => __('Correction submitted', 'tmv-event-manager'),
+			self::FLAG_CRITICAL_UPDATE      => __('Critical update', 'tmv-event-manager'),
+			self::FLAG_RESTORED             => __('Restored', 'tmv-event-manager'),
 		];
 	}
-	
+
 	/* Check whether an editorial flag value is valid */
 	public static function is_valid_editorial_flag(string $flag): bool {
-		return in_array($flag, self::get_editorial_flags(), true);
+		return array_key_exists($flag, self::get_editorial_flag_labels());
 	}
 }
