@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
    Manages roles, access, redirects, and login/logout entries for users
 ======================================================================= */
 
-class TMV_EM_Auth {
+final class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REDIRECT_URL = '/submit-event/';
 
