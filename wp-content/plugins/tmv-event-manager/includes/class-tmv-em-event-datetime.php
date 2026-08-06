@@ -66,17 +66,18 @@ final class TMV_EM_Event_Datetime {
 		return $datetime->format(self::MYSQL_FORMAT);
 	}
 
-	/* Convert a UTC datetime to the WordPress local timezone */
-	public static function utc_to_local(string $input, string $format = 'Y-m-d H:i'): string {
+	/* Build an immutable DateTime in the WordPress local timezone from a UTC MySQL value */
+	private static function to_local_datetime(string $input): ?DateTimeImmutable {
 		$datetime = self::create_utc_datetime($input);
 
-		if (!$datetime instanceof DateTimeImmutable) {
-			return '';
-		}
+		return $datetime instanceof DateTimeImmutable ? $datetime->setTimezone(wp_timezone()) : null;
+	}
 
-		$datetime = $datetime->setTimezone(wp_timezone());
+	/* Convert a UTC datetime to the WordPress local timezone */
+	public static function utc_to_local(string $input, string $format = 'Y-m-d H:i'): string {
+		$datetime = self::to_local_datetime($input);
 
-		return $datetime->format($format);
+		return $datetime instanceof DateTimeImmutable ? $datetime->format($format) : '';
 	}
 
 	/* Convert UTC storage format to a datetime-local input value */
@@ -110,33 +111,45 @@ final class TMV_EM_Event_Datetime {
 
 	/* Return date and time formatted for public display */
 	public static function for_display(string $input): array {
+		$datetime = self::to_local_datetime($input);
+
+		if (!$datetime instanceof DateTimeImmutable) {
+			return ['date' => '', 'time' => ''];
+		}
+
 		return [
-			'date' => self::utc_to_local($input, 'd/m/Y'),
-			'time' => self::utc_to_local($input, 'H:i'),
+			'date' => $datetime->format('d/m/Y'),
+			'time' => $datetime->format('H:i'),
 		];
 	}
 
 	/* Return date and time formatted for submission form display */
 	public static function for_form(string $input): array {
+		$datetime = self::to_local_datetime($input);
+
+		if (!$datetime instanceof DateTimeImmutable) {
+			return ['date' => '', 'time' => ''];
+		}
+
 		return [
-			'date' => self::utc_to_local($input, 'Y-m-d'),
-			'time' => self::utc_to_local($input, 'H:i'),
+			'date' => $datetime->format('Y-m-d'),
+			'time' => $datetime->format('H:i'),
 		];
 	}
 
 	/* Get separate date parts */
 	public static function get_date_parts(string $input): ?array {
-		$full = self::utc_to_local($input, 'd/m/Y');
-	
-		if ($full === '') {
+		$datetime = self::to_local_datetime($input);
+
+		if (!$datetime instanceof DateTimeImmutable) {
 			return null;
 		}
-	
+
 		return [
-			'day'   => self::utc_to_local($input, 'd'),
-			'month' => self::utc_to_local($input, 'm'),
-			'year'  => self::utc_to_local($input, 'Y'),
-			'full'  => $full,
+			'day'   => $datetime->format('d'),
+			'month' => $datetime->format('m'),
+			'year'  => $datetime->format('Y'),
+			'full'  => $datetime->format('d/m/Y'),
 		];
 	}
 
@@ -637,21 +650,24 @@ final class TMV_EM_Event_Datetime {
 		return false;
 	}
 	
-	/* Check whether every single occurrence fits one container occurrence */
-	public static function occurrences_fit_container(array $single_occurrences, int $container_event_id): bool {
-		$container_occurrences = self::get_event_occurrences($container_event_id);
-	
+	/* Check whether every occurrence fits at least one of the given container occurrences */
+	public static function occurrences_fit_occurrence_set(array $single_occurrences, array $container_occurrences): bool {
 		if (empty($single_occurrences) || empty($container_occurrences)) {
 			return false;
 		}
-	
+
 		foreach ($single_occurrences as $single_occurrence) {
 			if (!self::occurrence_fits_occurrences($single_occurrence, $container_occurrences)) {
 				return false;
 			}
 		}
-	
+
 		return true;
+	}
+
+	/* Check whether every single occurrence fits one occurrence of a stored container event */
+	public static function occurrences_fit_container(array $single_occurrences, int $container_event_id): bool {
+		return self::occurrences_fit_occurrence_set($single_occurrences, self::get_event_occurrences($container_event_id));
 	}
 
 	/* Return contained events with at least one incompatible occurrence */
@@ -668,14 +684,7 @@ final class TMV_EM_Event_Datetime {
 			$single_occurrences = self::get_event_occurrences($single_event_id);
 			$is_compatible = !empty($single_occurrences);
 	
-			foreach ($single_occurrences as $single_occurrence) {
-				if (!self::occurrence_fits_occurrences($single_occurrence, $container_occurrences)) {
-					$is_compatible = false;
-					break;
-				}
-			}
-	
-			if ($is_compatible) {
+			if (self::occurrences_fit_occurrence_set(self::get_event_occurrences($single_event_id), $container_occurrences)) {
 				continue;
 			}
 	
