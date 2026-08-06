@@ -435,7 +435,7 @@ class TMV_EM_REST_API {
 				'notes'			=> $data['notes'],
 			];
 		
-			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range, $data);
+			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range);
 		
 			foreach ($calendar_occurrences as $occurrence) {
 				$occurrences[] = $occurrence;
@@ -507,7 +507,7 @@ class TMV_EM_REST_API {
 	}
 	
 	/* Return the calendar occurrences of one event */
-	private static function prepare_calendar_occurrences(int $event_id, array $range, array $data): array {
+	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
 		$event = TMV_EM_Event_Data::get($event_id);
 	
 		if (empty($event)) {
@@ -1075,7 +1075,6 @@ class TMV_EM_REST_API {
 		return [
 			'start' => $start,
 			'end'   => $end,
-			'empty' => $end <= $start,
 		];
 	}
 
@@ -1119,6 +1118,7 @@ class TMV_EM_REST_API {
 		return [
 			'slug'		=> (string) ($venue['slug'] ?? ''),
 			'name'		=> (string) ($venue['name'] ?? ''),
+			'full_name' => (string) ($venue['full_name'] ?? ''),
 			'building'	=> (string) ($venue['building'] ?? ''),
 			'room'		=> (string) ($venue['room'] ?? ''),
 			'address'	=> (string) ($venue['address'] ?? ''),
