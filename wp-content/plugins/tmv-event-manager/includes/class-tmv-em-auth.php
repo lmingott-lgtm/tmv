@@ -16,20 +16,20 @@ final class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';
 	
 	const REDIRECT_URL = '/submit-event/';
-	const MY_EVENTS_URL = '/my-events/;
+	const MY_EVENTS_URL = '/my-events/';
 
 	/* Register all hooks needed for this class */
 	public static function init(): void {
-		add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 10, 3);
-		add_filter('wp_nav_menu_objects',  array(__CLASS__, 'filter_login_menu_item'));
-		add_action('after_setup_theme', array(__CLASS__, 'hide_admin_bar_for_frontend_editors'));
-		add_action('admin_init', array(__CLASS__, 'block_frontend_editors_from_admin'));
-		add_action('init', array(__CLASS__, 'maybe_update_reviewer_role'), 20);
+		add_filter('login_redirect', [__CLASS__, 'login_redirect'], 10, 3);
+		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_login_menu_item']);
+		add_filter('show_admin_bar', [__CLASS__, 'hide_admin_bar_for_frontend_submitters']);
+		add_action('admin_init', [__CLASS__, 'block_frontend_submitters_from_admin']);
+		add_action('init', [__CLASS__, 'maybe_update_reviewer_role'], 20);
 	}
 
 	/* Create custom role "Reviewer" */
 	private static function register_reviewer_role(): void {
-		$caps = array[
+		$capabilities = [
 			'delete_others_posts'    => true,
 			'delete_posts'           => true,
 			'delete_private_posts'   => true,
@@ -44,22 +44,8 @@ final class TMV_EM_Auth {
 			'upload_files'           => true,
 		];
 
-		$role = get_role('reviewer');
-
-		if (!$role) {
-			add_role('reviewer', __('Reviewer', 'tmv-event-manager'), $caps);
-			return;
-		}
-
-		/* Remove all capabilities */
-		foreach ($role->capabilities as $cap => $granted) {
-			$role->remove_cap($cap);
-		}
-
-		/* Add only selected capabilities */
-		foreach ($caps as $cap => $granted) {
-			$role->add_cap($cap, $granted);
-		}
+		remove_role('reviewer');
+		add_role('reviewer', __('Reviewer', 'tmv-event-manager'), $capabilities);
 	}
 
 	/* Create or update the Reviewer role and store the applied role version */
@@ -76,6 +62,11 @@ final class TMV_EM_Auth {
 			&& !user_can($user, 'publish_posts');
 	}
 
+	/* Check whether the user browsing the site is a front-end submitter */
+	private static function current_user_is_frontend_submitter(): bool {
+		return is_user_logged_in() && self::is_frontend_submitter(wp_get_current_user());
+	}
+
 	/* Redirect front-end submitters to submission form page */
 	public static function login_redirect(mixed $redirect_to, mixed $requested_redirect_to, mixed $user): string {
 		if (!($user instanceof WP_User)) {
@@ -89,35 +80,20 @@ final class TMV_EM_Auth {
 		return $redirect_to;
 	}
 
-	/* Hide admin bar for front-end submitters */
-	public static function hide_admin_bar_for_frontend_editors(): void {
-		if (!is_user_logged_in()) {
-			return;
-		}
-
-		$user = wp_get_current_user();
-
-		if (self::is_frontend_submitter($user)) {
-			show_admin_bar(false);
-		}
+	/* Hide the admin bar for front-end submitters */
+	public static function hide_admin_bar_for_frontend_submitters($show_admin_bar): bool {
+		return self::current_user_is_frontend_submitter() ? false : (bool) $show_admin_bar;
 	}
 
 	/* Prevent front-end submitters from accessing wp-admin */
-	public static function block_frontend_editors_from_admin(): void {
-		if (!is_user_logged_in()) {
+	public static function block_frontend_submitters_from_admin(): void {
+		if (wp_doing_ajax() || !self::current_user_is_frontend_submitter()) {
 			return;
 		}
 
-		if (wp_doing_ajax()) {
-			return;
-		}
+		wp_safe_redirect(home_url(self::REDIRECT_URL));
 
-		$user = wp_get_current_user();
-
-		if (self::is_frontend_submitter($user)) {
-			wp_safe_redirect(home_url(self::REDIRECT_URL));
-			exit;
-		}
+		exit;
 	}
 
 	/* Update Reviewer role capabilities only when the stored role version changes */
@@ -130,28 +106,24 @@ final class TMV_EM_Auth {
 	}
 
 	/* Change the login menu item according to authentication status */
-	public static function filter_login_menu_item(
-		array $items
-	): array {
+	public static function filter_login_menu_item(array $items): array {
+		if (is_user_logged_in()) {
+			$title = __('Logout', 'tmv-event-manager');
+			$url = wp_logout_url(home_url('/'));
+		} else {
+			$title = __('Login', 'tmv-event-manager');
+			$url = wp_login_url();
+		}
+
 		foreach ($items as $item) {
-			$classes = is_array($item->classes)
-				? $item->classes
-				: [];
-	
-			if (!in_array('tmv-login-menu-item', $classes, true)) {
+			if (!is_array($item->classes) || !in_array('tmv-login-menu-item', $item->classes, true)) {
 				continue;
 			}
-	
-			if (is_user_logged_in()) {
-				$item->title = __('Logout', 'tmv-event-manager');
-				$item->url = wp_logout_url(home_url('/'));
 
-			} else {
-				$item->title = __('Login', 'tmv-event-manager');
-				$item->url = wp_login_url();
-			}
+			$item->title = $title;
+			$item->url = $url;
 		}
-	
+
 		return $items;
 	}
 }
