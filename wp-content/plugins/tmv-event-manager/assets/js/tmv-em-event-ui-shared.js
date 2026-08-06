@@ -450,8 +450,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return null;
 			}
 	
-			const startValue = typeof occurrence.start_local === 'string' ? occurrence.start_local : '';
-			const endValue	 = typeof occurrence.end_local === 'string' ? occurrence.end_local : '';
+			const startValue = typeof occurrence.start === 'string' ? occurrence.start : '';
+			const endValue	 = typeof occurrence.end === 'string' ? occurrence.end : '';
 	
 			const start = parseLocalDateTime(startValue);
 			const end = parseLocalDateTime(endValue);
