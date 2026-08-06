@@ -417,7 +417,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const timeElement		= getElement(element, '[data-tmv-contained-time]');
 		const titleElement		= getElement(element, '[data-tmv-contained-title]');
-		const typeWrapper		= getElement(element, '[data-tmv-contained-type-wrapper]');
 		const typeElement		= getElement(element, '[data-tmv-contained-type]');
 		const locationElement	= getElement(element, '[data-tmv-contained-location]');
 		const formatElement		= getElement(element, '[data-tmv-contained-format]');
@@ -435,7 +434,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		if (eventTypes) {
 			setText(typeElement, eventTypes);
-			setVisible(typeWrapper, true);
 		}
 
 		if (format) {
@@ -664,12 +662,10 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setText(getElement(element, '[data-tmv-day-event-time]'), timeLabel);
 		setText(getElement(element, '[data-tmv-day-event-title]'), eventTitle);
 
-		const typeSection = getElement(element, '[data-tmv-day-event-type-section]');
 		const typeElement = getElement(element, '[data-tmv-day-event-type]');
 
 		if (eventTypes) {
 			setText(typeElement, eventTypes);
-			setVisible(typeSection, true);
 		}
 
 		const formatSection	= getElement(element, '[data-tmv-day-event-location-section]');
