@@ -179,29 +179,6 @@ class TMV_EM_REST_API {
 				],
 			]
 		);
-
-		/* Event-specific pages */
-		register_rest_route(
-			'v1',
-			'/events/(?P<id>\d+)',
-			[
-				'methods' => WP_REST_Server::READABLE,
-
-				'callback' => [__CLASS__, 'get_single_event'],
-
-				'permission_callback' => '__return_true',
-
-				'args' => [
-					'id' => [
-						'required' => true,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static function ($param): bool {
-							return absint($param) > 0;
-						},
-					],
-				],
-			]
-		);
 		
 		/* Event relationship autocomplete */
 		register_rest_route(
@@ -825,55 +802,6 @@ class TMV_EM_REST_API {
 		return count($tax_query) > 1 ? $tax_query : [];
 	}
 
-	/* Check whether an event can be exposed publicly */
-	private static function event_is_publicly_accessible(int $event_id): bool {
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post
-			|| $post->post_type !== TMV_EM_Event_Types::CPT
-			|| $post->post_status !== 'publish'
-		) {
-			return false;
-		}
-	
-		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
-	
-		if ($container_event_id <= 0) {
-			return true;
-		}
-	
-		return get_post_status($container_event_id) === 'publish';
-	}
-
-	/* Return one publicly accessible event as JSON */
-	public static function get_single_event(WP_REST_Request $request): WP_REST_Response|WP_Error {
-		$event_id = absint($request->get_param('id'));
-	
-		if ($event_id <= 0 || !self::event_is_publicly_accessible($event_id)) {
-			return new WP_Error(
-				'tmv_event_not_public',
-				__('Event not available.', 'tmv-event-manager'),
-				[
-					'status' => 404,
-				]
-			);
-		}
-	
-		$data = self::prepare_event_data($event_id, [], true);
-	
-		if (empty($data)) {
-			return new WP_Error(
-				'tmv_event_not_found',
-				__('Event not found.', 'tmv-event-manager'),
-				[
-					'status' => 404,
-				]
-			);
-		}
-	
-		return rest_ensure_response($data);
-	}
-
 	/* Return published contained events for the public REST response */
 	private static function prepare_public_contained_events(int $container_event_id, array $allowed_contained_event_ids = []): array {
 		if ($container_event_id <= 0 || !TMV_EM_Event_Relationships::event_is_container($container_event_id)) {
@@ -979,11 +907,7 @@ class TMV_EM_REST_API {
 	}
 
 	/* Serialize normalized event data for the public API */
-	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = [], bool $check_public_access = false): array {
-		if ($check_public_access && !self::event_is_publicly_accessible($event_id)) {
-			return [];
-		}
-		
+	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = []): array {		
 		$event = TMV_EM_Event_Data::get($event_id);
 
 		if (empty($event)) {
