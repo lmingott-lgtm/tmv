@@ -981,33 +981,10 @@ final class TMV_EM_Submission_Form {
 
 	/* Enqueue CSS and JS scripts for submission form */
 	public static function enqueue_assets(): void {
-		$shared_css_file = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file        = TMV_EM_PATH . 'assets/css/submission-form.css';
-	
-		$shared_js_file = TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
-		$js_file        = TMV_EM_PATH . 'assets/js/submission-form.js';
-	
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
-		);
-	
-		wp_enqueue_style(
-			'tmv-em-submission-form',
-			TMV_EM_URL . 'assets/css/submission-form.css',
-			['tmv-em-shared'],
-			file_exists($css_file) ? filemtime($css_file) : false
-		);
-	
-		wp_enqueue_script(
-			'tmv-em-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
-			[],
-			file_exists($shared_js_file) ? filemtime($shared_js_file) : false,
-			true
-		);
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+		TMV_EM_Plugin::enqueue_style('tmv-em-submission-form', 'assets/css/submission-form.css', ['tmv-em-shared']);
+
+		TMV_EM_Plugin::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
 
 		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
 			[
@@ -1018,13 +995,7 @@ final class TMV_EM_Submission_Form {
 			]
 		);
 	
-		wp_enqueue_script(
-			'tmv-em-submission-form',
-			TMV_EM_URL . 'assets/js/submission-form.js',
-			['tmv-em-event-ui-shared'],
-			file_exists($js_file) ? filemtime($js_file) : false,
-			true
-		);
+		TMV_EM_Plugin::enqueue_script('tmv-em-submission-form', 'assets/js/submission-form.js', ['tmv-em-event-ui-shared']);
 
 		wp_localize_script('tmv-em-submission-form', 'tmvSubmissionFormL10n',
 			[
