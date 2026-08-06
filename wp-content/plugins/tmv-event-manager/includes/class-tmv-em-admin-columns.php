@@ -38,14 +38,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 	
-		$css_file    = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($css_file) ? filemtime($css_file) : false
-		);
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
 	}
 
 	/* Register all custom admin columns for the event list table */
