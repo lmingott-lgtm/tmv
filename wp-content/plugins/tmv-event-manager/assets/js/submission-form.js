@@ -98,10 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	validateInstitutions();
-
-	/* -------- DROPDOWN MENUS -------- */
-	
-	const eventTypeSelect = document.getElementById('tmv_event_type');
 	
 	/* -------- DATE AND TIME -------- */
 
@@ -158,45 +154,10 @@ document.addEventListener('DOMContentLoaded', function () {
 		insertPosition: 'beforeend',
 		ensureOne: false
 	});
-	
-	/* -------- VENUE -------- */
 
-	const venueFields		= document.getElementById('tmv_venue_fields');
-	const venueSelect		= document.getElementById('tmv_venue_name');
-	const knownVenueFields	= document.getElementById('tmv_known_venue_fields');
-	const otherVenueFields	= document.getElementById('tmv_other_venue_fields');
+	/* -------- DROPDOWN MENUS -------- */
 
-	const buildingSelect	= document.getElementById('tmv_venue_building');
-	const roomSelect		= document.getElementById('tmv_venue_room');
-
-	const customVenueName	= document.getElementById('tmv_venue_custom_name');
-
-	const venueDataElement	= document.getElementById('tmv_venue_data');
-
-	let venueData = {};
-
-	if (venueDataElement) {
-		try {
-			venueData = JSON.parse(venueDataElement.textContent);
-		} catch (error) {
-			venueData = {};
-		}
-	}
-
-	let venueManuallyChanged = !!(venueSelect && venueSelect.value);
-
-	/* Return the value of the first selected institution */
-	function getFirstSelectedInstitution() {
-		const selected = Array.from(institutionInputs).find(function (input) {
-			return input.checked;
-		});
-
-		if (!selected) {
-			return '';
-		}
-
-		return selected.getAttribute('data-slug') || selected.value || '';
-	}
+	const eventTypeSelect 	= document.getElementById('tmv_event_type');
 
 	/* Update placeholder styling for a select field */
 	function updateSelectPlaceholder(select) {
@@ -275,6 +236,45 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		return select.getAttribute('data-old-value') || '';
+	}
+	
+	/* -------- VENUE -------- */
+
+	const venueFields		= document.getElementById('tmv_venue_fields');
+	const venueSelect		= document.getElementById('tmv_venue_name');
+	const knownVenueFields	= document.getElementById('tmv_known_venue_fields');
+	const otherVenueFields	= document.getElementById('tmv_other_venue_fields');
+	
+	const buildingSelect	= document.getElementById('tmv_venue_building');
+	const roomSelect		= document.getElementById('tmv_venue_room');
+
+	const customVenueName	= document.getElementById('tmv_venue_custom_name');
+
+	const venueDataElement	= document.getElementById('tmv_venue_data');
+
+	let venueData = {};
+
+	if (venueDataElement) {
+		try {
+			venueData = JSON.parse(venueDataElement.textContent);
+		} catch (error) {
+			venueData = {};
+		}
+	}
+
+	let venueManuallyChanged = !!(venueSelect && venueSelect.value);
+
+	/* Return the value of the first selected institution */
+	function getFirstSelectedInstitution() {
+		const selected = Array.from(institutionInputs).find(function (input) {
+			return input.checked;
+		});
+
+		if (!selected) {
+			return '';
+		}
+
+		return selected.getAttribute('data-slug') || selected.value || '';
 	}
 
 	/* Populate the building options for the selected venue */
