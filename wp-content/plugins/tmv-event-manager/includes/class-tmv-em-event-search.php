@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
    Provides functions for normalization and fuzzy sort for event research
 ========================================================================= */
 
-class TMV_EM_Event_Search {
+final class TMV_EM_Event_Search {
 
 	/* Normalize text before fuzzy comparison */
 	public static function normalize_text(string $value): string {
