@@ -390,7 +390,7 @@ final class TMV_EM_Event_Relationships {
 	
 	/* Remove the container association from one single event */
 	public static function remove_container_event(int $single_event_id): void {
-		delete_post_meta($single_event_id,TMV_EM_Event_Types::META_CONTAINER_EVENT_ID); 
+		delete_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID); 
 	}
 
 	/* Save all relationships submitted for one event */
