@@ -485,13 +485,7 @@ class TMV_EM_REST_API {
 	
 	/* Return the calendar occurrences of one event */
 	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
-		$event = TMV_EM_Event_Data::get($event_id);
-	
-		if (empty($event)) {
-			return [];
-		}
-	
-		$event_occurrences = $event['occurrences'] ?? [];
+		$event_occurrences = TMV_EM_Event_Datetime::get_event_occurrences($event_id);
 		$calendar_occurrences = [];
 	
 		foreach ($event_occurrences as $occurrence_index => $occurrence) {
@@ -913,11 +907,6 @@ class TMV_EM_REST_API {
 		if (empty($event)) {
 			return [];
 		}
-
-		$start = $event['datetime']['start'];
-		$end   = $event['datetime']['end'];
-
-		$all_day = TMV_EM_Event_Datetime::is_all_day($start, $end);
 
 		return [
 			'id'           => $event['id'],
