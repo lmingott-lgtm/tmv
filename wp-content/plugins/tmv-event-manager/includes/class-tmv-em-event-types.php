@@ -349,17 +349,6 @@ final class TMV_EM_Event_Types {
 		}
 	}
 
-	/* Sanitize an optional public contact email address */
-	public static function sanitize_optional_email(string $email): string {
-		$email = sanitize_email($email);
-	
-		if ($email !== '' && !is_email($email)) {
-			return '';
-		}
-	
-		return $email;
-	}
-
 	/* Get building and room data for each venue */
 	public static function get_venue_data(): array {
 		return [
