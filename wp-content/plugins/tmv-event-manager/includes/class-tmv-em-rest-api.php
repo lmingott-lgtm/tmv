@@ -1004,13 +1004,9 @@ class TMV_EM_REST_API {
 	
 	/* Return a REST parameter as an array of term slugs */
 	private static function get_slug_list_parameter(WP_REST_Request $request, string $parameter): array {
-		$value = $request->get_param($parameter);
-	
-		if (!is_string($value) || trim($value) === '') {
-			return [];
-		}
-	
-		return array_values(array_filter(array_map('sanitize_title', explode(',', $value))));
+		$value = self::sanitize_slug_list($request->get_param($parameter));
+
+		return $value === '' ? [] : explode(',', $value);
 	}
 
 	/* Validate an optional datetime parameter */
