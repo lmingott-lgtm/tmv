@@ -17,7 +17,7 @@ final class TMV_EM_Submission_Form {
 	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
 	const RELATIONSHIP_DATETIME_ERROR_TRANSIENT_PREFIX = 'tmv_submission_relationship_datetime_error_';
 
-	/* Registra gli hook necessari alla classe. */
+	/* Register hooks */
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 		add_action('init', [__CLASS__, 'handle_form_submission']);
