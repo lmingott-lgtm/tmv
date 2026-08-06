@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
    Manages associations between single and container events and the corresponding compatibility rules
 ===================================================================================================== */
 
-class TMV_EM_Event_Relationships {
+final class TMV_EM_Event_Relationships {
 
 	/* Define which single-event types can be contained by each container-event type */
 	private const EVENT_TYPE_ASSOCIATIONS = [
