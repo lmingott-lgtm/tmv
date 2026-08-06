@@ -718,12 +718,12 @@ final class TMV_EM_Admin_Event_Editor {
 			$error_message = implode(' ', array_map('strval', $venue_validation['errors']));
 		
 			wp_die(
-				esc_html($error_message !== '' ? $error_message : __('Please enter valid venue information.', 'tmv-event-manager'),
+				esc_html($error_message !== '' ? $error_message : __('Please enter valid venue information.', 'tmv-event-manager')),
 				esc_html__('Event not saved', 'tmv-event-manager'),
 				[
 					'back_link' => true,
 				]
-			));
+			);
 		}
 
 		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
