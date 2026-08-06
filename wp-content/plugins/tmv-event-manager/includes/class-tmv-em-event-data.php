@@ -73,9 +73,9 @@ final class TMV_EM_Event_Data {
 
 			'occurrences' =>TMV_EM_Event_Datetime::get_event_occurrences($event_id),
 
-			'institutions' => self::get_terms($event_id,TMV_EM_Event_Types::TAX_INSTITUTION),
+			'institutions' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
 
-			'event_types' => self::get_terms($event_id,TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'event_types' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
 			
 			'event_relationships' => [
 				'container'			=> TMV_EM_Event_Relationships::get_container_event($event_id),
