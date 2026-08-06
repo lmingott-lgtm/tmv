@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		events.forEach(function (event) {
 			const article = document.createElement('article');
 		
-			article.className = 'tmv-archive-event tmv-modal-content';
+			article.className = 'tmv-modal-content';
 
 			const eventElement = TMVEventModal.getEventElement(event, {
 				variant: 'short',
