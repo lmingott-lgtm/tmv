@@ -405,10 +405,6 @@ final class TMV_EM_Submission_Form {
 				'post_title'  => $title,
 				'post_author' => get_current_user_id(),
 			], true);
-		
-			if (!is_wp_error($post_id) && $post_id) {
-				TMV_EM_Event_Types::force_event_slug((int) $post_id);
-			}
 		}
 
 		if (is_wp_error($post_id) || !$post_id) {
