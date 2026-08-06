@@ -398,12 +398,8 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 			return {
 				html: `
-					<span class="tmv-calendar-weekday">
-						${TMVEventUI.escapeHtml(weekday)}
-					</span>
-					<span class="tmv-calendar-header-date">
-						${TMVEventUI.escapeHtml(date)}
-					</span>
+					<span>${TMVEventUI.escapeHtml(weekday)}</span>
+					<span>${TMVEventUI.escapeHtml(date)}</span>
 					`
 			};
 		},
