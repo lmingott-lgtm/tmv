@@ -1042,7 +1042,6 @@ class TMV_EM_REST_API {
 		return [
 			'slug'		=> (string) ($venue['slug'] ?? ''),
 			'name'		=> (string) ($venue['name'] ?? ''),
-			'full_name' => (string) ($venue['full_name'] ?? ''),
 			'building'	=> (string) ($venue['building'] ?? ''),
 			'room'		=> (string) ($venue['room'] ?? ''),
 			'address'	=> (string) ($venue['address'] ?? ''),
