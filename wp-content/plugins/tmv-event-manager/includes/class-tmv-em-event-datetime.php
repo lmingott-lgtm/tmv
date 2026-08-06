@@ -235,7 +235,6 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Check whether one complete event range is contained in another */
-	/* Check whether one complete event range is contained in another */
 	public static function range_contains(string $container_start, string $container_end, string $single_start, string $single_end): bool {
 		$container_start = self::sanitize_utc_mysql($container_start);
 		$container_end   = self::sanitize_utc_mysql($container_end);
