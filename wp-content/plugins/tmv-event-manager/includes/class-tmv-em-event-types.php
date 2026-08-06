@@ -528,7 +528,7 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Force the canonical ID-based event slug after the event has already been saved */
-	public static function force_event_slug(int $post_id, ?string $title = null): void {
+	public static function force_event_slug(int $post_id): void {
 	    global $wpdb;
 	
 	    $post = get_post($post_id);
