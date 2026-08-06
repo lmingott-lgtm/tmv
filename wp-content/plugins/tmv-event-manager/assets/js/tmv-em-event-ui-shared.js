@@ -823,6 +823,29 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- REPEATABLE FORM GROUPS -------- */
 
+	/* Reindex the fields, ids and labels of a set of repeatable blocks */
+	function renumberRepeatableBlocks(blocks) {
+		Array.from(blocks).forEach(function (block, index) {
+			block.querySelectorAll('[name]').forEach(function (field) {
+				field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
+			});
+
+			block.querySelectorAll('[id]').forEach(function (field) {
+				field.id = field.id.replace(/_\d+_/, '_' + index + '_');
+			});
+
+			block.querySelectorAll('label[for]').forEach(function (label) {
+				label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
+			});
+
+			const number = block.querySelector('.tmv-item-number');
+
+			if (number) {
+				number.textContent = String(index + 1);
+			}
+		});
+	}
+
 	/* Initialize a repeatable collection of event occurrences */
 	api.initOccurrenceGroup = function (config) {
 		const container = document.getElementById(config.containerId);
@@ -844,29 +867,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 		/* Return the repeatable blocks currently present */
 		function getBlocks() {
 			return Array.from(container.querySelectorAll(config.blockSelector));
-		}
-	
-		/* Reindex repeatable fields and labels after structural changes */
-		function renumberBlocks() {
-			getBlocks().forEach(function (block, index) {
-				block.querySelectorAll('[name]').forEach(function (field) {
-					field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
-				});
-		
-				block.querySelectorAll('[id]').forEach(function (field) {
-					field.id = field.id.replace(/_\d+_/, '_' + index + '_');
-				});
-		
-				block.querySelectorAll('label[for]').forEach(function (label) {
-					label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
-				});
-		
-				const number = block.querySelector('.tmv-item-number');
-		
-				if (number) {
-					number.textContent = String(index + 1);
-				}
-			});
 		}
 	
 		/* Update occurrence removal-button availability */
@@ -988,7 +988,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Refresh numbering, listeners and controls for all occurrence blocks */
 		function refresh(notify = true) {
-			renumberBlocks();
+			renumberRepeatableBlocks(getBlocks());
 			getBlocks().forEach(initialiseBlock);
 			updateRemoveButtons();
 			updateAddButton();
@@ -1059,7 +1059,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const template = document.getElementById(config.templateId);
 
 		const insertPosition = config.insertPosition || 'beforeend';
-		const ensureOne = Boolean(config.ensureOne);
 
 		if (!container || !addButton || !template) {
 			return;
@@ -1073,29 +1072,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 		/* Return the number of repeatable blocks */
 		function getCount() {
 			return getBlocks().length;
-		}
-
-		/* Reindex repeatable fields and labels after structural changes */
-		function renumberBlocks() {
-			getBlocks().forEach(function (block, index) {
-				block.querySelectorAll('[name]').forEach(function (field) {
-					field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
-				});
-		
-				block.querySelectorAll('[id]').forEach(function (field) {
-					field.id = field.id.replace(/_\d+_/, '_' + index + '_');
-				});
-		
-				block.querySelectorAll('label[for]').forEach(function (label) {
-					label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
-				});
-		
-				const number = block.querySelector('.tmv-item-number');
-		
-				if (number) {
-					number.textContent = String(index + 1);
-				}
-			});
 		}
 
 		/* Update repeatable-group add-button availability */
@@ -1124,7 +1100,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			const html = template.innerHTML.replace(/__INDEX__/g, getCount());
 
 			container.insertAdjacentHTML(insertPosition, html);
-			renumberBlocks();
+			renumberRepeatableBlocks(getBlocks());
 			updateAddButtonState();
 		}
 
@@ -1149,16 +1125,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 
 			block.remove();
-			renumberBlocks();
+			renumberRepeatableBlocks(getBlocks());
 			updateAddButtonState();
 		});
 
-		if (ensureOne && getCount() === 0) {
-			addBlock();
-		} else {
-			renumberBlocks();
-		}
-
+		renumberRepeatableBlocks(getBlocks());
 		updateAddButtonState();
 	};
 
