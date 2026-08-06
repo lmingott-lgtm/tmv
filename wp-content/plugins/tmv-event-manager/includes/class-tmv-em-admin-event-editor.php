@@ -142,7 +142,7 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Render the Event Relationships meta box */
-	public static function render_event_relationships_meta_box(WP_Post $post): void {
+	public static function render_event_relationships_meta_box(\WP_Post $post): void {
 		$relationship_data = self::get_relationship_template_data($post->ID);
 	
 		require TMV_EM_PATH . 'templates/admin-event-relationships-meta-box.php';
