@@ -10,7 +10,6 @@ if (!defined('ABSPATH')) {
    Normalizes, validates, and returns structured data associated to events
 ========================================================================== */
 
-/* Normalizza, valida e restituisce i dati strutturati associati agli eventi. */
 final class TMV_EM_Event_Data {
 
 	private const PERSON_FIELDS = [
