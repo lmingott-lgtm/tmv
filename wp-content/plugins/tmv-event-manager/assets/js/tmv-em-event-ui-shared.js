@@ -1479,7 +1479,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 				badge.className = 'tmv-autocomplete-selected-item';
 		
 				const label = document.createElement('span');
-				label.className = 'tmv-autocomplete-selected-item-label';
 				label.textContent = getItemLabel(item);
 		
 				const removeButton = document.createElement('button');
