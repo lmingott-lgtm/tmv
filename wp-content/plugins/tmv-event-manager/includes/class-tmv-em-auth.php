@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) {
 ======================================================================= */
 
 final class TMV_EM_Auth {
+
+	/* Increment this version whenever the Reviewer capabilities change */
 	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';
 	
