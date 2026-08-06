@@ -439,6 +439,26 @@ final class TMV_EM_Event_Types {
 		return $venue_name;
 	}
 
+	/* Read and sanitize the venue fields submitted through a form */
+	public static function get_posted_venue_fields(string $suffix = ''): array {
+		$text_field = static function (string $name) use ($suffix): string {
+			$key = $name . $suffix;
+
+			return isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
+		};
+
+		$notes_key = 'tmv_venue_notes' . $suffix;
+
+		return [
+			'venue_name'        => $text_field('tmv_venue_name'),
+			'venue_custom_name' => $text_field('tmv_venue_custom_name'),
+			'venue_building'    => $text_field('tmv_venue_building'),
+			'venue_room'        => $text_field('tmv_venue_room'),
+			'venue_address'     => $text_field('tmv_venue_address'),
+			'venue_notes'       => isset($_POST[$notes_key]) ? sanitize_textarea_field(wp_unslash($_POST[$notes_key])) : '',
+		];
+	}
+
 	/* Validate venue fields */
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
 		$errors = [];
