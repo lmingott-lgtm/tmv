@@ -544,18 +544,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$format_slug = self::get_submitted_format_slug();
 
 		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true); 
-		
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields( 
-			[
-				'venue_name'		=> isset($_POST['tmv_venue_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin'])) : '',
-				'venue_custom_name'	=> isset($_POST['tmv_venue_custom_name_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin'])) : '',
-				'venue_building'	=> isset($_POST['tmv_venue_building_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin'])) : '',
-				'venue_room'		=> isset($_POST['tmv_venue_room_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin'])) : '',
-				'venue_address'		=> isset($_POST['tmv_venue_address_admin']) ? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin'])) : '',
-				'venue_notes'		=> isset($_POST['tmv_venue_notes_admin']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin'])) : '',
-			],
-			$has_venue_fields
-		);
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 		
 		if (!empty($venue_validation['errors'])) {
 			$error_message = implode(' ', array_map('strval', $venue_validation['errors']));
@@ -760,29 +749,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$format_slug = $format_term->slug;
 		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
 	
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
-			[
-				'venue_name'        => isset($_POST['tmv_venue_name_admin'])
-					? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
-					: '',
-				'venue_custom_name' => isset($_POST['tmv_venue_custom_name_admin'])
-					? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
-					: '',
-				'venue_building'    => isset($_POST['tmv_venue_building_admin'])
-					? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
-					: '',
-				'venue_room'        => isset($_POST['tmv_venue_room_admin'])
-					? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
-					: '',
-				'venue_address'     => isset($_POST['tmv_venue_address_admin'])
-					? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin']))
-					: '',
-				'venue_notes'       => isset($_POST['tmv_venue_notes_admin'])
-					? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin']))
-					: '',
-			],
-			$has_venue_fields
-		);
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 	
 		if (!empty($venue_validation['errors'])) {
 			$missing[] = 'Venue name';
