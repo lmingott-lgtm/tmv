@@ -9,12 +9,6 @@
 	width: 100%;
 }
 
-/* Flex end-of-line wrapper */
-.tmv-form-flex-end {
-	display: flex;
-	justify-content: flex-end;
-}
-
 /* Field footer */
 .tmv-form-footer {
 	align-items: flex-start;
