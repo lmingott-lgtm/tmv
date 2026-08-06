@@ -24,7 +24,7 @@ final class TMV_EM_Auth {
 
 	/* Create custom role "Reviewer" */
 	public static function register_reviewer_role(): void {
-		$caps = array(
+		$caps = array[
 			'delete_others_posts'    => true,
 			'delete_posts'           => true,
 			'delete_private_posts'   => true,
@@ -37,7 +37,7 @@ final class TMV_EM_Auth {
 			'read'                   => true,
 			'read_private_posts'     => true,
 			'upload_files'           => true,
-		);
+		];
 
 		$role = get_role('reviewer');
 
