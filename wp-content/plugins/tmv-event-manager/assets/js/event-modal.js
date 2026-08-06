@@ -617,13 +617,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
-	/* Return serialized event HTML */
-	function getEventHtml(event, options = {}) {
-		const element = getEventElement(event, options);
-
-		return element ? element.outerHTML : '';
-	}
-
 	/* -------- MOBILE DAY RENDERING -------- */
 
 	/* Render one event inside the mobile day summary */
@@ -859,11 +852,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	/* -------- PUBLIC API -------- */
 
 	api.init = init;
-
 	api.getEventElement = getEventElement;
-	api.getEventHtml = getEventHtml;
-	api.getDayElement = getDayElement;
-
 	api.openEvent = openEvent;
 	api.openDay = openDay;
 	api.close = close;
