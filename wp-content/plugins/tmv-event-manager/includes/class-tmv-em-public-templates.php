@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
    Manages templates, shortcodes, and resources for the public calendar, archive, and single-event pages
 ======================================================================================================== */
 
-class TMV_EM_Public_Templates {
+final class TMV_EM_Public_Templates {
 
 	/* Register hooks */
 	public static function register(): void {
