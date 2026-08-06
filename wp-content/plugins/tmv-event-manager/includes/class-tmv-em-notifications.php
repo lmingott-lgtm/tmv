@@ -318,7 +318,7 @@ final class TMV_EM_Notifications {
 
 	/* Get the front-end My Events URL */
 	private static function get_frontend_my_events_url(): string {
-		return home_url('/my-events/');
+		return home_url(TMV_EM_Auth::MY_EVENTS_URL);
 	}
 
 	/* Convert WordPress post status values into clearer labels */
