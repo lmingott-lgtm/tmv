@@ -981,7 +981,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								id="tmv_venue_building"
 								class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 								name="tmv_venue_building"
-								data-old-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? '');?>"
+								data-current-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
 									<?php esc_html_e('Select building', 'tmv-event-manager');?>
@@ -1006,7 +1006,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								id="tmv_venue_room"
 								class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 								name="tmv_venue_room"
-								data-old-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? '');?>"
+								data-current-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? '');?>"
 							>
 								<option value="" selected disabled hidden>
 									<?php esc_html_e('Select room', 'tmv-event-manager');?>
