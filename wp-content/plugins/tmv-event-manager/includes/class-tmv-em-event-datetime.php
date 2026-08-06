@@ -213,55 +213,30 @@ final class TMV_EM_Event_Datetime {
 		return $first_start < $second_end && $first_end > $second_start;
 	}
 
-	/* Validate an occurrence collection */
-	private static function validate_occurrences(array $occurrences): array {
-		$errors = [];
-	
+	/* Check whether a normalized occurrence collection is internally consistent */
+	private static function occurrences_are_valid(array $occurrences): bool {
 		if ($occurrences === []) {
-			return [
-				0 => __('At least one occurrence is required.', 'tmv-event-manager'),
-			];
+			return false;
 		}
-	
-		foreach ($occurrences as $index => $occurrence) {
-			$number = $index + 1;
-	
-			if (!is_array($occurrence)) {
-				$errors[$index] = sprintf(__('Occurrence %d is invalid.', 'tmv-event-manager'), $number);
-	
-				continue;
-			}
-	
-			$start = (string) ($occurrence['start'] ?? '');
-			$end   = (string) ($occurrence['end'] ?? '');
-	
-			if ($start === '' || $end === '') {
-				$errors[$index] = sprintf(__('Occurrence %d contains an invalid start or end date.', 'tmv-event-manager'), $number);
-	
-				continue;
-			}
-	
-			if ($end <= $start) {
-				$errors[$index] = sprintf(__('Occurrence %d must end after it starts.', 'tmv-event-manager'), $number);
-	
-				continue;
-			}
-	
-			$is_multi_day	= array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
-			$has_time		= array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
-	
-			if (!$is_multi_day && self::get_local_date($start) !== self::get_local_date($end)) {
-				$errors[$index] = sprintf(__('Occurrence %d is marked as single-day but spans multiple dates.', 'tmv-event-manager'), $number);
-			
-				continue;
+
+		foreach ($occurrences as $occurrence) {
+			$start = (string) $occurrence['start'];
+			$end   = (string) $occurrence['end'];
+
+			if ($start === '' || $end === '' || $end <= $start) {
+				return false;
 			}
 
-			if (!$has_time && !self::matches_date_only_sentinels($start, $end)) {
-				$errors[$index] = sprintf(__('Occurrence %d is marked as having no specified time but contains an explicit time range.', 'tmv-event-manager'), $number);
+			if (!$occurrence['is_multi_day'] && self::get_local_date($start) !== self::get_local_date($end)) {
+				return false;
+			}
+
+			if (!$occurrence['has_time'] && !self::matches_date_only_sentinels($start, $end)) {
+				return false;
 			}
 		}
-	
-		return $errors;
+
+		return true;
 	}
 
 	/* Return the local calendar date of a stored UTC datetime */
@@ -279,75 +254,46 @@ final class TMV_EM_Event_Datetime {
 		if (!is_array($value) || $value === []) {
 			return [];
 		}
-	
+
 		$normalized = [];
-	
+
 		foreach ($value as $occurrence) {
 			if (!is_array($occurrence)) {
 				return [];
 			}
-	
+
 			$start	= self::sanitize_utc_mysql($occurrence['start'] ?? '');
 			$end	= self::sanitize_utc_mysql($occurrence['end'] ?? '');
-	
+
 			if ($start === '' || $end === '') {
 				return [];
 			}
-	
+
 			$is_multi_day	= array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : self::is_multi_day($start, $end);
 			$has_time		= array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : self::has_time($start, $end);
-	
-			$normalized[] = [
+
+			$key = $start . '|' . $end . '|' . ($is_multi_day ? '1' : '0') . '|' . ($has_time ? '1' : '0');
+
+			$normalized[$key] = [
 				'start'        => $start,
 				'end'          => $end,
 				'is_multi_day' => $is_multi_day,
 				'has_time'     => $has_time,
 			];
 		}
-	
-		if (self::validate_occurrences($normalized) !== []) {
+
+		if (!self::occurrences_are_valid($normalized)) {
 			return [];
 		}
-	
+
 		usort(
 			$normalized,
-			static function (
-				array $first,
-				array $second
-			): int {
-				$start_comparison = strcmp(
-					$first['start'],
-					$second['start']
-				);
-	
-				if ($start_comparison !== 0) {
-					return $start_comparison;
-				}
-	
-				return strcmp(
-					$first['end'],
-					$second['end']
-				);
+			static function (array $first, array $second): int {
+				return [$first['start'], $first['end']] <=> [$second['start'], $second['end']];
 			}
 		);
-	
-		$deduplicated = [];
-	
-		foreach ($normalized as $occurrence) {
-			$key = implode(
-				'|',
-				[
-					$occurrence['start'],
-					$occurrence['end'],
-					$occurrence['is_multi_day'] ? '1' : '0',
-					$occurrence['has_time'] ? '1' : '0',
-				]
-			);
-	
-			$deduplicated[$key] = $occurrence;
-		}
-	
-		return array_values($deduplicated);
+
+		return $normalized;
 	}
 
 	/* Build and validate occurrences submitted through a form */
@@ -461,12 +407,6 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		if ($result['errors'] !== []) {
-			return $result;
-		}
-	
-		if ($occurrences === []) {
-			$result['errors'][] = __('At least one complete and valid occurrence is required.', 'tmv-event-manager');
-	
 			return $result;
 		}
 	
