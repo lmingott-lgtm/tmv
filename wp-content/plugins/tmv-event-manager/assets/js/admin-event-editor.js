@@ -82,193 +82,23 @@ document.addEventListener('DOMContentLoaded', function () {
 	
 	/* -------- VENUE -------- */
 
-	const institutionInputs = document.querySelectorAll('input[name="tmv_tax_institutions[]"]');
-	
-	const venueSelect		= document.getElementById('tmv_venue_name_admin');
-	const knownVenueFields	= document.getElementById('tmv-admin-known-venue-fields');
-	const otherVenueFields	= document.getElementById('tmv-admin-other-venue-fields');
-	
-	const buildingSelect	= document.getElementById('tmv_venue_building_admin');
-	const roomSelect		= document.getElementById('tmv_venue_room_admin');
-	const customVenueName	= document.getElementById('tmv_venue_custom_name_admin');
-	
-	const venueDataElement	= document.getElementById('tmv_admin_venue_data');
-	
-	let venueData = {};
-	let venueManuallyChanged = Boolean(venueSelect && venueSelect.value);
-	
-	if (venueDataElement) {
-		try {
-			venueData = JSON.parse(venueDataElement.textContent);
-		} catch (error) {
-			venueData = {};
+	TMVEventUI.initVenueFields({
+		institutionSelector: 'input[name="tmv_tax_institutions[]"]',
+		venueSelectId: 'tmv_venue_name_admin',
+		knownFieldsId: 'tmv-admin-known-venue-fields',
+		otherFieldsId: 'tmv-admin-other-venue-fields',
+		buildingSelectId: 'tmv_venue_building_admin',
+		roomSelectId: 'tmv_venue_room_admin',
+		customVenueNameId: 'tmv_venue_custom_name_admin',
+		venueFieldsId: 'tmv-admin-venue-fields',
+		venueDataElementId: 'tmv_admin_venue_data',
+		hiddenClass: 'tmv-hidden',
+
+		labels: {
+			selectBuilding: tmvAdminEventEditorL10n.selectBuilding,
+			selectRoom: tmvAdminEventEditorL10n.selectRoom
 		}
-	}
-	
-	/* Return the slug of the first selected institution */
-	function getFirstSelectedInstitutionSlug() {
-		const selected = Array.from(institutionInputs).find(function (input) {
-			return input.checked;
-		});
-	
-		return selected ? (selected.getAttribute('data-slug') || '') : '';
-	}
-	
-	/* Reset a select field and restore its placeholder option */
-	function resetSelect(select, placeholder) {
-		if (!select) {
-			return;
-		}
-	
-		select.innerHTML = '';
-	
-		const option = document.createElement('option');
-		option.value = '';
-		option.textContent = placeholder;
-		option.disabled = true;
-		option.selected = true;
-		option.hidden = true;
-	
-		select.appendChild(option);
-	}
-	
-	/* Populate the building options for the selected venue */
-	function populateBuildings(venue, selectedBuilding = '') {
-		resetSelect(buildingSelect, tmvAdminEventEditorL10n.selectBuilding);
-		resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
-	
-		if (!venueData[venue] || !venueData[venue].buildings) {
-			return;
-		}
-	
-		Object.keys(venueData[venue].buildings).forEach(function (buildingName) {
-			const option = document.createElement('option');
-	
-			option.value = buildingName;
-			option.textContent = buildingName;
-			option.selected = buildingName === selectedBuilding;
-	
-			buildingSelect.appendChild(option);
-		});
-	}
-	
-	/* Populate the room options for the selected venue and building */
-	function populateRooms(venue, building, selectedRoom = '') {
-		resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
-	
-		if (!venueData[venue] || !venueData[venue].buildings || !venueData[venue].buildings[building]) {
-			return;
-		}
-	
-		venueData[venue].buildings[building].forEach(function (roomName) {
-			const option = document.createElement('option');
-	
-			option.value = roomName;
-			option.textContent = roomName;
-			option.selected = roomName === selectedRoom;
-	
-			roomSelect.appendChild(option);
-		});
-	}
-	
-	/* Update venue field visibility, requirements and available options */
-	function updateVenueFields() {
-		if (!venueSelect || !knownVenueFields || !otherVenueFields) {
-			return;
-		}
-	
-		const venue = venueSelect.value;
-		const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
-		const isOtherVenue = venue === 'other';
-	
-		knownVenueFields.classList.toggle('tmv-hidden', !isKnownVenue);
-		otherVenueFields.classList.toggle('tmv-hidden', !isOtherVenue);
-	
-		if (customVenueName) {
-			customVenueName.required = isOtherVenue;
-		}
-	
-		if (isKnownVenue) {
-			const currentBuilding = buildingSelect ? buildingSelect.dataset.currentValue || buildingSelect.value : '';
-			const currentRoom = roomSelect ? roomSelect.dataset.currentValue || roomSelect.value : '';
-	
-			populateBuildings(venue, currentBuilding);
-	
-			if (currentBuilding) {
-				populateRooms(venue, currentBuilding, currentRoom);
-			}
-	
-			if (customVenueName) {
-				customVenueName.value = '';
-			}
-		}
-	
-		if (isOtherVenue) {
-			resetSelect(buildingSelect, tmvAdminEventEditorL10n.selectBuilding);
-			resetSelect(roomSelect, tmvAdminEventEditorL10n.selectRoom);
-		}
-	}
-	
-	/* Preselect the venue from the first selected institution */
-	function preselectVenueFromInstitution() {
-		if (!venueSelect || venueManuallyChanged) {
-			return;
-		}
-	
-		const firstInstitutionSlug = getFirstSelectedInstitutionSlug();
-	
-		if (!firstInstitutionSlug) {
-			return;
-		}
-	
-		venueSelect.value = firstInstitutionSlug;
-		updateVenueFields();
-	}
-	
-	institutionInputs.forEach(function (input) {
-		input.addEventListener('change', preselectVenueFromInstitution);
 	});
-	
-	if (venueSelect) {
-		venueSelect.addEventListener('change', function () {
-			venueManuallyChanged = true;
-	
-			if (buildingSelect) {
-				buildingSelect.dataset.currentValue = '';
-			}
-	
-			if (roomSelect) {
-				roomSelect.dataset.currentValue = '';
-			}
-	
-			updateVenueFields();
-		});
-	}
-	
-	if (buildingSelect) {
-		buildingSelect.addEventListener('change', function () {
-			if (!venueSelect) {
-				return;
-			}
-	
-			buildingSelect.dataset.currentValue = buildingSelect.value;
-	
-			if (roomSelect) {
-				roomSelect.dataset.currentValue = '';
-			}
-	
-			populateRooms(venueSelect.value, buildingSelect.value);
-		});
-	}
-	
-	if (roomSelect) {
-		roomSelect.addEventListener('change', function () {
-			roomSelect.dataset.currentValue = roomSelect.value;
-		});
-	}
-	
-	preselectVenueFromInstitution();
-	updateVenueFields();
 	
 	/* -------- SPEAKERS AND ORGANIZERS -------- */
 
