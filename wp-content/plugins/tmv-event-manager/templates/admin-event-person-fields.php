@@ -4,10 +4,8 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$is_speaker = $type === 'speaker';
-
-$field_prefix	= $is_speaker ? 'tmv_speakers' : 'tmv_organizers';
-$id_prefix		= $is_speaker ? 'tmv_admin_speaker' : 'tmv_admin_organizer';
+$is_speaker		= $type === 'speaker';
+$name_prefix	= $is_speaker ? 'tmv_speakers' : 'tmv_organizers';
 ?>
 
 <!-- =====================================================
