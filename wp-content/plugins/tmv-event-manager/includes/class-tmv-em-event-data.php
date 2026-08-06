@@ -28,9 +28,17 @@ final class TMV_EM_Event_Data {
 
 	/* Return the normalized data of one event */
 	public static function get(int $event_id): array {
+		static $cache = [];
+
+		if (isset($cache[$event_id])) {
+			return $cache[$event_id];
+		}
+
 		$post = get_post($event_id);
 
 		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
+			$cache[$event_id] = [];
+			
 			return [];
 		}
 
@@ -46,7 +54,7 @@ final class TMV_EM_Event_Data {
 			$abstract = trim((string) $post->post_content);
 		}
 
-		return [
+		$cache[$event_id] = [
 			'id'    => $event_id,
 			'slug'  => $post->post_name,
 			'title' => get_the_title($event_id),
@@ -88,6 +96,8 @@ final class TMV_EM_Event_Data {
 			'venue' => self::get_venue($event_id),
 			'online' => self::get_online($event_id),
 		];
+
+		return $cache[$event_id];
 	}
 
 	/* Return a scalar meta value as a trimmed string */
