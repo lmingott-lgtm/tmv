@@ -80,7 +80,7 @@
 /* Input box */
 .tmv-form-input {
 	background-color: var(--tmv-color-light-1) !important;
-	border: none !important;
+	border: var(--tmv-thick-m) solid transparent !important;
 	border-radius: var(--tmv-radius-s) !important;
 	color: var(--tmv-color-xdark) !important;
 	font-family: var(--tmv-font-family);
@@ -90,13 +90,9 @@
 	padding: var(--tmv-space-s) !important;
 }
 
-.tmv-form-input {
-    border: var(--tmv-thick-m) solid transparent !important;
-}
-
 .tmv-form-input:focus-visible {
-    border-color: var(--tmv-color-dark) !important;
-    outline: none;
+	border-color: var(--tmv-color-dark) !important;
+	outline: none;
 }
 
 /* Full-width input box */
