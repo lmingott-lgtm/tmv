@@ -1080,7 +1080,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			    return;
 			}
 			
-			addButton.style.display = getCount() >= config.maxItems ? 'none' : '';
+			addButton.hidden = getCount() >= config.maxItems;
 		}
 
 		/* Add one repeatable block from its template */
