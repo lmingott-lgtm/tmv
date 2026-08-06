@@ -255,7 +255,7 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Validate an occurrence collection */
-	public static function validate_occurrences(array $occurrences): array {
+	private static function validate_occurrences(array $occurrences): array {
 		$errors = [];
 	
 		if ($occurrences === []) {
@@ -273,8 +273,8 @@ final class TMV_EM_Event_Datetime {
 				continue;
 			}
 	
-			$start = self::sanitize_utc_mysql($occurrence['start'] ?? '');
-			$end   = self::sanitize_utc_mysql($occurrence['end'] ?? '');
+			$start = (string) ($occurrence['start'] ?? '');
+			$end   = (string) ($occurrence['end'] ?? '');
 	
 			if ($start === '' || $end === '') {
 				$errors[$index] = sprintf(__('Occurrence %d contains an invalid start or end date.', 'tmv-event-manager'), $number);
@@ -523,9 +523,8 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		$result['occurrences'] = self::sanitize_occurrences($occurrences);
-	
-		if ($result['occurrences'] === [] || count($result['occurrences']) !== count($occurrences)) {
-			$result['occurrences'] = [];
+
+		if ($result['occurrences'] === []) {
 			$result['errors'][] = __('One or more occurrences could not be normalized.', 'tmv-event-manager');
 		}
 	
