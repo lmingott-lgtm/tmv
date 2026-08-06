@@ -111,9 +111,7 @@ $render_person_fields = static function (string $type, string|int $index, array 
 				class="tmv-button tmv-button--small tmv-button--remove"
 				aria-label="<?php echo esc_attr($remove_label);?>"
 				data-tooltip="<?php echo esc_attr($remove_label);?>"
-			>
-				−
-			</button>
+			></button>
 
 		</div>
 
@@ -329,9 +327,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				class="tmv-button tmv-button--small tmv-button--remove"
 				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
 				data-tooltip="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
-			>
-				−
-			</button>
+			></button>
 
 		</div>
 
@@ -606,9 +602,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					class="tmv-button tmv-button--small tmv-button--add"
 					aria-label="<?php echo esc_attr__('Add speaker', 'tmv-event-manager');?>"
 					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
-				>
-					+
-				</button>
+				></button>
 				
 			</legend>
 
@@ -844,9 +838,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					class="tmv-button tmv-button--small tmv-button--add"
 					aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
 					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
-				>
-					+
-				</button>
+				></button>
 				
 			</legend>
 
@@ -1244,9 +1236,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					class="tmv-button tmv-button--small tmv-button--add"
 					aria-label="<?php echo esc_attr__('Add organizer', 'tmv-event-manager');?>"
 					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
-				>
-					+
-				</button>
+				></button>
 				
 			</legend>
 
