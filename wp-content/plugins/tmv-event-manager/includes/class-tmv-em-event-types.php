@@ -243,6 +243,23 @@ final class TMV_EM_Event_Types {
 		return user_can($user_id, 'edit_post', $post_id);
 	}
 
+	/* Check whether an event can be viewed on the public front end */
+	public static function event_is_publicly_accessible(int $event_id): bool {
+		$post = get_post($event_id);
+
+		if (!$post instanceof WP_Post || $post->post_type !== self::CPT || $post->post_status !== 'publish') {
+			return false;
+		}
+
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
+
+		if ($container_event_id <= 0) {
+			return true;
+		}
+
+		return get_post_status($container_event_id) === 'publish';
+	}
+
 	/* Return all public filter taxonomy terms, already normalized */
 	public static function get_filter_terms(): array {
 		$taxonomies = [
