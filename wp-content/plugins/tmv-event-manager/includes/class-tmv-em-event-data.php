@@ -176,7 +176,7 @@ final class TMV_EM_Event_Data {
 		return $sanitized;
 	}
 
-	/* Sanitizie dates */
+	/* Sanitize dates */
 	private static function sanitize_date(mixed $date): string {
 		$date = sanitize_text_field((string) $date);
 	
