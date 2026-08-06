@@ -5,12 +5,12 @@ if (!defined('ABSPATH')) {
 }
 
 /* Renders the Institution/Format/Research Area/Event Type filters form */
-function render_event_filters($institutions, $event_types, $formats, $research_areas, string $form_id): void {
+function tmv_em_render_event_filters(array $filter_terms, string $form_id): void {
 
-	$institutions   = is_wp_error($institutions) ? [] : $institutions;
-	$event_types    = is_wp_error($event_types) ? [] : $event_types;
-	$formats        = is_wp_error($formats) ? [] : $formats;
-	$research_areas = is_wp_error($research_areas) ? [] : $research_areas;
+	$institutions   = $filter_terms['institutions'] ?? [];
+	$event_types    = $filter_terms['event_types'] ?? [];
+	$formats        = $filter_terms['formats'] ?? [];
+	$research_areas = $filter_terms['research_areas'] ?? [];
 
 	if (empty($institutions) && empty($event_types) && empty($formats) && empty($research_areas)) {
 		return;
