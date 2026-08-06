@@ -18,32 +18,6 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 	</div>
 
     <!------ FILTERS ------>
-    <?php
-    $institutions = get_terms([
-    	'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
-    	'hide_empty' => false,
-    ]);
-
-    $event_types = get_terms([
-    	'taxonomy'   => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-    	'hide_empty' => false,
-    ]);
-
-    $formats = get_terms([
-    	'taxonomy'   => TMV_EM_Event_Types::TAX_FORMAT,
-    	'hide_empty' => false,
-    ]);
-
-    $research_areas = get_terms([
-    	'taxonomy'   => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
-    	'hide_empty' => false,
-    ]);
-    
-	$institutions   = is_wp_error($institutions) ? [] : $institutions;
-	$event_types    = is_wp_error($event_types) ? [] : $event_types;
-	$formats        = is_wp_error($formats) ? [] : $formats;
-	$research_areas = is_wp_error($research_areas) ? [] : $research_areas;
-	
-	render_event_filters($institutions, $event_types, $formats, $research_areas, 'tmv-calendar-filters');?>
+    <?php tmv_em_render_event_filters($filter_terms, 'tmv-calendar-filters');?>
 
 </div>
