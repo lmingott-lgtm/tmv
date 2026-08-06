@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REDIRECT_URL = '/submit-event/';
+	const MY_EVENTS_URL = '/my-events/;
 
 	/* Register all hooks needed for this class */
 	public static function init(): void {
