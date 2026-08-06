@@ -1,6 +1,6 @@
 <?php
 if (!defined('ABSPATH')) {
-    exit;
+	exit;
 }
 
 require_once TMV_EM_PATH . 'templates/event-filters.php';?>
@@ -10,14 +10,14 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 =================================== -->
 
 <div class="tmv-calendar-wrapper">
-
-    <!------ CALENDAR ------>
+	
+	<!------ CALENDAR ------>
 	<div
-    	id="tmv-calendar"
-        class="tmv-calendar">
+		id="tmv-calendar"
+		class="tmv-calendar">
 	</div>
 
-    <!------ FILTERS ------>
-    <?php tmv_em_render_event_filters($filter_terms, 'tmv-calendar-filters');?>
+	<!------ FILTERS ------>
+<?php tmv_em_render_event_filters($filter_terms, 'tmv-calendar-filters');?>
 
 </div>
