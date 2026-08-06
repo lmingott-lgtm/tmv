@@ -11,6 +11,8 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Auth {
 	const REVIEWER_ROLE_VERSION = '1.0.0';
+	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';
+	
 	const REDIRECT_URL = '/submit-event/';
 	const MY_EVENTS_URL = '/my-events/;
 
@@ -24,7 +26,7 @@ final class TMV_EM_Auth {
 	}
 
 	/* Create custom role "Reviewer" */
-	public static function register_reviewer_role(): void {
+	private static function register_reviewer_role(): void {
 		$caps = array[
 			'delete_others_posts'    => true,
 			'delete_posts'           => true,
@@ -56,6 +58,13 @@ final class TMV_EM_Auth {
 		foreach ($caps as $cap => $granted) {
 			$role->add_cap($cap, $granted);
 		}
+	}
+
+	/* Create or update the Reviewer role and store the applied role version */
+	public static function install_reviewer_role(): void {
+		self::register_reviewer_role();
+
+		update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION);
 	}
 
 	/* Users who can edit posts but cannot publish them are treated as front-end submitters */
@@ -111,15 +120,11 @@ final class TMV_EM_Auth {
 
 	/* Update Reviewer role capabilities only when the stored role version changes */
 	public static function maybe_update_reviewer_role(): void {
-		$stored_version = (string) get_option('tmv_em_reviewer_role_version', '');
-	
-		if ($stored_version === self::REVIEWER_ROLE_VERSION) {
+		if ((string) get_option(self::REVIEWER_ROLE_VERSION_OPTION, '') === self::REVIEWER_ROLE_VERSION) {
 			return;
 		}
-	
-		self::register_reviewer_role();
-	
-		update_option('tmv_em_reviewer_role_version', self::REVIEWER_ROLE_VERSION);
+
+		self::install_reviewer_role();
 	}
 
 	/* Change the login menu item according to authentication status */
