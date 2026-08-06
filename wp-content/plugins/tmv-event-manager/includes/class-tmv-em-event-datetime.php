@@ -85,56 +85,45 @@ final class TMV_EM_Event_Datetime {
 		return self::utc_to_local($input, 'Y-m-d\TH:i');
 	}
 
-	/* Build an exact local datetime from separate date and time fields */
-	public static function build_datetime_local_input(string $date, string $time): string {
+/* Convert separate local date and time fields to a UTC MySQL datetime */
+	public static function local_parts_to_utc_mysql(string $date, string $time): string {
 		$date = trim($date);
-		$time = trim($time);
-	
+
 		if ($date === '') {
 			return '';
 		}
-	
+
+		$time = trim($time);
+
 		if ($time === '') {
 			$time = '00:00';
 		}
-	
-		$value = $date . 'T' . $time;
-	
-		$datetime = self::create_from_exact_format($value, self::LOCAL_INPUT_FORMAT, wp_timezone());
-	
+
+		return self::local_to_utc_mysql($date . 'T' . $time);
+	}
+
+	/* Split a UTC datetime into localized date and time strings */
+	private static function split_local_datetime(string $input, string $date_format): array {
+		$datetime = self::to_local_datetime($input);
+
 		if (!$datetime instanceof DateTimeImmutable) {
-			return '';
+			return ['date' => '', 'time' => ''];
 		}
-	
-		return $value;
+
+		return [
+			'date' => $datetime->format($date_format),
+			'time' => $datetime->format('H:i'),
+		];
 	}
 
 	/* Return date and time formatted for public display */
 	public static function for_display(string $input): array {
-		$datetime = self::to_local_datetime($input);
-
-		if (!$datetime instanceof DateTimeImmutable) {
-			return ['date' => '', 'time' => ''];
-		}
-
-		return [
-			'date' => $datetime->format('d/m/Y'),
-			'time' => $datetime->format('H:i'),
-		];
+		return self::split_local_datetime($input, 'd/m/Y');
 	}
 
 	/* Return date and time formatted for submission form display */
 	public static function for_form(string $input): array {
-		$datetime = self::to_local_datetime($input);
-
-		if (!$datetime instanceof DateTimeImmutable) {
-			return ['date' => '', 'time' => ''];
-		}
-
-		return [
-			'date' => $datetime->format('Y-m-d'),
-			'time' => $datetime->format('H:i'),
-		];
+		return self::split_local_datetime($input, 'Y-m-d');
 	}
 
 	/* Get separate date parts */
@@ -450,12 +439,12 @@ final class TMV_EM_Event_Datetime {
 			}
 	
 			$start_time_value = $has_time ? $time_start : '00:00';
-			$start_local = self::build_datetime_local_input($date_start, $start_time_value);
-	
-			if ($start_local === '') {
+			$start_utc = self::local_parts_to_utc_mysql($date_start, $start_time_value);
+
+			if ($start_utc === '') {
 				$result['errors'][] = sprintf(
 					__('Occurrence %d contains an invalid start date or time.', 'tmv-event-manager'), $occurrence_number);
-	
+
 				continue;
 			}
 	
@@ -466,9 +455,7 @@ final class TMV_EM_Event_Datetime {
 					continue;
 				}
 	
-				$validated_end_date = self::build_datetime_local_input($date_end, '00:00');
-	
-				if ($validated_end_date === '') {
+				if (self::local_parts_to_utc_mysql($date_end, '00:00') === '') {
 					$result['errors'][] = sprintf(__('Occurrence %d contains an invalid end date.', 'tmv-event-manager'), $occurrence_number);
 	
 					continue;
@@ -492,21 +479,12 @@ final class TMV_EM_Event_Datetime {
 			$final_end_date = $is_multi_day ? $date_end : $date_start;
 			$end_time_value = $has_time ? $time_end : '23:59';
 			
-			$end_local = self::build_datetime_local_input($final_end_date, $end_time_value);
-	
-			if ($end_local === '') {
+			$end_utc = self::local_parts_to_utc_mysql($final_end_date, $end_time_value);
+
+			if ($end_utc === '') {
 				$result['errors'][] = sprintf(
 					__('Occurrence %d contains an invalid end date or time.', 'tmv-event-manager'), $occurrence_number);
-	
-				continue;
-			}
-	
-			$start_utc = self::local_to_utc_mysql($start_local);
-			$end_utc   = self::local_to_utc_mysql($end_local);
-	
-			if ($start_utc === '' || $end_utc === '') {
-				$result['errors'][] = sprintf(__('Occurrence %d could not be converted to a valid date and time.', 'tmv-event-manager'), $occurrence_number);
-	
+
 				continue;
 			}
 	
