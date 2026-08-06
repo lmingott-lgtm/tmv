@@ -904,7 +904,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			const multiDay	= block.querySelector('input[name$="[is_multi_day]"]');
 			const hasTime	= block.querySelector('input[name$="[has_time]"]');
 		
-			const endDateBlock 	= block.querySelector('[data-tmv-occurrence-end-date]');
+			const endDateBlock 	= block.querySelector('[data-tmv-occurrence-end-date-block]');
 			const timeBlock		= block.querySelector('[data-tmv-occurrence-time-block]');
 	
 			if (!startDate || !endDate || !startTime || !endTime || !multiDay || !hasTime || !endDateBlock || !timeBlock) {
