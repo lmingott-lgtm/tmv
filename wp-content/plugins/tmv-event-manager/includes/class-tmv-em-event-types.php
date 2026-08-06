@@ -243,6 +243,31 @@ final class TMV_EM_Event_Types {
 		return user_can($user_id, 'edit_post', $post_id);
 	}
 
+	/* Return all public filter taxonomy terms, already normalized */
+	public static function get_filter_terms(): array {
+		$taxonomies = [
+			'institutions'   => self::TAX_INSTITUTION,
+			'event_types'    => self::TAX_EVENT_TYPE,
+			'formats'        => self::TAX_FORMAT,
+			'research_areas' => self::TAX_RESEARCH_AREA,
+		];
+
+		$filter_terms = [];
+
+		foreach ($taxonomies as $key => $taxonomy) {
+			$terms = get_terms([
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+			]);
+
+			$filter_terms[$key] = is_wp_error($terms) ? [] : $terms;
+		}
+
+		return $filter_terms;
+	}
+
 	/* Assign default terms to taxonomies */
 	public static function ensure_default_terms(): void {
 		$event_types = [
