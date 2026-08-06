@@ -179,7 +179,7 @@ final class TMV_EM_My_Events {
 			return [];
 		}
 
-		$is_publicly_accessible = self::event_is_publicly_accessible($event_id);
+		$is_publicly_accessible = TMV_EM_Event_Types::event_is_publicly_accessible($event_id);
 	
 		return [
 			'id'           => $event_id,
@@ -195,23 +195,6 @@ final class TMV_EM_My_Events {
 			'is_owned'     => (int) $post->post_author === get_current_user_id(),
 			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
 		];
-	}
-
-	/* Check whether an event is publicly accessible */
-	private static function event_is_publicly_accessible(int $event_id): bool {
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT || $post->post_status !== 'publish') {
-			return false;
-		}
-	
-		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
-	
-		if ($container_event_id > 0 && get_post_status($container_event_id) !== 'publish') {
-			return false;
-		}
-	
-		return true;
 	}
 
 	/* Handle trash and restore actions */
@@ -414,7 +397,7 @@ final class TMV_EM_My_Events {
 			return '';
 		}
 	
-		if (self::event_is_publicly_accessible($event_id)) {
+		if (TMV_EM_Event_Types::event_is_publicly_accessible($event_id)) {
 			return (string) get_permalink($event_id);
 		}
 	
