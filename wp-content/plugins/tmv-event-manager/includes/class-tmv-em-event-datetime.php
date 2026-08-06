@@ -38,6 +38,17 @@ final class TMV_EM_Event_Datetime {
 		return $datetime;
 	}
 
+	/* Return the shared UTC timezone instance */
+	private static function utc_timezone(): DateTimeZone {
+		static $timezone = null;
+
+		if ($timezone === null) {
+			$timezone = new DateTimeZone('UTC');
+		}
+
+		return $timezone;
+	}
+
 	/* Convert an exact local form datetime to a UTC MySQL datetime */
 	public static function local_to_utc_mysql(string $input): string {
 		$datetime = self::create_from_exact_format($input, self::LOCAL_INPUT_FORMAT, wp_timezone());
@@ -47,7 +58,7 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		return $datetime
-			->setTimezone(new DateTimeZone('UTC'))
+			->setTimezone(self::utc_timezone())
 			->format(self::MYSQL_FORMAT);
 	}
 
@@ -57,7 +68,7 @@ final class TMV_EM_Event_Datetime {
 			return '';
 		}
 	
-		$datetime = self::create_from_exact_format($value, self::MYSQL_FORMAT, new DateTimeZone('UTC'));
+		$datetime = self::create_from_exact_format($value, self::MYSQL_FORMAT, self::utc_timezone());
 	
 		if (!$datetime instanceof DateTimeImmutable) {
 			return '';
@@ -68,8 +79,8 @@ final class TMV_EM_Event_Datetime {
 
 	/* Build an immutable DateTime in the WordPress local timezone from a UTC MySQL value */
 	private static function to_local_datetime(string $input): ?DateTimeImmutable {
-		$datetime = self::create_utc_datetime($input);
-
+		$datetime = self::create_from_exact_format($input, self::MYSQL_FORMAT, self::utc_timezone());
+		
 		return $datetime instanceof DateTimeImmutable ? $datetime->setTimezone(wp_timezone()) : null;
 	}
 
@@ -555,10 +566,5 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		return $incompatible_events;
-	}
-
-	/* Build an immutable DateTime from an exact UTC MySQL value */
-	private static function create_utc_datetime(string $input): ?DateTimeImmutable {
-		return self::create_from_exact_format($input, self::MYSQL_FORMAT, new DateTimeZone('UTC'));
 	}
 }
