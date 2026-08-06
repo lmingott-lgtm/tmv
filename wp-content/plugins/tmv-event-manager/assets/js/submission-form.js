@@ -134,8 +134,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-form-input-block',
 		removeSelector: '.tmv-button--remove',
 		maxItems: 5,
-		insertPosition: 'beforeend',
-		ensureOne: false
+		insertPosition: 'beforeend'
 	});
 
 	TMVEventUI.initSpeakerPresenceDateRules({
@@ -151,8 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-form-input-block',
 		removeSelector: '.tmv-button--remove',
 		maxItems: 5,
-		insertPosition: 'beforeend',
-		ensureOne: false
+		insertPosition: 'beforeend'
 	});
 
 	/* -------- DROPDOWN MENUS -------- */
