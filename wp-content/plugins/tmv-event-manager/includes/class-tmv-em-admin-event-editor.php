@@ -468,41 +468,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		/* Venue fields */
-		$venue_name = isset($_POST['tmv_venue_name_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_name_admin']))
-			: '';
-		
-		$venue_custom_name = isset($_POST['tmv_venue_custom_name_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_custom_name_admin']))
-			: '';
-		
-		$venue_building = isset($_POST['tmv_venue_building_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_building_admin']))
-			: '';
-		
-		$venue_room = isset($_POST['tmv_venue_room_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_room_admin']))
-			: '';
-		
-		$venue_address = isset($_POST['tmv_venue_address_admin'])
-			? sanitize_text_field(wp_unslash($_POST['tmv_venue_address_admin']))
-			: '';
-		
-		$venue_notes = isset($_POST['tmv_venue_notes_admin'])
-			? sanitize_textarea_field(wp_unslash($_POST['tmv_venue_notes_admin']))
-			: '';
-		
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(
-			[
-				'venue_name'        => $venue_name,
-				'venue_custom_name' => $venue_custom_name,
-				'venue_building'    => $venue_building,
-				'venue_room'        => $venue_room,
-				'venue_address'     => $venue_address,
-				'venue_notes'       => $venue_notes,
-			],
-			$has_venue_fields
-		);
+		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 		
 		$venue_values = $venue_validation['values'];
 		
