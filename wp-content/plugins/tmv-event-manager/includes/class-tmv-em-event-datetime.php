@@ -14,6 +14,8 @@ final class TMV_EM_Event_Datetime {
 
 	private const MYSQL_FORMAT = 'Y-m-d H:i:s';
 	private const LOCAL_INPUT_FORMAT = 'Y-m-d\TH:i';
+	
+	private static array $occurrence_cache = [];
 
 	/* Parse a datetime only when it exactly matches the expected format */
 	private static function create_from_exact_format(string $value, string $format, DateTimeZone $timezone): ?DateTimeImmutable {
@@ -532,6 +534,12 @@ final class TMV_EM_Event_Datetime {
 	
 	/* Return all normalized occurrences of one event */
 	public static function get_event_occurrences(int $event_id): array {
+		$cache = self::$occurrence_cache;
+
+		if (isset($cache[$event_id])) {
+			return $cache[$event_id];
+		}
+		
 		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
 			return [];
 		}
@@ -539,24 +547,24 @@ final class TMV_EM_Event_Datetime {
 		$stored_occurrences = get_post_meta($event_id, TMV_EM_Event_Types::META_OCCURRENCES, true);
 		$occurrences = self::sanitize_occurrences($stored_occurrences);
 	
-		if (!empty($occurrences)) {
-			return $occurrences;
+		if (empty($occurrences)) {
+			$legacy_range = self::get_event_range($event_id);
+
+			if ($legacy_range['start'] !== '' && $legacy_range['end'] !== '') {
+				$occurrences = [
+					[
+						'start'        => $legacy_range['start'],
+						'end'          => $legacy_range['end'],
+						'is_multi_day' => self::is_multi_day($legacy_range['start'], $legacy_range['end']),
+						'has_time'     => self::has_time($legacy_range['start'], $legacy_range['end']),
+					],
+				];
+			}
 		}
-	
-		$legacy_range = self::get_event_range($event_id);
-	
-		if ($legacy_range['start'] === '' || $legacy_range['end'] === '') {
-			return [];
-		}
-	
-		return [
-			[
-				'start'        => $legacy_range['start'],
-				'end'          => $legacy_range['end'],
-				'is_multi_day' => self::is_multi_day($legacy_range['start'], $legacy_range['end']),
-				'has_time' 	   => self::has_time($legacy_range['start'], $legacy_range['end']),
-			],
-		];
+
+		$cache[$event_id] = $occurrences;
+
+		return $occurrences;
 	}
 
 	/* Return occurrences split into local form fields */
@@ -583,8 +591,15 @@ final class TMV_EM_Event_Datetime {
 		return $rows;
 	}
 
+	/* Clear the cached occurrences of one event */
+	public static function clear_occurrence_cache(int $event_id): void {
+		unset(self::$occurrence_cache[$event_id]);
+	}
+
 	/* Save occurrences and synchronize legacy datetime meta */
 	public static function save_event_occurrences(int $event_id, array $occurrences): void {
+		self::clear_occurrence_cache($event_id);
+		
 		$occurrences = self::sanitize_occurrences($occurrences);
 	
 		if (empty($occurrences)) {
