@@ -201,7 +201,7 @@ if (!defined('ABSPATH')) {
 						<!-- End Date -->
 						<div
 							class="tmv-flex-col tmv-hidden"
-							data-tmv-occurrence-end-date
+							data-tmv-occurrence-end-date-block
 						>
 			
 							<!-- Label -->
@@ -768,7 +768,7 @@ if (!defined('ABSPATH')) {
 			<!-- End Date -->
 			<div
 				class="tmv-flex-col tmv-hidden"
-				data-tmv-occurrence-end-date
+				data-tmv-occurrence-end-date-block
 			>
 
 				<!-- Label -->
