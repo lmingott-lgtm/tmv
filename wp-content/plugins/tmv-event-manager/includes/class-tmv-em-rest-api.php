@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
    Exposes REST endpoints used by calendar, archive, and container/contained event research
 =========================================================================================== */
 
-class TMV_EM_REST_API {
+final class TMV_EM_REST_API {
 
 	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
 	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
