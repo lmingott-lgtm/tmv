@@ -23,7 +23,6 @@ final class TMV_EM_Admin_Event_Editor {
 	- enqueueing admin CSS/JS assets
 	- saving submitted taxonomy/meta values */
 	public static function init(): void {
-		
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
@@ -85,32 +84,10 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		$shared_css_file    = TMV_EM_PATH . 'assets/css/tmv-em-shared.css';
-		$css_file       	= TMV_EM_PATH . 'assets/css/admin-event-editor.css';
-		$shared_js_file 	= TMV_EM_PATH . 'assets/js/tmv-em-event-ui-shared.js';
-		$js_file        	= TMV_EM_PATH . 'assets/js/admin-event-editor.js';
-
-		wp_enqueue_style(
-			'tmv-em-shared',
-			TMV_EM_URL . 'assets/css/tmv-em-shared.css',
-			[],
-			file_exists($shared_css_file) ? filemtime($shared_css_file) : false
-		);
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+		TMV_EM_Plugin::enqueue_style('tmv-em-admin-event-editor', 'assets/css/admin-event-editor.css', ['tmv-em-shared']);
 		
-		wp_enqueue_style(
-			'tmv-admin-event-editor',
-			TMV_EM_URL . 'assets/css/admin-event-editor.css',
-			[],
-			file_exists($css_file) ? filemtime($css_file) : false
-		);
-		
-		wp_enqueue_script(
-			'tmv-em-event-ui-shared',
-			TMV_EM_URL . 'assets/js/tmv-em-event-ui-shared.js',
-			[],
-			file_exists($shared_js_file) ? filemtime($shared_js_file) : false,
-			true
-		);
+		TMV_EM_Plugin::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
 
 		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
 			[
@@ -121,13 +98,7 @@ final class TMV_EM_Admin_Event_Editor {
 			]
 		);
 		
-		wp_enqueue_script(
-			'tmv-em-admin-event-editor',
-			TMV_EM_URL . 'assets/js/admin-event-editor.js',
-			['tmv-em-event-ui-shared'],
-			file_exists($js_file) ? filemtime($js_file) : false,
-			true
-		);
+		TMV_EM_Plugin::enqueue_script('tmv-em-admin-event-editor', 'assets/js/admin-event-editor.js', ['tmv-em-event-ui-shared']);
 
 		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n',
 			[
