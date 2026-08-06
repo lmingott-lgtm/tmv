@@ -518,24 +518,22 @@ if (have_posts()) :
 
 						<!-- Organizer block -->
 						<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
-							<div class="tmv-se-organizer-content">
 
-								<!-- Full Name -->
-								<?php if ($organizer_name !== '') :?>
-									<span class="tmv-highlight tmv-text-small">
-										<?php echo esc_html($organizer_name);?>
-									</span>
-								<?php endif;?>
+							<!-- Full Name -->
+							<?php if ($organizer_name !== '') :?>
+								<span class="tmv-highlight tmv-text-small">
+									<?php echo esc_html($organizer_name);?>
+								</span>
+							<?php endif;?>
 
-								<!-- Affiliation -->
-								<?php if (!empty($organizer['affiliation'])) :?>
-									<br>
-									<span class="tmv-description tmv-text-small">
-										<?php echo esc_html($organizer['affiliation']);?>
-									</span>
-								<?php endif;?>
+							<!-- Affiliation -->
+							<?php if (!empty($organizer['affiliation'])) :?>
+								<br>
+								<span class="tmv-description tmv-text-small">
+									<?php echo esc_html($organizer['affiliation']);?>
+								</span>
+							<?php endif;?>
 
-							</div>
 							<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
 						</div>
 
