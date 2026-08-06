@@ -34,7 +34,7 @@ class TMV_EM_Public_Templates {
 	
 		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
 		
-		if ($event_id <= 0 || (!$is_authorized_preview && !self::event_is_publicly_accessible($event_id))) {
+		if ($event_id <= 0 || (!$is_authorized_preview && !TMV_EM_Event_Types::event_is_publicly_accessible($event_id))) {
 			global $wp_query;
 	
 			$wp_query->set_404();
@@ -54,26 +54,6 @@ class TMV_EM_Public_Templates {
 		}
 	
 		return $template;
-	}
-
-	/* Check whether an event can be viewed on the public front end */
-	private static function event_is_publicly_accessible(int $event_id): bool {
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post
-			|| $post->post_type !== TMV_EM_Event_Types::CPT
-			|| $post->post_status !== 'publish'
-		) {
-			return false;
-		}
-	
-		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
-	
-		if ($container_event_id <= 0) {
-			return true;
-		}
-	
-		return get_post_status($container_event_id) === 'publish';
 	}
 
 	/* Render the public calendar shortcode */
@@ -191,7 +171,7 @@ class TMV_EM_Public_Templates {
 	
 		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
 		
-		if ($event_id <= 0 || (!$is_authorized_preview && !self::event_is_publicly_accessible($event_id))) {
+		if ($event_id <= 0 || (!$is_authorized_preview && !TMV_EM_Event_Types::event_is_publicly_accessible($event_id))) {
 			return;
 		}
 	
