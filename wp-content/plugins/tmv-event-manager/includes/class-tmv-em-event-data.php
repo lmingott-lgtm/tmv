@@ -44,14 +44,7 @@ final class TMV_EM_Event_Data {
 		$format_terms = self::get_terms($event_id, TMV_EM_Event_Types::TAX_FORMAT);
 		$format_slugs = wp_list_pluck($format_terms, 'slug');
 
-		$start = self::get_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START);
-		$end = self::get_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END);
-
 		$abstract = self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
-
-		if ($abstract === '') {
-			$abstract = trim((string) $post->post_content);
-		}
 
 		$cache[$event_id] = [
 			'id'    => $event_id,
@@ -66,11 +59,6 @@ final class TMV_EM_Event_Data {
 			'notes' => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
 			'contact_email' => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
 
-			'datetime' => [
-				'start' => $start,
-				'end'   => $end,
-			],
-
 			'occurrences' => TMV_EM_Event_Datetime::get_event_occurrences($event_id),
 
 			'institutions' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
@@ -79,7 +67,6 @@ final class TMV_EM_Event_Data {
 			
 			'event_relationships' => [
 				'container'			=> TMV_EM_Event_Relationships::get_container_event($event_id),
-				'contained_events'  => TMV_EM_Event_Relationships::get_contained_events($event_id),
 			],
 
 			'format' => $format_terms,
@@ -132,11 +119,6 @@ final class TMV_EM_Event_Data {
 		);
 	}
 
-	/* Return one field from all assigned terms */
-	public static function get_term_field(int $post_id, string $taxonomy, string $field = 'name'): array {
-		return wp_list_pluck(self::get_terms($post_id, $taxonomy), $field);
-	}
-
 	/* Return normalized speakers or organizers */
 	public static function get_people(int $post_id, string $key): array {
 		return self::sanitize_people_group(get_post_meta($post_id, $key, true), $key === TMV_EM_Event_Types::META_SPEAKERS);
@@ -185,13 +167,9 @@ final class TMV_EM_Event_Data {
 
 	/* Check date format */
 	private static function is_valid_date(string $date): bool {
-		if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-			return false;
-		}
-	
-		$parsed_date = DateTimeImmutable::createFromFormat('!Y-m-d',$date);
-	
-		return ($parsed_date instanceof DateTimeImmutable && $parsed_date->format('Y-m-d') === $date);
+		$parsed_date = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+		return $parsed_date instanceof DateTimeImmutable && $parsed_date->format('Y-m-d') === $date;
 	}
 
 	/* A person is empty only when all public fields are empty */
@@ -215,49 +193,51 @@ final class TMV_EM_Event_Data {
 		return true;
 	}
 
-	/* Check whether every submitted person has both first and last name */
-	public static function validate_people_group(mixed $people, bool $validate_presence_dates = false): bool {
+	/* Check whether every submitted person is valid */
+	public static function validate_people_group(mixed $people, bool $is_speaker = false): bool {
 		if (!is_array($people)) {
 			return true;
 		}
-	
+
 		foreach ($people as $person) {
 			if (!is_array($person)) {
 				return false;
 			}
-	
-			if (self::is_empty_person($person, $validate_presence_dates)) {
+
+			if (self::is_empty_person($person, $is_speaker)) {
 				continue;
 			}
-	
-			$first_name = trim((string) ($person['first_name'] ?? ''));
-			$last_name = trim((string) ($person['last_name'] ?? ''));
-	
-			if ($first_name === '' || $last_name === '') {
+
+			if (self::get_array_value($person, 'first_name') === ''
+				|| self::get_array_value($person, 'last_name') === ''
+			) {
 				return false;
 			}
-	
-			if (!$validate_presence_dates) {
-				continue;
-			}
-	
-			$presence_date_start = trim((string) ($person['presence_date_start'] ?? ''));
-			$presence_date_end = trim((string) ($person['presence_date_end'] ?? ''));
-	
-			if ($presence_date_start !== '' && !self::is_valid_date($presence_date_start)) {
-				return false;
-			}
-	
-			if ($presence_date_end !== '' && !self::is_valid_date($presence_date_end)) {
-				return false;
-			}
-	
-			if ($presence_date_start !== '' && $presence_date_end !== '' && $presence_date_end < $presence_date_start) {
+
+			if ($is_speaker && !self::has_valid_presence_dates($person)) {
 				return false;
 			}
 		}
-	
+
 		return true;
+	}
+
+	/* Check whether the presence dates of one speaker are valid and coherent */
+	private static function has_valid_presence_dates(array $person): bool {
+		$presence_date_start = self::get_array_value($person, 'presence_date_start');
+		$presence_date_end = self::get_array_value($person, 'presence_date_end');
+
+		if ($presence_date_start !== '' && !self::is_valid_date($presence_date_start)) {
+			return false;
+		}
+
+		if ($presence_date_end !== '' && !self::is_valid_date($presence_date_end)) {
+			return false;
+		}
+
+		return $presence_date_start === ''
+			|| $presence_date_end === ''
+			|| $presence_date_end >= $presence_date_start;
 	}
 
 	/* Build the public display name of a person */
