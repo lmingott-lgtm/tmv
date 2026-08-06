@@ -574,37 +574,41 @@ final class TMV_EM_Event_Types {
 
 		return wp_http_validate_url($url) ? $url : '';
 	}
-	
-	/* Generate the canonical ID-based slug for an event */
-	public static function generate_event_slug(int $post_id = 0): string {
-		return $post_id > 0 ? 'event-' . $post_id : 'event';
-	}
 
 	/* Force the canonical ID-based event slug after the event has already been saved */
+	/* NOTE: The slug can only be built once the post ID exists, and this method also runs
+	   inside save_post: wp_update_post() would recurse, so the row is updated directly */
 	public static function force_event_slug(int $post_id): void {
 		global $wpdb;
-	
+
+		if ($post_id <= 0) {
+			return;
+		}
+
 		$post = get_post($post_id);
-	
-		if (!$post || $post->post_type !== self::CPT) {
+
+		if (!$post instanceof WP_Post || $post->post_type !== self::CPT || $post->post_status === 'auto-draft') {
 			return;
 		}
-		
-		if ($post->post_status === 'auto-draft') {
-			return;
-		}
-		
-		$slug = self::generate_event_slug($post_id);
-		
+
+		$slug = 'event-' . $post_id;
+
 		if ($post->post_name === $slug) {
 			return;
 		}
-		
-		$wpdb->update(
+
+		$updated = $wpdb->update(
 			$wpdb->posts,
-			['post_name' => $slug], ['ID' => $post_id], ['%s'], ['%d']
+			['post_name' => $slug],
+			['ID' => $post_id],
+			['%s'],
+			['%d']
 		);
-		
+
+		if ($updated === false) {
+			return;
+		}
+
 		clean_post_cache($post_id);
 	}
 	
