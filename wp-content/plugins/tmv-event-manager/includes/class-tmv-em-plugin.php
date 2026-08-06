@@ -44,4 +44,29 @@ final class TMV_EM_Plugin {
 	public static function deactivate(): void {
 		flush_rewrite_rules();
 	}
+
+	/* Enqueue a plugin stylesheet using its file modification time as version */
+	public static function enqueue_style(string $handle, string $relative_path, array $dependencies = []): void {
+		$file = TMV_EM_PATH . $relative_path;
+
+		wp_enqueue_style(
+			$handle,
+			TMV_EM_URL . $relative_path,
+			$dependencies,
+			file_exists($file) ? (string) filemtime($file) : false
+		);
+	}
+
+	/* Enqueue a plugin script using its file modification time as version */
+	public static function enqueue_script(string $handle, string $relative_path, array $dependencies = []): void {
+		$file = TMV_EM_PATH . $relative_path;
+
+		wp_enqueue_script(
+			$handle,
+			TMV_EM_URL . $relative_path,
+			$dependencies,
+			file_exists($file) ? (string) filemtime($file) : false,
+			true
+		);
+	}
 }
