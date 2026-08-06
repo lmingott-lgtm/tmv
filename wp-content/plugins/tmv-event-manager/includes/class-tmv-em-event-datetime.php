@@ -179,71 +179,29 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Format the event end for FullCalendar */
+	/* NOTE: FullCalendar treats the all-day end date as exclusive */
 	public static function for_calendar_end(string $value, bool $all_day): ?string {
-		if (trim($value) === '') {
-			return null;
-		}
-
 		if (!$all_day) {
 			return self::utc_to_local($value, 'Y-m-d\TH:i:s') ?: null;
 		}
 
-		$local_date = self::utc_to_local($value, 'Y-m-d');
+		$datetime = self::to_local_datetime($value);
 
-		if ($local_date === '') {
+		if (!$datetime instanceof DateTimeImmutable) {
 			return null;
 		}
 
-		try {
-			$datetime = new DateTime($local_date, wp_timezone());
-
-			$datetime->modify('+1 day');
-
-			return $datetime->format('Y-m-d');
-		} catch (Exception $exception) {
-			return $local_date;
-		}
-	}
-
-	/* Return the stored UTC range of one event */
-	public static function get_event_range(int $event_id): array {
-		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
-			return [
-				'start' => '',
-				'end'   => '',
-			];
-		}
-
-		$start = self::sanitize_utc_mysql(get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true));
-		$end = self::sanitize_utc_mysql(get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true));
-
-		return [
-			'start' => $start,
-			'end'   => $end,
-		];
+		return $datetime->modify('+1 day')->format('Y-m-d');
 	}
 
 	/* Check whether one complete event range is contained in another */
+	/* NOTE: All values are expected to be already sanitized Y-m-d H:i:s UTC datetimes */
 	public static function range_contains(string $container_start, string $container_end, string $single_start, string $single_end): bool {
-		$container_start = self::sanitize_utc_mysql($container_start);
-		$container_end   = self::sanitize_utc_mysql($container_end);
-		$single_start    = self::sanitize_utc_mysql($single_start);
-		$single_end		 = self::sanitize_utc_mysql($single_end);
-	
 		if ($container_start === '' || $container_end === '' || $single_start === '' || $single_end === '') {
 			return false;
 		}
-	
-		$container_start_timestamp = strtotime($container_start);
-		$container_end_timestamp   = strtotime($container_end);
-		$single_start_timestamp	   = strtotime($single_start);
-		$single_end_timestamp	   = strtotime($single_end);
-	
-		if ($container_start_timestamp === false || $container_end_timestamp === false || $single_start_timestamp === false || $single_end_timestamp === false) {
-			return false;
-		}
-	
-		return ($single_start_timestamp >= $container_start_timestamp && $single_end_timestamp <= $container_end_timestamp);
+
+		return $single_start >= $container_start && $single_end <= $container_end;
 	}
 
 	/* Check whether two half-open datetime ranges overlap */
@@ -535,23 +493,8 @@ final class TMV_EM_Event_Datetime {
 	
 		$stored_occurrences = get_post_meta($event_id, TMV_EM_Event_Types::META_OCCURRENCES, true);
 		$occurrences = self::sanitize_occurrences($stored_occurrences);
-	
-		if (empty($occurrences)) {
-			$legacy_range = self::get_event_range($event_id);
 
-			if ($legacy_range['start'] !== '' && $legacy_range['end'] !== '') {
-				$occurrences = [
-					[
-						'start'        => $legacy_range['start'],
-						'end'          => $legacy_range['end'],
-						'is_multi_day' => self::is_multi_day($legacy_range['start'], $legacy_range['end']),
-						'has_time'     => self::has_time($legacy_range['start'], $legacy_range['end']),
-					],
-				];
-			}
-		}
-
-		$cache[$event_id] = $occurrences;
+		self::$occurrence_cache[$event_id] = $occurrences;
 
 		return $occurrences;
 	}
