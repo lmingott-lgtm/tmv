@@ -14,6 +14,12 @@ final class TMV_EM_REST_API {
 
 	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
 	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
+	private const TAXONOMY_FILTER_PARAMETERS = [
+		'institution',
+		'format',
+		'research_area',
+		'event_type',
+	];
 
 	/* Invalidate every cached public REST response */
 	public static function invalidate_public_cache(): void {
@@ -75,6 +81,20 @@ final class TMV_EM_REST_API {
 		self::invalidate_public_cache();
 	}
 
+	/* Return the shared taxonomy filter arguments used by the public routes */
+	private static function get_taxonomy_route_args(): array {
+		$taxonomy_args = [];
+
+		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter) {
+			$taxonomy_args[$parameter] = [
+				'required'          => false,
+				'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
+			];
+		}
+
+		return $taxonomy_args;
+	}
+
 	/* Register REST routes */
 	public static function register_routes(): void {
 
@@ -89,39 +109,22 @@ final class TMV_EM_REST_API {
 
 				'permission_callback' => '__return_true',
 
-				'args' => [
-					'start' => [
-						'required'          => false,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => [__CLASS__,'validate_datetime_parameter'],
-					],
-		
-					'end' => [
-						'required'          => false,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => [__CLASS__, 'validate_datetime_parameter'],
-					],
+				'args' => array_merge(
+					[
+						'start' => [
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_text_field',
+							'validate_callback' => [__CLASS__, 'validate_datetime_parameter'],
+						],
 
-					'institution' => [
-						'required'          => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
+						'end' => [
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_text_field',
+							'validate_callback' => [__CLASS__, 'validate_datetime_parameter'],
+						],
 					],
-
-					'format' => [
-						'required'          => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-
-					'research_area' => [
-						'required'          => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-
-					'event_type' => [
-						'required'          => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-				],
+					self::get_taxonomy_route_args()
+				),
 			]
 		);
 
@@ -136,47 +139,30 @@ final class TMV_EM_REST_API {
 		
 				'permission_callback' => '__return_true',
 		
-				'args' => [
-					'page' => [
-						'required'          => false,
-						'default'           => 1,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static function ($param): bool {
-							return absint($param) > 0;
-						},
+				'args' => array_merge(
+					[
+						'page' => [
+							'required'          => false,
+							'default'           => 1,
+							'sanitize_callback' => 'absint',
+							'validate_callback' => static function ($param): bool {
+								return absint($param) > 0;
+							},
+						],
+
+						'per_page' => [
+							'required'          => false,
+							'default'           => 20,
+							'sanitize_callback' => 'absint',
+							'validate_callback' => static function ($param): bool {
+								$value = absint($param);
+
+								return $value >= 1 && $value <= 100;
+							},
+						],
 					],
-		
-					'per_page' => [
-						'required'          => false,
-						'default'           => 20,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static function ($param): bool {
-							$value = absint($param);
-		
-							return $value >= 1 && $value <= 100;
-						},
-					],
-		
-					'institution' => [
-						'required' => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-		
-					'format' => [
-						'required' => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-		
-					'research_area' => [
-						'required' => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-		
-					'event_type' => [
-						'required' => false,
-						'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
-					],
-				],
+					self::get_taxonomy_route_args()
+				),
 			]
 		);
 		
@@ -284,78 +270,24 @@ final class TMV_EM_REST_API {
 			
 			'meta_query' => [
 				'relation' => 'AND',
-			
+
 				'start_before_range_end' => [
 					'key'     => TMV_EM_Event_Types::META_DATETIME_START,
 					'value'   => $range['end'],
 					'compare' => '<',
 					'type'    => 'DATETIME',
 				],
-	
-				[
-					'relation' => 'OR',
-	
-					[
-						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-						'value'   => $range['start'],
-						'compare' => '>',
-						'type'    => 'DATETIME',
-					],
-	
-					[
-						'relation' => 'AND',
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-							'value'   => '',
-							'compare' => '=',
-						],
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-							'value'   => $range['start'],
-							'compare' => '>=',
-							'type'    => 'DATETIME',
-						],
-					],
-	
-					[
-						'relation' => 'AND',
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_END,
-							'compare' => 'NOT EXISTS',
-						],
-	
-						[
-							'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-							'value'   => $range['start'],
-							'compare' => '>=',
-							'type'    => 'DATETIME',
-						],
-					],
+
+				'end_after_range_start' => [
+					'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+					'value'   => $range['start'],
+					'compare' => '>',
+					'type'    => 'DATETIME',
 				],
 
 				'calendar_visibility' => [
-					'relation' => 'OR',
-
-					[
-						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-						'compare' => 'NOT EXISTS',
-					],
-
-					[
-						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-						'value'   => '',
-						'compare' => '=',
-					],
-
-					[
-						'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
-						'value'   => 0,
-						'compare' => '=',
-						'type'    => 'NUMERIC',
-					],
+					'key'     => TMV_EM_Event_Types::META_CONTAINER_EVENT_ID,
+					'compare' => 'NOT EXISTS',
 				],
 			],
 		];
@@ -382,33 +314,15 @@ final class TMV_EM_REST_API {
 		
 			$event_data[$event_id] = [
 				'id'	=> $data['id'],
-				'slug'	=> $data['slug'],
 				'title'	=> $data['title'],
 				'url'	=> $data['url'],
-				
-				'published_at'	=> $data['published_at'] ?? '',
-				'updated_at'	=> $data['updated_at'] ?? '',
 
-				'abstract' => $data['abstract'] ?? '',
-		
-				'institutions' => $data['institutions'],
-				'event_types'  => $data['event_types'],
-				
-				'event_relationships' => [
-					'container' => $data['event_relationships']['container'] ?? [],
-				],
-		
+				'event_types'		=> $data['event_types'],
 				'format'			=> $data['format'],
 				'research_areas'	=> $data['research_areas'],
-				
-				'speakers'		=> $data['speakers'],
-				'organizers'	=> $data['organizers'],
-		
+
+				'speakers'	=> $data['speakers'],
 				'venue'		=> $data['venue'],
-				'online'	=> $data['online'],
-		
-				'contact_email'	=> $data['contact_email'],
-				'notes'			=> $data['notes'],
 			];
 		
 			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range);
@@ -535,7 +449,7 @@ final class TMV_EM_REST_API {
 
 	/* Check whether the archive request contains taxonomy filters */
 	private static function archive_has_filters(WP_REST_Request $request): bool {
-		foreach (['institution', 'format', 'research_area', 'event_type'] as $parameter) {
+		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter) {
 			if (!empty(self::get_slug_list_parameter($request, $parameter))) {
 				return true;
 			}
