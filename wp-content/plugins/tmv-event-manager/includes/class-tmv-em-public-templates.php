@@ -56,6 +56,21 @@ final class TMV_EM_Public_Templates {
 		return $template;
 	}
 
+	/* Render one or more plugin templates into a string */
+	private static function render_templates(array $template_files): string {
+		ob_start();
+
+		foreach ($template_files as $template_file) {
+			$template_path = TMV_EM_PATH . 'templates/' . $template_file;
+
+			if (file_exists($template_path)) {
+				include $template_path;
+			}
+		}
+
+		return (string) ob_get_clean();
+	}
+
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
 		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
@@ -91,22 +106,7 @@ final class TMV_EM_Public_Templates {
 			]
 		);
 
-		$filter_terms = TMV_EM_Event_Types::get_filter_terms();
-		ob_start();
-	
-		$calendar_template_path = TMV_EM_PATH . 'templates/public-calendar.php';
-	
-		if (file_exists($calendar_template_path)) {
-			include $calendar_template_path;
-		}
-
-		$modal_template_path = TMV_EM_PATH . 'templates/event-modal.php';
-		
-		if (file_exists($modal_template_path)) {
-			include $modal_template_path;
-		}
-	
-		return (string) ob_get_clean();
+		return self::render_templates(['public-calendar.php', 'event-modal.php']);
 	}
 
 	/* Render the public event archive */
@@ -143,22 +143,7 @@ final class TMV_EM_Public_Templates {
 			]
 		);
 
-		$filter_terms = TMV_EM_Event_Types::get_filter_terms();
-		ob_start();
-
-		$archive_template_path = TMV_EM_PATH . 'templates/public-archive.php';
-	
-		if (file_exists($archive_template_path)) {
-			include $archive_template_path;
-		}
-
-		$modal_template_path = TMV_EM_PATH . 'templates/event-modal.php';
-		
-		if (file_exists($modal_template_path)) {
-			include $modal_template_path;
-		}
-	
-		return (string) ob_get_clean();
+		return self::render_templates(['public-archive.php', 'event-modal.php']);
 	}
 	
 	/* Load styles and Dashicons on accessible single event pages */
