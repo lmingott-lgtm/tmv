@@ -75,14 +75,7 @@ final class TMV_EM_Admin_Columns {
 
 	/* Return the editorial status and flag of one event */
 	private static function get_status_column(int $post_id): string {
-		$status_labels = [
-			'draft'   => 'Draft',
-			'pending' => 'Pending Review',
-			'publish' => 'Published',
-		];
-
-		$status = (string) get_post_status($post_id);
-		$output = esc_html($status_labels[$status] ?? '—');
+		$output = esc_html(TMV_EM_Event_Types::get_status_label((string) get_post_status($post_id)));
 
 		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 		$flag_labels = TMV_EM_Event_Types::get_editorial_flag_labels();
