@@ -11,8 +11,8 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Notifications {
 
-	private const META_STATUS_CHANGE_CONTEXT = '_tmv_status_change_context';
-	private const CONTEXT_CRITICAL_UPDATE = 'critical_update';
+	/* Event whose status is being changed by its own owner through a critical update */
+	private static int $critical_update_event_id = 0;
 
 	/* Register notification hooks */
 	public static function init(): void {
@@ -26,25 +26,13 @@ final class TMV_EM_Notifications {
 
 	/* Handle native WordPress post status transitions for TMV events */
 	public static function handle_status_transition(string $new_status, string $old_status, WP_Post $post): void {
-		if (!self::is_tmv_event($post)) {
-			return;
-		}
-
-		if ($new_status === $old_status) {
-			return;
-		}
-
-		if (wp_is_post_revision($post->ID) || wp_is_post_autosave($post->ID)) {
-			return;
-		}
-
-		$context = get_post_meta($post->ID, self::META_STATUS_CHANGE_CONTEXT, true);
-
-		if ($context === self::CONTEXT_CRITICAL_UPDATE) {
-			return;
-		}
-
-		if ($old_status === 'new' && $new_status === 'pending') {
+		if (!self::is_tmv_event($post)
+			|| $new_status === $old_status
+			|| wp_is_post_revision($post->ID)
+			|| wp_is_post_autosave($post->ID)
+			|| (int) $post->ID === self::$critical_update_event_id
+			|| ($old_status === 'new' && $new_status === 'pending')
+		) {
 			return;
 		}
 
@@ -219,14 +207,14 @@ final class TMV_EM_Notifications {
 		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
 	}
 
-	/* Mark a status change as caused by a critical update */
+	/* Mark the next status change of one event as caused by a critical owner update */
 	public static function mark_critical_update_context(int $event_id): void {
-		update_post_meta($event_id, self::META_STATUS_CHANGE_CONTEXT, self::CONTEXT_CRITICAL_UPDATE);
+		self::$critical_update_event_id = absint($event_id);
 	}
 
-	/* Clear the temporary status change context */
-	public static function clear_status_change_context(int $event_id): void {
-		delete_post_meta($event_id, self::META_STATUS_CHANGE_CONTEXT);
+	/* Clear the critical update context */
+	public static function clear_critical_update_context(): void {
+		self::$critical_update_event_id = 0;
 	}
 
 	/* Check whether the given post is a TMV event */
