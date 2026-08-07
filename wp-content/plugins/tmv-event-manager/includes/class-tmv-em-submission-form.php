@@ -527,10 +527,10 @@ final class TMV_EM_Submission_Form {
 	private static function get_event_values_for_form(int $event_id): array {
 		$stored_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
 
-		$is_known_venue = self::is_known_venue_slug($stored_venue_name);
-		
-		$form_venue_name = $is_known_venue ? $stored_venue_name : 'other';
-		$form_venue_custom_name = $is_known_venue ? '' : $stored_venue_name;
+		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($stored_venue_name);
+
+		$form_venue_name = $venue_is_other ? 'other' : $stored_venue_name;
+		$form_venue_custom_name = $venue_is_other ? $stored_venue_name : '';
 	
 		return [
 			'tmv_title'             => get_the_title($event_id),
@@ -648,7 +648,7 @@ final class TMV_EM_Submission_Form {
 	
 		$old_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
 		
-		$old_venue_choice = self::is_known_venue_slug($old_venue_name) ? $old_venue_name : 'other';
+		$old_venue_choice = TMV_EM_Event_Types::venue_is_custom($old_venue_name) ? 'other' : $old_venue_name;
 		$new_venue_choice = (string) $new_values['venue_choice'];
 		
 		if ($old_venue_choice !== $new_venue_choice) {
@@ -915,10 +915,5 @@ final class TMV_EM_Submission_Form {
 		}
 
 		return array_values(array_unique($valid_term_ids));
-	}
-
-	/* Check whether a stored venue name matches one of the known institutional venue slugs */
-	private static function is_known_venue_slug(string $venue_name): bool {
-		return array_key_exists($venue_name, TMV_EM_Event_Types::get_venue_data());
 	}
 }
