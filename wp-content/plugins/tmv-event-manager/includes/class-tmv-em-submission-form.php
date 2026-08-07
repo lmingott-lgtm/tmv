@@ -883,14 +883,12 @@ final class TMV_EM_Submission_Form {
 		TMV_EM_Plugin::enqueue_script('tmv-em-submission-form', 'assets/js/submission-form.js', ['tmv-em-event-ui-shared']);
 
 		wp_localize_script('tmv-em-submission-form', 'tmvSubmissionFormL10n',
-			[
-				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
-				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
-				'institutionRequired'			=> __('Please select at least one organizing institution.', 'tmv-event-manager'),
-				'presenceDateError'				=> __('The final presence date cannot be earlier than the initial presence date.', 'tmv-event-manager'),
-				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
-				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
-			]
+			array_merge(
+				TMV_EM_Plugin::get_shared_event_form_labels(),
+				[
+					'institutionRequired' => __('Please select at least one organizing institution.', 'tmv-event-manager'),
+				]
+			)
 		);
 	}
 
