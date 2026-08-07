@@ -503,38 +503,23 @@ final class TMV_EM_Event_Relationships {
 			return [];
 		}
 
-		$datetime_start_utc = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, true);
-		$datetime_end_utc = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, true);
-
-		$datetime_start_local =TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_start_utc);
-		$datetime_end_local =TMV_EM_Event_Datetime::utc_to_datetime_local($datetime_end_utc);
-
 		return [
 			'id'              => $event_id,
 			'title'           => get_the_title($event_id),
-			'status'          => $post->post_status,
 			'event_type_name' => $event_type->name,
-			'event_type_slug' => $event_type->slug,
-
-			'datetime' => [
-				'start' => $datetime_start_local,
-				'end'   => $datetime_end_local,
-			],
 
 			'occurrences' => array_map(
 				static function (array $occurrence): array {
 					return [
 						'start' => TMV_EM_Event_Datetime::utc_to_datetime_local((string) ($occurrence['start'] ?? '')),
-						'end' => TMV_EM_Event_Datetime::utc_to_datetime_local((string) ($occurrence['end'] ?? '')),
+						'end'   => TMV_EM_Event_Datetime::utc_to_datetime_local((string) ($occurrence['end'] ?? '')),
 					];
 				},
 				TMV_EM_Event_Datetime::get_event_occurrences($event_id)
 			),
-
-			'is_all_day'   => TMV_EM_Event_Datetime::is_all_day($datetime_start_utc, $datetime_end_utc),
-			'is_multi_day' => TMV_EM_Event_Datetime::is_multi_day($datetime_start_utc, $datetime_end_utc),
 		];
 	}
+	
 	/* Return normalized reference data for multiple related events */
 	public static function get_event_references(array $event_ids): array {
 		$event_references = [];
