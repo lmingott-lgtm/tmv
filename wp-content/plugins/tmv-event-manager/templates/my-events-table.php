@@ -71,7 +71,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 						$edit_url		= isset($event['edit_url']) ? (string) $event['edit_url'] : '';
 						$trash_url		= isset($event['trash_url']) ? (string) $event['trash_url'] : '';
 						$restore_url	= isset($event['restore_url']) ? (string) $event['restore_url'] : '';
-						$date			= isset($event['date']) ? (string) $event['date'] : '';
+						$dates			= isset($event['dates']) && is_array($event['dates']) ? $event['dates'] : [];
 						$flag_label		= isset($event['flag_label']) ? (string) $event['flag_label'] : '';
 						?>
 
@@ -180,7 +180,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 
 							<!-- Event date cell -->
 							<td class="tmv-me-col-date">
-								<?php echo wp_kses_post($date);?>
+								<?php echo $dates === [] ? '—' : implode(',<br>', array_map('esc_html', $dates));?>
 							</td>
 
 							<!-- Event status cell -->
