@@ -91,15 +91,7 @@ final class TMV_EM_Admin_Event_Editor {
 		
 		TMV_EM_Plugin::enqueue_script('tmv-em-admin-event-editor', 'assets/js/admin-event-editor.js', ['tmv-em-event-ui-shared']);
 
-		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n',
-			[
-				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
-				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
-				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
-				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
-				'presenceDateError'				=> __('The final presence date cannot be earlier than the initial presence date.', 'tmv-event-manager'),
-			]
-		);
+		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n', TMV_EM_Plugin::get_shared_event_form_labels());
 	}
 
 	/* Render the Taxonomies meta box */
