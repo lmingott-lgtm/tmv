@@ -198,43 +198,15 @@ final class TMV_EM_Public_Templates {
 
 	/* Return published contained events ordered by starting datetime */
 	public static function get_public_contained_events(int $event_id): array {
-		$event_references = TMV_EM_Event_Relationships::get_contained_events($event_id);
 		$contained_events = [];
 
-		foreach ($event_references as $event_reference) {
-			$contained_event_id = absint($event_reference['id'] ?? 0);
-
-			if ($contained_event_id <= 0 || get_post_status($contained_event_id) !== 'publish') {
-				continue;
-			}
-
+		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($event_id) as $contained_event_id) {
 			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
 
-			if (empty($contained_event)) {
-				continue;
+			if ($contained_event !== []) {
+				$contained_events[] = $contained_event;
 			}
-
-			$contained_events[] = $contained_event;
 		}
-
-		usort(
-			$contained_events,
-			static function (array $first_event, array $second_event): int {
-				$first_occurrence = $first_event['occurrences'][0] ?? [];
-				$second_occurrence = $second_event['occurrences'][0] ?? [];
-		
-				$first_start = (string) ($first_occurrence['start'] ?? '');
-				$second_start = (string) ($second_occurrence['start'] ?? '');
-		
-				$start_comparison = strcmp($first_start, $second_start);
-		
-				if ($start_comparison !== 0) {
-					return $start_comparison;
-				}
-		
-				return strcasecmp((string) ($first_event['title'] ?? ''), (string) ($second_event['title'] ?? ''));
-			}
-		);
 
 		return $contained_events;
 	}
