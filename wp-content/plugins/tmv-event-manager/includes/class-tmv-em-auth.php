@@ -14,9 +14,7 @@ final class TMV_EM_Auth {
 	/* Increment this version whenever the Reviewer capabilities change */
 	const REVIEWER_ROLE_VERSION = '1.0.0';
 	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';
-	
 	const REDIRECT_URL = '/submit-event/';
-	const MY_EVENTS_URL = '/my-events/';
 
 	/* Register all hooks needed for this class */
 	public static function init(): void {
