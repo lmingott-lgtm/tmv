@@ -666,7 +666,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				>
 					<!-- Placeholder -->
 					<option value="" selected disabled hidden>
-						<?php esc_html_e('Select and event type', 'tmv-event-manager');?>
+						<?php esc_html_e('Select an event type', 'tmv-event-manager');?>
 					</option>
 
 					<!-- Valid options -->
