@@ -9,6 +9,21 @@ document.addEventListener('DOMContentLoaded', function () {
 	/* -------- CHARACTER COUNTERS -------- */
 
 	TMVEventUI.initCharacterCounters();
+
+	/* -------- EVENT TYPES -------- */
+
+	const eventTypeSelect = document.getElementById('tmv_event_type');
+
+	if (eventTypeSelect) {
+	
+		function updateEventTypePlaceholder() {
+			eventTypeSelect.classList.toggle('tmv-placeholder', eventTypeSelect.value === '');
+		}
+	
+		eventTypeSelect.addEventListener('change', updateEventTypePlaceholder);
+	
+		updateEventTypePlaceholder();
+	}
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
 
