@@ -147,11 +147,6 @@ final class TMV_EM_Public_Templates {
 					'next'          => __('Next', 'tmv-event-manager'),
 					'page'          => __('Page', 'tmv-event-manager'),
 					'of'            => __('of', 'tmv-event-manager'),
-					'speakers'      => __('Speakers', 'tmv-event-manager'),
-					'venue'         => __('Venue', 'tmv-event-manager'),
-					'eventTypes'    => __('Event Type', 'tmv-event-manager'),
-					'institutions'  => __('Institution', 'tmv-event-manager'),
-					'formats'       => __('Format', 'tmv-event-manager'),
 				],
 			]
 		);
