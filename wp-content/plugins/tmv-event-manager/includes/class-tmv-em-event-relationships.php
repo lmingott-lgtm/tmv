@@ -174,7 +174,7 @@ final class TMV_EM_Event_Relationships {
 		return self::get_event_reference($container_event_id);
 	}
 
-/* Return the IDs of all single events assigned to one container */
+	/* Return the IDs of all single events assigned to one container */
 	public static function get_contained_event_ids(int $container_event_id): array {
 		if (isset(self::$contained_event_ids_cache[$container_event_id])) {
 			return self::$contained_event_ids_cache[$container_event_id];
@@ -207,6 +207,33 @@ final class TMV_EM_Event_Relationships {
 		self::$contained_event_ids_cache[$container_event_id] = $event_ids;
 
 		return $event_ids;
+	}
+
+	/* Return the IDs of all published contained events, in chronological order */
+	public static function get_published_contained_event_ids(int $container_event_id): array {
+		$sort_keys = [];
+
+		foreach (self::get_contained_event_ids($container_event_id) as $contained_event_id) {
+			if (get_post_status($contained_event_id) !== 'publish') {
+				continue;
+			}
+
+			$occurrences = TMV_EM_Event_Datetime::get_event_occurrences($contained_event_id);
+
+			$sort_keys[$contained_event_id] = [
+				(string) ($occurrences[0]['start'] ?? ''),
+				mb_strtolower(get_the_title($contained_event_id)),
+			];
+		}
+
+		uasort(
+			$sort_keys,
+			static function (array $first, array $second): int {
+				return $first <=> $second;
+			}
+		);
+
+		return array_keys($sort_keys);
 	}
 
 	/* Return all single events associated with one container event */
