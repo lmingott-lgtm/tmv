@@ -147,8 +147,8 @@ final class TMV_EM_My_Events {
 			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
 			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
-			'trash_url'    => self::get_trash_url($event_id),
-			'restore_url'  => self::get_restore_url($event_id),
+			'trash_url'    => self::get_action_url('trash', $event_id),
+			'restore_url'  => self::get_action_url('restore', $event_id),
 			'is_contained' => $is_contained,
 			'is_owned'     => (int) $post->post_author === get_current_user_id(),
 			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
@@ -304,16 +304,6 @@ final class TMV_EM_My_Events {
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
 		return add_query_arg('tmv_event_id', $event_id, home_url(TMV_EM_Auth::REDIRECT_URL));
-	}
-
-	/* Build a nonce-protected trash URL */
-	public static function get_trash_url(int $event_id): string {
-		return self::get_action_url('trash', $event_id);
-	}
-
-	/* Build a nonce-protected restore URL */
-	public static function get_restore_url(int $event_id): string {
-		return self::get_action_url('restore', $event_id);
 	}
 
 	/* Build a nonce-protected action URL */
