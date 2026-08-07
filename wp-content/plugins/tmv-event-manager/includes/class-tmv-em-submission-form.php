@@ -878,16 +878,7 @@ final class TMV_EM_Submission_Form {
 		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
 		TMV_EM_Plugin::enqueue_style('tmv-em-submission-form', 'assets/css/submission-form.css', ['tmv-em-shared']);
 
-		TMV_EM_Plugin::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
-
-		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
-			[
-				'singleDayLastMinuteError'	=> __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
-				'removeEvent'				=> __('Remove event', 'tmv-event-manager'),
-				'suggestionsError'			=> __('Event suggestions could not be loaded.', 'tmv-event-manager'),
-				'characters'				=> __('characters', 'tmv-event-manager'),
-			]
-		);
+		TMV_EM_Plugin::enqueue_shared_event_ui_script();
 	
 		TMV_EM_Plugin::enqueue_script('tmv-em-submission-form', 'assets/js/submission-form.js', ['tmv-em-event-ui-shared']);
 
