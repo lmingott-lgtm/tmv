@@ -344,84 +344,62 @@ final class TMV_EM_REST_API {
 
 	/* Return contained events overlapping one container occurrence */
 	private static function prepare_public_contained_events_for_occurrence(int $container_event_id, string $container_start, string $container_end): array {
-		$contained_event_ids = TMV_EM_Event_Relationships::get_contained_event_ids($container_event_id);
 		$contained_events = [];
 
-		foreach ($contained_event_ids as $contained_event_id) {
-			$contained_event_id = absint($contained_event_id);
-		
-			if ($contained_event_id <= 0 || get_post_status($contained_event_id) !== 'publish') {
-				continue;
-			}
-	
+		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
 			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
-	
-			if (empty($contained_event)) {
+
+			if ($contained_event === []) {
 				continue;
 			}
-	
+
 			$matching_occurrences = [];
-	
-			foreach ($contained_event['occurrences'] ?? [] as $contained_occurrence) {
-				$contained_start = (string) ($contained_occurrence['start'] ?? '');
-				$contained_end = (string) ($contained_occurrence['end'] ?? '');
-	
-				if ($contained_start === '' || $contained_end === '') {
-					continue;
+
+			foreach ($contained_event['occurrences'] as $contained_occurrence) {
+				if (TMV_EM_Event_Datetime::ranges_overlap(
+					(string) $contained_occurrence['start'],
+					(string) $contained_occurrence['end'],
+					$container_start,
+					$container_end
+				)) {
+					$matching_occurrences[] = $contained_occurrence;
 				}
-				
-				if (!TMV_EM_Event_Datetime::ranges_overlap($contained_start, $contained_end, $container_start, $container_end)) {
-					continue;
-				}
-	
-				$matching_occurrences[] = $contained_occurrence;
 			}
-	
-			if (empty($matching_occurrences)) {
+
+			if ($matching_occurrences === []) {
 				continue;
 			}
-	
+
 			$contained_events[] = [
 				'id'			=> (int) $contained_event['id'],
-				'title'			=> (string) ($contained_event['title'] ?? ''),
-				'url'			=> (string) ($contained_event['url'] ?? ''),
+				'title'			=> (string) $contained_event['title'],
+				'url'			=> (string) $contained_event['url'],
 				'occurrences'	=> self::serialize_occurrences($matching_occurrences),
-				'event_types'	=> $contained_event['event_types'] ?? [],
-				'format'		=> $contained_event['format'] ?? [],
-				'speakers'		=> $contained_event['speakers'] ?? [],
-				'venue'			=> self::serialize_venue($contained_event['venue'] ?? []),
+				'event_types'	=> $contained_event['event_types'],
+				'format'		=> $contained_event['format'],
+				'venue'			=> self::serialize_venue($contained_event['venue']),
 			];
 		}
-	
+
 		return $contained_events;
 	}
 	
 	/* Return the calendar occurrences of one event */
 	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
-		$event_occurrences = TMV_EM_Event_Datetime::get_event_occurrences($event_id);
+		$is_container = TMV_EM_Event_Relationships::event_is_container($event_id);
+
 		$calendar_occurrences = [];
-	
-		foreach ($event_occurrences as $occurrence_index => $occurrence) {
-			if (!is_array($occurrence)) {
-				continue;
-			}
-	
-			$start = (string) ($occurrence['start'] ?? '');
-			$end = (string) ($occurrence['end'] ?? '');
-	
-			if ($start === '' || $end === '') {
-				continue;
-			}
-	
+
+		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence_index => $occurrence) {
+			$start = (string) $occurrence['start'];
+			$end = (string) $occurrence['end'];
+
 			if (!TMV_EM_Event_Datetime::ranges_overlap($start, $end, $range['start'], $range['end'])) {
 				continue;
 			}
-	
-			$has_time = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : TMV_EM_Event_Datetime::has_time($start, $end);
-			$all_day = !$has_time;
-	
-			$contained_events = self::prepare_public_contained_events_for_occurrence($event_id, $start, $end);
-	
+
+			$all_day = !$occurrence['has_time'];
+
 			$calendar_occurrences[] = [
 				'id'				=> $event_id . '-occurrence-' . $occurrence_index,
 				'event_id'			=> $event_id,
@@ -429,10 +407,13 @@ final class TMV_EM_REST_API {
 				'start'				=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
 				'end'				=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
 				'allDay'			=> $all_day,
-				'contained_events'	=> $contained_events,
+
+				'contained_events'	=> $is_container
+					? self::prepare_public_contained_events_for_occurrence($event_id, $start, $end)
+					: [],
 			];
 		}
-	
+
 		return $calendar_occurrences;
 	}
 
