@@ -355,8 +355,6 @@ final class TMV_EM_Submission_Form {
 		}
 
 		$requires_review = false;
-
-		$critical_update_context_marked = false;
 		
 		if ($is_edit_mode) {
 			$requires_review = self::requires_pending_review_after_critical_update(
@@ -385,18 +383,13 @@ final class TMV_EM_Submission_Form {
 		
 			if ($requires_review) {
 				$post_data['post_status'] = 'pending';
-		
-				if (class_exists('TMV_EM_Notifications')) {
-					TMV_EM_Notifications::mark_critical_update_context($edit_event_id);
-					$critical_update_context_marked = true;
-				}
+
+				TMV_EM_Notifications::mark_critical_update_context($edit_event_id);
 			}
-		
+
 			$post_id = wp_update_post($post_data, true);
-		
-			if ($critical_update_context_marked && class_exists('TMV_EM_Notifications')) {
-				TMV_EM_Notifications::clear_status_change_context($edit_event_id);
-			}
+
+			TMV_EM_Notifications::clear_critical_update_context();
 		
 		} else {
 			$post_id = wp_insert_post([
