@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_My_Events {
 	const SHORTCODE = 'tmv_my_events';
+	const PAGE_URL = '/my-events/';
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
 
 	/* Register all the necessary hooks */
