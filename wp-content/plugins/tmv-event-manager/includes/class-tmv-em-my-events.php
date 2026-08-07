@@ -143,7 +143,7 @@ final class TMV_EM_My_Events {
 			'id'           => $event_id,
 			'title'        => get_the_title($post),
 			'status'       => (string) $post->post_status,
-			'date'         => self::get_event_date($event_id),
+			'date'         => self::get_event_dates($event_id),
 			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
 			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
@@ -243,88 +243,47 @@ final class TMV_EM_My_Events {
 		return '';
 	}
 
-	/* Return the full front-end status label, including owner-relevant editorial flags */
-	public static function get_frontend_status_label(int $event_id): string {
-		$status = (string) get_post_status($event_id);
-		$status_label = self::get_status_label($status);
-		$flag_label = self::get_frontend_editorial_flag_label($event_id);
-	
-		if ($flag_label === '') {
-			return $status_label;
-		}
-	
-		return $status_label . ' — ' . $flag_label;
-	}
-
-	/* Return all event occurrence dates */
-	public static function get_event_date(int $event_id): string {
-		$occurrences = TMV_EM_Event_Datetime::get_event_occurrences($event_id);
-	
-		if (empty($occurrences)) {
-			return '—';
-		}
-	
+	/* Return all event occurrence dates as formatted strings */
+	private static function get_event_dates(int $event_id): array {
 		$formatted_occurrences = [];
-	
-		foreach ($occurrences as $occurrence) {
-			if (!is_array($occurrence)) {
+
+		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence) {
+			$start_date = TMV_EM_Event_Datetime::get_date_parts((string) $occurrence['start']);
+
+			if ($start_date === null) {
 				continue;
 			}
-	
-			$start = (string) ($occurrence['start'] ?? '');
-			$end = (string) ($occurrence['end'] ?? '');
-	
-			if ($start === '') {
-				continue;
-			}
-	
-			$start_date = TMV_EM_Event_Datetime::get_date_parts($start);
-			$end_date = $end !== '' ? TMV_EM_Event_Datetime::get_date_parts($end) : null;
-	
-			if (!$start_date) {
-				continue;
-			}
-	
-			if (!$end_date || $start_date['full'] === $end_date['full']) {
-				$formatted_occurrences[] = $start_date['full'];
-	
-				continue;
-			}
-	
-			$formatted_occurrences[] = self::format_date_range($start_date, $end_date);
+
+			$end_date = TMV_EM_Event_Datetime::get_date_parts((string) $occurrence['end']);
+
+			$formatted_occurrences[] = ($end_date === null || $start_date['full'] === $end_date['full'])
+				? $start_date['full']
+				: self::format_date_range($start_date, $end_date);
 		}
-	
-		if (empty($formatted_occurrences)) {
-			return '—';
-		}
-	
-		return implode(',<br>', $formatted_occurrences);
+
+		return $formatted_occurrences;
 	}
 		
 	/* Format a date range compactly */
 	private static function format_date_range(array $start, array $end): string {
-		$separator = '<span class="tmv-me-dates-separator">–</span>';
-	
 		if ($start['year'] !== $end['year']) {
-			return $start['full'] . $separator . $end['full'];
+			return $start['full'] . '–' . $end['full'];
 		}
-	
+
 		if ($start['month'] !== $end['month']) {
 			return sprintf(
-				'%s/%s%s%s/%s/%s',
+				'%s/%s–%s/%s/%s',
 				$start['day'],
 				$start['month'],
-				$separator,
 				$end['day'],
 				$end['month'],
 				$end['year']
 			);
 		}
-	
+
 		return sprintf(
-			'%s%s%s/%s/%s',
+			'%s–%s/%s/%s',
 			$start['day'],
-			$separator,
 			$end['day'],
 			$end['month'],
 			$end['year']
