@@ -58,11 +58,14 @@ final class TMV_EM_My_Events {
 		TMV_EM_Plugin::enqueue_style('tmv-em-my-events', 'assets/css/my-events.css', ['tmv-em-shared']);
 	}
 
-	/* Return the current user's events grouped by container */
+/* Return the current user's events grouped by container */
 	private static function get_grouped_user_events(): array {
-		$user_id = get_current_user_id();
-	
-		$owned_event_ids = get_posts([
+		$groups = [
+			'active'  => [],
+			'deleted' => [],
+		];
+
+		$owned_events = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => [
 				'draft',
@@ -70,123 +73,78 @@ final class TMV_EM_My_Events {
 				'publish',
 				'trash',
 			],
-			'author'         => $user_id,
+			'author'         => get_current_user_id(),
 			'posts_per_page' => -1,
-			'fields'         => 'ids',
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		]);
-	
-		$groups = [
-			'active'  => [],
-			'deleted' => [],
-		];
-	
-		$contained_by_container = [];
-	
-		foreach ($owned_event_ids as $owned_event_id) {
-			$owned_event_id = absint($owned_event_id);
-	
-			if ($owned_event_id <= 0) {
-				continue;
-			}
-	
-			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event_id);
-	
-			if ($container_event_id <= 0) {
-				continue;
-			}
-	
-			if (!isset($contained_by_container[$container_event_id])) {
-				$contained_by_container[$container_event_id] = [];
-			}
-	
-			$contained_by_container[$container_event_id][] = $owned_event_id;
+
+		if ($owned_events === []) {
+			return $groups;
 		}
-	
+
+		$owned_posts = [];
+		$container_event_ids = [];
+		$contained_by_container = [];
+
+		foreach ($owned_events as $owned_event) {
+			$owned_posts[$owned_event->ID] = $owned_event;
+
+			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event->ID);
+			$container_event_ids[$owned_event->ID] = $container_event_id;
+
+			if ($container_event_id > 0) {
+				$contained_by_container[$container_event_id][] = $owned_event->ID;
+			}
+		}
+
 		$processed_event_ids = [];
-		$processed_container_ids = [];
-	
-		foreach ($owned_event_ids as $owned_event_id) {
-			$owned_event_id = absint($owned_event_id);
-	
-			if ($owned_event_id <= 0 || isset($processed_event_ids[$owned_event_id])) {
+
+		foreach ($owned_events as $owned_event) {
+			if (isset($processed_event_ids[$owned_event->ID])) {
 				continue;
 			}
-	
-			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event_id);
-			$group_parent_id = $container_event_id > 0 ? $container_event_id : $owned_event_id;
-	
-			if (isset($processed_container_ids[$group_parent_id])) {
-				$processed_event_ids[$owned_event_id] = true;
-				continue;
-			}
-	
-			$group_parent = get_post($group_parent_id);
-	
+
+			$container_event_id = $container_event_ids[$owned_event->ID];
+			$group_parent = $container_event_id > 0 ? get_post($container_event_id) : $owned_event;
+			
 			if (!$group_parent instanceof WP_Post || $group_parent->post_type !== TMV_EM_Event_Types::CPT) {
-				$group_parent_id = $owned_event_id;
-				$group_parent = get_post($owned_event_id);
+				$group_parent = $owned_event;
 			}
-	
-			if (!$group_parent instanceof WP_Post) {
-				continue;
-			}
-	
-			$child_event_ids = $contained_by_container[$group_parent_id] ?? [];
-	
+
 			$children = [];
-	
-			foreach ($child_event_ids as $child_event_id) {
-				$child_event_id = absint($child_event_id);
-	
-				if ($child_event_id <= 0) {
-					continue;
-				}
-	
-				$child_post = get_post($child_event_id);
-	
-				if (!$child_post instanceof WP_Post || $child_post->post_type !== TMV_EM_Event_Types::CPT) {
-					continue;
-				}
-	
-				$children[] = self::prepare_event_row($child_event_id, true);
-	
+
+			foreach ($contained_by_container[$group_parent->ID] ?? [] as $child_event_id) {
+				$children[] = self::prepare_event_row($owned_posts[$child_event_id], true);
+
 				$processed_event_ids[$child_event_id] = true;
 			}
-	
-			$group = [
-				'parent' => self::prepare_event_row($group_parent_id, false),
+
+			$section = $group_parent->post_status === 'trash' ? 'deleted' : 'active';
+
+			$groups[$section][] = [
+				'parent'   => self::prepare_event_row($group_parent, false),
 				'children' => $children,
 			];
-	
-			$section = $group_parent->post_status === 'trash' ? 'deleted' : 'active';
-	
-			$groups[$section][] = $group;
-	
-			$processed_event_ids[$group_parent_id] = true;
-			$processed_container_ids[$group_parent_id] = true;
+
+			$processed_event_ids[$group_parent->ID] = true;
 		}
-	
+
 		return $groups;
 	}
 
 	/* Prepare one event row for the My Events template */
-	private static function prepare_event_row(int $event_id, bool $is_contained): array {
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post) {
-			return [];
-		}
+	private static function prepare_event_row(WP_Post $post, bool $is_contained): array {
+		$event_id = (int) $post->ID;
 
 		$is_publicly_accessible = TMV_EM_Event_Types::event_is_publicly_accessible($event_id);
-	
+
 		return [
 			'id'           => $event_id,
-			'title'        => get_the_title($event_id),
+			'title'        => get_the_title($post),
 			'status'       => (string) $post->post_status,
 			'date'         => self::get_event_date($event_id),
-			'view_url'     => self::get_event_view_url($event_id),
+			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
 			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
 			'trash_url'    => self::get_trash_url($event_id),
@@ -386,19 +344,13 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Build the public or preview URL for an event */
-	public static function get_event_view_url(int $event_id): string {
-		$post = get_post($event_id);
-	
-		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
-			return '';
+	private static function get_event_view_url(WP_Post $post, bool $is_publicly_accessible): string {
+		if ($is_publicly_accessible) {
+			return (string) get_permalink($post);
 		}
-	
-		if (TMV_EM_Event_Types::event_is_publicly_accessible($event_id)) {
-			return (string) get_permalink($event_id);
-		}
-	
+
 		$preview_url = get_preview_post_link($post);
-	
+
 		return is_string($preview_url) ? $preview_url : '';
 	}
 
