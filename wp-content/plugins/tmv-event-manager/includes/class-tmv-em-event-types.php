@@ -450,6 +450,16 @@ final class TMV_EM_Event_Types {
 		return $venue_name;
 	}
 
+	/* Check whether a stored venue name matches one of the known institutional venue slugs */
+	public static function is_known_venue_slug(string $venue_name): bool {
+		return array_key_exists($venue_name, self::get_venue_data());
+	}
+
+	/* Check whether a stored venue name is a custom venue rather than an institutional one */
+	public static function venue_is_custom(string $venue_name): bool {
+		return $venue_name !== '' && !self::is_known_venue_slug($venue_name);
+	}
+
 	/* Read and sanitize the venue fields submitted through a form */
 	public static function get_posted_venue_fields(string $suffix = ''): array {
 		$text_field = static function (string $name) use ($suffix): string {
