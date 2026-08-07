@@ -629,6 +629,20 @@ final class TMV_EM_Event_Types {
 		self::force_event_slug($post_id);
 	}
 
+	/* Return the readable label of a post status */
+	public static function get_status_label(string $status): string {
+		$status_labels = [
+			'publish' => __('Published', 'tmv-event-manager'),
+			'pending' => __('Pending Review', 'tmv-event-manager'),
+			'draft'   => __('Draft', 'tmv-event-manager'),
+			'trash'   => __('Deleted', 'tmv-event-manager'),
+			'future'  => __('Scheduled', 'tmv-event-manager'),
+			'private' => __('Private', 'tmv-event-manager'),
+		];
+
+		return $status_labels[$status] ?? ucfirst($status);
+	}
+
 	/* Return all valid editorial flags with their editorial labels */
 	public static function get_editorial_flag_labels(): array {
 		return [
