@@ -68,6 +68,9 @@ final class TMV_EM_Event_Relationships {
 		'trash',
 	];
 
+	/* Cache the container/contained lookups for the duration of the request */
+	private static array $contained_event_ids_cache = [];
+
 	/* Return all configured single-event type slugs */
 	public static function get_single_event_type_slugs(): array {
 		static $single_event_types = null;
@@ -85,11 +88,6 @@ final class TMV_EM_Event_Relationships {
 		$single_event_types = array_values(array_unique($single_event_types));
 
 		return $single_event_types;
-	}
-
-	/* Return all configured container-event type slugs */
-	public static function get_container_event_type_slugs(): array {
-		return array_keys(self::EVENT_TYPE_ASSOCIATIONS);
 	}
 
 	/* Check whether an Event Type slug identifies a single event */
@@ -130,15 +128,17 @@ final class TMV_EM_Event_Relationships {
 		return in_array(sanitize_title($single_type_slug), self::get_allowed_single_types_for_container( $container_type_slug), true);
 	}
 
-	/* Return the Event Type term assigned to one event */
+/* Return the Event Type term assigned to one event */
 	public static function get_event_type_term(int $event_id): ?WP_Term {
-		$terms = wp_get_post_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
+		$terms = get_the_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
-		if (is_wp_error($terms) || count($terms) !== 1 || !$terms[0] instanceof WP_Term) {
+		if (!is_array($terms) || count($terms) !== 1) {
 			return null;
 		}
 
-		return $terms[0];
+		$term = reset($terms);
+
+		return $term instanceof WP_Term ? $term : null;
 	}
 
 	/* Return the Event Type slug assigned to one event */
@@ -165,22 +165,21 @@ final class TMV_EM_Event_Relationships {
 
 	/* Return the container event associated with one single event */
 	public static function get_container_event(int $event_id): array {
-		if (!self::event_is_single($event_id)) {
-			return [];
-		}
-
 		$container_event_id = self::get_container_event_id($event_id);
 
-		if ($container_event_id <= 0 || !self::events_can_be_associated($event_id, $container_event_id)
-		) {
+		if ($container_event_id <= 0 || !self::events_can_be_associated($event_id, $container_event_id)) {
 			return [];
 		}
 
 		return self::get_event_reference($container_event_id);
 	}
 
-	/* Return the IDs of all single events assigned to one container */
+/* Return the IDs of all single events assigned to one container */
 	public static function get_contained_event_ids(int $container_event_id): array {
+		if (isset(self::$contained_event_ids_cache[$container_event_id])) {
+			return self::$contained_event_ids_cache[$container_event_id];
+		}
+
 		if (!self::event_is_container($container_event_id)) {
 			return [];
 		}
@@ -203,7 +202,11 @@ final class TMV_EM_Event_Relationships {
 			],
 		]);
 
-		return array_values(array_unique(array_filter(array_map('absint', $event_ids))));
+		$event_ids = array_map('absint', $event_ids);
+
+		self::$contained_event_ids_cache[$container_event_id] = $event_ids;
+
+		return $event_ids;
 	}
 
 	/* Return all single events associated with one container event */
@@ -222,7 +225,7 @@ final class TMV_EM_Event_Relationships {
 	}
 
 	/* Return relationship candidates allowed for the current user and selected Event Type */
-	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0, string $search = ''): array {
+	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0, string $search = '', int $limit = 20): array {
 		$role				= sanitize_key($role);
 		$event_type_slug	= sanitize_title($event_type_slug);
 		$current_event_id	= absint($current_event_id);
@@ -274,7 +277,13 @@ final class TMV_EM_Event_Relationships {
 
 		$event_ids = array_values(array_unique(array_merge($published_event_ids, $own_non_public_event_ids)));
 
-		$candidates = [];
+		if ($event_ids === []) {
+			return [];
+		}
+
+		_prime_post_caches($event_ids);
+
+		$ranked_candidates = [];
 
 		foreach ($event_ids as $event_id) {
 			$event_id = absint($event_id);
@@ -283,27 +292,25 @@ final class TMV_EM_Event_Relationships {
 				continue;
 			}
 
-			$event_reference = self::get_event_reference($event_id);
+			$ranked_candidates[] = [
+				'id'    => $event_id,
+				'title' => get_the_title($event_id),
+			];
+		}
+
+		$ranked_candidates = TMV_EM_Event_Search::rank_candidates($ranked_candidates, $search, $limit);
+
+		$candidates = [];
+
+		foreach ($ranked_candidates as $ranked_candidate) {
+			$event_reference = self::get_event_reference((int) $ranked_candidate['id']);
 
 			if (empty($event_reference)) {
 				continue;
 			}
 
-			if ($role === 'contained') {
-				$event_reference['container_event_id'] = self::get_container_event_id($event_id);
-			}
-
 			$candidates[] = $event_reference;
 		}
-
-		usort($candidates,
-			static function (array $first, array $second): int {
-				return strcasecmp(
-					(string) ($first['title'] ?? ''),
-					(string) ($second['title'] ?? '')
-				);
-			}
-		);
 
 		return $candidates;
 	}
@@ -359,6 +366,11 @@ final class TMV_EM_Event_Relationships {
 		return self::is_valid_event_type_association(self::get_event_type_slug($single_event_id), self::get_event_type_slug($container_event_id));
 	}
 
+	/* Clear the cached container/contained relationships */
+	private static function clear_relationship_cache(): void {
+		self::$contained_event_ids_cache = [];
+	}
+
 	/* Assign one valid container event to a single event */
 	public static function set_container_event(int $single_event_id, int $container_event_id, bool $allow_reassignment = false): bool {
 		if (!self::events_can_be_associated($single_event_id, $container_event_id)) {
@@ -384,12 +396,16 @@ final class TMV_EM_Event_Relationships {
 		if (!TMV_EM_Event_Datetime::occurrences_fit_container($single_occurrences, $container_event_id)) {
 			return false;
 		}
+
+		self::clear_relationship_cache();
 	
 		return false !== update_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, $container_event_id);
 	}
 	
 	/* Remove the container association from one single event */
 	public static function remove_container_event(int $single_event_id): void {
+		self::clear_relationship_cache();
+		
 		delete_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID); 
 	}
 
