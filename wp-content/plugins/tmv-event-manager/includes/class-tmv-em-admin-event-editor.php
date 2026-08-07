@@ -11,6 +11,8 @@ if (!defined('ABSPATH')) {
 =============================================================== */
 
 final class TMV_EM_Admin_Event_Editor {
+	/* Maximum number of Speaker and Organizer blocks the editor can render */
+	const MAX_PEOPLE_ITEMS = 5;
 	
 	public const META_NOTES_TO_REVIEWER = '_tmv_notes_to_reviewer';
 	public const META_REVIEW_NOTE = '_tmv_review_note';
@@ -268,46 +270,9 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Build the fixed-size data structure used to render Speaker/Organizer fields */
-	public static function get_people_group_rows(array $people, int $max_items = 5, bool $is_speaker = false): array {
-		$rows = [];
-	
-		foreach ($people as $person) {
-			if (!is_array($person)) {
-				continue;
-			}
-	
-			$first_name  = isset($person['first_name']) ? trim((string) $person['first_name']) : '';
-			$last_name   = isset($person['last_name']) ? trim((string) $person['last_name']) : '';
-			$affiliation = isset($person['affiliation']) ? trim((string) $person['affiliation']) : '';
-			$email       = isset($person['email']) ? trim((string) $person['email']) : '';
-			$website     = isset($person['website']) ? trim((string) $person['website']) : '';
-	
-			if (TMV_EM_Event_Data::is_empty_person($person, $is_speaker)) {
-				continue;
-			}
-	
-			$row = [
-				'first_name'  => $first_name,
-				'last_name'   => $last_name,
-				'affiliation' => $affiliation,
-				'email'       => $email,
-			];
-			
-			if ($is_speaker) {
-				$row['website'] = isset($person['website']) ? trim((string) $person['website']) : '';
-				$row['presence_date_start'] = isset($person['presence_date_start']) ? trim((string) $person['presence_date_start']) : '';
-				$row['presence_date_end'] = isset($person['presence_date_end'])? trim((string) $person['presence_date_end']): '';
-			}
-			
-			$rows[] = $row;
-	
-			if (count($rows) >= $max_items) {
-				break;
-			}
-		}
-	
-		return $rows;
+	/* Limit Speaker/Organizer rows to the maximum the editor can render */
+	public static function get_people_group_rows(array $people): array {
+		return array_slice($people, 0, self::MAX_PEOPLE_ITEMS);
 	}
 
 	/* Render one Speaker or Organizer field block */
