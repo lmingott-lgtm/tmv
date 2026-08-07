@@ -14,6 +14,11 @@ final class TMV_EM_REST_API {
 
 	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
 	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
+
+	/* Days before and after today covered by the public calendar; older events go to the archive */
+	private const CALENDAR_PAST_DAYS = 180;
+	private const CALENDAR_FUTURE_DAYS = 365;
+	
 	private const TAXONOMY_FILTER_PARAMETERS = [
 		'institution',
 		'format',
@@ -417,15 +422,16 @@ final class TMV_EM_REST_API {
 		return $calendar_occurrences;
 	}
 
+	/* Return a calendar range boundary as a UTC MySQL datetime */
+	private static function get_range_boundary(int $day_offset): string {
+		$boundary = (new DateTimeImmutable('today', wp_timezone()))->modify($day_offset . ' days');
+
+		return TMV_EM_Event_Datetime::local_to_utc_mysql($boundary->format('Y-m-d\TH:i'));
+	}
+
 	/* Return the archive cutoff as a UTC MySQL datetime */
 	private static function get_archive_cutoff(): string {
-		$today = new DateTimeImmutable('today', wp_timezone());
-	
-		return TMV_EM_Event_Datetime::local_to_utc_mysql(
-			$today
-				->modify('-180 days')
-				->format('Y-m-d\TH:i')
-		);
+		return self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
 	}
 
 	/* Check whether the archive request contains taxonomy filters */
@@ -717,40 +723,28 @@ final class TMV_EM_REST_API {
 
 	/* Resolve the requested range and enforce calendar limits */
 	private static function get_requested_range(WP_REST_Request $request): array {
-		$today = new DateTimeImmutable('today', wp_timezone());
-	
-		$minimum_start_local = $today
-			->modify('-180 days')
-			->format('Y-m-d\TH:i');
-	
-		$maximum_end_local = $today
-			->modify('+365 days')
-			->format('Y-m-d\TH:i');
-	
-		$minimum_start = TMV_EM_Event_Datetime::local_to_utc_mysql($minimum_start_local);
-		$maximum_end = TMV_EM_Event_Datetime::local_to_utc_mysql($maximum_end_local);
-	
+		$minimum_start = self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
+		$maximum_end = self::get_range_boundary(self::CALENDAR_FUTURE_DAYS);
+
 		$requested_start = $request->get_param('start');
-		$requested_end   = $request->get_param('end');
-	
-		$start = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			is_string($requested_start)
-			&& trim($requested_start) !== '' ? $requested_start : $minimum_start_local
-		);
-	
-		$end = TMV_EM_Event_Datetime::local_to_utc_mysql(
-			is_string($requested_end)
-			&& trim($requested_end) !== '' ? $requested_end : $maximum_end_local
-		);
-	
+		$requested_end = $request->get_param('end');
+
+		$start = is_string($requested_start) && trim($requested_start) !== ''
+			? TMV_EM_Event_Datetime::local_to_utc_mysql($requested_start)
+			: '';
+
+		$end = is_string($requested_end) && trim($requested_end) !== ''
+			? TMV_EM_Event_Datetime::local_to_utc_mysql($requested_end)
+			: '';
+
 		if ($start === '' || $start < $minimum_start) {
 			$start = $minimum_start;
 		}
-	
+
 		if ($end === '' || $end > $maximum_end) {
 			$end = $maximum_end;
 		}
-	
+
 		return [
 			'start' => $start,
 			'end'   => $end,
@@ -762,9 +756,14 @@ final class TMV_EM_REST_API {
 		if (!is_string($value)) {
 			return '';
 		}
-	
-		$slugs = array_filter(array_map('sanitize_title', explode(',', $value)));
-	
+
+		$slugs = array_filter(
+			array_map('sanitize_title', explode(',', $value)),
+			static function (string $slug): bool {
+				return $slug !== '';
+			}
+		);
+
 		return implode(',', array_unique($slugs));
 	}
 	
@@ -788,15 +787,15 @@ final class TMV_EM_REST_API {
 		return TMV_EM_Event_Datetime::local_to_utc_mysql($value) !== '';
 	}
 
-	/* Preserve the existing public venue response structure */
+	/* Serialize the venue fields consumed by the public front-end */
+	/* NOTE: Dynamic views intentionally use the short institution label; the full
+	   institution name is used only on the single-event page */
 	private static function serialize_venue(array $venue): array {
 		return [
-			'slug'		=> (string) ($venue['slug'] ?? ''),
 			'name'		=> (string) ($venue['name'] ?? ''),
 			'building'	=> (string) ($venue['building'] ?? ''),
 			'room'		=> (string) ($venue['room'] ?? ''),
 			'address'	=> (string) ($venue['address'] ?? ''),
-			'notes'		=> (string) ($venue['notes'] ?? ''),
 		];
 	}
 }
