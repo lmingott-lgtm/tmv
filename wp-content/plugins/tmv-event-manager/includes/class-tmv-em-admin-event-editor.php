@@ -238,10 +238,9 @@ final class TMV_EM_Admin_Event_Editor {
 		$organizers = TMV_EM_Event_Data::get_people($post_id, TMV_EM_Event_Types::META_ORGANIZERS);
 
 		$venue_name = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
-		$venue_data = TMV_EM_Event_Types::get_venue_data();
-		
-		$venue_is_other = $venue_name !== '' && !array_key_exists($venue_name, $venue_data);
-		
+
+		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($venue_name);
+
 		$venue_select_value = $venue_is_other ? 'other' : $venue_name;
 		$venue_custom_name = $venue_is_other ? $venue_name : '';
 
