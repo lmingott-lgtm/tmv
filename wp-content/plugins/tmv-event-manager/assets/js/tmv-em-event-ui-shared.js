@@ -468,17 +468,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Return normalized occurrences from one related event */
 		function getItemOccurrences(item) {
-			if (item && Array.isArray(item.occurrences) && item.occurrences.length) {
-				return item.occurrences.map(normalizeRelatedOccurrence).filter(Boolean);
+			if (!item || !Array.isArray(item.occurrences)) {
+				return [];
 			}
-	
-			if (item && item.datetime && typeof item.datetime === 'object') {
-				const occurrence = normalizeRelatedOccurrence(item.datetime);
-	
-				return occurrence ? [occurrence] : [];
-			}
-	
-			return [];
+
+			return item.occurrences.map(normalizeRelatedOccurrence).filter(Boolean);
 		}
 	
 		/* Check whether one range fully contains another */
