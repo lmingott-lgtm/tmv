@@ -467,7 +467,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 	</div>
 
-<?php};?>
+<?php }?>
 
 
 <!------ FORM WRAPPER ------>
