@@ -919,15 +919,8 @@ final class TMV_EM_Submission_Form {
 		return array_values(array_unique($valid_term_ids));
 	}
 
-	/* Check whether a stored venue name matches one of the known institution venue slugs */
+	/* Check whether a stored venue name matches one of the known institutional venue slugs */
 	private static function is_known_venue_slug(string $venue_name): bool {
-		if ($venue_name === '') {
-			return false;
-		}
-	
-		$term = get_term_by('slug', $venue_name, TMV_EM_Event_Types::TAX_INSTITUTION);
-	
-		return $term instanceof WP_Term;
+		return array_key_exists($venue_name, TMV_EM_Event_Types::get_venue_data());
 	}
-
 }
