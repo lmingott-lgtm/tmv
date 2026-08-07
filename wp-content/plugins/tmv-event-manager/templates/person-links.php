@@ -1,0 +1,61 @@
+<?php
+
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+/* Renders the e-mail and personal website icons of a speaker or organizer */
+function tmv_em_render_person_links(array $person, string $person_name = ''): void {
+
+	$email = sanitize_email((string) ($person['email'] ?? ''));
+	$website = TMV_EM_Event_Types::sanitize_public_url((string) ($person['website'] ?? ''));
+
+	if ($email === '' && $website === '') {
+		return;
+	}
+
+	$person_label = $person_name !== '' ? $person_name : __('this person', 'tmv-event-manager');
+
+	$email_label   = sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label);
+	$website_label = sprintf(__('Open personal website of %s', 'tmv-event-manager'), $person_label);
+?>
+
+<!-- ================================================
+     TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
+================================================= -->
+
+	<div class="tmv-se-person-links">
+
+		<!------ E-MAIL ------>
+		<?php if ($email !== '') :?>
+				class="tmv-icon"
+				href="mailto:<?php echo esc_attr($email);?>"
+				aria-label="<?php echo esc_attr($email_label);?>"
+				title="<?php echo esc_attr($email_label);?>"
+			>
+				<span
+					class="dashicons dashicons-email-alt"
+					aria-hidden="true"
+				></span>
+			</a>
+		<?php endif;?>
+
+		<!------ PERSONAL WEBSITE ------>
+		<?php if ($website !== '') :?>
+				class="tmv-icon"
+				href="<?php echo esc_url($website);?>"
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="<?php echo esc_attr($website_label);?>"
+				title="<?php echo esc_attr($website_label);?>"
+			>
+				<span
+					class="dashicons dashicons-admin-site-alt3"
+					aria-hidden="true"
+				></span>
+			</a>
+		<?php endif;?>
+
+	</div>
+
+<?php }
