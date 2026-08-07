@@ -167,58 +167,29 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* Initialize placeholder styling for date and time inputs */
 	api.initDateTimePlaceholders = function (container = document) {
-		
+		const fieldSelector = 'input[type="date"], input[type="time"]';
+
 		/* Update placeholder styling for a date or time field */
 		function updateField(field) {
 			field.classList.toggle('tmv-placeholder', !field.value);
 		}
-	
-		/* Initialize placeholder behaviour for one date or time field */
-		function initialiseField(field) {
-			if (field.dataset.tmvPlaceholderInitialised === 'true') {
-				return;
-			}
-	
-			field.dataset.tmvPlaceholderInitialised = 'true';
-	
-			field.addEventListener('input', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('change', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('focus', function () {
-				updateField(field);
-			});
-	
-			field.addEventListener('blur', function () {
-				updateField(field);
-			});
-	
-			updateField(field);
+
+		/* Update every date and time field currently in the container */
+		function updateAllFields() {
+			container.querySelectorAll(fieldSelector).forEach(updateField);
 		}
-	
-		container.querySelectorAll('input[type="date"], input[type="time"]').forEach(initialiseField);
-	
-		const observer = new MutationObserver(function (mutations) {
-			mutations.forEach(function (mutation) {
-				mutation.addedNodes.forEach(function (node) {
-					if (!(node instanceof Element)) {
-						return;
-					}
-	
-					if (node.matches('input[type="date"], input[type="time"]')) {
-						initialiseField(node);
-					}
-	
-					node.querySelectorAll('input[type="date"], input[type="time"]').forEach(initialiseField);
-				});
+
+		['input', 'change'].forEach(function (eventName) {
+			container.addEventListener(eventName, function (event) {
+				if (event.target.matches(fieldSelector)) {
+					updateField(event.target);
+				}
 			});
 		});
-	
-		observer.observe(container, {childList: true, subtree: true});
+
+		container.addEventListener('tmv:occurrences-changed', updateAllFields);
+
+		updateAllFields();
 	};
 
 	/* Parse a UTC MySQL datetime */
@@ -279,7 +250,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	};
 
 	/* Return the day after an exact YYYY-MM-DD date */
-	api.getNextDate = function (dateString) {
+	function getNextDate(dateString) {
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
 			return '';
 		}
@@ -301,10 +272,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const nextDay   = String(date.getUTCDate()).padStart(2, '0');
 	
 		return `${nextYear}-${nextMonth}-${nextDay}`;
-	};
+	}
 
 	/* Return the time immediately after an exact HH:MM value */
-	api.addOneMinute = function (timeString) {
+	function addOneMinute(timeString) {
 		if (!/^\d{2}:\d{2}$/.test(timeString)) {
 			return '';
 		}
@@ -325,7 +296,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
 	
 		return `${nextHours}:${nextMinutes}`;
-	};
+	}
 
 	/* -------- RELATIONSHIP DATE AND TIME VALIDATION -------- */
 
@@ -549,111 +520,83 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 	
 		/* Return the field corresponding to a containment violation */
-		function getViolationField(occurrence, allowedRanges) {
-			if (!allowedRanges.length) {
-				return getStartFieldName(occurrence);
-			}
-	
-			const earliestStart = Math.min(...allowedRanges.map(function (range) {
-				return range.start;
-			}));
-	
-			const latestEnd = Math.max(...allowedRanges.map(function (range) {
-					return range.end;
-			}));
-	
-			if (occurrence.start < earliestStart) {
-				return getStartFieldName(occurrence);
-			}
-	
-			if (occurrence.end > latestEnd) {
-				return getEndFieldName(occurrence);
-			}
-	
-			return getStartFieldName(occurrence);
+		function getViolationField(occurrence, latestAllowedEnd) {
+			return occurrence.end > latestAllowedEnd
+				? getEndFieldName(occurrence)
+				: getStartFieldName(occurrence);
 		}
 	
 		/* Apply container errors to the relevant current occurrence */
-		function applyContainedOccurrenceError(containedOccurrence, currentOccurrences) {
-			if (!currentOccurrences.length) {
-				return;
-			}
-	
-			const orderedOccurrences = currentOccurrences.slice().sort(function (first, second) {
-				return first.start - second.start;
-			});
-	
-			const firstOccurrence = orderedOccurrences[0];
-	
+		function applyContainedOccurrenceError(containedOccurrence, orderedOccurrences) {
 			const lastOccurrence = orderedOccurrences[orderedOccurrences.length - 1];
-	
-			if (containedOccurrence.start < firstOccurrence.start) {
-				setOccurrenceError(firstOccurrence, containerErrorMessage, getStartFieldName(firstOccurrence));
-	
-				return;
-			}
-	
+
 			if (containedOccurrence.end > lastOccurrence.end) {
 				setOccurrenceError(lastOccurrence, containerErrorMessage, getEndFieldName(lastOccurrence));
-	
+
 				return;
 			}
-	
-			const followingOccurrence = orderedOccurrences.find(function (occurrence) {
+
+			const target = orderedOccurrences.find(function (occurrence) {
 				return occurrence.start > containedOccurrence.start;
-			});
-	
-			const target = followingOccurrence || firstOccurrence;
-	
+			}) || orderedOccurrences[0];
+
 			setOccurrenceError(target, containerErrorMessage, getStartFieldName(target));
 		}
 	
 		/* Recalculate relationship-based validation */
 		function updateRestrictions() {
 			clearValidation();
-	
+
 			const currentOccurrences = getCurrentOccurrences();
-	
+
 			if (!currentOccurrences.length) {
 				return;
 			}
-	
+
+			/* Single event: every current occurrence must fit inside one container occurrence */
 			if (selectedContainerItems.length) {
 				const containerOccurrences = getItemOccurrences(selectedContainerItems[0]);
-	
+
 				if (!containerOccurrences.length) {
 					return;
 				}
-	
-				currentOccurrences.forEach(
-					function (occurrence) {
-						if (occurrenceFitsRanges(occurrence, containerOccurrences)) {
-							return;
-						}
-	
-						setOccurrenceError(occurrence, singleErrorMessage, getViolationField(occurrence, containerOccurrences));
+
+				const latestAllowedEnd = Math.max(...containerOccurrences.map(function (range) {
+					return range.end;
+				}));
+
+				currentOccurrences.forEach(function (occurrence) {
+					if (occurrenceFitsRanges(occurrence, containerOccurrences)) {
+						return;
 					}
-				);
-	
+
+					setOccurrenceError(occurrence, singleErrorMessage, getViolationField(occurrence, latestAllowedEnd));
+				});
+
 				return;
 			}
-	
+
+			/* Container event: every contained occurrence must fit inside one current occurrence */
 			if (!selectedContainedItems.length) {
 				return;
 			}
-	
+
 			const containedOccurrences = selectedContainedItems.flatMap(getItemOccurrences);
-	
+
 			if (!containedOccurrences.length) {
 				return;
 			}
-	
+
+			const orderedOccurrences = currentOccurrences.slice().sort(function (first, second) {
+				return first.start - second.start;
+			});
+
 			containedOccurrences.forEach(function (containedOccurrence) {
 				if (occurrenceFitsRanges(containedOccurrence, currentOccurrences)) {
 					return;
 				}
-	
-				applyContainedOccurrenceError(containedOccurrence, currentOccurrences);
+
+				applyContainedOccurrenceError(containedOccurrence, orderedOccurrences);
 			});
 		}
 	
@@ -1098,7 +1041,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Notify dependent components that occurrence blocks changed */
 		function notifyOccurrenceChange() {
-			container.dispatchEvent(new CustomEvent('tmv:occurrences-changed', {bubbles: false}));
+			container.dispatchEvent(new CustomEvent('tmv:occurrences-changed', {bubbles: true}));
 		}
 	
 		/* Return the repeatable blocks currently present */
@@ -1160,7 +1103,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endDate.required = isMultiDay;
 	
 				if (isMultiDay && startDate.value) {
-					const minimumEndDate = api.getNextDate(startDate.value);
+					const minimumEndDate = getNextDate(startDate.value);
 	
 					endDate.min = minimumEndDate;
 	
@@ -1197,7 +1140,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 					return;
 				}
 				
-				const minimumEndTime = api.addOneMinute(startTime.value);
+				const minimumEndTime = addOneMinute(startTime.value);
 				
 				if (!minimumEndTime) {
 					endTime.value = '';
