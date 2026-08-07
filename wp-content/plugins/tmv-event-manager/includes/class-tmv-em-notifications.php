@@ -144,14 +144,6 @@ final class TMV_EM_Notifications {
 			return;
 		}
 
-		$email = self::get_event_owner_email($post);
-
-		if (!$email) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Corrections requested: %s', 'tmv-event-manager'), self::get_event_title($post));
-
 		$message = sprintf(
 			__(
 				"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\n"
@@ -167,19 +159,29 @@ final class TMV_EM_Notifications {
 			self::get_frontend_my_events_url()
 		);
 
+		self::notify_event_owner($post, __('Corrections requested', 'tmv-event-manager'), $message);
+	}
+
+	/* Send one notification to the event owner */
+	private static function notify_event_owner(WP_Post $post, string $subject_label, string $message): void {
+		$email = self::get_event_owner_email($post);
+
+		if ($email === '') {
+			return;
+		}
+
+		$subject = sprintf(
+			/* translators: 1: notification label, 2: event title */
+			__('[TMV] %1$s: %2$s', 'tmv-event-manager'),
+			$subject_label,
+			self::get_event_title($post)
+		);
+
 		self::send_email($email, $subject, $message);
 	}
 
 	/* Notify the event owner when the event is published */
 	private static function notify_event_published(WP_Post $post): void {
-		$email = self::get_event_owner_email($post);
-
-		if (!$email) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Event published: %s', 'tmv-event-manager'), self::get_event_title($post));
-
 		$message = sprintf(
 			__(
 				"Your event has been published on Trieste Math Village.\n\n"
@@ -193,19 +195,11 @@ final class TMV_EM_Notifications {
 			get_permalink($post)
 		);
 
-		self::send_email($email, $subject, $message);
+		self::notify_event_owner($post, __('Event published', 'tmv-event-manager'), $message);
 	}
 
-	/* Notify the event owner when a published event is manually moved away from publication by a Reviewer */
+	/* Notify the event owner when an event is manually moved away from its current status by a Reviewer */
 	private static function notify_publication_status_changed(WP_Post $post, string $old_status, string $new_status): void {
-		$email = self::get_event_owner_email($post);
-
-		if (!$email) {
-			return;
-		}
-
-		$subject = sprintf(__('[TMV] Event publication status changed: %s', 'tmv-event-manager'), self::get_event_title($post));
-
 		$message = sprintf(
 			__(
 				"The publication status of your event has changed.\n\n"
@@ -222,7 +216,7 @@ final class TMV_EM_Notifications {
 			self::get_frontend_my_events_url()
 		);
 
-		self::send_email($email, $subject, $message);
+		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
 	}
 
 	/* Mark a status change as caused by a critical update */
