@@ -24,36 +24,49 @@ final class TMV_EM_Public_Templates {
 		add_shortcode('tmv_event_archive', [__CLASS__, 'render_event_archive']);
 	}
 
+	/* Return the ID of the single event page the current visitor is allowed to see */
+	private static function get_viewable_single_event_id(): int {
+		if (!is_singular(TMV_EM_Event_Types::CPT)) {
+			return 0;
+		}
+
+		$event_id = get_queried_object_id();
+
+		if ($event_id <= 0) {
+			return 0;
+		}
+
+		if (TMV_EM_Event_Types::event_is_publicly_accessible($event_id)) {
+			return $event_id;
+		}
+
+		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
+
+		return $is_authorized_preview ? $event_id : 0;
+	}
+
 	/* Load the custom single-event template */
 	public static function load_single_event_template(string $template): string {
 		if (!is_singular(TMV_EM_Event_Types::CPT)) {
 			return $template;
 		}
-	
-		$event_id = get_queried_object_id();
-	
-		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
-		
-		if ($event_id <= 0 || (!$is_authorized_preview && !TMV_EM_Event_Types::event_is_publicly_accessible($event_id))) {
+
+		if (self::get_viewable_single_event_id() <= 0) {
 			global $wp_query;
-	
+
 			$wp_query->set_404();
-	
+
 			status_header(404);
 			nocache_headers();
-	
+
 			$template_404 = get_404_template();
-	
+
 			return $template_404 !== '' ? $template_404 : $template;
 		}
-	
+
 		$plugin_template = TMV_EM_PATH . 'templates/single-event.php';
-	
-		if (file_exists($plugin_template)) {
-			return $plugin_template;
-		}
-	
-		return $template;
+
+		return file_exists($plugin_template) ? $plugin_template : $template;
 	}
 
 	/* Render one or more plugin templates into a string */
@@ -148,18 +161,10 @@ final class TMV_EM_Public_Templates {
 	
 	/* Load styles and Dashicons on accessible single event pages */
 	public static function enqueue_assets(): void {
-		if (!is_singular(TMV_EM_Event_Types::CPT)) {
+		if (self::get_viewable_single_event_id() <= 0) {
 			return;
 		}
-	
-		$event_id = get_queried_object_id();
-	
-		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
-		
-		if ($event_id <= 0 || (!$is_authorized_preview && !TMV_EM_Event_Types::event_is_publicly_accessible($event_id))) {
-			return;
-		}
-	
+
 		wp_enqueue_style('dashicons');
 
 		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
