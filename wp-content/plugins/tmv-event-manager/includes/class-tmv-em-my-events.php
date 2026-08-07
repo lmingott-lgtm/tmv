@@ -232,18 +232,6 @@ final class TMV_EM_My_Events {
 		do_action('tmv_em_event_restored_from_frontend', (int) $event_id);
 	}
 
-	/* Return a readable label for the event status */
-	public static function get_status_label(string $status): string {
-		$labels = [
-			'draft'   => __('Draft', 'tmv-event-manager'),
-			'pending' => __('Pending Review', 'tmv-event-manager'),
-			'publish' => __('Published', 'tmv-event-manager'),
-			'trash'   => __('Deleted', 'tmv-event-manager'),
-		];
-
-		return $labels[$status] ?? '—';
-	}
-
 	/* Return a readable front-end editorial flag label for the event owner */
 	public static function get_frontend_editorial_flag_label(int $event_id): string {
 		$flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
