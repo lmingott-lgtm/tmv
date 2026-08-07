@@ -61,7 +61,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 
 		<!------ SIDEBAR (FILTERS) ------>
 		<aside class="tmv-archive-sidebar">
-			<?php tmv_em_render_event_filters($filter_terms, 'tmv-archive-filters');?>
+			<?php tmv_em_render_event_filters(TMV_EM_Event_Types::get_filter_terms(), 'tmv-archive-filters');?>
 		</aside>
 
 	</div>
