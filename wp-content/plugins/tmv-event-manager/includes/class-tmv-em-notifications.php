@@ -82,7 +82,7 @@ final class TMV_EM_Notifications {
 			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::get_author_display_name($post),
 			self::format_notes_to_reviewer($post->ID),
-			self::get_admin_event_edit_url($post->ID)
+			admin_url('post.php?post=' . $post->ID . '&action=edit')
 		);
 
 		self::send_email($emails, $subject, $message);
@@ -144,7 +144,7 @@ final class TMV_EM_Notifications {
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::format_review_note($review_note),
-			self::get_frontend_my_events_url()
+			home_url(TMV_EM_My_Events::PAGE_URL)
 		);
 
 		self::notify_event_owner($post, __('Corrections requested', 'tmv-event-manager'), $message);
@@ -201,7 +201,7 @@ final class TMV_EM_Notifications {
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($old_status),
 			TMV_EM_Event_Types::get_status_label($new_status),
-			self::get_frontend_my_events_url()
+			home_url(TMV_EM_My_Events::PAGE_URL)
 		);
 
 		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
@@ -218,41 +218,28 @@ final class TMV_EM_Notifications {
 	}
 
 	/* Check whether the given post is a TMV event */
-	private static function is_tmv_event($post): bool {
-		if (!$post instanceof WP_Post) {
-			return false;
-		}
-
-		if (!class_exists('TMV_EM_Event_Types')) {
-			return false;
-		}
-
-		return $post->post_type === TMV_EM_Event_Types::CPT;
+	private static function is_tmv_event(mixed $post): bool {
+		return $post instanceof WP_Post && $post->post_type === TMV_EM_Event_Types::CPT;
 	}
 
 	/* Get all Reviewer email addresses */
 	private static function get_reviewer_emails(): array {
-		$users = get_users([
-			'role'   => 'reviewer',
-			'fields' => ['user_email'],
-		]);
-
-		$emails = [];
-
-		foreach ($users as $user) {
-			if (!empty($user->user_email) && is_email($user->user_email)) {
-				$emails[] = $user->user_email;
-			}
-		}
+		$emails = wp_list_pluck(
+			get_users([
+				'role'   => 'reviewer',
+				'fields' => ['user_email'],
+			]),
+			'user_email'
+		);
 
 		$emails = apply_filters('tmv_em_reviewer_notification_emails', $emails);
 
 		$valid_emails = [];
 
 		foreach ((array) $emails as $email) {
-			$email = sanitize_email($email);
+			$email = sanitize_email((string) $email);
 
-			if (is_email($email)) {
+			if ($email !== '') {
 				$valid_emails[] = $email;
 			}
 		}
@@ -291,16 +278,6 @@ final class TMV_EM_Notifications {
 		}
 
 		return wp_strip_all_tags($title);
-	}
-
-	/* Get the admin edit URL for an event */
-	private static function get_admin_event_edit_url(int $event_id): string {
-		return admin_url('post.php?post=' . absint($event_id) . '&action=edit');
-	}
-
-	/* Get the front-end My Events URL */
-	private static function get_frontend_my_events_url(): string {
-		return home_url(TMV_EM_Auth::MY_EVENTS_URL);
 	}
 
 	/* Format an optional review note for plain-text emails */
