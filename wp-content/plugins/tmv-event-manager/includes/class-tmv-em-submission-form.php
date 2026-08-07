@@ -15,7 +15,6 @@ final class TMV_EM_Submission_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
 	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
-	const RELATIONSHIP_DATETIME_ERROR_TRANSIENT_PREFIX = 'tmv_submission_relationship_datetime_error_';
 
 	/* Form fields repopulated after a failed submission, with the sanitizer each one needs */
 	private const OLD_VALUE_FIELDS = [
@@ -99,14 +98,16 @@ final class TMV_EM_Submission_Form {
 			];
 
 			if (isset($notice_types[$status])) {
+				$submitted_values = $notice_types[$status] === 'error' ? self::get_old_values() : [];
+
 				$message = sprintf(
 					'<div class="tmv-notice tmv-notice--%s">%s</div>',
 					esc_attr($notice_types[$status]),
-					esc_html(self::get_status_message($status))
+					esc_html(self::get_status_message($status, $submitted_values))
 				);
 
 				if ($notice_types[$status] === 'error') {
-					$old_values = self::get_old_values();
+					$old_values = $submitted_values;
 				}
 
 				self::delete_old_values();
@@ -127,7 +128,7 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Return the notice text matching a form status */
-	private static function get_status_message(string $status): string {
+	private static function get_status_message(string $status, array $submitted_values = []): string {
 		switch ($status) {
 			case 'success':
 				return __('Event submitted successfully.', 'tmv-event-manager');
@@ -142,26 +143,14 @@ final class TMV_EM_Submission_Form {
 				return __('Please check that all required fields are completed correctly.', 'tmv-event-manager');
 
 			case 'relationship_datetime_error':
-				return self::get_relationship_datetime_message();
+				return self::get_relationship_datetime_message($submitted_values['tmv_incompatible_events'] ?? []);
 		}
 
 		return __('There was an error while submitting the event.', 'tmv-event-manager');
 	}
 
 	/* Return the notice text listing the events incompatible with the submitted occurrences */
-	private static function get_relationship_datetime_message(): string {
-		$event_titles = [];
-
-		foreach (self::get_relationship_datetime_error() as $incompatible_event) {
-			$title = is_array($incompatible_event) ? trim((string) ($incompatible_event['title'] ?? '')) : '';
-
-			if ($title !== '') {
-				$event_titles[] = $title;
-			}
-		}
-
-		self::delete_relationship_datetime_error();
-
+	private static function get_relationship_datetime_message(array $event_titles): string {
 		if (count($event_titles) === 1) {
 			return sprintf(
 				__('The selected dates and times are incompatible with the associated event: %s. Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager'),
@@ -362,14 +351,7 @@ final class TMV_EM_Submission_Form {
 			}
 
 			if (!TMV_EM_Event_Datetime::occurrences_fit_container($data['occurrences'], $data['container_event_id'])) {
-				self::store_relationship_datetime_error([
-					[
-						'id'    => $data['container_event_id'],
-						'title' => get_the_title($data['container_event_id']),
-					],
-				]);
-
-				self::redirect_with_status('relationship_datetime_error', true);
+				self::redirect_with_status('relationship_datetime_error', true, [get_the_title($data['container_event_id'])]);
 			}
 		}
 
@@ -381,8 +363,7 @@ final class TMV_EM_Submission_Form {
 			$incompatible_contained_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($data['occurrences'], $data['contained_event_ids']);
 
 			if ($incompatible_contained_events !== []) {
-				self::store_relationship_datetime_error($incompatible_contained_events);
-				self::redirect_with_status('relationship_datetime_error', true);
+				self::redirect_with_status('relationship_datetime_error', true, wp_list_pluck($incompatible_contained_events, 'title'));
 			}
 		}
 	}
@@ -760,7 +741,7 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Store sanitized submitted form values temporarily for repopulation after validation errors */
-	private static function store_old_values(): void {
+	private static function store_old_values(array $incompatible_event_titles = []): void {
 		if (!is_user_logged_in()) {
 			return;
 		}
@@ -813,6 +794,10 @@ final class TMV_EM_Submission_Form {
 		if (isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers'])) {
 			$old_values['tmv_organizers'] = TMV_EM_Event_Data::sanitize_people_group(wp_unslash($_POST['tmv_organizers']), false);
 		}
+
+		if ($incompatible_event_titles !== []) {
+			$old_values['tmv_incompatible_events'] = array_values(array_filter(array_map('sanitize_text_field', $incompatible_event_titles)));
+		}
 	
 		set_transient(self::get_old_values_transient_key(), $old_values, 10 * MINUTE_IN_SECONDS);
 	}
@@ -832,61 +817,6 @@ final class TMV_EM_Submission_Form {
 			return;
 		}
 		delete_transient(self::get_old_values_transient_key());
-	}
-
-	/* Get the user-specific transient key used to store relationship datetime errors */
-	private static function get_relationship_datetime_error_transient_key(): string {
-		return self::RELATIONSHIP_DATETIME_ERROR_TRANSIENT_PREFIX . get_current_user_id();
-	}
-	
-	/* Store contained events that are incompatible with the submitted container occurrences */
-	private static function store_relationship_datetime_error(array $incompatible_events): void {
-		if (!is_user_logged_in()) {
-			return;
-		}
-	
-		$sanitized_events = [];
-	
-		foreach ($incompatible_events as $event) {
-			if (!is_array($event)) {
-				continue;
-			}
-	
-			$event_id = isset($event['id']) ? absint($event['id']) : 0;
-	
-			if ($event_id <= 0) {
-				continue;
-			}
-	
-			$sanitized_events[] = [
-				'id'    => $event_id,
-				'title' => isset($event['title']) ? sanitize_text_field((string) $event['title']) : get_the_title($event_id),
-			];
-		}
-	
-		set_transient(self::get_relationship_datetime_error_transient_key(), $sanitized_events, 10 * MINUTE_IN_SECONDS);
-	}
-	
-	/* Retrieve stored relationship datetime errors */
-	private static function get_relationship_datetime_error(): array {
-		if (!is_user_logged_in()) {
-			return [];
-		}
-	
-		$errors = get_transient(
-			self::get_relationship_datetime_error_transient_key()
-		);
-	
-		return is_array($errors) ? $errors : [];
-	}
-	
-	/* Delete stored relationship datetime errors */
-	private static function delete_relationship_datetime_error(): void {
-		if (!is_user_logged_in()) {
-			return;
-		}
-	
-		delete_transient(self::get_relationship_datetime_error_transient_key());
 	}
 
 	/* Mark an event as resubmitted when the Contributor updates it after corrections were requested */
@@ -917,9 +847,9 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Redirect after submit */
-	private static function redirect_with_status(string $status, bool $preserve_values = false): void {
+	private static function redirect_with_status(string $status, bool $preserve_values = false, array $incompatible_event_titles = []): void {
 		if ($preserve_values && in_array($status, ['missing_field', 'error', 'relationship_datetime_error'], true)) {
-			self::store_old_values();
+			self::store_old_values($incompatible_event_titles);
 		}
 	
 		$redirect_url = isset($_POST['_wp_http_referer']) ? wp_unslash($_POST['_wp_http_referer']) : '';
