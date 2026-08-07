@@ -478,47 +478,31 @@ document.addEventListener('DOMContentLoaded', function() {
 				const calendarEvents = occurrences.map(function(occurrence) {
 					const eventId = occurrence.event_id;
 					const commonData = commonEvents[eventId] || commonEvents[String(eventId)] || {};
-					const commonRelationships = commonData.event_relationships || {};
 				
 					return {
-					id: occurrence.id,
-					title: commonData.title || '',
-					
-					start: occurrence.start,
-					end: occurrence.end,
-					allDay: Boolean(occurrence.allDay),
-					
-					url: commonData.url || '',
-					
-					extendedProps: {
-						event_id: eventId,
-						occurrence_index: occurrence.occurrence_index,
-						slug: commonData.slug || '',
-						
-						published_at: commonData.published_at || '',
-						updated_at: commonData.updated_at || '',
-						
-						abstract: commonData.abstract || '',
-						
-						institutions: commonData.institutions || [],
-						event_types: commonData.event_types || [],
-						
-						event_relationships: {
-							container: commonRelationships.container || [],
-							contained_events: occurrence.contained_events || []
-						},
-						
-						format: commonData.format || [],
-						research_areas: commonData.research_areas || [],
-						
-						speakers: commonData.speakers || [],
-						organizers: commonData.organizers || [],
-						
-						venue: commonData.venue || {},
-						online: commonData.online || {},
-						
-						contact_email: commonData.contact_email || '',
-						notes: commonData.notes || ''
+						id: occurrence.id,
+						title: commonData.title || '',
+
+						start: occurrence.start,
+						end: occurrence.end,
+						allDay: Boolean(occurrence.allDay),
+
+						url: commonData.url || '',
+
+						extendedProps: {
+							event_id: eventId,
+							occurrence_index: occurrence.occurrence_index,
+
+							event_types: commonData.event_types || [],
+							format: commonData.format || [],
+							research_areas: commonData.research_areas || [],
+
+							speakers: commonData.speakers || [],
+							venue: commonData.venue || {},
+
+							event_relationships: {
+								contained_events: occurrence.contained_events || []
+							}
 						}
 					};
 				});
