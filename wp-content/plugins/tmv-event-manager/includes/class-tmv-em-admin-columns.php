@@ -210,12 +210,27 @@ final class TMV_EM_Admin_Columns {
 		self::apply_admin_filters($query);
 	}
 
-	/* Modify the admin query when a sortable custom column is selected */
+/* Modify the admin query when a sortable custom column is selected */
 	private static function apply_admin_sorting(\WP_Query $query): void {
-		if ($query->get('orderby') === 'tmv_datetime') {
-			$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_START);
-			$query->set('orderby', 'meta_value');
+		if ($query->get('orderby') !== 'tmv_datetime') {
+			return;
 		}
+
+		$order = strtoupper((string) $query->get('order')) === 'DESC' ? 'DESC' : 'ASC';
+
+		$query->set('meta_query', [
+			'relation' => 'OR',
+			'tmv_datetime_start' => [
+				'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+				'compare' => 'EXISTS',
+			],
+			[
+				'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+				'compare' => 'NOT EXISTS',
+			],
+		]);
+
+		$query->set('orderby', ['tmv_datetime_start' => $order]);
 	}
 
 	/* Render custom filter dropdowns above the admin list table */
@@ -281,43 +296,40 @@ final class TMV_EM_Admin_Columns {
 	/* Apply the selected admin filters to the event query */
 	private static function apply_admin_filters(\WP_Query $query): void {
 		$author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
-		
+
 		if ($author > 0) {
 			$query->set('author', $author);
 		}
 
 		$status = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
-		$allowed_statuses = ['draft', 'pending', 'publish'];
-		
-		if (in_array($status, $allowed_statuses, true)) {
+
+		if (in_array($status, ['draft', 'pending', 'publish'], true)) {
 			$query->set('post_status', $status);
 		}
 
-		$institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
+		$taxonomy_filters = [
+			'tmv_institution' => TMV_EM_Event_Types::TAX_INSTITUTION,
+			'tmv_event_type'  => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+		];
 
-		if (!in_array($institution, ['', '0'], true)) {
-			$tax_query = (array) $query->get('tax_query');
+		$existing_tax_query = $query->get('tax_query');
+		$tax_query = is_array($existing_tax_query) ? $existing_tax_query : [];
+
+		foreach ($taxonomy_filters as $parameter => $taxonomy) {
+			$term_slug = isset($_GET[$parameter]) ? sanitize_title(wp_unslash($_GET[$parameter])) : '';
+
+			if (in_array($term_slug, ['', '0'], true)) {
+				continue;
+			}
 
 			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_INSTITUTION,
+				'taxonomy' => $taxonomy,
 				'field'    => 'slug',
-				'terms'    => $institution,
+				'terms'    => $term_slug,
 			];
-
-			$query->set('tax_query', $tax_query);
 		}
 
-		$event_type = isset($_GET['tmv_event_type']) ? sanitize_text_field(wp_unslash($_GET['tmv_event_type'])) : '';
-
-		if (!in_array($event_type, ['', '0'], true)) {
-			$tax_query = (array) $query->get('tax_query');
-
-			$tax_query[] = [
-				'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-				'field'    => 'slug',
-				'terms'    => $event_type,
-			];
-
+		if ($tax_query !== []) {
 			$query->set('tax_query', $tax_query);
 		}
 	}
