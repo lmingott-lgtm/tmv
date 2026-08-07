@@ -91,7 +91,7 @@ final class TMV_EM_Notifications {
 			),
 			$introduction,
 			self::get_event_title($post),
-			self::get_status_label($post->post_status),
+			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::get_author_display_name($post),
 			self::format_notes_to_reviewer($post->ID),
 			self::get_admin_event_edit_url($post->ID)
@@ -162,7 +162,7 @@ final class TMV_EM_Notifications {
 				'tmv-event-manager'
 			),
 			self::get_event_title($post),
-			self::get_status_label($post->post_status),
+			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::format_review_note($review_note),
 			self::get_frontend_my_events_url()
 		);
@@ -189,7 +189,7 @@ final class TMV_EM_Notifications {
 				'tmv-event-manager'
 			),
 			self::get_event_title($post),
-			self::get_status_label($post->post_status),
+			TMV_EM_Event_Types::get_status_label($post->post_status),
 			get_permalink($post)
 		);
 
@@ -217,8 +217,8 @@ final class TMV_EM_Notifications {
 				'tmv-event-manager'
 			),
 			self::get_event_title($post),
-			self::get_status_label($old_status),
-			self::get_status_label($new_status),
+			TMV_EM_Event_Types::get_status_label($old_status),
+			TMV_EM_Event_Types::get_status_label($new_status),
 			self::get_frontend_my_events_url()
 		);
 
@@ -319,20 +319,6 @@ final class TMV_EM_Notifications {
 	/* Get the front-end My Events URL */
 	private static function get_frontend_my_events_url(): string {
 		return home_url(TMV_EM_Auth::MY_EVENTS_URL);
-	}
-
-	/* Convert WordPress post status values into clearer labels */
-	private static function get_status_label(string $status): string {
-		$labels = [
-			'publish' => __('Published', 'tmv-event-manager'),
-			'pending' => __('Pending Review', 'tmv-event-manager'),
-			'draft'   => __('Draft', 'tmv-event-manager'),
-			'trash'   => __('Trash', 'tmv-event-manager'),
-			'future'  => __('Scheduled', 'tmv-event-manager'),
-			'private' => __('Private', 'tmv-event-manager'),
-		];
-
-		return $labels[$status] ?? ucfirst($status);
 	}
 
 	/* Format an optional review note for plain-text emails */
