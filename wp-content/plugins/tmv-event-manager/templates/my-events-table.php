@@ -189,7 +189,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 
 									<!-- Status -->
 									<span class="tmv-badge tmv-badge--small tmv-status-badge tmv-status-badge--<?php echo esc_attr($status);?>">
-										<?php echo esc_html(TMV_EM_My_Events::get_status_label($status));?>
+										<?php echo esc_html(TMV_EM_Event_Types::get_status_label($status));?>
 									</span>
 
 									<!-- Flag -->
