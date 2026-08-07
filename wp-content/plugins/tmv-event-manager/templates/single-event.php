@@ -2,6 +2,8 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+
+require_once TMV_EM_PATH . 'templates/person-links.php';
 ?>
 
 <!-- ==============================
@@ -372,7 +374,7 @@ if (have_posts()) :
 
 									<!-- E-mail and Website -->
 									<div class="tmv-se-speaker-links">
-										<?php TMV_EM_Public_Templates::render_person_links($speaker, $speaker_name);?>
+										<?php tmv_em_render_person_links($speaker, $speaker_name);?>
 									</div>
 
 									<!-- Presence dates -->
@@ -534,7 +536,8 @@ if (have_posts()) :
 								</span>
 							<?php endif;?>
 
-							<?php TMV_EM_Public_Templates::render_person_links($organizer, $organizer_name);?>
+							<?php tmv_em_render_person_links($organizer, $organizer_name);?>
+			
 						</div>
 
 					<?php endforeach;?>
