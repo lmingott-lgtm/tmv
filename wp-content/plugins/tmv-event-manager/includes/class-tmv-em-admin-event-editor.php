@@ -133,8 +133,8 @@ final class TMV_EM_Admin_Event_Editor {
 	
 	/* Render the Editorial Review meta box */
 	public static function render_editorial_review_meta_box(\WP_Post $post): void {
-		$details = self::get_event_details_template_data($post->ID);
-	
+		$details = self::get_editorial_review_template_data($post->ID);
+
 		require TMV_EM_PATH . 'templates/admin-event-editorial-review-meta-box.php';
 	}
 
@@ -221,6 +221,17 @@ final class TMV_EM_Admin_Event_Editor {
 		return $event_type instanceof WP_Term && !is_wp_error($event_type) ? $event_type->slug : '';
 	}
 
+	/* Prepare the editorial values needed by the Editorial Review template */
+	private static function get_editorial_review_template_data(int $post_id): array {
+		return [
+			'notes_to_reviewer'	=> (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
+			'review_note'		=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
+			'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
+			'review_note_by'	=> self::get_review_note_author_label($post_id),
+			'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+		];
+	}
+
 	/* Prepare all event meta values needed by the Event Details template */
 	private static function get_event_details_template_data(int $post_id): array {
 		$speakers = TMV_EM_Event_Data::get_people($post_id, TMV_EM_Event_Types::META_SPEAKERS);
@@ -255,13 +266,6 @@ final class TMV_EM_Admin_Event_Editor {
 			'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
 			'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
 			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
-
-			'notes_to_reviewer' => (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
-
-			'review_note' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
-			'editorial_flag' => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
-			'review_note_by' => self::get_review_note_author_label($post_id),
-			'review_note_at' => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
 		];
 	}
 
