@@ -72,7 +72,7 @@ if (have_posts()) :
 
 		$online_platform = $event['online']['platform'] ?? '';
 
-		$online_url_display = TMV_EM_Public_Templates::normalize_url($event['online']['url']);
+		$online_url_display = (string) ($event['online']['url'] ?? '');
 
 		$abstract      = $event['abstract'] ?? '';
 		$notes         = $event['notes'] ?? '';
