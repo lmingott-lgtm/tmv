@@ -396,12 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			requestUrl.searchParams.set('start', fetchInfo.startStr);
 			requestUrl.searchParams.set('end', fetchInfo.endStr);
 			
-			const filterParameters = {
-				institution: TMVEventUI.getSelectedValues(filtersForm, 'institution'),
-				format: TMVEventUI.getSelectedValues(filtersForm, 'format'),
-				research_area: TMVEventUI.getSelectedValues(filtersForm, 'research_area'),
-				event_type: TMVEventUI.getSelectedValues(filtersForm, 'event_type')
-			};
+			const filterParameters = TMVEventUI.getFilterParameters(filtersForm);
 		
 			Object.entries(filterParameters).forEach(function([parameter, value]) {
 				if (value) {
@@ -578,29 +573,24 @@ document.addEventListener('DOMContentLoaded', function() {
 		TMVEventModal.openDay(date, dayEvents);
 	}, true);
 	
-	/* Reload events when filters are applied */
+	/* Synchronize the URL with the active filters and reload the calendar */
+	function refreshFilteredEvents() {
+		if (urlSyncedFilters) {
+			urlSyncedFilters.update();
+		}
+
+		calendar.refetchEvents();
+	}
+
 	if (filtersForm) {
 		filtersForm.addEventListener('submit', function (event) {
 			event.preventDefault();
-		
-			if (urlSyncedFilters) {
-				urlSyncedFilters.update();
-			}
-		
-			calendar.refetchEvents();
+
+			refreshFilteredEvents();
 		});
-	}
-	
-	/* Reset calendar and filters */
-	if (filtersForm) {
+
 		filtersForm.addEventListener('reset', function () {
-			window.requestAnimationFrame(function () {
-				if (urlSyncedFilters) {
-					urlSyncedFilters.update();
-				}
-				
-				calendar.refetchEvents();
-			});
+			window.requestAnimationFrame(refreshFilteredEvents);
 		});
 	}
 	
