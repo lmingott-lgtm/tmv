@@ -157,19 +157,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return `${year}-${month}-${day}`;
 	}
 
-	/* Format a date without the weekday name */
-	function formatShortDate(date) {
-		if (!(date instanceof Date)) {
-			return '';
-		}
-	
-		return date.toLocaleDateString('en-GB', {
-			day: '2-digit',
-			month: 'long',
-			year: 'numeric'
-		});
-	}
-
 	/* -------- EVENT OCCURRENCES -------- */
 
 	/* Render one event occurrence */
@@ -178,88 +165,79 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const element = cloneTemplate(
-			'tmv-event-occurrence-template'
-		);
-
-		if (!element) {
-			return null;
-		}
-
 		const startDateObject = TMVEventUI.getEventDate(occurrence.start);
-		const endDateObject   = TMVEventUI.getEventDate(occurrence.end);
 
 		if (!startDateObject) {
 			return null;
 		}
 
+		const element = cloneTemplate('tmv-event-occurrence-template');
+
+		if (!element) {
+			return null;
+		}
+
+		const endDateObject = TMVEventUI.getEventDate(occurrence.end);
 		const allDay = Boolean(occurrence.allDay);
 
-		let displayEndDate = endDateObject ? new Date(endDateObject) : null;
+		/* FullCalendar treats the all-day end date as exclusive, so the last visible day is the previous one */
+		const displayEndDate = endDateObject ? new Date(endDateObject) : null;
 
 		if (displayEndDate && allDay) {
 			displayEndDate.setDate(displayEndDate.getDate() - 1);
 		}
 
-		const formatDate = variant === 'short' ? formatShortDate : TMVEventUI.formatDateOnly;
-		const startDate = formatDate(startDateObject);
-		const endDate = displayEndDate ? formatDate(displayEndDate) : '';
+		const showWeekday = variant !== 'short';
 
-		const startDateKey = getLocalDateKey(startDateObject);
-		const endDateKey   = displayEndDate ? getLocalDateKey(displayEndDate) : '';
+		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject, showWeekday));
 
-		const showEndDate = Boolean(startDateKey && endDateKey && startDateKey !== endDateKey);
+		/* Render the end date only when the occurrence spans more than one day */
+		if (displayEndDate && getLocalDateKey(startDateObject) !== getLocalDateKey(displayEndDate)) {
+			const dateToLabel = getElement(element, '[data-tmv-label-date-to]');
 
-		const startDateElement	= getElement(element, '[data-tmv-occurrence-start-date]');
-		const endDateGroup		= getElement(element, '[data-tmv-occurrence-end-date-group]');
-		const endDateElement	= getElement(element, '[data-tmv-occurrence-end-date]');
-		const dateToLabel		= getElement(element, '[data-tmv-label-date-to]');
-				
-		const timeGroup			= getElement(element, '[data-tmv-occurrence-time-group]');
-		const fromLabel			= getElement(element, '[data-tmv-label-from]');
-		const startTimeElement	= getElement(element, '[data-tmv-occurrence-start-time]');
-		const endTimeGroup		= getElement(element, '[data-tmv-occurrence-end-time-group]');
-		const timeToLabel		= getElement(element, '[data-tmv-label-time-to]');
-		const endTimeElement	= getElement(element, '[data-tmv-occurrence-end-time]');
-
-		setText(startDateElement, startDate);
-		
-		/* Render the optional end date */
-		if (showEndDate) {
 			if (dateToLabel) {
 				dateToLabel.textContent = ` ${labels.to} `;
 			}
-		
-			setText(endDateElement, endDate);
-			setVisible(endDateGroup, true);
+
+			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate, showWeekday));
+			setVisible(getElement(element, '[data-tmv-occurrence-end-date-group]'), true);
 		}
-		
-		/* Render the optional event times */
-		if (!allDay) {
-			const startTime = TMVEventUI.formatTimeOnly(
-				startDateObject
-			);
-		
-			const endTime = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
-		
-			if (startTime) {
-				if (fromLabel) {
-					fromLabel.textContent = `${labels.from} `;
-				}
-		
-				setText(startTimeElement, startTime);
-				setVisible(timeGroup, true);
-			}
-		
-			if (startTime && endTime) {
-				if (timeToLabel) {
-					timeToLabel.textContent = ` ${labels.to} `;
-				}
-		
-				setText(endTimeElement, endTime);
-				setVisible(endTimeGroup, true);
-			}
+
+		if (allDay) {
+			return element;
 		}
+
+		/* Render the start time */
+		const startTime = TMVEventUI.formatTimeOnly(startDateObject);
+
+		if (!startTime) {
+			return element;
+		}
+
+		const fromLabel = getElement(element, '[data-tmv-label-from]');
+
+		if (fromLabel) {
+			fromLabel.textContent = `${labels.from} `;
+		}
+
+		setText(getElement(element, '[data-tmv-occurrence-start-time]'), startTime);
+		setVisible(getElement(element, '[data-tmv-occurrence-time-group]'), true);
+
+		/* Render the optional end time */
+		const endTime = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
+
+		if (!endTime) {
+			return element;
+		}
+
+		const timeToLabel = getElement(element, '[data-tmv-label-time-to]');
+
+		if (timeToLabel) {
+			timeToLabel.textContent = ` ${labels.to} `;
+		}
+
+		setText(getElement(element, '[data-tmv-occurrence-end-time]'), endTime);
+		setVisible(getElement(element, '[data-tmv-occurrence-end-time-group]'), true);
 
 		return element;
 	}
