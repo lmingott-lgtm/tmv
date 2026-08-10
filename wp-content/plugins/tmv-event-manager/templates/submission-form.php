@@ -674,7 +674,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 						<?php foreach ($event_types as $event_type) : ?>
 							<option
 								value="<?php echo esc_attr($event_type->term_id);?>"
-								data-event-type-slug="<?php echo esc_attr($event_type->slug); ?>"
+								data-slug="<?php echo esc_attr($event_type->slug);?>"
 								data-event-role="<?php echo esc_attr(
 									TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)
 											? 'single'
