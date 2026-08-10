@@ -80,7 +80,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			const eventElement = TMVEventModal.getEventElement(event, {
 				variant: 'short',
-				headingLevel: 'h3',
 				showAction: true
 			});
 			
