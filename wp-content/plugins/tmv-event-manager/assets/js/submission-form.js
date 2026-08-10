@@ -71,35 +71,22 @@ document.addEventListener('DOMContentLoaded', function () {
 	const institutionInputs = document.querySelectorAll('input[name="tmv_institutions[]"]');
 
 	/* Require at least one organizing institution */
+	/* NOTE: The first checkbox carries the validity message of the whole group */
 	function validateInstitutions() {
 		if (!institutionInputs.length) {
-			return true;
+			return;
 		}
 
 		const hasInstitution = Array.from(institutionInputs).some(function (input) {
 			return input.checked;
 		});
 
-		institutionInputs.forEach(function (input) {
-			input.setCustomValidity(hasInstitution ? '' : tmvSubmissionFormL10n.institutionRequired);
-		});
-
-		return hasInstitution;
+		institutionInputs[0].setCustomValidity(hasInstitution ? '' : tmvSubmissionFormL10n.institutionRequired);
 	}
 
 	institutionInputs.forEach(function (input) {
 		input.addEventListener('change', validateInstitutions);
 	});
-
-	if (institutionInputs.length) {
-		const form = institutionInputs[0].closest('form');
-
-		if (form) {
-			form.addEventListener('submit', function () {
-				validateInstitutions();
-			});
-		}
-	}
 
 	validateInstitutions();
 	
