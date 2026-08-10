@@ -85,11 +85,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Return the requested event-summary variant */
-	function getTemplateVariant(options = {}) {
-		return options.variant === 'short' ? 'short' : 'standard';
-	}
-
 	/* Clone the first element contained in a template */
 	function cloneTemplate(templateId) {
 		const template = document.getElementById(templateId);
@@ -147,33 +142,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		link.href = safeUrl;
 
 		return true;
-	}
-
-	/* Replace a template heading with the requested heading level */
-	function setHeading(container, selector, level, text) {
-		const currentHeading = getElement(container, selector);
-
-		if (!currentHeading) {
-			return null;
-		}
-
-		const allowedLevels	= ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
-		const headingLevel	= allowedLevels.includes(level) ? level : 'h2';
-		const heading		= document.createElement(headingLevel);
-
-		heading.className = currentHeading.className;
-
-		Array.from(currentHeading.attributes).forEach(function (attribute) {
-			if (attribute.name !== 'class') {
-				heading.setAttribute(attribute.name, attribute.value);
-			}
-		});
-
-		heading.textContent = String(text || '');
-
-		currentHeading.replaceWith(heading);
-
-		return heading;
 	}
 
 	/* Return a local YYYY-MM-DD key */
@@ -501,7 +469,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const variant = getTemplateVariant(options);
+		const variant = options.variant === 'short' ? 'short' : 'standard';
 		const eventTemplateId = variant === 'short' ? 'tmv-event-summary-short-template' : 'tmv-event-summary-template';
 		const element = cloneTemplate(eventTemplateId);
 
@@ -518,7 +486,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const showAction = options.showAction !== false;
 
-		setHeading(element, '[data-tmv-event-title]', options.headingLevel, eventTitle);
+		setText(getElement(element, '[data-tmv-event-title]'), eventTitle);
 
 		/* Render Event Type */
 		const eventTypeElement = getElement(element, '[data-tmv-event-type]');
