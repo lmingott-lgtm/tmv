@@ -97,129 +97,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 	}
-
-	/* Get a local YYYY-MM-DD key */
-	function getLocalDateKey(date) {
-		if (!(date instanceof Date)) {
-			return '';
-		}
-
-		const year  = date.getFullYear();
-		const month = String(date.getMonth() + 1).padStart(2, '0');
-		const day   = String(date.getDate()).padStart(2, '0');
-
-		return `${year}-${month}-${day}`;
-	}
-
-	/* -------- OVERLAPPING EVENT LAYOUT -------- */
-
-	/* Apply cascading widths to overlapping events in TimeGrid views */
-	function applyCascadingEventWidths() {
-		const calendarView = calendarEl.querySelector('.fc-timegrid');
-		
-		if (!calendarView) {
-			return;
-		}
-		
-		const harnesses = Array.from(calendarView.querySelectorAll('.fc-timegrid-event-harness[data-tmv-start]'));
-		
-		/* Save FullCalendar's original horizontal positioning once, then restore it before recalculating widths */
-		harnesses.forEach(function(harness) {
-			if (!harness.dataset.tmvOriginalPositionSaved) {
-				harness.dataset.tmvOriginalLeft   = harness.style.getPropertyValue('left');
-				harness.dataset.tmvOriginalRight  = harness.style.getPropertyValue('right');
-				harness.dataset.tmvOriginalWidth  = harness.style.getPropertyValue('width');
-				harness.dataset.tmvOriginalZIndex = harness.style.getPropertyValue('z-index');
-                
-				harness.dataset.tmvOriginalPositionSaved = 'true';
-			}
-
-			harness.style.setProperty('left', harness.dataset.tmvOriginalLeft || '');
-			harness.style.setProperty('right', harness.dataset.tmvOriginalRight || '');
-			harness.style.setProperty('width', harness.dataset.tmvOriginalWidth || '');
-			harness.style.setProperty('z-index', harness.dataset.tmvOriginalZIndex || '');
-		});
-
-		const eventsByDay = {};
-
-		harnesses.forEach(function(harness) {
-			const day = harness.dataset.tmvDay;
-			const start = Number(harness.dataset.tmvStart);
-			const end = Number(harness.dataset.tmvEnd);
-
-			if (!day || !Number.isFinite(start) || !Number.isFinite(end)) {
-				return;
-			}
-
-			if (!eventsByDay[day]) {
-				eventsByDay[day] = [];
-			}
-
-			eventsByDay[day].push({
-				element: harness,
-				start: start,
-				end: end
-			});
-		});
-
-		Object.values(eventsByDay).forEach(function(dayEvents) {
-			dayEvents.sort(function(a, b) {
-				if (a.start !== b.start) {
-					return a.start - b.start;
-				}
-
-				return a.end - b.end;
-			});
-
-			const overlapGroups = [];
-
-			let currentGroup = [];
-			let currentGroupEnd = 0;
-			
-			dayEvents.forEach(function(eventData) {
-				if (currentGroup.length === 0 || eventData.start < currentGroupEnd) {
-					currentGroup.push(eventData);
-					currentGroupEnd = Math.max(currentGroupEnd, eventData.end);
-					
-					return;
-				}
-
-				overlapGroups.push(currentGroup);
-				
-				currentGroup = [eventData];
-				currentGroupEnd = eventData.end;
-			});
-
-			if (currentGroup.length) {
-				overlapGroups.push(currentGroup);
-			}
-			
-			overlapGroups.forEach(function(group) {
-				if (group.length < 2) {
-					return;
-				}
-
-				group.forEach(function(eventData, index) {
-					const cascadeLevel = index % 6;
-					const offset = cascadeLevel * 8;
-					
-					eventData.element.style.setProperty('left', `${offset}%`, 'important');
-					eventData.element.style.setProperty('right', '0', 'important');
-					eventData.element.style.setProperty('width', 'auto', 'important');
-					eventData.element.style.setProperty('z-index', String(cascadeLevel + 1), 'important');
-				});
-			});
-		});
-	}
-
-	/* Schedule cascading event-width recalculation after rendering */
-	function scheduleCascadingEventWidths() {
-		window.requestAnimationFrame(function() {
-			window.requestAnimationFrame(function() {
-				applyCascadingEventWidths();
-			});
-		});
-	}
     
 	/* -------- MOBILE MONTH VIEW -------- */
 
@@ -228,38 +105,41 @@ document.addEventListener('DOMContentLoaded', function() {
 		return (mobileMediaQuery.matches && viewType === 'dayGridMonth');
 	}
 
-	/* Return all calendar events occurring during a given day */
-	function getEventsForDay(date) {
+/* Return the events of a given list occurring during a given day */
+	function filterEventsForDay(events, date) {
 		const dayStart = new Date(date);
 		dayStart.setHours(0, 0, 0, 0);
 
 		const dayEnd = new Date(dayStart);
 		dayEnd.setDate(dayEnd.getDate() + 1);
 
-		return calendar.getEvents().filter(function(event) {
+		return events.filter(function(event) {
 			if (!event.start) {
 				return false;
 			}
-			
+
 			const eventStart = event.start;
 			let eventEnd;
-			
+
 			if (event.end) {
 				eventEnd = event.end;
 			} else if (event.allDay) {
 				eventEnd = new Date(eventStart);
 				eventEnd.setDate(eventEnd.getDate() + 1);
 			} else {
-				eventEnd = new Date(
-					eventStart.getTime() + 1
-				);
+				eventEnd = new Date(eventStart.getTime() + 1);
 			}
-			
+
 			return (eventStart < dayEnd && eventEnd > dayStart);
 		}).sort(function(a, b) {
 			return a.start - b.start;
 		});
-    }
+	}
+
+	/* Return all calendar events occurring during a given day */
+	function getEventsForDay(date) {
+		return filterEventsForDay(calendar.getEvents(), date);
+	}
 
 	/* Show or hide Month View events according to the mobile layout */
 	function updateMonthEventVisibility() {
@@ -285,8 +165,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			return;
 		}
 		
+		const events = calendar.getEvents();
 		const dayCells = calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]');
-		
+
 		dayCells.forEach(function(dayCell) {
 			const oldDot = dayCell.querySelector('.tmv-mobile-month-event-dot');
 			
@@ -302,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 			/* Adding T00:00:00 prevents YYYY-MM-DD from being interpreted as UTC in some browsers */
 			const date = new Date(`${dateValue}T00:00:00`);
-			const dayEvents = getEventsForDay(date);
+			const dayEvents = filterEventsForDay(events, date);
 			
 			if (!dayEvents.length) {
 				return;
@@ -334,13 +215,86 @@ document.addEventListener('DOMContentLoaded', function() {
 		});
 	}
 
+	let mobileMonthDotsScheduled = false;
+
 	/* Schedule mobile Month View indicator rendering */
 	function scheduleMobileMonthDots() {
+		if (mobileMonthDotsScheduled) {
+			return;
+		}
+
+		mobileMonthDotsScheduled = true;
+
 		window.requestAnimationFrame(function() {
 			window.requestAnimationFrame(function() {
+				mobileMonthDotsScheduled = false;
+
 				updateMobileMonthDots();
 			});
 		});
+	}
+
+	/* -------- EVENT MOUNTING -------- */
+
+	/* Open the shared modal instead of following the event link */
+	function attachEventClickHandler(info) {
+		info.el.addEventListener('click', function(event) {
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+
+			TMVEventModal.openEvent(info.event);
+		}, true);
+	}
+
+	/* Hide Month View events as soon as they are mounted on mobile */
+	function hideMountedMonthEvent(info) {
+		if (info.view.type !== 'dayGridMonth') {
+			return false;
+		}
+
+		const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
+
+		if (dayGridHarness) {
+			dayGridHarness.hidden = isMobileMonthView(info.view.type);
+		}
+
+		if (!isMobileMonthView(info.view.type)) {
+			return false;
+		}
+
+		scheduleMobileMonthDots();
+
+		return true;
+	}
+
+	/* Store the day segment of one TimeGrid event, used to compute cascading widths */
+	function storeEventDaySegment(info) {
+		const harness = info.el.closest('.fc-timegrid-event-harness');
+
+		if (!harness || !info.event.start) {
+			return;
+		}
+
+		const dayColumn = harness.closest('.fc-timegrid-col[data-date]');
+		const dayValue = dayColumn ? dayColumn.dataset.date : '';
+
+		if (!dayValue) {
+			return;
+		}
+
+		const dayStart = new Date(`${dayValue}T00:00:00`);
+
+		const dayEnd = new Date(dayStart);
+		dayEnd.setDate(dayEnd.getDate() + 1);
+
+		const eventEnd = info.event.end || new Date(info.event.start.getTime() + 60 * 60 * 1000);
+
+		harness.dataset.tmvDay = dayValue;
+		harness.dataset.tmvStart = String(Math.max(info.event.start.getTime(), dayStart.getTime()));
+		harness.dataset.tmvEnd = String(Math.min(eventEnd.getTime(), dayEnd.getTime()));
+
+		scheduleCascadingEventWidths();
 	}
     
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
@@ -368,7 +322,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 		datesSet: function(info) {
 			updateViewUrl(info.view.type);
-			scheduleCascadingEventWidths();
 			scheduleMobileMonthDots();
 		},
 		
@@ -403,6 +356,8 @@ document.addEventListener('DOMContentLoaded', function() {
 					`
 			};
 		},
+
+		defaultRangeSeparator: ' – ',
 		
 		eventTimeFormat: {
 			hour: '2-digit',
@@ -517,92 +472,61 @@ document.addEventListener('DOMContentLoaded', function() {
 		} : [],
 		
 		eventContent: function(arg) {
+			const wrapper = document.createElement('div');
+			wrapper.className = 'tmv-calendar-event';
+
+			const title = document.createElement('div');
+
+			title.className = 'tmv-calendar-event-title';
+			title.textContent = arg.event.title;
+
+			wrapper.appendChild(title);
+
+			/* Only the list view shows the event metadata */
+			if (!arg.view.type.startsWith('list')) {
+				return {domNodes: [wrapper]};
+			}
+
 			const props = arg.event.extendedProps || {};
-			
-			const eventType = TMVEventUI.getTermNames(props.event_types);
-			const format    = TMVEventUI.getTermNames(props.format);
-			const venue     = TMVEventUI.getVenueText(props.venue);
-			
-			const isListView = arg.view.type.startsWith('list');
-		
-			return {
-				html: `
-				<div class="tmv-calendar-event">
-					<div class="tmv-calendar-event-title">
-						${TMVEventUI.escapeHtml(arg.event.title)}
-					</div>
-					${isListView ? `
-					<div class="tmv-calendar-event-meta">
-						<span class="tmv-badge tmv-badge--event-type">${TMVEventUI.escapeHtml(eventType)}</span>
-						<span class="tmv-badge tmv-badge--format">${TMVEventUI.escapeHtml(format)}</span>
-						<span class="tmv-description">${TMVEventUI.escapeHtml(venue)}</span>
-					</div>
-					` : ''}
-				</div>
-				`
-			};
+
+			const metaValues = [
+				['tmv-badge tmv-badge--event-type', TMVEventUI.getTermNames(props.event_types)],
+				['tmv-badge tmv-badge--format', TMVEventUI.getTermNames(props.format)],
+				['tmv-description', TMVEventUI.getVenueText(props.venue)]
+			];
+
+			const meta = document.createElement('div');
+
+			meta.className = 'tmv-calendar-event-meta';
+
+			metaValues.forEach(function([className, value]) {
+				if (!value) {
+					return;
+				}
+
+				const span = document.createElement('span');
+
+				span.className = className;
+				span.textContent = value;
+
+				meta.appendChild(span);
+			});
+
+			if (meta.children.length) {
+				wrapper.appendChild(meta);
+			}
+
+			return {domNodes: [wrapper]};
 		},
 		
 		eventDidMount: function(info) {
-			info.el.addEventListener('click', function(event) {
-				event.preventDefault();
-				event.stopPropagation();
-				event.stopImmediatePropagation();
-				
-				TMVEventModal.openEvent(info.event);
-			}, true);
-		
-			if (info.view.type === 'dayGridMonth') {
-				const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
-		
-				if (dayGridHarness) {
-					dayGridHarness.hidden = isMobileMonthView(info.view.type);
-				}
-			
-				if (isMobileMonthView(info.view.type)) {
-					scheduleMobileMonthDots();
-					return;
-				}
+			attachEventClickHandler(info);
+
+			if (hideMountedMonthEvent(info)) {
+				return;
 			}
-		
-			/* Cascading widths for overlapping events in Week View */
-			const harness = info.el.closest('.fc-timegrid-event-harness');
-			
-			if (harness && info.event.start) {
-				const dayColumn = harness.closest('.fc-timegrid-col[data-date]');
-				
-				const dayValue = dayColumn ? dayColumn.dataset.date : '';
-			
-				if (dayValue) {
-					const dayStart = new Date(`${dayValue}T00:00:00`);
-					
-					const dayEnd = new Date(dayStart);
-					dayEnd.setDate(dayEnd.getDate() + 1);
-					
-					const fallbackEnd = new Date(info.event.start.getTime() + 60 * 60 * 1000);
-					const eventEnd    = info.event.end || fallbackEnd;
-					
-					const segmentStart = new Date(Math.max(info.event.start.getTime(), dayStart.getTime()));
-					const segmentEnd   = new Date(Math.min(eventEnd.getTime(), dayEnd.getTime()));
-					
-					harness.dataset.tmvDay = dayValue;
-					
-					harness.dataset.tmvStart = String(segmentStart.getTime());
-					harness.dataset.tmvEnd   = String(segmentEnd.getTime());
-					
-					scheduleCascadingEventWidths();
-				}
-			}
-			
-			/* Format time ranges in list views */
-			if (info.view.type.startsWith('list')) {
-				const timeElement = info.el.querySelector('.fc-list-event-time');
-			
-				if (timeElement && !timeElement.dataset.tmvFormatted) {
-					timeElement.textContent = timeElement.textContent.replace(/\s*-\s*/g, '–');
-					timeElement.dataset.tmvFormatted = 'true';
-				}
-			}
+
+			storeEventDaySegment(info);
 		}
 	});
 
