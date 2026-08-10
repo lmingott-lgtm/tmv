@@ -1102,67 +1102,73 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			block.dataset.tmvOccurrenceInitialised = 'true';
 	
-			/* Apply the rules for one occurrence block */
-			function updateRules() {
+			/* Apply the multi-day date rules */
+			function updateDateRules() {
 				const isMultiDay = multiDay.checked;
-				const specifiesTime = hasTime.checked;
-	
+
 				endDateBlock.classList.toggle(hiddenClass, !isMultiDay);
-	
 				endDate.required = isMultiDay;
-	
-				if (isMultiDay && startDate.value) {
-					const minimumEndDate = getNextDate(startDate.value);
-	
-					endDate.min = minimumEndDate;
-	
-					if (!endDate.value || endDate.value < minimumEndDate) {
-						endDate.value = minimumEndDate;
-					}
-				} else {
+
+				if (!isMultiDay || !startDate.value) {
 					endDate.value = '';
 					endDate.removeAttribute('min');
+
+					return;
 				}
-	
+
+				const minimumEndDate = getNextDate(startDate.value);
+
+				endDate.min = minimumEndDate;
+
+				if (!endDate.value || endDate.value < minimumEndDate) {
+					endDate.value = minimumEndDate;
+				}
+			}
+
+			/* Apply the start and end time rules */
+			function updateTimeRules() {
+				const specifiesTime = hasTime.checked;
+
 				timeBlock.classList.toggle(hiddenClass, !specifiesTime);
-	
+
 				startTime.required = specifiesTime;
 				endTime.required = specifiesTime;
-	
+
 				startTime.setCustomValidity('');
 				endTime.setCustomValidity('');
 				endTime.removeAttribute('min');
-	
+
 				if (!specifiesTime) {
 					startTime.value = '';
 					endTime.value = '';
+
 					return;
 				}
-	
-				if (isMultiDay) {
-					endTime.removeAttribute('min');
+
+				if (multiDay.checked || !startTime.value) {
 					return;
 				}
-				
-				if (!startTime.value) {
-					endTime.removeAttribute('min');
-					return;
-				}
-				
+
 				const minimumEndTime = addOneMinute(startTime.value);
-				
+
 				if (!minimumEndTime) {
 					endTime.value = '';
 					startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
-				
+
 					return;
 				}
-				
+
 				endTime.min = minimumEndTime;
-				
+
 				if (!endTime.value || endTime.value < minimumEndTime) {
 					endTime.value = minimumEndTime;
 				}
+			}
+
+			/* Apply all rules for one occurrence block */
+			function updateRules() {
+				updateDateRules();
+				updateTimeRules();
 			}
 	
 			[startDate, endDate, startTime, endTime, multiDay, hasTime].forEach(function (field) {
@@ -1177,8 +1183,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Refresh numbering, listeners and controls for all occurrence blocks */
 		function refresh(notify = true) {
-			renumberRepeatableBlocks(getBlocks());
-			getBlocks().forEach(initialiseBlock);
+			const blocks = getBlocks();
+
+			renumberRepeatableBlocks(blocks);
+			blocks.forEach(initialiseBlock);
+
 			updateRemoveButtons();
 			updateAddButton();
 
@@ -1189,15 +1198,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Add one repeatable block from its template */
 		function addBlock() {
-			if (getBlocks().length >= maxItems) {
+			const index = getBlocks().length;
+
+			if (index >= maxItems) {
 				return;
 			}
-	
-			const index = getBlocks().length;
-			const html = template.innerHTML.replace(/__INDEX__/g, String(index));
-	
-			container.insertAdjacentHTML('beforeend', html);
-	
+
+			container.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, String(index)));
+
 			refresh();
 		}
 	
@@ -1227,18 +1235,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		});
 
-		api.initDateTimePlaceholders(container);
-	
 		if (!getBlocks().length) {
 			addBlock();
 		} else {
 			refresh(false);
 		}
-	
-		return {
-			refresh: refresh,
-			getBlocks: getBlocks
-		};
 	};
 	
 	/* Initialize a repeatable group with add/remove buttons and automatic reindexing */
@@ -1324,14 +1325,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- CHARACTER COUNTER -------- */
 
-	/* Initialize all character counters using data-tmv-counter-for attributes */
+/* Initialize all character counters using data-tmv-counter-for attributes */
 	api.initCharacterCounters = function () {
-		const characterCounters = document.querySelectorAll('[data-tmv-counter-for]');
-
-		/* Update one field character counter */
-		function updateCharacterCounter(counter) {
-			const fieldId = counter.getAttribute('data-tmv-counter-for');
-			const field = document.getElementById(fieldId);
+		document.querySelectorAll('[data-tmv-counter-for]').forEach(function (counter) {
+			const field = document.getElementById(counter.getAttribute('data-tmv-counter-for'));
 
 			if (!field) {
 				return;
@@ -1343,22 +1340,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			counter.textContent = field.value.length + ' / ' + maxLength + ' ' + tmvEventUIL10n.characters;
-		}
-
-		characterCounters.forEach(function (counter) {
-			const fieldId = counter.getAttribute('data-tmv-counter-for');
-			const field = document.getElementById(fieldId);
-
-			if (!field) {
-				return;
+			/* Update this counter with the current field length */
+			function updateCounter() {
+				counter.textContent = field.value.length + ' / ' + maxLength + ' ' + tmvEventUIL10n.characters;
 			}
 
-			field.addEventListener('input', function () {
-				updateCharacterCounter(counter);
-			});
+			field.addEventListener('input', updateCounter);
 
-			updateCharacterCounter(counter);
+			updateCounter();
 		});
 	};
 
@@ -1371,6 +1360,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		const selectedContainer = document.getElementById(config.selectedContainerId);
 		const hiddenInputsContainer = document.getElementById(config.hiddenInputsContainerId);
+		const autocompleteRoot = config.rootId ? document.getElementById(config.rootId) : null;
 
 		if (!input || !results || !selectedContainer || !hiddenInputsContainer || !config.endpoint) {
 			return null;
@@ -1383,6 +1373,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		let selectedItems = Array.isArray(config.selectedItems) ? config.selectedItems.slice() : [];
 
 		let visibleItems = [];
+		let resultButtons = [];
 		let debounceTimer = null;
 		let requestController = null;
 		let activeResultIndex = -1;
@@ -1404,9 +1395,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
-		/* Close and clear the result list */
 		function closeResults() {
 			visibleItems = [];
+			resultButtons = [];
 			activeResultIndex = -1;
 		
 			results.innerHTML = '';
@@ -1489,8 +1480,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Set the active autocomplete result */
 		function setActiveResult(index) {
-			const resultButtons = Array.from(results.querySelectorAll('.tmv-autocomplete-result'));
-		
 			if (!resultButtons.length) {
 				activeResultIndex = -1;
 				input.removeAttribute('aria-activedescendant');
@@ -1526,6 +1515,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		/* Render results returned by the REST endpoint */
 		function renderResults(items) {
 			results.innerHTML = '';
+			resultButtons = [];
 
 			visibleItems = Array.isArray(items) ? items.filter(function (item) {
 				return !selectedItems.some(function (selectedItem) {
@@ -1559,6 +1549,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				});
 
 				results.appendChild(button);
+				resultButtons.push(button);
 			});
 
 			results.classList.remove(hiddenClass);
@@ -1609,7 +1600,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				const items = await response.json();
 
-				/* Ignore results belonging to an older search value */
 				if (input.value.trim() !== searchValue) {
 					return;
 				}
@@ -1681,14 +1671,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		});
 
-		/* Close the suggestions when focus leaves the autocomplete field and result list */
-		document.addEventListener('click', function (event) {
-			const autocompleteRoot = config.rootId ? document.getElementById(config.rootId) : null;
-
-			if (autocompleteRoot && !autocompleteRoot.contains(event.target)) {
-				closeResults();
-			}
-		});
+		/* Close the suggestions when the user clicks outside the autocomplete field and result list */
+		if (autocompleteRoot) {
+			document.addEventListener('click', function (event) {
+				if (!autocompleteRoot.contains(event.target)) {
+					closeResults();
+				}
+			});
+		}
 
 		renderSelectedItems();
 
@@ -1809,33 +1799,32 @@ window.TMVEventUI = window.TMVEventUI || {};
 					: null
 			});
 
-		const containedEventsAutocomplete =
-			api.initRemoteEventAutocomplete({
-				rootId:		config.containedAutocomplete.rootId,
-				inputId:	config.containedAutocomplete.inputId,
-				resultsId:	config.containedAutocomplete.resultsId,
-				
-				selectedContainerId:		config.containedAutocomplete.selectedContainerId,
-				hiddenInputsContainerId:	config.containedAutocomplete.hiddenInputsContainerId,
-				hiddenInputName:			config.containedAutocomplete.hiddenInputName,
+		const containedEventsAutocomplete = api.initRemoteEventAutocomplete({
+			rootId:		config.containedAutocomplete.rootId,
+			inputId:	config.containedAutocomplete.inputId,
+			resultsId:	config.containedAutocomplete.resultsId,
+			
+			selectedContainerId:		config.containedAutocomplete.selectedContainerId,
+			hiddenInputsContainerId:	config.containedAutocomplete.hiddenInputsContainerId,
+			hiddenInputName:			config.containedAutocomplete.hiddenInputName,
 
-				endpoint:	relationshipConfig.endpoint,
-				nonce:		relationshipConfig.nonce || '',
+			endpoint:	relationshipConfig.endpoint,
+			nonce:		relationshipConfig.nonce || '',
 
-				role: 'contained',
+			role: 'contained',
 
-				currentEventId:		relationshipConfig.current_event_id,
-				getEventTypeSlug:	getSelectedEventTypeSlug,
-				selectedItems:		relationshipConfig.selected_contained_items,
+			currentEventId:		relationshipConfig.current_event_id,
+			getEventTypeSlug:	getSelectedEventTypeSlug,
+			selectedItems:		relationshipConfig.selected_contained_items,
 
-				multiple: true,
+			multiple: true,
 
-				hiddenClass: config.hiddenClass,
+			hiddenClass: config.hiddenClass,
 
-				onSelectionChange: typeof config.onContainedSelectionChange === 'function'
-					? config.onContainedSelectionChange
-					: null,
-			});
+			onSelectionChange: typeof config.onContainedSelectionChange === 'function'
+				? config.onContainedSelectionChange
+				: null,
+		});
 
 		/* Update fields after an Event Type change */
 		function updateRelationshipFields(clearSelections = false) {
