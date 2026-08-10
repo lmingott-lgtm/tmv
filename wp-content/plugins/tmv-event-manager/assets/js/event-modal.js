@@ -20,18 +20,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 	let previouslyFocusedElement = null;
 	let initialized = false;
 
-	/* Return localized labels printed by the PHP template */
-	function getLabels() {
-		const dataset = configElement ? configElement.dataset : {};
-
-		return {
-			allDay: dataset.allDay || '',
-			from: dataset.from || '',
-			to: dataset.to || '',
-			event: dataset.event || '',
-			eventDetails: dataset.eventDetails || ''
-		};
-	}
+	/* Localized labels printed by the PHP template */
+	let labels = {
+		allDay: '',
+		from: '',
+		to: '',
+		event: '',
+		eventDetails: ''
+	};
 
 	/* Initialize the modal elements and interactions */
 	function init() {
@@ -48,6 +44,16 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		if (typeof TMVEventUI === 'undefined' || !modalElement || !modalDialogElement || !modalBodyElement) {
 			return false;
+		}
+
+		if (configElement) {
+			labels = {
+				allDay: configElement.dataset.allDay || '',
+				from: configElement.dataset.from || '',
+				to: configElement.dataset.to || '',
+				event: configElement.dataset.event || '',
+				eventDetails: configElement.dataset.eventDetails || ''
+			};
 		}
 
 		/* Close the modal through its close button */
@@ -211,8 +217,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		if (!element) {
 			return null;
 		}
-
-		const labels = getLabels();
 
 		const startDateObject = TMVEventUI.getEventDate(occurrence.start);
 		const endDateObject   = TMVEventUI.getEventDate(occurrence.end);
@@ -544,7 +548,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const venueElement		= getElement(element, '[data-tmv-event-venue]');
 
 		if (format) {
-			setText(formatElement, `${format} ${getLabels().event}`);
+			setText(formatElement, `${format} ${labels.event}`);
 		}
 
 		if (venue) {
@@ -630,8 +634,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		if (!element) {
 			return null;
 		}
-
-		const labels = getLabels();
 
 		const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
 
@@ -792,7 +794,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			modalDialogElement.removeAttribute('aria-label');
 		} else {
 			modalDialogElement.removeAttribute('aria-labelledby');
-			modalDialogElement.setAttribute('aria-label', getLabels().eventDetails);
+			modalDialogElement.setAttribute('aria-label', labels.eventDetails);
 		}
 
 		previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
