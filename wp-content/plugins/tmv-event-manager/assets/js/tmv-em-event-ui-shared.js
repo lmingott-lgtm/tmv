@@ -223,17 +223,22 @@ window.TMVEventUI = window.TMVEventUI || {};
 	};
 
 	/* Format a date using the public TMV format */
-	api.formatDateOnly = function (date) {
+	api.formatDateOnly = function (date, showWeekday = true) {
 		if (!(date instanceof Date)) {
 			return '';
 		}
 
-		return date.toLocaleDateString('en-GB', {
-			weekday: 'long',
+		const options = {
 			day: '2-digit',
 			month: 'long',
 			year: 'numeric'
-		});
+		};
+
+		if (showWeekday) {
+			options.weekday = 'long';
+		}
+
+		return date.toLocaleDateString('en-GB', options);
 	};
 
 	/* Format a time as HH:MM */
