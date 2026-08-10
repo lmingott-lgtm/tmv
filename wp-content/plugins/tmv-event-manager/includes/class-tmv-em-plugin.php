@@ -87,7 +87,6 @@ final class TMV_EM_Plugin {
 		return [
 			'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
 			'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
-			'presenceDateError'				=> __('The final presence date cannot be earlier than the initial presence date.', 'tmv-event-manager'),
 			'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
 			'selectRoom'					=> __('Select room', 'tmv-event-manager'),
 		];
