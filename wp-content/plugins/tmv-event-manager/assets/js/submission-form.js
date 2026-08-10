@@ -12,18 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- EVENT TYPES -------- */
 
-	const eventTypeSelect = document.getElementById('tmv_event_type');
-
-	if (eventTypeSelect) {
-	
-		function updateEventTypePlaceholder() {
-			eventTypeSelect.classList.toggle('tmv-placeholder', eventTypeSelect.value === '');
-		}
-	
-		eventTypeSelect.addEventListener('change', updateEventTypePlaceholder);
-	
-		updateEventTypePlaceholder();
-	}
+	TMVEventUI.initSelectPlaceholder(document.getElementById('tmv_event_type'));
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
 
