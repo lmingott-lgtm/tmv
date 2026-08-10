@@ -73,6 +73,17 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- FILTERS -------- */
 
+	/* Return the active taxonomy filter values of a filter form */
+	api.getFilterParameters = function (form) {
+		const parameters = {};
+
+		['institution', 'format', 'research_area', 'event_type'].forEach(function (field) {
+			parameters[field] = api.getSelectedValues(form, field);
+		});
+
+		return parameters;
+	};
+
 	/* Initialize URL synchronization for a taxonomy-filter form */
 	api.initUrlSyncedFilters = function (config) {
 		const form = typeof config.form === 'string' ? document.querySelector(config.form) : config.form;
