@@ -718,6 +718,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 			if (venueRequiredField) {
 				venueRequiredField.required = showVenue;
 			}
+
+			if (venueFields) {
+				venueFields.dispatchEvent(new CustomEvent('tmv:format-changed'));
+			}
 		}
 
 		formatInputs.forEach(function (input) {
@@ -725,11 +729,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 
 		toggleFormatDependentFields();
-
-		return {
-			getSelectedFormatSlug: getSelectedFormatSlug,
-			update: toggleFormatDependentFields
-		};
 	};
 
 	/* -------- VENUE FIELDS -------- */
@@ -852,29 +851,35 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
+		/* Update the custom venue name requirement according to the current field visibility */
+		function updateCustomVenueRequirement() {
+			if (!customVenueName) {
+				return;
+			}
+
+			const venueFieldsVisible = !venueFields || !venueFields.classList.contains(hiddenClass);
+			const requireCustomVenue = venueSelect.value === 'other' && venueFieldsVisible;
+
+			customVenueName.required = requireCustomVenue;
+			customVenueName.disabled = !requireCustomVenue;
+
+			if (!requireCustomVenue) {
+				customVenueName.value = '';
+				customVenueName.setCustomValidity('');
+			}
+		}
+
 		/* Update venue field visibility, requirements and available options */
 		function updateVenueFields(restoreStoredValues) {
 			const venue = venueSelect.value;
 			const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
-			const isOtherVenue = venue === 'other';
 
 			updateSelectPlaceholder(venueSelect);
 
 			knownVenueFields.classList.toggle(hiddenClass, !isKnownVenue);
-			otherVenueFields.classList.toggle(hiddenClass, !isOtherVenue);
+			otherVenueFields.classList.toggle(hiddenClass, venue !== 'other');
 
-			if (customVenueName) {
-				const venueFieldsVisible = !venueFields || !venueFields.classList.contains(hiddenClass);
-				const requireCustomVenue = isOtherVenue && venueFieldsVisible;
-
-				customVenueName.required = requireCustomVenue;
-				customVenueName.disabled = !requireCustomVenue;
-
-				if (!requireCustomVenue) {
-					customVenueName.value = '';
-					customVenueName.setCustomValidity('');
-				}
-			}
+			updateCustomVenueRequirement();
 
 			if (isKnownVenue) {
 				populateBuildings(venue, Boolean(restoreStoredValues));
@@ -885,7 +890,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			resetSelect(buildingSelect, labels.selectBuilding);
 			resetSelect(roomSelect, labels.selectRoom);
 		}
-
+		
 		/* Preselect the venue from the first selected institution */
 		function preselectVenueFromInstitution() {
 			if (venueManuallyChanged) {
@@ -931,6 +936,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 			roomSelect.addEventListener('change', function () {
 				roomSelect.dataset.currentValue = roomSelect.value;
 			});
+		}
+
+		if (venueFields) {
+			venueFields.addEventListener('tmv:format-changed', updateCustomVenueRequirement);
 		}
 
 		[venueSelect, buildingSelect, roomSelect].forEach(api.initSelectPlaceholder);
