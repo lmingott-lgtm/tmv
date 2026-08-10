@@ -28,12 +28,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	TMVEventModal.init();
-
-	const initialParameters = new URLSearchParams(
-		window.location.search
-	);
 	
-	let currentPage = Math.max(1, parseInt(initialParameters.get('page'), 10) || 1);
+	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page'), 10) || 1);
 	let totalPages = 1;
 
 	/* Initialize filter synchronization */
@@ -112,62 +108,52 @@ document.addEventListener('DOMContentLoaded', function () {
 	/* Return the REST request parameters for the current filters and page */
 	function getParameters() {
 		const parameters = new URLSearchParams();
-	
+
 		Object.entries(TMVEventUI.getFilterParameters(form)).forEach(function ([parameter, value]) {
-			parameters.set(parameter, value);
+			if (value) {
+				parameters.set(parameter, value);
+			}
 		});
-	
+
 		parameters.set('page', currentPage);
-		parameters.set('per_page', TMVEventArchive.perPage || 20);
-	
+		parameters.set('per_page', TMVEventArchive.perPage || 10);
+
 		return parameters;
-	}
-
-	/* Synchronize the current archive page with the URL */
-	function updatePageUrl() {
-		const url = new URL(window.location.href);
-	
-		if (currentPage > 1) {
-			url.searchParams.set('page', currentPage);
-		} else {
-			url.searchParams.delete('page');
-		}
-	
-		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-
-		if (urlSyncedFilters) {
-			urlSyncedFilters.update({
-				page: currentPage > 1 ? currentPage : null
-			});
-		}
 	}
 
 	/* -------- DATA LOADING -------- */
 
 	/* Load and render the current archive page */
 	async function loadEvents() {
+		/* Sync the URL before requesting, so it stays consistent even if the request fails */
+		if (urlSyncedFilters) {
+			urlSyncedFilters.update({
+				page: currentPage > 1 ? currentPage : null
+			});
+		}
+
 		status.textContent = TMVEventArchive.labels.loading;
-	
+
 		list.replaceChildren();
-	
+
 		pagination.hidden		= true;
 		previousButton.hidden	= true;
 		nextButton.hidden		= true;
-	
+
 		try {
 			const response = await fetch(`${TMVEventArchive.endpoint}?${getParameters()}`);
-	
+
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}`);
 			}
-	
+
 			const data = await response.json();
-	
+
 			renderEvents(Array.isArray(data.events) ? data.events : []);
 			renderPagination(data.pagination || {});
-			updatePageUrl();			
 		} catch (error) {
 			console.error('TMV archive request failed:', error);
+
 			status.textContent = TMVEventArchive.labels.error;
 			pagination.hidden = true;
 		}
@@ -180,24 +166,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		currentPage = 1;
 
-		if (urlSyncedFilters) {
-			urlSyncedFilters.update({
-				page: null
-			});
-		}
-
 		loadEvents();
 	});
 
 	form.addEventListener('reset', function () {
-		window.requestAnimationFrame( function () {
+		window.requestAnimationFrame(function () {
 			currentPage = 1;
-
-			if (urlSyncedFilters) {
-				urlSyncedFilters.clear([
-					'page'
-				]);
-			}
 
 			loadEvents();
 		});
