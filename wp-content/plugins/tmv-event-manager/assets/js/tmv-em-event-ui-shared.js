@@ -1710,40 +1710,25 @@ window.TMVEventUI = window.TMVEventUI || {};
 	/* Initialize single/container event relationship fields */
 	api.initEventRelationshipFields = function (config) {
 		const eventTypeInputs = document.querySelectorAll(config.eventTypeSelector);
-		const singleRelationshipBlock = document.getElementById(config.singleRelationshipBlockId);
+		
+		const singleRelationshipBlock    = document.getElementById(config.singleRelationshipBlockId);
 		const containerRelationshipBlock = document.getElementById(config.containerRelationshipBlockId);
-		const relationshipConfigElement = document.getElementById(config.configElementId);
+		const relationshipConfigElement  = document.getElementById(config.configElementId);
 
-		let relationshipConfig = {
-			endpoint: '',
-			current_event_id: 0,
-			selected_container_items: [],
-			selected_contained_items: []
-		};
+		let relationshipConfig = {};
 
 		if (relationshipConfigElement) {
 			try {
-				relationshipConfig = JSON.parse(relationshipConfigElement.textContent);
+				relationshipConfig = JSON.parse(relationshipConfigElement.textContent) || {};
 			} catch (error) {
-				relationshipConfig = {
-					endpoint: '',
-					current_event_id: 0,
-					selected_container_items: [],
-					selected_contained_items: []
-				};
+				relationshipConfig = {};
 			}
 		}
 
 		/* Return the currently selected Event Type control */
 		function getSelectedEventTypeInput() {
 			if (config.eventTypeMode === 'select') {
-				const select = eventTypeInputs[0];
-
-				if (!select) {
-					return null;
-				}
-
-				return select.options[select.selectedIndex] || null;
+				return eventTypeInputs[0] ? eventTypeInputs[0].selectedOptions[0] || null : null;
 			}
 
 			return Array.from(eventTypeInputs).find(function (input) {
@@ -1755,13 +1740,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function getSelectedEventTypeSlug() {
 			const selectedInput = getSelectedEventTypeInput();
 
-			if (!selectedInput) {
-				return '';
-			}
-
-			return config.eventTypeMode === 'select'
-				? selectedInput.dataset.eventTypeSlug || ''
-				: selectedInput.dataset.slug || '';
+			return selectedInput ? selectedInput.dataset.slug || '' : '';
 		}
 
 		/* Return the selected Event Type role */
@@ -1771,59 +1750,51 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return selectedInput ? selectedInput.dataset.eventRole || '' : '';
 		}
 
-		const containerAutocomplete =
-			api.initRemoteEventAutocomplete({
-				rootId:		config.containerAutocomplete.rootId,
-				inputId:	config.containerAutocomplete.inputId,
-				resultsId:	config.containerAutocomplete.resultsId,
-				
-				selectedContainerId:		config.containerAutocomplete.selectedContainerId,
-				hiddenInputsContainerId:	config.containerAutocomplete.hiddenInputsContainerId,
-				hiddenInputName:			config.containerAutocomplete.hiddenInputName,
-				
-				endpoint:	relationshipConfig.endpoint,
+		/* Build one relationship autocomplete from its role-specific settings */
+		function createRelationshipAutocomplete(settings) {
+			const elements = settings.elements;
+
+			if (!elements) {
+				return null;
+			}
+
+			return api.initRemoteEventAutocomplete({
+				rootId:						elements.rootId,
+				inputId:					elements.inputId,
+				resultsId:					elements.resultsId,
+				selectedContainerId:		elements.selectedContainerId,
+				hiddenInputsContainerId:	elements.hiddenInputsContainerId,
+				hiddenInputName:			elements.hiddenInputName,
+
+				endpoint:	relationshipConfig.endpoint || '',
 				nonce:		relationshipConfig.nonce || '',
-				
-				role: 'container',
-				
-				currentEventId:		relationshipConfig.current_event_id,
+
+				role:				settings.role,
+				multiple:			settings.multiple,
+				selectedItems:		Array.isArray(settings.selectedItems) ? settings.selectedItems : [],
+				currentEventId:		relationshipConfig.current_event_id || 0,
 				getEventTypeSlug:	getSelectedEventTypeSlug,
-				selectedItems:		relationshipConfig.selected_container_items,
-				
-				multiple: false,
-				
+
 				hiddenClass: config.hiddenClass,
-				
-				onSelectionChange: typeof config.onContainerSelectionChange === 'function'
-					? config.onContainerSelectionChange
-					: null
+
+				onSelectionChange: typeof settings.onSelectionChange === 'function' ? settings.onSelectionChange : null
 			});
+		}
 
-		const containedEventsAutocomplete = api.initRemoteEventAutocomplete({
-			rootId:		config.containedAutocomplete.rootId,
-			inputId:	config.containedAutocomplete.inputId,
-			resultsId:	config.containedAutocomplete.resultsId,
-			
-			selectedContainerId:		config.containedAutocomplete.selectedContainerId,
-			hiddenInputsContainerId:	config.containedAutocomplete.hiddenInputsContainerId,
-			hiddenInputName:			config.containedAutocomplete.hiddenInputName,
+		const containerAutocomplete = createRelationshipAutocomplete({
+			elements: config.containerAutocomplete,
+			role: 'container',
+			multiple: false,
+			selectedItems: relationshipConfig.selected_container_items,
+			onSelectionChange: config.onContainerSelectionChange
+		});
 
-			endpoint:	relationshipConfig.endpoint,
-			nonce:		relationshipConfig.nonce || '',
-
+		const containedEventsAutocomplete = createRelationshipAutocomplete({
+			elements: config.containedAutocomplete,
 			role: 'contained',
-
-			currentEventId:		relationshipConfig.current_event_id,
-			getEventTypeSlug:	getSelectedEventTypeSlug,
-			selectedItems:		relationshipConfig.selected_contained_items,
-
 			multiple: true,
-
-			hiddenClass: config.hiddenClass,
-
-			onSelectionChange: typeof config.onContainedSelectionChange === 'function'
-				? config.onContainedSelectionChange
-				: null,
+			selectedItems: relationshipConfig.selected_contained_items,
+			onSelectionChange: config.onContainedSelectionChange
 		});
 
 		/* Update fields after an Event Type change */
@@ -1860,27 +1831,20 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 
 		updateRelationshipFields(false);
-
-		return {
-			update: updateRelationshipFields,
-			containerAutocomplete: containerAutocomplete,
-			containedEventsAutocomplete: containedEventsAutocomplete
-		};
 	};
 
 	/* -------- SPEAKER PRESENCE DATES -------- */
 
-	/* Initialize validation rules for repeatable Speaker presence dates */
+/* Initialize validation rules for repeatable Speaker presence dates */
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
 
-		if (!container) {
+		if (!container || !config.blockSelector) {
 			return;
 		}
 
 		const startSelector = config.startSelector || 'input[name$="[presence_date_start]"]';
 		const endSelector   = config.endSelector || 'input[name$="[presence_date_end]"]';
-		const blockSelector = config.blockSelector || '.tmv-speaker-block';
 
 		/* Update the valid presence-date range for one speaker */
 		function updateDateRange(block) {
@@ -1895,10 +1859,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			endDate.setCustomValidity('');
-
 			if (!startDate.value) {
 				endDate.removeAttribute('min');
+
 				return;
 			}
 
@@ -1909,25 +1872,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
-		container.addEventListener('input', function (event) {
-			if (!event.target.matches(startSelector) && !event.target.matches(endSelector)) {
-				return;
-			}
-
-			updateDateRange(event.target.closest(blockSelector));
+		['input', 'change'].forEach(function (eventName) {
+			container.addEventListener(eventName, function (event) {
+				if (event.target.matches(startSelector) || event.target.matches(endSelector)) {
+					updateDateRange(event.target.closest(config.blockSelector));
+				}
+			});
 		});
 
-		container.addEventListener('change', function (event) {
-			if (!event.target.matches(startSelector) && !event.target.matches(endSelector)) {
-				return;
-			}
-
-			updateDateRange(event.target.closest(blockSelector));
-		});
-
-		container.querySelectorAll(blockSelector).forEach(function (block) {
-			updateDateRange(block);
-		});
+		container.querySelectorAll(config.blockSelector).forEach(updateDateRange);
 	};
 
 })(window.TMVEventUI);
