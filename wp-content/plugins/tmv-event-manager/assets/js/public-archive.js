@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		return;
 	}
 
+	TMVEventModal.init();
+
 	const initialParameters = new URLSearchParams(
 		window.location.search
 	);
