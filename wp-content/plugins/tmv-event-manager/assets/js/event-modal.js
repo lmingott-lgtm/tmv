@@ -439,6 +439,57 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
+	/* -------- SHARED EVENT RENDERING -------- */
+
+	/* Return the display data shared by every event rendering */
+	function getEventDisplayData(event) {
+		const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
+
+		return {
+			props: props,
+			title: event.title || props.title || '',
+			eventTypes: TMVEventUI.getTermNames(props.event_types),
+			format: TMVEventUI.getTermNames(props.format),
+			venue: TMVEventUI.getVenueText(props.venue),
+			url: event.url || props.url || props.link || ''
+		};
+	}
+
+	/* Fill one section with rendered items and show it only when it has content */
+	function renderCollection(container, section, items, createItemElement) {
+		if (container && Array.isArray(items)) {
+			items.forEach(function (item) {
+				const itemElement = createItemElement(item);
+
+				if (itemElement) {
+					container.appendChild(itemElement);
+				}
+			});
+		}
+
+		setVisible(section, Boolean(container && container.children.length));
+	}
+
+	/* Render the format badge and the venue text into one section */
+	function renderFormatAndVenue(element, prefix, format, venue) {
+		if (format) {
+			setText(getElement(element, `[data-tmv-${prefix}-format]`), `${format} ${labels.event}`);
+		}
+
+		if (venue) {
+			setText(getElement(element, `[data-tmv-${prefix}-venue]`), venue);
+		}
+
+		setVisible(getElement(element, `[data-tmv-${prefix}-format-section]`), Boolean(format || venue));
+	}
+
+	/* Render the link to the event page into one section */
+	function renderEventAction(element, prefix, url, showAction) {
+		const hasAction = showAction !== false && setLink(getElement(element, `[data-tmv-${prefix}-link]`), url);
+
+		setVisible(getElement(element, `[data-tmv-${prefix}-actions]`), hasAction);
+	}
+
 	/* -------- COMPLETE EVENT RENDERING -------- */
 
 	/* Return the rendered DOM element for a single event */
@@ -448,126 +499,62 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		const variant = options.variant === 'short' ? 'short' : 'standard';
-		const eventTemplateId = variant === 'short' ? 'tmv-event-summary-short-template' : 'tmv-event-summary-template';
-		const element = cloneTemplate(eventTemplateId);
+		const element = cloneTemplate(variant === 'short' ? 'tmv-event-summary-short-template' : 'tmv-event-summary-template');
 
 		if (!element) {
 			return null;
 		}
 
-		const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
+		const data = getEventDisplayData(event);
 
-		const eventTitle = event.title || props.title || '';
-		const eventTypes = TMVEventUI.getTermNames(props.event_types);
-		const format	 = TMVEventUI.getTermNames(props.format);
-		const venue		 = TMVEventUI.getVenueText(props.venue);
-
-		const showAction = options.showAction !== false;
-
-		setText(getElement(element, '[data-tmv-event-title]'), eventTitle);
-
-		/* Render Event Type */
-		const eventTypeElement = getElement(element, '[data-tmv-event-type]');
-
-		setText(eventTypeElement, eventTypes);
+		setText(getElement(element, '[data-tmv-event-title]'), data.title);
+		setText(getElement(element, '[data-tmv-event-type]'), data.eventTypes);
 
 		/* Render occurrences */
-		const datetimeSection = getElement(element, '[data-tmv-event-datetime-section]');
-		const datetimeElement = getElement(element, '[data-tmv-event-datetime]');
-
-		TMVEventUI.getEventOccurrences(event).forEach(
+		renderCollection(
+			getElement(element, '[data-tmv-event-datetime]'),
+			getElement(element, '[data-tmv-event-datetime-section]'),
+			TMVEventUI.getEventOccurrences(event),
 			function (occurrence) {
-				const occurrenceElement = createOccurrenceElement(occurrence, variant);
-
-				if (occurrenceElement && datetimeElement) {
-					datetimeElement.appendChild(occurrenceElement);
-				}
+				return createOccurrenceElement(occurrence, variant);
 			}
 		);
 
-		setVisible(datetimeSection, Boolean(datetimeElement && datetimeElement.children.length)
-		);
-
-		/* Render format and venue */
-		const formatSection	= getElement(element, '[data-tmv-event-format-section]');
-		const formatElement		= getElement(element, '[data-tmv-event-format]');
-		const venueElement		= getElement(element, '[data-tmv-event-venue]');
-
-		if (format) {
-			setText(formatElement, `${format} ${labels.event}`);
-		}
-
-		if (venue) {
-			setText(venueElement, venue);
-		}
-
-		setVisible(formatSection, Boolean(format || venue));
+		renderFormatAndVenue(element, 'event', data.format, data.venue);
 
 		/* Render speakers */
-		const speakersSection = getElement(element, '[data-tmv-event-speakers-section]');
-		const speakersElement = getElement(element, '[data-tmv-event-speakers]');
-
-		if (Array.isArray(props.speakers)) {
-			props.speakers.forEach(function (speaker) {
-				const speakerElement = createSpeakerElement(speaker);
-
-				if (speakerElement && speakersElement) {
-					speakersElement.appendChild(speakerElement);
-				}
-			});
-		}
-
-		setVisible(speakersSection, Boolean(speakersElement && speakersElement.children.length));
+		renderCollection(
+			getElement(element, '[data-tmv-event-speakers]'),
+			getElement(element, '[data-tmv-event-speakers-section]'),
+			data.props.speakers,
+			createSpeakerElement
+		);
 
 		/* Render research areas */
-		const areasSection = getElement(element, '[data-tmv-event-areas-section]');
-		const areasElement = getElement(element, '[data-tmv-event-areas]');
+		renderCollection(
+			getElement(element, '[data-tmv-event-areas]'),
+			getElement(element, '[data-tmv-event-areas-section]'),
+			data.props.research_areas,
+			createAreaElement
+		);
 
-		if (Array.isArray(props.research_areas)) {
-			props.research_areas.forEach(function (term) {
-				const areaElement = createAreaElement(term);
+		/* Render contained events, grouped by day */
+		const relationships = data.props.event_relationships && typeof data.props.event_relationships === 'object' ? data.props.event_relationships : {};
+		const containedGroups = groupContainedEventsByDate(Array.isArray(relationships.contained_events) ? relationships.contained_events : []);
 
-				if (areaElement && areasElement) {
-					areasElement.appendChild(areaElement);
-				}
-			});
-		}
+		renderCollection(
+			getElement(element, '[data-tmv-contained-events]'),
+			getElement(element, '[data-tmv-contained-events-section]'),
+			Object.keys(containedGroups).sort(),
+			function (dateKey) {
+				return createContainedDayElement(containedGroups[dateKey], variant);
+			}
+		);
 
-		setVisible(areasSection, Boolean(areasElement && areasElement.children.length));
-
-		/* Render contained events */
-		const relationships = props.event_relationships && typeof props.event_relationships === 'object' ? props.event_relationships : {};
-		const containedEvents = Array.isArray(relationships.contained_events) ? relationships.contained_events : [];
-		
-		const containedSection = getElement(element, '[data-tmv-contained-events-section]');
-		const containedElement = getElement(element, '[data-tmv-contained-events]');
-
-		const containedGroups =groupContainedEventsByDate(containedEvents);
-
-		Object.keys(containedGroups).sort().forEach(function (dateKey) {
-				const dayElement = createContainedDayElement(containedGroups[dateKey], variant);
-		
-				if (dayElement && containedElement) {
-					containedElement.appendChild(dayElement);
-				}
-			});
-
-		setVisible(containedSection, Boolean(containedElement && containedElement.children.length));
-
-		/* Render action */
-		const actionsElement	= getElement(element, '[data-tmv-event-actions]');
-		const linkElement		= getElement(element, '[data-tmv-event-link]');
-		
-		const eventUrl = event.url || props.url || props.link || '';
-
-		const hasAction = showAction && setLink(linkElement, eventUrl);
-
-		setVisible(actionsElement, hasAction);
+		renderEventAction(element, 'event', data.url, options.showAction);
 
 		return element;
 	}
-
-	/* -------- MOBILE DAY RENDERING -------- */
 
 	/* Render one event inside the mobile day summary */
 	function createDayEventElement(event) {
@@ -581,12 +568,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
-
-		const eventTitle = event.title || props.title || '';
-		const eventTypes = TMVEventUI.getTermNames(props.event_types);
-		const format	 = TMVEventUI.getTermNames(props.format);
-		const venue		 = TMVEventUI.getVenueText(props.venue);
+		const data = getEventDisplayData(event);
 
 		let timeLabel = labels.allDay;
 
@@ -599,35 +581,11 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		setText(getElement(element, '[data-tmv-day-event-time]'), timeLabel);
-		setText(getElement(element, '[data-tmv-day-event-title]'), eventTitle);
+		setText(getElement(element, '[data-tmv-day-event-title]'), data.title);
+		setText(getElement(element, '[data-tmv-day-event-type]'), data.eventTypes);
 
-		const typeElement = getElement(element, '[data-tmv-day-event-type]');
-
-		setText(typeElement, eventTypes);
-
-		const formatSection	= getElement(element, '[data-tmv-day-event-location-section]');
-		const formatElement		= getElement(element, '[data-tmv-day-event-format]');
-		const venueElement		= getElement(element, '[data-tmv-day-event-venue]');
-
-		if (format) {
-			setText(formatElement, `${format} ${labels.event}`);
-		}
-
-		if (venue) {
-			setText(venueElement, venue);
-		}
-
-		setVisible(formatSection, Boolean(format || venue)
-		);
-
-		const actionsElement	= getElement(element, '[data-tmv-day-event-actions]');
-		const linkElement		= getElement(element, '[data-tmv-day-event-link]');
-		
-		const eventUrl = event.url || props.url || props.link || '';
-
-		const hasLink = setLink(linkElement, eventUrl);
-
-		setVisible(actionsElement, hasLink);
+		renderFormatAndVenue(element, 'day-event', data.format, data.venue);
+		renderEventAction(element, 'day-event', data.url, true);
 
 		return element;
 	}
