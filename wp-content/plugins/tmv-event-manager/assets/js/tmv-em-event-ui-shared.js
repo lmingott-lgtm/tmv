@@ -654,7 +654,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	/* -------- FORMAT-DEPENDENT FIELDS -------- */
 
 	/* Update placeholder styling for one select field */
-	api.updateSelectPlaceholder = function (select) {
+	function updateSelectPlaceholder(select) {
 		if (!select) {
 			return;
 		}
@@ -674,11 +674,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		['blur', 'change'].forEach(function (eventName) {
 			select.addEventListener(eventName, function () {
-				api.updateSelectPlaceholder(select);
+				updateSelectPlaceholder(select);
 			});
 		});
 
-		api.updateSelectPlaceholder(select);
+		updateSelectPlaceholder(select);
 	};
 
 	/* Initialize shared format-dependent Venue/Online field visibility */
@@ -803,7 +803,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			select.appendChild(option);
 
-			api.updateSelectPlaceholder(select);
+			updateSelectPlaceholder(select);
 		}
 
 		/* Fill one select with the given option values */
@@ -818,7 +818,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				select.appendChild(option);
 			});
 
-			api.updateSelectPlaceholder(select);
+			updateSelectPlaceholder(select);
 		}
 
 		/* Populate the room options for the selected venue and building */
@@ -858,7 +858,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
 			const isOtherVenue = venue === 'other';
 
-			api.updateSelectPlaceholder(venueSelect);
+			updateSelectPlaceholder(venueSelect);
 
 			knownVenueFields.classList.toggle(hiddenClass, !isKnownVenue);
 			otherVenueFields.classList.toggle(hiddenClass, !isOtherVenue);
