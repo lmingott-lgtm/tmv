@@ -275,7 +275,7 @@ if (!defined('ABSPATH')) {
 		<!-- Format and Venue -->
 		<div
 			class="tmv-format-venue"
-			data-tmv-day-event-location-section
+			data-tmv-day-event-format-section
 			hidden>
 
 			<!-- Format -->
