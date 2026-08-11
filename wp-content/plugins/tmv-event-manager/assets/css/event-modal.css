@@ -50,6 +50,11 @@ body.tmv-modal-open {
 
 /* -------- MODAL ELEMENTS -------- */
 
+/* Reserve space for the close button beside the modal title */
+.tmv-modal .tmv-modal-content [data-tmv-event-title] {
+	padding-right: calc(var(--tmv-space-xl) + var(--tmv-space-m));
+}
+
 /* Close button */
 .tmv-modal-close {
 	background: none;
