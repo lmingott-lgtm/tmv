@@ -105,6 +105,19 @@
 	grid-area: presence;
 }
 
+/* Prevent long names or affiliations from breaking the card layout */
+.tmv-se-speaker-content {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Personal links (e-mail and website icons) */
+.tmv-se-person-links {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-s);
+}
+
 /* ====================
    RESPONSIVE DESIGN
 ==================== */
