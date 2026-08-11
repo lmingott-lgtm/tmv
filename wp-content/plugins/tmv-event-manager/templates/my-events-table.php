@@ -82,7 +82,7 @@ $delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-ev
 								<div class="tmv-me-event-title-cell">
 
 									<!-- Event title -->
-									<?php if ($view_url !== '') :?>
+									<?php if ($view_url !== '' && $status !== 'trash') :?>
 										<a
 											class="tmv-me-event-title"
 											href="<?php echo esc_url($view_url);?>"
