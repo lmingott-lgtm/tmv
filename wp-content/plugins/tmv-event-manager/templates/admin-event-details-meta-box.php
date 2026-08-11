@@ -328,7 +328,7 @@ if (!defined('ABSPATH')) {
 						for="tmv_venue_name_admin"
 						class="tmv-admin-label"
 					>
-						<?php esc_html_e('Venue name', 'tmv-event-manager');?>
+						<?php esc_html_e('Venue name*', 'tmv-event-manager');?>
 					</label>
 	
 					<!-- Dropdown menu -->
@@ -448,7 +448,7 @@ if (!defined('ABSPATH')) {
 							for="tmv_venue_custom_name_admin"
 							class="tmv-admin-label"
 						>
-							<?php esc_html_e('Specify venue', 'tmv-event-manager');?>
+							<?php esc_html_e('Specify venue*', 'tmv-event-manager');?>
 						</label>
 
 						<!--Input box -->
