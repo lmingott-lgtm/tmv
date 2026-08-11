@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
 		maxItems: 5,
-		insertPosition: 'afterbegin'
+		insertPosition: 'beforeend'
 	});
 
 	TMVEventUI.initSpeakerPresenceDateRules({
@@ -124,6 +124,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
 		maxItems: 5,
-		insertPosition: 'afterbegin'
+		insertPosition: 'beforeend'
 	});
 });
