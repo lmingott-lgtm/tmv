@@ -160,6 +160,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		
 		updateMonthEventVisibility();
+
+		calendarEl.querySelectorAll('.tmv-mobile-month-event-dot').forEach(function(dot) {
+			dot.remove();
+		});
 		
 		if (!isMobileMonthView(currentView.type)) {
 			return;
@@ -168,13 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		const events = calendar.getEvents();
 		const dayCells = calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]');
 
-		dayCells.forEach(function(dayCell) {
-			const oldDot = dayCell.querySelector('.tmv-mobile-month-event-dot');
-			
-			if (oldDot) {
-				oldDot.remove();
-			}
-			
+		dayCells.forEach(function(dayCell) {		
 			const dateValue = dayCell.dataset.date;
 			
 			if (!dateValue) {
