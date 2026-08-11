@@ -62,6 +62,25 @@ final class TMV_EM_Event_Datetime {
 			->format(self::MYSQL_FORMAT);
 	}
 
+	/* Convert an ISO 8601 datetime, with or without offset, to a UTC MySQL datetime */
+	public static function iso_to_utc_mysql(string $value): string {
+		$value = trim($value);
+
+		if ($value === '') {
+			return '';
+		}
+
+		try {
+			$datetime = new DateTimeImmutable($value, wp_timezone());
+		} catch (Exception $exception) {
+			return '';
+		}
+
+		return $datetime
+			->setTimezone(self::utc_timezone())
+			->format(self::MYSQL_FORMAT);
+	}
+
 	/* Sanitize an exact UTC MySQL datetime */
 	public static function sanitize_utc_mysql(mixed $value): string {
 		if (!is_string($value)) {
