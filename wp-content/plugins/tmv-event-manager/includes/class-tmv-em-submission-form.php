@@ -267,8 +267,8 @@ final class TMV_EM_Submission_Form {
 
 		$venue_fields = TMV_EM_Event_Types::get_posted_venue_fields();
 
-		$data['venue_choice'] = $venue_fields['venue_name'];
-		$data['venue_custom_name'] = $venue_fields['venue_custom_name'];
+		$data['venue_choice'] = $has_venue_fields ? $venue_fields['venue_name'] : '';
+		$data['venue_custom_name'] = $has_venue_fields ? $venue_fields['venue_custom_name'] : '';
 
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields($venue_fields, $has_venue_fields);
 
