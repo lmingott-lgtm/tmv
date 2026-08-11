@@ -267,35 +267,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		return true;
 	}
-
-	/* Store the day segment of one TimeGrid event, used to compute cascading widths */
-	function storeEventDaySegment(info) {
-		const harness = info.el.closest('.fc-timegrid-event-harness');
-
-		if (!harness || !info.event.start) {
-			return;
-		}
-
-		const dayColumn = harness.closest('.fc-timegrid-col[data-date]');
-		const dayValue = dayColumn ? dayColumn.dataset.date : '';
-
-		if (!dayValue) {
-			return;
-		}
-
-		const dayStart = new Date(`${dayValue}T00:00:00`);
-
-		const dayEnd = new Date(dayStart);
-		dayEnd.setDate(dayEnd.getDate() + 1);
-
-		const eventEnd = info.event.end || new Date(info.event.start.getTime() + 60 * 60 * 1000);
-
-		harness.dataset.tmvDay = dayValue;
-		harness.dataset.tmvStart = String(Math.max(info.event.start.getTime(), dayStart.getTime()));
-		harness.dataset.tmvEnd = String(Math.min(eventEnd.getTime(), dayEnd.getTime()));
-
-		scheduleCascadingEventWidths();
-	}
     
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
 
@@ -517,11 +488,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		eventDidMount: function(info) {
 			attachEventClickHandler(info);
 
-			if (hideMountedMonthEvent(info)) {
-				return;
-			}
-
-			storeEventDaySegment(info);
+			hideMountedMonthEvent(info);
 		}
 	});
 
