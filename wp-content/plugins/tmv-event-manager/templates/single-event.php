@@ -153,7 +153,7 @@ if (have_posts()) :
 									<div class="tmv-heading">
 										<?php echo esc_html(sprintf(__('from %s', 'tmv-event-manager'), $occurrence_time_start));
 										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
-											echo esc_html(sprintf(__('to %s', 'tmv-event-manager'), $occurrence_time_end));
+											echo esc_html(sprintf(__(' to %s', 'tmv-event-manager'), $occurrence_time_end));
 										}?>
 									</div>
 								<?php endif;?>
