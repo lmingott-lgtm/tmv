@@ -99,6 +99,10 @@
 	overflow-wrap: anywhere;
 }
 
+.tmv-se-organizer-content {
+	line-height: 1.2;
+}
+
 /* Personal links (e-mail and website icons) */
 .tmv-se-person-links {
 	align-items: center;
