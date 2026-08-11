@@ -376,11 +376,12 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		setText(titleElement, containedEvent.title);
 
-		if (startTime) {
-			const timeText = endTime && endTime !== startTime ? `${startTime}–${endTime}` : startTime;
+		const timeText = startTime && endTime && endTime !== startTime
+			? `${startTime}–${endTime}`
+			: startTime;
 
-			setText(timeElement, timeText);
-		}
+		setText(timeElement, timeText);
+		setVisible(timeElement, true);
 
 		setText(typeElement, eventTypes);
 
