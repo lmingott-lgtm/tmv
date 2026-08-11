@@ -1339,7 +1339,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				for="tmv_notes_to_reviewer"
 				class="tmv-heading-large"
 			>
-				<?php esc_html_e('Editorial Notes to Reviewers', 'tmv-event-manager');?>
+				<?php esc_html_e('Editorial notes to Reviewers', 'tmv-event-manager');?>
 			</label>
 
 			<!-- Explanation -->
