@@ -115,7 +115,7 @@
 .tmv-se-person-links {
 	align-items: center;
 	display: flex;
-	gap: var(--tmv-space-s);
+	gap: 0;
 }
 
 /* ====================
