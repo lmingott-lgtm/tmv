@@ -144,7 +144,7 @@ final class TMV_EM_My_Events {
 			'id'           => $event_id,
 			'title'        => get_the_title($post),
 			'status'       => (string) $post->post_status,
-			'date'         => self::get_event_dates($event_id),
+			'dates'         => self::get_event_dates($event_id),
 			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
 			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
