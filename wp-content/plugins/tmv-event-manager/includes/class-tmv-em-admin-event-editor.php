@@ -142,6 +142,8 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Render the Event Details meta box */
 	public static function render_event_details_meta_box(\WP_Post $post): void {
+		wp_nonce_field('tmv_save_admin_event_details', 'tmv_admin_event_details_nonce');
+		
 		$details = self::get_event_details_template_data($post->ID);
 		
 		require TMV_EM_PATH . 'templates/admin-event-details-meta-box.php';
@@ -310,9 +312,13 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		self::save_standard_taxonomies($post_id);
-		self::save_meta_fields($post_id);
 		self::save_event_relationships($post_id);
-		self::save_people_groups($post_id);
+
+		if (self::event_details_meta_box_was_submitted()) {
+			self::save_meta_fields($post_id);
+			self::save_people_groups($post_id);
+		}
+		
 		self::save_editorial_review_action($post_id);
 		self::maybe_prevent_incomplete_publication($post_id);
 		self::maybe_set_post_pending($post_id);
@@ -378,6 +384,16 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		return $term->slug;
+	}
+
+	/* Check whether the Event Details meta box was actually submitted with the request */
+	private static function event_details_meta_box_was_submitted(): bool {
+		if (!isset($_POST['tmv_admin_event_details_nonce'])) {
+			return false;
+		}
+
+		return (bool) wp_verify_nonce(
+			sanitize_text_field(wp_unslash($_POST['tmv_admin_event_details_nonce'])), 'tmv_save_admin_event_details');
 	}
 
 	/* Save scalar meta fields from the Event Details meta box */
