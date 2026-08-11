@@ -87,26 +87,14 @@
 	grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.tmv-se-speaker {
-	grid-template-areas:
-	"content links"
-	"presence presence";
-}
-
-.tmv-se-speaker > .tmv-se-speaker-content {
-	grid-area: content;
-}
-
-.tmv-se-speaker > .tmv-se-speaker-links {
-	grid-area: links;
-}
-
+/* Presence dates span the full card width when present */
 .tmv-se-speaker > .tmv-description {
-	grid-area: presence;
+	grid-column: 1 / -1;
 }
 
 /* Prevent long names or affiliations from breaking the card layout */
-.tmv-se-speaker-content {
+.tmv-se-speaker-content,
+.tmv-se-organizer-content {
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
