@@ -730,11 +730,11 @@ final class TMV_EM_REST_API {
 		$requested_end = $request->get_param('end');
 
 		$start = is_string($requested_start) && trim($requested_start) !== ''
-			? TMV_EM_Event_Datetime::local_to_utc_mysql($requested_start)
+			? TMV_EM_Event_Datetime::iso_to_utc_mysql($requested_start)
 			: '';
 
 		$end = is_string($requested_end) && trim($requested_end) !== ''
-			? TMV_EM_Event_Datetime::local_to_utc_mysql($requested_end)
+			? TMV_EM_Event_Datetime::iso_to_utc_mysql($requested_end)
 			: '';
 
 		if ($start === '' || $start < $minimum_start) {
@@ -784,7 +784,7 @@ final class TMV_EM_REST_API {
 			return false;
 		}
 	
-		return TMV_EM_Event_Datetime::local_to_utc_mysql($value) !== '';
+		return TMV_EM_Event_Datetime::iso_to_utc_mysql($value) !== '';
 	}
 
 	/* Serialize the venue fields consumed by the public front-end */
