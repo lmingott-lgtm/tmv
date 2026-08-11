@@ -50,11 +50,6 @@ body.tmv-modal-open {
 
 /* -------- MODAL ELEMENTS -------- */
 
-/* Reserve space for the close button beside the modal title */
-.tmv-modal .tmv-modal-content [data-tmv-event-title] {
-	padding-right: calc(var(--tmv-space-xl) + var(--tmv-space-m));
-}
-
 /* Close button */
 .tmv-modal-close {
 	background: none;
@@ -125,6 +120,15 @@ body.tmv-modal-open {
 /* -------- MOBILE -------- */
 
 @media (max-width: 640px) {
+
+	/* Close button on its own row above the content */
+	.tmv-modal .tmv-modal-content {
+		padding-top: calc(var(--tmv-space-m) + var(--tmv-space-xl));
+	}
+
+	.tmv-modal .tmv-modal-content [data-tmv-event-title] {
+		padding-right: 0;
+	}
 
 	/* Modal content */
 	.tmv-modal-content {
