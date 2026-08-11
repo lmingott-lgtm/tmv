@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 $is_speaker		= $type === 'speaker';
-$name_prefix	= $is_speaker ? 'tmv_speakers' : 'tmv_organizers';
+$name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 ?>
 
 <!-- =====================================================
