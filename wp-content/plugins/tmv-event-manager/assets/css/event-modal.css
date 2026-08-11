@@ -123,7 +123,7 @@ body.tmv-modal-open {
 
 	/* Close button on its own row above the content */
 	.tmv-modal .tmv-modal-content {
-		padding-top: calc(var(--tmv-space-m) + var(--tmv-space-xl));
+		padding-top: calc(var(--tmv-space-l) + var(--tmv-space-xl));
 	}
 
 	.tmv-modal .tmv-modal-content [data-tmv-event-title] {
