@@ -301,17 +301,16 @@ document.addEventListener('DOMContentLoaded', function() {
 		},
 		
 		dayHeaderContent: function(arg) {
-			if (mobileMediaQuery.matches && arg.view.type === 'dayGridMonth') {
-				return {
-					html: arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'})
-				};
-			}
-			
 			const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
-			
+
 			if (arg.view.type === 'dayGridMonth') {
+				const narrowWeekday = arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'});
+
 				return {
-					html: weekday
+					html: `
+						<span class="tmv-weekday-short">${TMVEventUI.escapeHtml(weekday)}</span>
+						<span class="tmv-weekday-narrow">${TMVEventUI.escapeHtml(narrowWeekday)}</span>
+						`
 				};
 			}
 		
