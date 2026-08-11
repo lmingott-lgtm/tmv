@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	TMVEventModal.init();
 	
-	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page'), 10) || 1);
+	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('tmv_page'), 10) || 1);
 	let totalPages = 1;
 
 	/* Initialize filter synchronization */
@@ -125,10 +125,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* Load and render the current archive page */
 	async function loadEvents() {
-		/* Sync the URL before requesting, so it stays consistent even if the request fails */
 		if (urlSyncedFilters) {
 			urlSyncedFilters.update({
-				page: currentPage > 1 ? currentPage : null
+				tmv_page: currentPage > 1 ? currentPage : null
 			});
 		}
 
