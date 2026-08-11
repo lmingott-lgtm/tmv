@@ -417,7 +417,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const dateLabel = variant === 'short' ? formatShortDate(dateEvents[0].startObject) : TMVEventUI.formatDateOnly(dateEvents[0].startObject);
+		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].startObject, variant !== 'short');
 		
 		const titleElement  = getElement(element, '[data-tmv-contained-day-title]');
 		const eventsElement = getElement(element,'[data-tmv-contained-day-events]');
