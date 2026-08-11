@@ -28,6 +28,7 @@ function tmv_em_render_person_links(array $person, string $person_name = ''): vo
 
 		<!------ E-MAIL ------>
 		<?php if ($email !== '') :?>
+			<a
 				class="tmv-icon"
 				href="mailto:<?php echo esc_attr($email);?>"
 				aria-label="<?php echo esc_attr($email_label);?>"
@@ -42,6 +43,7 @@ function tmv_em_render_person_links(array $person, string $person_name = ''): vo
 
 		<!------ PERSONAL WEBSITE ------>
 		<?php if ($website !== '') :?>
+			<a
 				class="tmv-icon"
 				href="<?php echo esc_url($website);?>"
 				target="_blank"
