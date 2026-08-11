@@ -165,6 +165,11 @@
 
 /* -------- MONTH VIEW -------- */
 
+/* Weekday headers */
+.tmv-weekday-narrow {
+	display: none;
+}
+
 /* Full day grid */
 .tmv-calendar .fc-daygrid {
 	background-color: white;
@@ -489,6 +494,15 @@
 	.tmv-calendar .fc-dayGridMonth-view .fc-col-header-cell-cushion {
 		font-size: var(--tmv-font-size-s);
 		text-align: center;
+	}
+
+	/* Weekday headers */
+	.tmv-weekday-short {
+		display: none;
+	}
+
+	.tmv-weekday-narrow {
+		display: inline;
 	}
 
 	/* Single day */
