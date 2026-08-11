@@ -32,6 +32,7 @@ final class TMV_EM_Notifications {
 			|| wp_is_post_autosave($post->ID)
 			|| (int) $post->ID === self::$critical_update_event_id
 			|| ($old_status === 'new' && $new_status === 'pending')
+			|| self::is_owner_action($post)
 		) {
 			return;
 		}
@@ -44,6 +45,7 @@ final class TMV_EM_Notifications {
 		$notifiable_transitions = [
 			'pending' => ['trash'],
 			'publish' => ['pending', 'draft', 'trash'],
+			'draft'   => ['pending', 'trash'],
 		];
 
 		if (isset($notifiable_transitions[$old_status]) && in_array($new_status, $notifiable_transitions[$old_status], true)) {
@@ -222,6 +224,13 @@ final class TMV_EM_Notifications {
 		return $post instanceof WP_Post && $post->post_type === TMV_EM_Event_Types::CPT;
 	}
 
+	/* Check whether the current status change was performed by the event owner */
+	private static function is_owner_action(WP_Post $post): bool {
+		$current_user_id = (int) get_current_user_id();
+
+		return $current_user_id > 0 && $current_user_id === (int) $post->post_author;
+	}
+	
 	/* Get all Reviewer email addresses */
 	private static function get_reviewer_emails(): array {
 		$emails = wp_list_pluck(
