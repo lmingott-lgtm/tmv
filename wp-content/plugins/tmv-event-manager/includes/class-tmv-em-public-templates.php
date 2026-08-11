@@ -40,9 +40,14 @@ final class TMV_EM_Public_Templates {
 			return $event_id;
 		}
 
-		$is_authorized_preview = is_preview() && is_user_logged_in() && current_user_can('edit_post', $event_id);
+		$is_authorized_preview = is_user_logged_in() && current_user_can('edit_post', $event_id);
 
 		return $is_authorized_preview ? $event_id : 0;
+	}
+
+	/* Check whether a single event page is visible only as an editorial preview */
+	public static function event_is_preview_only(int $event_id): bool {
+		return $event_id > 0 && !TMV_EM_Event_Types::event_is_publicly_accessible($event_id);
 	}
 
 	/* Load the custom single-event template */
