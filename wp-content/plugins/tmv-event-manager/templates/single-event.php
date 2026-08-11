@@ -33,30 +33,67 @@ if (have_posts()) :
 		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']) : [];
 
 		$contained_events_by_date = [];
-		
+
 		foreach ($contained_events as $contained_event) {
 			$contained_occurrences = is_array($contained_event['occurrences'] ?? null) ? $contained_event['occurrences'] : [];
-		
+
 			foreach ($contained_occurrences as $contained_occurrence) {
 				$start_raw = (string) ($contained_occurrence['start'] ?? '');
-		
+				$end_raw   = (string) ($contained_occurrence['end'] ?? '');
+
 				if ($start_raw === '') {
 					continue;
 				}
-		
-				$date_key = TMV_EM_Event_Datetime::utc_to_local($start_raw, 'Y-m-d');
-		
-				if ($date_key === '') {
+
+				$first_date_key = TMV_EM_Event_Datetime::utc_to_local($start_raw, 'Y-m-d');
+				$last_date_key  = $end_raw !== '' ? TMV_EM_Event_Datetime::utc_to_local($end_raw, 'Y-m-d') : $first_date_key;
+
+				if ($first_date_key === '') {
 					continue;
 				}
-		
-				$contained_events_by_date[$date_key][] = [
-					'event' => $contained_event,
-					'occurrence' => $contained_occurrence,
-				];
+
+				if ($last_date_key === '' || $last_date_key < $first_date_key) {
+					$last_date_key = $first_date_key;
+				}
+
+				$current_date = DateTimeImmutable::createFromFormat('!Y-m-d', $first_date_key);
+				$last_date    = DateTimeImmutable::createFromFormat('!Y-m-d', $last_date_key);
+
+				if (!$current_date instanceof DateTimeImmutable || !$last_date instanceof DateTimeImmutable) {
+					continue;
+				}
+
+				$total_days = (int) $current_date->diff($last_date)->days + 1;
+				$day_number = 0;
+
+				/* One row per day covered by the occurrence */
+				while ($current_date <= $last_date && $day_number < 366) {
+					$day_number++;
+
+					$date_key = $current_date->format('Y-m-d');
+
+					$contained_events_by_date[$date_key][] = [
+						'event'        => $contained_event,
+						'occurrence'   => $contained_occurrence,
+						'is_first_day' => $day_number === 1,
+						'is_last_day'  => $day_number === $total_days,
+						'sort_key'     => $day_number === 1 ? $start_raw : $date_key . ' 00:00:00',
+					];
+
+					$current_date = $current_date->modify('+1 day');
+				}
 			}
 		}
-		
+
+		/* Order the events of each day chronologically */
+		foreach ($contained_events_by_date as $date_key => $date_events) {
+			usort($date_events, static function (array $first, array $second): int {
+				return strcmp((string) $first['sort_key'], (string) $second['sort_key']);
+			});
+
+			$contained_events_by_date[$date_key] = $date_events;
+		}
+
 		ksort($contained_events_by_date);
 
 		$institutions      = wp_list_pluck($event['institutions'], 'name');
@@ -426,8 +463,29 @@ if (have_posts()) :
 								
 								$contained_time_start = $contained_start['time'] ?? '';
 								$contained_time_end = $contained_end['time'] ?? '';
-								
+
 								$contained_has_time = TMV_EM_Event_Datetime::has_time($contained_start_raw, $contained_end_raw);
+
+								$is_first_day = !empty($contained_event_item['is_first_day']);
+								$is_last_day  = !empty($contained_event_item['is_last_day']);
+
+								$contained_time_label = '';
+
+								if ($contained_has_time) {
+									if ($is_first_day && $is_last_day) {
+										$contained_time_label = $contained_time_start;
+
+										if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
+											$contained_time_label .= '–' . $contained_time_end;
+										}
+
+									} elseif ($is_first_day) {
+										$contained_time_label = sprintf(__('from %s', 'tmv-event-manager'), $contained_time_start);
+
+									} elseif ($is_last_day) {
+										$contained_time_label = sprintf(__('until %s', 'tmv-event-manager'), $contained_time_end);
+									}
+								}
 						
 								$contained_event_type = $contained_event['event_types'][0]['name'] ?? '';
 								$contained_format = $contained_event['format'][0]['name'] ?? '';
@@ -439,12 +497,7 @@ if (have_posts()) :
 
 									<!-- Start/End time -->
 									<div class="tmv-highlight">
-										<?php if ($contained_has_time) :?>
-											<?php echo esc_html($contained_time_start);
-											if ($contained_time_end !== '' && $contained_time_end !== $contained_time_start) {
-												echo esc_html('–' . $contained_time_end);
-											}?>
-										<?php endif;?>
+										<?php echo esc_html($contained_time_label);?>
 									</div>
 
 									<!-- Event title, type, format, venue -->
