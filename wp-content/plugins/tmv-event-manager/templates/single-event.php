@@ -122,6 +122,13 @@ if (have_posts()) :
 
 		<main class="tmv-se-wrapper">
 
+			<!-- Editorial preview notice -->
+			<?php if (TMV_EM_Public_Templates::event_is_preview_only((int) $event['id'])) :?>
+				<div class="tmv-notice tmv-notice--warning">
+					<?php esc_html_e('Preview: this event is not publicly visible.', 'tmv-event-manager');?>
+				</div>
+			<?php endif;?>
+
 			<!-- Event title -->
 			<h1><?php echo esc_html($event['title']);?></h1>
 
