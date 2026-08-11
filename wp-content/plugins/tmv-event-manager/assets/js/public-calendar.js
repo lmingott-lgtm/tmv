@@ -579,9 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			return;
 		}
 		
-		if (!currentView.startsWith('list')) {
-			calendar.rerenderEvents();
-		}
+		calendar.updateSize();
 		
 		scheduleMobileMonthDots();
 	});
