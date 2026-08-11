@@ -75,7 +75,13 @@ final class TMV_EM_Admin_Columns {
 
 	/* Return the editorial status and flag of one event */
 	private static function get_status_column(int $post_id): string {
-		$output = esc_html(TMV_EM_Event_Types::get_status_label((string) get_post_status($post_id)));
+		$status = (string) get_post_status($post_id);
+
+		$output = '<span class="tmv-badge tmv-badge--small tmv-status-badge tmv-status-badge--'
+			. esc_attr($status)
+			. '">'
+			. esc_html(TMV_EM_Event_Types::get_status_label($status))
+			. '</span>';
 
 		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 		$flag_labels = TMV_EM_Event_Types::get_editorial_flag_labels();
