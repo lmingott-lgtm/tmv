@@ -176,24 +176,36 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 	/* -------- DATE AND TIME UTILITIES -------- */
 
+	/* Update placeholder styling for one date or time field */
+	function updateDateTimePlaceholder(field) {
+		if (field) {
+			field.classList.toggle('tmv-placeholder', !field.value);
+		}
+	}
+
+	/* Assign a value to a date or time field keeping its placeholder styling in sync */
+	function setDateTimeValue(field, value) {
+		if (!field) {
+			return;
+		}
+
+		field.value = value;
+		updateDateTimePlaceholder(field);
+	}
+
 	/* Initialize placeholder styling for date and time inputs */
 	api.initDateTimePlaceholders = function (container = document) {
 		const fieldSelector = 'input[type="date"], input[type="time"]';
 
-		/* Update placeholder styling for a date or time field */
-		function updateField(field) {
-			field.classList.toggle('tmv-placeholder', !field.value);
-		}
-
 		/* Update every date and time field currently in the container */
 		function updateAllFields() {
-			container.querySelectorAll(fieldSelector).forEach(updateField);
+			container.querySelectorAll(fieldSelector).forEach(updateDateTimePlaceholder);
 		}
 
 		['input', 'change'].forEach(function (eventName) {
 			container.addEventListener(eventName, function (event) {
 				if (event.target.matches(fieldSelector)) {
-					updateField(event.target);
+					updateDateTimePlaceholder(event.target);
 				}
 			});
 		});
@@ -1126,7 +1138,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endDate.required = isMultiDay;
 
 				if (!isMultiDay || !startDate.value) {
-					endDate.value = '';
+					setDateTimeValue(endDate, '');
 					endDate.removeAttribute('min');
 
 					return;
@@ -1137,7 +1149,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endDate.min = minimumEndDate;
 
 				if (!endDate.value || endDate.value < minimumEndDate) {
-					endDate.value = minimumEndDate;
+					setDateTimeValue(endDate, minimumEndDate);
 				}
 			}
 
@@ -1155,8 +1167,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endTime.removeAttribute('min');
 
 				if (!specifiesTime) {
-					startTime.value = '';
-					endTime.value = '';
+					setDateTimeValue(startTime, '');
+					setDateTimeValue(endTime, '');
 
 					return;
 				}
@@ -1168,7 +1180,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				const minimumEndTime = addOneMinute(startTime.value);
 
 				if (!minimumEndTime) {
-					endTime.value = '';
+					setDateTimeValue(endTime, '');
 					startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
 
 					return;
@@ -1177,7 +1189,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endTime.min = minimumEndTime;
 
 				if (!endTime.value || endTime.value < minimumEndTime) {
-					endTime.value = minimumEndTime;
+					setDateTimeValue(endTime, minimumEndTime);
 				}
 			}
 
@@ -1682,7 +1694,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 		
-			if (event.key === 'Escape') {
+			if (event.key === 'Escape' || event.key === 'Esc') {
+				event.preventDefault();
+				event.stopPropagation();
+
 				closeResults();
 			}
 		});
@@ -1884,7 +1899,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			endDate.min = startDate.value;
 
 			if (endDate.value && endDate.value < startDate.value) {
-				endDate.value = startDate.value;
+				setDateTimeValue(endDate, startDate.value);
 			}
 		}
 
