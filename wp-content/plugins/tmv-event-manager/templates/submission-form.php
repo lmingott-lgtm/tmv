@@ -32,12 +32,12 @@ if (!is_array($old_occurrences)) {
 if (empty($old_occurrences)) {
 	$old_occurrences = [
 		[
-			'date_start'   => $old_values['tmv_date_start'] ?? '',
-			'date_end'     => $old_values['tmv_date_end'] ?? '',
-			'time_start'   => $old_values['tmv_time_start'] ?? '',
-			'time_end'     => $old_values['tmv_time_end'] ?? '',
-			'is_multi_day' => $old_values['tmv_is_multi_day'] ?? '',
-			'has_time'     => $old_values['tmv_has_time'] ?? '',
+			'date_start'   => '',
+			'date_end'     => '',
+			'time_start'   => '',
+			'time_end'     => '',
+			'is_multi_day' => '',
+			'has_time'     => '',
 		],
 	];
 }
@@ -805,13 +805,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					<div id="tmv-contained-events-hidden-inputs"></div>
 					
 				</div>
-		
-				<p
-					id="tmv-no-compatible-contained-events"
-					class="tmv-hidden"
-				>
-					<?php esc_html_e('No compatible single events are currently available.', 'tmv-event-manager');?>
-				</p>
 				
 			</fieldset>
 		</div>
@@ -1402,14 +1395,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 	<?php $render_person_fields('organizer', '__INDEX__');?>
 </template>
 
-
-<!------ SCRIPT: RETRIEVE OLD EVENT DATA ------>
-<script
-	type="application/json"
-	id="tmv_old_values_data"
->
-	<?php echo wp_json_encode($old_values);?>
-</script>
 
 <!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
 <script
