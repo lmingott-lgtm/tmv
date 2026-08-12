@@ -395,12 +395,12 @@ final class TMV_EM_Submission_Form {
 			if ($requires_review) {
 				$post_data['post_status'] = 'pending';
 
-				TMV_EM_Notifications::mark_critical_update_context($edit_event_id);
+				TMV_EM_Notifications::suppress_status_change_notification($edit_event_id);
 			}
 
 			$post_id = wp_update_post($post_data, true);
 
-			TMV_EM_Notifications::clear_critical_update_context();
+			TMV_EM_Notifications::restore_status_change_notification();
 
 		} else {
 			$post_id = wp_insert_post([
