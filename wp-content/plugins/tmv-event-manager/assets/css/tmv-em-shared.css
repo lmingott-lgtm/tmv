@@ -191,6 +191,12 @@
 	grid-area: location;
 }
 
+/* Empty date, time and dropdown fields awaiting a value */
+.tmv-placeholder {
+	color: var(--tmv-color-gray) !important;
+	font-style: italic;
+}
+
 /* -------- BADGES -------- */
 
 /* Badge wrapper (regular) */
