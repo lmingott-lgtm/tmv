@@ -672,22 +672,20 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					</option>
 
 					<!-- Valid options -->
-					<?php if (!is_wp_error($event_types)) : ?>
-						<?php foreach ($event_types as $event_type) : ?>
-							<option
-								value="<?php echo esc_attr($event_type->term_id);?>"
-								data-slug="<?php echo esc_attr($event_type->slug);?>"
-								data-event-role="<?php echo esc_attr(
-									TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)
-											? 'single'
-											: ( TMV_EM_Event_Relationships::is_container_event_type($event_type->slug) ? 'container' : '')
-								);?>"
-								<?php selected($old_event_type_value, (string) $event_type->term_id);?>
-							>
-								<?php echo esc_html($event_type->name);?>
-							</option>
-						<?php endforeach; ?>
-					<?php endif; ?>
+					<?php foreach ($event_types as $event_type) :?>
+						<option
+							value="<?php echo esc_attr($event_type->term_id);?>"
+							data-slug="<?php echo esc_attr($event_type->slug);?>"
+							data-event-role="<?php echo esc_attr(
+								TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)
+										? 'single'
+										: ( TMV_EM_Event_Relationships::is_container_event_type($event_type->slug) ? 'container' : '')
+							);?>"
+							<?php selected($old_event_type_value, (string) $event_type->term_id);?>
+						>
+							<?php echo esc_html($event_type->name);?>
+						</option>
+					<?php endforeach;?>
 
 				</select>
 				
