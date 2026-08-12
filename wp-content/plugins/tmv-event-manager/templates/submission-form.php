@@ -481,7 +481,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 		'tmv-event-manager'
 	));?></p>
 	<p><?php echo wp_kses_post(__(
-		'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on My Events.</em>',
+		'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on <a href="http://localhost/tmv/my-events/">My Events</a>.</em>',
 		'tmv-event-manager'
 	));?></p>
 
