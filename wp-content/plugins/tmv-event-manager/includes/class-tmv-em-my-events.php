@@ -19,7 +19,23 @@ final class TMV_EM_My_Events {
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 
-		add_action('template_redirect', [__CLASS__, 'handle_action']);
+		add_action('template_redirect', [__CLASS__, 'enforce_page_access'], 5);
+		add_action('template_redirect', [__CLASS__, 'handle_action'], 10);
+	}
+
+	/* Send anonymous or unauthorized visitors away before any output is produced */
+	public static function enforce_page_access(): void {
+		if (!TMV_EM_Plugin::current_page_has_shortcode(self::SHORTCODE)) {
+			return;
+		}
+
+		if (!is_user_logged_in()) {
+			auth_redirect();
+		}
+
+		if (!current_user_can('edit_posts')) {
+			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
+		}
 	}
 
 	/* Render My Events through shortcode */
