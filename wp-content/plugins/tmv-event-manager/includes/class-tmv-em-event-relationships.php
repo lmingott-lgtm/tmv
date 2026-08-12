@@ -148,11 +148,6 @@ final class TMV_EM_Event_Relationships {
 		return $term instanceof WP_Term ? $term->slug : '';
 	}
 
-	/* Check whether one event is a single event */
-	public static function event_is_single(int $event_id): bool {
-		return self::is_single_event_type(self::get_event_type_slug($event_id));
-	}
-
 	/* Check whether one event is a container event */
 	public static function event_is_container(int $event_id): bool {
 		return self::is_container_event_type(self::get_event_type_slug($event_id));
