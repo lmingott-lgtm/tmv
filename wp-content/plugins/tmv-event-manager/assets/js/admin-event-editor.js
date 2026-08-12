@@ -18,14 +18,13 @@ document.addEventListener('DOMContentLoaded', function () {
 		maxItems: 50
 	});
 
-	const relationshipDateTimeRestrictions =
-		TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
-			containerId: 'tmv-admin-occurrences-container',
-			blockSelector: '.tmv-admin-input-block',
-			singleErrorMessage: tmvAdminEventEditorL10n.singleRelationshipError,
-			containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError,
-			overlapErrorMessage: tmvAdminEventEditorL10n.occurrenceOverlapError
-		});
+	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
+		containerId: 'tmv-admin-occurrences-container',
+		blockSelector: '.tmv-admin-input-block',
+		singleErrorMessage: tmvAdminEventEditorL10n.singleRelationshipError,
+		containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError,
+		overlapErrorMessage: tmvAdminEventEditorL10n.occurrenceOverlapError
+	});
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
 
