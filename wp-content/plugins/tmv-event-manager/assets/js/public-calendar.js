@@ -11,7 +11,12 @@ document.addEventListener('DOMContentLoaded', function() {
 	const calendarEl	= document.getElementById('tmv-calendar');
 	const filtersForm	= document.getElementById('tmv-calendar-filters');
 
-	if (!calendarEl || typeof FullCalendar === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
+	if (!calendarEl
+		|| typeof tmvPublicCalendar === 'undefined'
+		|| typeof FullCalendar === 'undefined'
+		|| typeof TMVEventUI === 'undefined'
+		|| typeof TMVEventModal === 'undefined'
+	) {
 		return;
 	}
 
@@ -358,7 +363,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		slotEventOverlap: true,
 		eventMaxStack: 6,
 		
-		events: typeof tmvPublicCalendar !== 'undefined' ? function(fetchInfo, successCallback, failureCallback) {
+		events: function(fetchInfo, successCallback, failureCallback) {
 			const requestUrl = new URL(tmvPublicCalendar.eventsEndpoint, window.location.origin);
 			
 			requestUrl.searchParams.set('start', fetchInfo.startStr);
@@ -432,7 +437,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				failureCallback(error);
 			});
 			
-		} : [],
+		},
 		
 		eventContent: function(arg) {
 			const wrapper = document.createElement('div');
