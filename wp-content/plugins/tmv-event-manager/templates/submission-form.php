@@ -923,21 +923,14 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 							</option>
 	
 							<!-- Pre-established options -->
-							<?php $venue_terms = get_terms([
-								'taxonomy'   => 'tmv_institution',
-								'hide_empty' => false,
-							]);
-							if (!is_wp_error($venue_terms)) :
-								foreach ($venue_terms as $venue_term) :?>
-									<option
-										value="<?php echo esc_attr($venue_term->slug);?>"
-										data-term-id="<?php echo esc_attr($venue_term->term_id);?>"
-										<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug);?>
-									>
-										<?php echo esc_html($venue_term->name);?>
-									</option>
-								<?php endforeach;
-							endif;?>
+							<?php foreach ($institutions as $venue_term) :?>
+								<option
+									value="<?php echo esc_attr($venue_term->slug);?>"
+									<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug);?>
+								>
+									<?php echo esc_html($venue_term->name);?>
+								</option>
+							<?php endforeach;?>
 	
 							<!-- 'Other' option -->
 							<option
