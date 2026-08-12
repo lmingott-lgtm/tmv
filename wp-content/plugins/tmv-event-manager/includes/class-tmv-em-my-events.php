@@ -18,6 +18,8 @@ final class TMV_EM_My_Events {
 	/* Register all the necessary hooks */
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
+
+		add_action('template_redirect', [__CLASS__, 'handle_action']);
 	}
 
 	/* Render My Events through shortcode */
@@ -31,7 +33,6 @@ final class TMV_EM_My_Events {
 		}
 
 		self::enqueue_assets();
-		self::handle_action();
 
 		$grouped_events = self::get_grouped_user_events();
 
@@ -157,7 +158,12 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Handle trash and restore actions */
-	private static function handle_action(): void {
+	/* NOTE: Runs on template_redirect, before any output, so that wp_safe_redirect() can send its header */
+	public static function handle_action(): void {
+		if (!is_user_logged_in()) {
+			return;
+		}
+
 		if (empty($_GET[self::ACTION_QUERY_VAR]) || empty($_GET['event_id'])) {
 			return;
 		}
