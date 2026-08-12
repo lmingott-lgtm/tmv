@@ -96,6 +96,17 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return template.content.firstElementChild.cloneNode(true);
 	}
 
+	/* Clone every root element of a template, for templates with more than one */
+	function cloneTemplateContent(templateId) {
+		const template = document.getElementById(templateId);
+
+		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
+			return null;
+		}
+
+		return template.content.cloneNode(true);
+	}
+
 	/* Return one descendant matching a selector */
 	function getElement(container, selector) {
 		if (!container) {
