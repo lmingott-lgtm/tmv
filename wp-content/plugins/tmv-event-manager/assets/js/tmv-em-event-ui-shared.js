@@ -197,8 +197,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateAllFields();
 	};
 
-	/* Parse a UTC MySQL datetime */
-	api.parseUtcDatetime = function (value) {
+	/* Parse the datetime formats used across the plugin into a Date object */
+	/* NOTE: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:mm:ss' are read as local time, as returned by
+	   the public REST API; 'YYYY-MM-DD HH:mm:ss' is read as UTC, the raw database format */
+	api.parseDatetime = function (value) {
 		if (!value || typeof value !== 'string') {
 			return null;
 		}
@@ -980,13 +982,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 			.join(', ');
 	};
 
-	/* Return a Date object from either a Date or UTC string */
+	/* Return a Date object from either a Date or a datetime string */
 	api.getEventDate = function (value) {
 		if (value instanceof Date) {
 			return value;
 		}
 	
-		return api.parseUtcDatetime(value);
+		return api.parseDatetime(value);
 	};
 
 	/* Return normalized occurrences from a REST event or FullCalendar event */
