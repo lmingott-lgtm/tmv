@@ -569,12 +569,10 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Validate submitted admin event relationships and their dates */
+	/* NOTE: A missing Event Type is an incomplete-event matter, not an inconsistent-data one:
+	   it is reported by prevent_incomplete_publication_before_save(), which saves the event as a draft */
 	private static function get_admin_relationship_validation_error(int $post_id, array $occurrences): string {
 		$event_type_slug = self::get_submitted_event_type_slug();
-	
-		if ($event_type_slug === '') {
-			return __('Please select a valid Event Type.', 'tmv-event-manager');
-		}
 	
 		if (TMV_EM_Event_Relationships::is_single_event_type($event_type_slug)) {
 			$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
