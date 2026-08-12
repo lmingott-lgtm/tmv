@@ -1282,6 +1282,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return;
 		}
 
+		/* Zero means no limit */
+		const maxItems = Number(config.maxItems) || 0;
+
 		/* Return the repeatable blocks currently present */
 		function getBlocks() {
 			return container.querySelectorAll(config.blockSelector);
@@ -1294,20 +1297,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Update repeatable-group add-button availability */
 		function updateAddButtonState() {
-			if (!config.maxItems) {
-			    return;
-			}
-			
-			addButton.hidden = getCount() >= config.maxItems;
+			addButton.hidden = maxItems > 0 && getCount() >= maxItems;
 		}
 
 		/* Add one repeatable block from its template */
 		function addBlock() {
-			if (!config.maxItems) {
-			    return;
-			}
-			
-			if (getCount() >= config.maxItems) {
+			if (maxItems > 0 && getCount() >= maxItems) {
 				return;
 			}
 
@@ -1315,7 +1310,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			const html = template.innerHTML.replace(/__INDEX__/g, getCount());
+			const html = template.innerHTML.replace(/__INDEX__/g, String(getCount()));
 
 			container.insertAdjacentHTML(insertPosition, html);
 			renumberRepeatableBlocks(getBlocks());
