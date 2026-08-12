@@ -48,11 +48,12 @@ if (!defined('ABSPATH')) {
 <div
 	id="tmv-event-modal-config"
 	hidden
-	data-all-day="<?php echo esc_attr__('Not specified', 'tmv-event-manager'); ?>"
-	data-from="<?php echo esc_attr__('from', 'tmv-event-manager'); ?>"
-	data-to="<?php echo esc_attr__('to', 'tmv-event-manager'); ?>"
-	data-event="<?php echo esc_attr__('event', 'tmv-event-manager'); ?>"
-	data-event-details="<?php echo esc_attr__('Event details', 'tmv-event-manager'); ?>"
+	data-all-day="<?php echo esc_attr__('Not specified', 'tmv-event-manager');?>"
+	data-from="<?php echo esc_attr__('from', 'tmv-event-manager');?>"
+	data-to="<?php echo esc_attr__('to', 'tmv-event-manager');?>"
+	data-until="<?php echo esc_attr__('until', 'tmv-event-manager');?>"
+	data-event="<?php echo esc_attr__('event', 'tmv-event-manager');?>"
+	data-event-details="<?php echo esc_attr__('Event details', 'tmv-event-manager');?>"
 ></div>
 
 
