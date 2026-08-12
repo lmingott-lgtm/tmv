@@ -451,10 +451,8 @@ final class TMV_EM_Event_Datetime {
 	
 	/* Return all normalized occurrences of one event */
 	public static function get_event_occurrences(int $event_id): array {
-		$cache = self::$occurrence_cache;
-
-		if (isset($cache[$event_id])) {
-			return $cache[$event_id];
+		if (isset(self::$occurrence_cache[$event_id])) {
+			return self::$occurrence_cache[$event_id];
 		}
 		
 		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
