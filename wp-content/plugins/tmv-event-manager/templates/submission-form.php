@@ -445,7 +445,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					type="checkbox"
 					name="tmv_occurrences[<?php echo $index_attribute;?>][is_multi_day]"
 					value="1"
-					class="tmv-occurrence-multi-day"
 					<?php checked($is_multi_day);?>
 				>
 				<?php esc_html_e('Multi-day occurrence', 'tmv-event-manager');?>
@@ -457,7 +456,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					type="checkbox"
 					name="tmv_occurrences[<?php echo $index_attribute;?>][has_time]"
 					value="1"
-					class="tmv-occurrence-has-time"
 					<?php checked($has_time);?>
 				>
 				<?php esc_html_e('Specify time', 'tmv-event-manager');?>
@@ -744,10 +742,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				></div>
 
 				<!-- Autocomplete hidden inputs -->
-				<div
-					id="tmv-container-event-hidden-inputs"
-					class="tmv-autocomplete-hidden-inputs"
-				></div>
+				<div id="tmv-container-event-hidden-inputs"></div>
 				
 			</div>
 			
