@@ -11,8 +11,8 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Notifications {
 
-	/* Event whose status is being changed by its own owner through a critical update */
-	private static int $critical_update_event_id = 0;
+	/* Event whose next status change is already covered by a dedicated notification */
+	private static int $suppressed_status_change_event_id = 0;
 
 	/* Register notification hooks */
 	public static function init(): void {
@@ -30,7 +30,7 @@ final class TMV_EM_Notifications {
 			|| $new_status === $old_status
 			|| wp_is_post_revision($post->ID)
 			|| wp_is_post_autosave($post->ID)
-			|| (int) $post->ID === self::$critical_update_event_id
+			|| (int) $post->ID === self::$suppressed_status_change_event_id
 			|| ($old_status === 'new' && $new_status === 'pending')
 			|| self::is_owner_action($post)
 		) {
@@ -209,14 +209,14 @@ final class TMV_EM_Notifications {
 		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
 	}
 
-	/* Mark the next status change of one event as caused by a critical owner update */
-	public static function mark_critical_update_context(int $event_id): void {
-		self::$critical_update_event_id = absint($event_id);
+	/* Mark one event whose next status change already triggers its own dedicated notification */
+	public static function suppress_status_change_notification(int $event_id): void {
+		self::$suppressed_status_change_event_id = absint($event_id);
 	}
 
-	/* Clear the critical update context */
-	public static function clear_critical_update_context(): void {
-		self::$critical_update_event_id = 0;
+	/* Restore the standard status change notifications */
+	public static function restore_status_change_notification(): void {
+		self::$suppressed_status_change_event_id = 0;
 	}
 
 	/* Check whether the given post is a TMV event */
