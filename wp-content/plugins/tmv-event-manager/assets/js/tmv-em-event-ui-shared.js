@@ -324,6 +324,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		const singleErrorMessage	= typeof config.singleErrorMessage === 'string' ? config.singleErrorMessage : '';
 		const containerErrorMessage = typeof config.containerErrorMessage === 'string' ? config.containerErrorMessage : '';
+		const overlapErrorMessage	= typeof config.overlapErrorMessage === 'string' ? config.overlapErrorMessage : '';
+
+		const invalidFields = new Set();
 	
 		let selectedContainerItems = [];
 		let selectedContainedItems = [];
@@ -481,6 +484,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Clear occurrence validation messages */
 		function clearValidation() {
+			invalidFields.clear();
+			
 			container.querySelectorAll(blockSelector)
 				.forEach(function (block) {
 					block.querySelectorAll(
@@ -504,9 +509,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 			const field = occurrence.fields[fieldName];
 	
-			if (field) {
-				field.setCustomValidity(message);
+			if (!field || invalidFields.has(field)) {
+				return;
 			}
+
+			field.setCustomValidity(message);
+			invalidFields.add(field);
 		}
 	
 		/* Return the best start-boundary field */
@@ -554,6 +562,27 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			setOccurrenceError(target, containerErrorMessage, getStartFieldName(target));
 		}
+
+		/* Report occurrences of the same event that overlap each other */
+		function applyOverlapValidation(occurrences) {
+			if (!overlapErrorMessage || occurrences.length < 2) {
+				return;
+			}
+
+			const ordered = occurrences.slice().sort(function (first, second) {
+				return (first.start - second.start) || (first.end - second.end);
+			});
+
+			ordered.forEach(function (occurrence, index) {
+				const overlaps = ordered.slice(0, index).some(function (previous) {
+					return occurrence.start < previous.end && occurrence.end > previous.start;
+				});
+
+				if (overlaps) {
+					setOccurrenceError(occurrence, overlapErrorMessage, getStartFieldName(occurrence));
+				}
+			});
+		}
 	
 		/* Recalculate relationship-based validation */
 		function updateRestrictions() {
@@ -564,6 +593,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 			if (!currentOccurrences.length) {
 				return;
 			}
+
+			applyOverlapValidation(currentOccurrences);
 
 			/* Single event: every current occurrence must fit inside one container occurrence */
 			if (selectedContainerItems.length) {
