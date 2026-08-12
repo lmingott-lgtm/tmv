@@ -572,9 +572,8 @@ final class TMV_EM_Event_Datetime {
 			}
 	
 			$single_occurrences = self::get_event_occurrences($single_event_id);
-			$is_compatible = !empty($single_occurrences);
 	
-			if (self::occurrences_fit_occurrence_set(self::get_event_occurrences($single_event_id), $container_occurrences)) {
+			if (self::occurrences_fit_occurrence_set($single_occurrences, $container_occurrences)) {
 				continue;
 			}
 	
