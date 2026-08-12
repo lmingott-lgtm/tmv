@@ -141,8 +141,7 @@
 
 /* -------- TEXT -------- */
 
-/* Input placeholders and dropdown menu invalid options */
-.tmv-placeholder,
+/* Input placeholders */
 .tmv-form-input::placeholder {
 	color: var(--tmv-color-gray) !important;
 	font-style: italic;
