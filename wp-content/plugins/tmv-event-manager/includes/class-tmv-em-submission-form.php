@@ -145,7 +145,11 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Replace the page title when the form is used to edit an existing event */
-	public static function filter_page_title(string $title, int $post_id = 0): string {
+	public static function filter_page_title(mixed $title, mixed $post = 0): string {
+		$title = is_string($title) ? $title : '';
+
+		$post_id = $post instanceof WP_Post ? (int) $post->ID : (int) $post;
+
 		if ($post_id <= 0 || !is_singular() || $post_id !== get_queried_object_id()) {
 			return $title;
 		}
