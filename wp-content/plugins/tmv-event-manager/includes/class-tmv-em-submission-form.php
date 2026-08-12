@@ -46,6 +46,9 @@ final class TMV_EM_Submission_Form {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 		
 		add_action('init', [__CLASS__, 'handle_form_submission']);
+		
+		add_filter('the_title', [__CLASS__, 'filter_page_title'], 10, 2);
+		add_filter('single_post_title', [__CLASS__, 'filter_page_title'], 10, 2);
 	}
 
 	/* Render Event Submission Form through shortcode */
@@ -139,6 +142,27 @@ final class TMV_EM_Submission_Form {
 			esc_url(home_url(TMV_EM_My_Events::PAGE_URL)),
 			esc_html__('Back to My Events', 'tmv-event-manager')
 		);
+	}
+
+	/* Replace the page title when the form is used to edit an existing event */
+	public static function filter_page_title(string $title, int $post_id = 0): string {
+		if ($post_id <= 0 || !is_singular() || $post_id !== get_queried_object_id()) {
+			return $title;
+		}
+
+		$post = get_post($post_id);
+
+		if (!$post instanceof WP_Post || !has_shortcode((string) $post->post_content, self::SHORTCODE)) {
+			return $title;
+		}
+
+		$edit_event_id = self::get_edit_event_id_from_request();
+
+		if ($edit_event_id <= 0 || !self::current_user_can_edit_frontend_event($edit_event_id)) {
+			return $title;
+		}
+
+		return __('Update Event', 'tmv-event-manager');
 	}
 
 	/* Return the notice text matching a form status */
