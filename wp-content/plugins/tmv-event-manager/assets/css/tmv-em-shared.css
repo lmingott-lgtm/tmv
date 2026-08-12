@@ -616,7 +616,7 @@ input[type="submit"]:hover {
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-areas:
 		"title title"
-		"type action"	
+		"type action";	
 }
 
 .tmv-contained-event-content-short > .tmv-heading {
