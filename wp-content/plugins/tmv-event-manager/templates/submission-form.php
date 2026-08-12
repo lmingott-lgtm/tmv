@@ -500,7 +500,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 	>
 		
 		<!---- NONCE ---->
-		<?php wp_nonce_field(self::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
+		<?php wp_nonce_field(TMV_EM_Submission_Form::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
 
 		<!---- ANTI-SPAM FIELDS ---->
 
