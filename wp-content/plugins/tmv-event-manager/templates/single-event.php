@@ -118,28 +118,62 @@ if (have_posts()) :
 		$contact_email = $event['contact_email'] ?? '';
 		$speakers      = $event['speakers'] ?? [];
 		$organizers    = $event['organizers'] ?? [];
+
+		$event_id = (int) $event['id'];
+
+		$user_owns_event = is_user_logged_in()
+			&& current_user_can('edit_posts')
+			&& (int) get_post_field('post_author', $event_id) === get_current_user_id();
 		?>
 
 		<main class="tmv-se-wrapper">
 
-			<!-- Editorial preview notice -->
+			<!------ EDITORIAL PREVIEW NOTICE ------>
 			<?php if (TMV_EM_Public_Templates::event_is_preview_only((int) $event['id'])) :?>
 				<div class="tmv-notice tmv-notice--warning">
 					<?php esc_html_e('Preview: this event is not publicly visible.', 'tmv-event-manager');?>
 				</div>
 			<?php endif;?>
 
-			<!-- Event title -->
-			<h1><?php echo esc_html($event['title']);?></h1>
+			<!------ HEADER: EVENT TITLE + EDIT BUTTON ------>
+			<div class="tmv-se-header">
 
-			<!-- Event Type -->
+				<!---- EVENT TITLE ---->
+				<h1><?php echo esc_html($event['title']);?></h1>
+
+				<!---- EDIT BUTTON ---->
+				<?php if ($user_owns_event) :?>
+					<a
+						class="tmv-se-header-action"
+						href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id));?>"
+						aria-label="<?php echo esc_attr__('Edit event', 'tmv-event-manager');?>"
+						data-tooltip="<?php echo esc_attr__('Edit', 'tmv-event-manager');?>"
+					>
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							width="20"
+							height="20"
+						>
+							<path
+								d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
+							></path>
+							<path
+								d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+							></path>
+						</svg>
+					</a>
+				<?php endif;?>
+			</div>
+
+			<!------ EVENT TYPE ------>
 			<?php if ($event_type !== '') :?>
 				<div class="tmv-badge tmv-badge--event-type">
 					<?php echo esc_html($event_type);?>
 				</div>
 			<?php endif;?>
 
-			<!-- Container event -->
+			<!------ CONTAINER EVENT ------>
 			<?php if (!empty($container_event)) :?>
 				<div class="tmv-wrapper tmv-wrapper--small tmv-se-container-event">
 					<?php esc_html_e('This event is part of ', 'tmv-event-manager');?>
