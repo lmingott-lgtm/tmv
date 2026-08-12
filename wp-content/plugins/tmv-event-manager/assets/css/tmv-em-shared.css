@@ -601,10 +601,6 @@ input[type="submit"]:hover {
 	grid-area: type;
 }
 
-.tmv-contained-event-content > .tmv-format-venue {
-	grid-area: location;
-}
-
 .tmv-contained-event-content > .tmv-contained-event-button {
 	grid-area: action;
 }
