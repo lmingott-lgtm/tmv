@@ -126,4 +126,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		maxItems: 5,
 		insertPosition: 'beforeend'
 	});
+
+	/* -------- PLACEHOLDERS -------- */
+
+	const editorForm = document.getElementById('post');
+
+	if (editorForm) {
+		TMVEventUI.initDateTimePlaceholders(editorForm);
+	}
 });
