@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
      TEMPLATE: EVENT DETAILS BOX IN ADMIN EVENT EDITOR
 ====================================================== -->
 
-<div class="tmv-admin-details-box">
+<div>
 
 	<!------ ABSTRACT ------>
 	<div class="tmv-admin-section">
