@@ -480,8 +480,10 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			class="tmv-notice tmv-notice--warning"
 			role="alert"
 		>
-			<p><?php echo wp_kses_post('A Reviewer has requested some changes before this event can be published.<br>Please review the following note and update the event accordingly.', 'tmv-event-manager');?></p>
-
+			<p><?php echo wp_kses_post(__(
+				'A Reviewer has requested some changes before this event can be published.<br>Please review the following note and update the event accordingly.',
+				'tmv-event-manager'
+			));?></p>
 			<!-- Note text -->
 			<div class="tmv-notice__note">
 				<?php echo wp_kses_post(wpautop($correction_warning['review_note']));?>
@@ -1164,9 +1166,15 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 						<!-- Notes -->
 						<div class="tmv-notes">
-							<?php echo wp_kses_post('If inserted here, the videoconference URL will be publicly accessible.<br>', 'tmv-event-manager');?>
-							<?php echo wp_kses_post('If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.', 'tmv-event-manager');?>
-						</div>
+								<?php echo wp_kses_post(__(
+									'If inserted here, the videoconference URL will be publicly accessible.<br>',
+									'tmv-event-manager'
+								));?>
+								<?php echo wp_kses_post(__(
+									'If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.',
+									'tmv-event-manager'
+								));?>
+							</div>
 						
 					</div>
 				</div>
