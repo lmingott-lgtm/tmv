@@ -57,16 +57,20 @@ final class TMV_EM_Submission_Form {
 		}
 	
 		if (!current_user_can('edit_posts')) {
-			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
+			return self::get_access_denied_notice(__('You are not allowed to access this page.', 'tmv-event-manager'));
 		}
 
 		$edit_event_id = self::get_edit_event_id_from_request();
 		$is_edit_mode = $edit_event_id > 0;
+
+		if ($is_edit_mode && !self::current_user_can_edit_frontend_event($edit_event_id)) {
+			return self::get_access_denied_notice(__('You are not allowed to edit this event.', 'tmv-event-manager'));
+		}
 	
-		$event_types = self::get_terms_safe(TMV_EM_Event_Types::TAX_EVENT_TYPE);
-		$institutions = self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
-		$formats = self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
-		$research_areas = self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
+		$event_types	= self::get_terms_safe(TMV_EM_Event_Types::TAX_EVENT_TYPE);
+		$institutions	= self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
+		$formats		= self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
+		$research_areas	= self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
 	
 		$message = '';
 		$status = '';
@@ -125,6 +129,16 @@ final class TMV_EM_Submission_Form {
 		include $template_path;
 	
 		return ob_get_clean();
+	}
+
+	/* Return a styled notice shown instead of the form when access is denied */
+	private static function get_access_denied_notice(string $message): string {
+		return sprintf(
+			'<div class="tmv-notice tmv-notice--error">%s</div><p><a href="%s">%s</a></p>',
+			esc_html($message),
+			esc_url(home_url(TMV_EM_My_Events::PAGE_URL)),
+			esc_html__('Back to My Events', 'tmv-event-manager')
+		);
 	}
 
 	/* Return the notice text matching a form status */
@@ -481,7 +495,7 @@ final class TMV_EM_Submission_Form {
 		return is_wp_error($terms) ? [] : $terms;
 	}
 
-	/* Retrieve the event ID from the edit URL and validate front-end edit access */
+	/* Retrieve the event ID from the edit URL */
 	private static function get_edit_event_id_from_request(): int {
 		if (empty($_GET['tmv_event_id'])) {
 			return 0;
@@ -491,10 +505,6 @@ final class TMV_EM_Submission_Form {
 	
 		if ($event_id <= 0) {
 			return 0;
-		}
-	
-		if (!self::current_user_can_edit_frontend_event($event_id)) {
-			wp_die(__('You are not allowed to edit this event.', 'tmv-event-manager'));
 		}
 	
 		return $event_id;
