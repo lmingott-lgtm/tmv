@@ -470,10 +470,26 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 <!------ FORM WRAPPER ------>
 <div class="tmv-form-wrapper">
-	<?php echo wp_kses_post($message); ?>
+
+	<!------ INTRODUCTION ------>
+	<p><?php echo wp_kses_post(__(
+		'Fill in the following <strong>event submission</strong> form to submit new events to be uploaded to the TMV public pages.',
+		'tmv-event-manager'
+	));?></p>
+	<p><?php echo wp_kses_post(__(
+		'All the information submitted through this form will be publicly visible if not stated otherwise.<br>Fields marked with * are <strong>mandatory</strong>.',
+		'tmv-event-manager'
+	));?></p>
+	<p><?php echo wp_kses_post(__(
+		'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on My Events.</em>',
+		'tmv-event-manager'
+	));?></p>
+
+	<!------ NOTICE ------>
+	<?php echo wp_kses_post($message);?>
 
 	<!------ REVIEW NOTE ------>
-	<?php if (!empty($correction_warning['review_note'])) : ?>
+	<?php if (!empty($correction_warning['review_note'])) :?>
 		<div
 			class="tmv-notice tmv-notice--warning"
 			role="alert"
@@ -482,6 +498,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				'A Reviewer has requested some changes before this event can be published.<br>Please review the following note and update the event accordingly.',
 				'tmv-event-manager'
 			));?></p>
+			
 			<!-- Note text -->
 			<div class="tmv-notice__note">
 				<?php echo wp_kses_post(wpautop($correction_warning['review_note']));?>
