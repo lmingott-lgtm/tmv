@@ -48,29 +48,18 @@ final class TMV_EM_Event_Data {
 
 		$cache[$event_id] = [
 			'id'    => $event_id,
-			'slug'  => $post->post_name,
 			'title' => get_the_title($event_id),
 			'url'   => get_permalink($event_id),
 
-			'published_at' => get_post_time('c', true, $event_id),
-			'updated_at' => get_post_modified_time('c', true, $event_id),
-
-			'abstract' => $abstract,
-			'notes' => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
+			'abstract' 		=> $abstract,
+			'notes' 		=> self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
 			'contact_email' => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
 
 			'occurrences' => TMV_EM_Event_Datetime::get_event_occurrences($event_id),
 
-			'institutions' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
-
-			'event_types' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
-			
-			'event_relationships' => [
-				'container'			=> TMV_EM_Event_Relationships::get_container_event($event_id),
-			],
-
-			'format' => $format_terms,
-
+			'institutions'	 => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
+			'event_types' 	 => self::get_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'format'		 => $format_terms,
 			'research_areas' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
 
 			'has_venue'  => in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true),
