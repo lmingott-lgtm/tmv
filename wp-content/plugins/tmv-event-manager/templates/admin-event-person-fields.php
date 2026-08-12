@@ -21,6 +21,7 @@ $name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 		<!-- Speaker/Organizer number  -->
 		<p class="tmv-admin-heading">
 			<?php echo esc_html($label);?>
+			<span class="tmv-item-number"></span>
 		</p>
 
 		<!-- REMOVE button  -->
