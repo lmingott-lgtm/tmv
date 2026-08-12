@@ -164,6 +164,7 @@ if (have_posts()) :
 						</svg>
 					</a>
 				<?php endif;?>
+		
 			</div>
 
 			<!------ EVENT TYPE ------>
