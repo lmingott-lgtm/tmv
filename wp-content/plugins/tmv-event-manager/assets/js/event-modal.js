@@ -25,6 +25,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		allDay: '',
 		from: '',
 		to: '',
+		until: '',
 		event: '',
 		eventDetails: ''
 	};
@@ -51,6 +52,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 				allDay: configElement.dataset.allDay || '',
 				from: configElement.dataset.from || '',
 				to: configElement.dataset.to || '',
+				until: configElement.dataset.until || '',
 				event: configElement.dataset.event || '',
 				eventDetails: configElement.dataset.eventDetails || ''
 			};
@@ -306,7 +308,27 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- CONTAINED EVENTS -------- */
 
-	/* Group contained-event occurrences by local date */
+	/* Return the local date key of the last day covered by one occurrence */
+	function getOccurrenceLastDateKey(occurrence, startObject) {
+		const startDateKey = getLocalDateKey(startObject);
+		const endObject = TMVEventUI.getEventDate(occurrence.end);
+
+		if (!endObject) {
+			return startDateKey;
+		}
+
+		const lastDate = new Date(endObject);
+
+		if (occurrence.allDay) {
+			lastDate.setDate(lastDate.getDate() - 1);
+		}
+
+		const lastDateKey = getLocalDateKey(lastDate);
+
+		return (!lastDateKey || lastDateKey < startDateKey) ? startDateKey : lastDateKey;
+	}
+
+	/* Group contained-event occurrences by local date, with one entry per day covered */
 	function groupContainedEventsByDate(containedEvents) {
 		const groups = {};
 
@@ -315,30 +337,46 @@ window.TMVEventModal = window.TMVEventModal || {};
 				return;
 			}
 
-			const occurrences = TMVEventUI.getEventOccurrences(containedEvent);
-
-			occurrences.forEach(function (occurrence) {
+			TMVEventUI.getEventOccurrences(containedEvent).forEach(function (occurrence) {
 				const startObject = TMVEventUI.getEventDate(occurrence.start);
 
 				if (!startObject) {
 					return;
 				}
 
-				const dateKey = getLocalDateKey(startObject);
+				const firstDateKey = getLocalDateKey(startObject);
 
-				if (!dateKey) {
+				if (!firstDateKey) {
 					return;
 				}
 
-				if (!groups[dateKey]) {
-					groups[dateKey] = [];
-				}
+				const lastDateKey = getOccurrenceLastDateKey(occurrence, startObject);
 
-				groups[dateKey].push({
-					event: containedEvent,
-					occurrence: occurrence,
-					startObject: startObject
-				});
+				const currentDate = new Date(startObject);
+				currentDate.setHours(0, 0, 0, 0);
+
+				let dateKey = firstDateKey;
+				let dayNumber = 0;
+
+				/* One entry per day covered by the occurrence */
+				while (dateKey <= lastDateKey && dayNumber < 366) {
+					dayNumber++;
+
+					if (!groups[dateKey]) {
+						groups[dateKey] = [];
+					}
+
+					groups[dateKey].push({
+						event: containedEvent,
+						occurrence: occurrence,
+						sortObject: dayNumber === 1 ? startObject : new Date(currentDate),
+						isFirstDay: dayNumber === 1,
+						isLastDay: dateKey === lastDateKey
+					});
+
+					currentDate.setDate(currentDate.getDate() + 1);
+					dateKey = getLocalDateKey(currentDate);
+				}
 			});
 		});
 
@@ -353,7 +391,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const containedEvent = dateEvent.event;
 		const occurrence = dateEvent.occurrence || {};
-		const startObject = dateEvent.startObject;
+		const startObject = TMVEventUI.getEventDate(occurrence.start);
 
 		if (!containedEvent || !startObject || !containedEvent.title) {
 			return null;
@@ -387,9 +425,17 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		setText(titleElement, containedEvent.title);
 
-		const timeText = startTime && endTime && endTime !== startTime
-			? `${startTime}–${endTime}`
-			: startTime;
+		let timeText = '';
+
+		if (dateEvent.isFirstDay && dateEvent.isLastDay) {
+			timeText = startTime && endTime && endTime !== startTime
+				? `${startTime}–${endTime}`
+				: startTime;
+		} else if (dateEvent.isFirstDay && startTime) {
+			timeText = `${labels.from} ${startTime}`;
+		} else if (dateEvent.isLastDay && endTime) {
+			timeText = `${labels.until} ${endTime}`;
+		}
 
 		setText(timeElement, timeText);
 		setVisible(timeElement, true);
@@ -420,16 +466,16 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		dateEvents.sort(function (firstItem, secondItem) {
-			return (firstItem.startObject.getTime() - secondItem.startObject.getTime());
+			return (firstItem.sortObject.getTime() - secondItem.sortObject.getTime());
 		});
 
-		const element = cloneTemplate('tmv-contained-day-template');
+		const element = cloneTemplateContent('tmv-contained-day-template');
 
 		if (!element) {
 			return null;
 		}
 
-		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].startObject, variant !== 'short');
+		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].sortObject, variant !== 'short');
 		
 		const titleElement  = getElement(element, '[data-tmv-contained-day-title]');
 		const eventsElement = getElement(element,'[data-tmv-contained-day-events]');
