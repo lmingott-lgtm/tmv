@@ -333,7 +333,6 @@ final class TMV_EM_Admin_Event_Editor {
 
 			self::save_editorial_review_action($post_id);
 			self::maybe_prevent_incomplete_publication($post_id);
-			self::maybe_set_post_pending($post_id);
 		} finally {
 			unset(self::$events_being_saved[$post_id]);
 		}
@@ -768,25 +767,6 @@ final class TMV_EM_Admin_Event_Editor {
 		$is_updating = false;
 	
 		set_transient('tmv_publish_validation_notice_' . get_current_user_id(), $missing_fields, 60);
-	}
-
-	/* If a non-publisher edits a published event in the admin editor, send the event back to pending review */
-	private static function maybe_set_post_pending(int $post_id): void {
-		$post = get_post($post_id);
-		if (!$post) {
-			return;
-		}
-
-		if (
-			$post->post_status === 'publish'
-			&& current_user_can('edit_post', $post_id)
-			&& !current_user_can('publish_posts')
-		) {
-			wp_update_post([
-				'ID'          => $post_id,
-				'post_status' => 'pending',
-			]);
-		}
 	}
 
 	/* Return the list of required fields missing from an event */
