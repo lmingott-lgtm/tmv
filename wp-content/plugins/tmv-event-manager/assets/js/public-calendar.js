@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				
 				const calendarEvents = occurrences.map(function(occurrence) {
 					const eventId = occurrence.event_id;
-					const commonData = commonEvents[eventId] || commonEvents[String(eventId)] || {};
+					const commonData = commonEvents[eventId] || {};
 				
 					return {
 						id: occurrence.id,
