@@ -419,9 +419,7 @@ if (have_posts()) :
 									</div>
 
 									<!-- E-mail and Website -->
-									<div class="tmv-se-speaker-links">
-										<?php tmv_em_render_person_links($speaker, $speaker_name);?>
-									</div>
+									<?php tmv_em_render_person_links($speaker, $speaker_name);?>
 
 									<!-- Presence dates -->
 									<?php if ($speaker_presence !== '') :?>
