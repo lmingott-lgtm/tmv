@@ -96,6 +96,7 @@ final class TMV_EM_Plugin {
 			'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
 			'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
 			'selectRoom'					=> __('Select room', 'tmv-event-manager'),
+			'occurrenceOverlapError'		=> __('Occurrences of the same event cannot overlap. Please choose a different date or time.', 'tmv-event-manager'),
 		];
 	}
 
