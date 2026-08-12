@@ -20,7 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerId: 'tmv-occurrences-container',
 		blockSelector: '.tmv-form-input-block',
 		singleErrorMessage: tmvSubmissionFormL10n.singleRelationshipError,
-		containerErrorMessage: tmvSubmissionFormL10n.containerRelationshipError
+		containerErrorMessage: tmvSubmissionFormL10n.containerRelationshipError,
+		overlapErrorMessage: tmvSubmissionFormL10n.occurrenceOverlapError
 	});
 
 	TMVEventUI.initEventRelationshipFields({
