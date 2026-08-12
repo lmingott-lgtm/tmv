@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function() {
 	/* Hide Month View events as soon as they are mounted on mobile */
 	function hideMountedMonthEvent(info) {
 		if (info.view.type !== 'dayGridMonth') {
-			return false;
+			return;
 		}
 
 		const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
@@ -263,12 +263,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 
 		if (!isMobileMonthView(info.view.type)) {
-			return false;
+			return;
 		}
 
 		scheduleMobileMonthDots();
-
-		return true;
 	}
     
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
