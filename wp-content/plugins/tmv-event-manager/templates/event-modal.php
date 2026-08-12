@@ -133,10 +133,7 @@ if (!defined('ABSPATH')) {
 			hidden
 		>
 			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
-			<div
-				class=""
-				data-tmv-contained-events
-			></div>
+			<div data-tmv-contained-events></div>
 		</div>
 
 		<!-- Button -->
@@ -213,10 +210,7 @@ if (!defined('ABSPATH')) {
 			hidden
 		>
 			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
-			<div
-				class=""
-				data-tmv-contained-events
-			></div>
+			<div data-tmv-contained-events></div>
 		</div>
 
 		<!-- Button -->
