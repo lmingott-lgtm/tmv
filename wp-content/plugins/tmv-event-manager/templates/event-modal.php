@@ -133,7 +133,10 @@ if (!defined('ABSPATH')) {
 			hidden
 		>
 			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
-			<div data-tmv-contained-events></div>
+			<div
+				class="tmv-wrapper tmv-wrapper--small"
+				data-tmv-contained-events
+			></div>
 		</div>
 
 		<!-- Button -->
@@ -210,7 +213,10 @@ if (!defined('ABSPATH')) {
 			hidden
 		>
 			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
-			<div data-tmv-contained-events></div>
+			<div
+				class="tmv-wrapper tmv-wrapper--small"
+				data-tmv-contained-events
+			></div>
 		</div>
 
 		<!-- Button -->
@@ -361,20 +367,19 @@ if (!defined('ABSPATH')) {
 
 <!------ CONTAINED EVENTS SINGLE DAY ------>
 <template id="tmv-contained-day-template">
-	<div class="tmv-wrapper tmv-wrapper--small">
 
-		<!-- Day -->
-		<div
-			class="tmv-wrapper-header"
-			data-tmv-contained-day-title
-		></div>
+	<!-- Day -->
+	<div
+		class="tmv-wrapper-header"
+		data-tmv-contained-day-title
+	></div>
 
-		<!-- Event list -->
-		<div
-			class="tmv-contained-events"
-			data-tmv-contained-day-events
-		></div>
-	</div>
+	<!-- Event list -->
+	<div
+		class="tmv-contained-events"
+		data-tmv-contained-day-events
+	></div>
+
 </template>
 
 <!------ CONTAINED EVENT ------>
