@@ -13,8 +13,8 @@ if (!defined('ABSPATH')) {
 <?php foreach ($taxonomies as $taxonomy_data) : ?>
 	<?php
 
-	/* Determine whether the taxonomy is mandatory */
-	$is_required_taxonomy = in_array($taxonomy_data['taxonomy'],
+	/* These three taxonomies are mandatory and drive the JavaScript through their term slugs */
+	$is_controlled_taxonomy = in_array($taxonomy_data['taxonomy'],
 		[
 			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			TMV_EM_Event_Types::TAX_INSTITUTION,
@@ -34,7 +34,7 @@ if (!defined('ABSPATH')) {
 			<?php echo esc_html($taxonomy_data['label']);?>
 
 			<!-- * for required taxonomies -->
-			<?php if ($is_required_taxonomy) :?>
+			<?php if ($is_controlled_taxonomy) :?>
 				<span>*</span>
 			<?php endif;?>
 	
@@ -44,16 +44,7 @@ if (!defined('ABSPATH')) {
 		<?php if (!empty($taxonomy_data['terms'])) :?>
 			<div class="tmv-admin-options">
 				<?php foreach ($taxonomy_data['terms'] as $term) :?>
-					<?php $checked = in_array((int) $term->term_id, $taxonomy_data['current_terms'], true);
-					$has_data_slug = in_array($taxonomy_data['taxonomy'],
-						[
-							TMV_EM_Event_Types::TAX_EVENT_TYPE,
-							TMV_EM_Event_Types::TAX_FORMAT,
-							TMV_EM_Event_Types::TAX_INSTITUTION,
-						],
-						true
-					);
-					?>
+					<?php $checked = in_array((int) $term->term_id, $taxonomy_data['current_terms'], true);?>
 
 					<!-- Single option -->
 					<label class="tmv-admin-option">
@@ -62,7 +53,7 @@ if (!defined('ABSPATH')) {
 							name="<?php echo esc_attr($taxonomy_data['name']);?>"
 							value="<?php echo esc_attr($term->term_id);?>"
 							<?php checked($checked, true);?>
-							<?php if ($has_data_slug) :?>
+							<?php if ($is_controlled_taxonomy) :?>
 								data-slug="<?php echo esc_attr($term->slug);?>"
 							<?php endif;?>
 							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) :?>
