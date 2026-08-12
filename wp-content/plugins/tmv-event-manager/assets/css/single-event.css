@@ -17,6 +17,49 @@
 	margin-top: var(--tmv-space-m);
 }
 
+/* -------- HEADER -------- */
+.tmv-se-header {
+	display: flex;
+	align-items: center;
+	gap: var(--tmv-space-l);
+	margin-bottom: var(--tmv-space-m);
+}
+
+/* Event title */
+.tmv-se-header h1 {
+	margin-bottom: 0 !important;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+/* EDIT button */
+.tmv-se-header-action {
+	align-items: center;
+	background-color: var(--tmv-color-xlight);
+	border-radius: var(--tmv-radius-xs);
+	color: var(--tmv-color-xdark);
+	display: inline-flex;
+	height: var(--tmv-icon-size-l);
+	justify-content: center;
+	position: relative;
+	text-decoration: none;
+	transition: all 0.2s ease;
+	width: var(--tmv-icon-size-l);
+}
+
+.tmv-se-header-action svg {
+	display: block;
+	fill: currentColor;
+	height: var(--tmv-icon-size-m);
+	width: var(--tmv-icon-size-m);
+}
+
+.tmv-se-header-action:focus,
+.tmv-se-header-action:hover {
+	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-xdark);
+}
+
 /* -------- TWO-COLUMN LAYOUT -------- */
 .tmv-se-columns {
 	display: flex;
@@ -118,6 +161,8 @@
 
 @media (max-width: 1024px) {
 
+	/* ---- SPEAKERS AND ORGANIZERS GRIDS ---- */
+
 	/* Speakers grid */
 	.tmv-se-speakers {
 		grid-template-columns: 1fr;
@@ -133,7 +178,26 @@
 
 @media (max-width: 640px) {
 
-	/* Two-column layout */
+	/* ---- HEADER ---- */
+
+	/* Header (event title + EDIT button) */
+	.tmv-se-header {
+		display: block;
+	}
+
+	/* Event title */
+	.tmv-se-header h1 {
+		display: inline;
+		font-size: 2.25rem;
+	}
+	
+	/* EDIT button */
+	.tmv-se-header-action {
+		vertical-align: var(--tmv-space-xs);
+		margin-left: var(--tmv-space-s);
+	}
+
+	/* ---- TWO-COLUMN LAYOUT ---- */
 	.tmv-se-columns {
 		flex-direction: column;
 		gap: var(--tmv-space-l);
@@ -152,6 +216,8 @@
 	.tmv-se-column-right {
 		order: 2;
 	}
+
+	/* ---- SPEAKERS AND ORGANIZERS GRIDS ---- */
 
 	/* Organizers grid */
 	.tmv-se-organizers {
