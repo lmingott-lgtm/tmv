@@ -100,13 +100,6 @@ if (!defined('ABSPATH')) {
 	}
 	?>
 
-	<!-- Original occurrence data -->
-	<input
-		type="hidden"
-		name="tmv_original_occurrences_admin"
-		value="<?php echo esc_attr(wp_json_encode(TMV_EM_Event_Datetime::get_event_occurrences(get_the_ID())));?>"
-	>
-
 	<!------ OCCURRENCES ------>
 	<fieldset
 		id="tmv-occurrences-fieldset"
