@@ -76,7 +76,7 @@ if (!defined('ABSPATH')) {
 <div class="tmv-admin-block">
 
 	<!------ CURRENT EDITORIAL STATUS ------>
-	<?php if (($details['editorial_flag'] ?? '') === 'needs_correction') :?>
+	<?php if (($details['editorial_flag'] ?? '') === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) :?>
 		<div>
 
 			<!-- Label --> 
@@ -86,7 +86,7 @@ if (!defined('ABSPATH')) {
 	
 			<!-- NEEDS CORRECTION badge -->
 			<span class="tmv-badge tmv-badge--small tmv-badge--admin">
-				<?php esc_html_e('Needs correction', 'tmv-event-manager');?>
+				<?php echo esc_html(TMV_EM_Event_Types::get_editorial_flag_labels()[TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION]);?>
 			</span>
 			
 		</div>
