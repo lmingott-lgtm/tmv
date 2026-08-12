@@ -148,8 +148,6 @@ final class TMV_EM_Public_Templates {
 					'loading'       => __('Loading events…', 'tmv-event-manager'),
 					'error'         => __('Events could not be loaded.', 'tmv-event-manager'),
 					'empty'         => __('No archived events found.', 'tmv-event-manager'),
-					'previous'      => __('Previous', 'tmv-event-manager'),
-					'next'          => __('Next', 'tmv-event-manager'),
 					'page'          => __('Page', 'tmv-event-manager'),
 					'of'            => __('of', 'tmv-event-manager'),
 				],
