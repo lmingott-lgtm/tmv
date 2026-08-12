@@ -36,7 +36,8 @@ final class TMV_EM_My_Events {
 
 		$grouped_events = self::get_grouped_user_events();
 
-		$active_events = $grouped_events['active'];
+		$active_events	= $grouped_events['active'];
+		$past_events	= $grouped_events['past'];
 		$trashed_events = $grouped_events['deleted'];
 
 		ob_start();
@@ -64,6 +65,7 @@ final class TMV_EM_My_Events {
 	private static function get_grouped_user_events(): array {
 		$groups = [
 			'active'  => [],
+			'past'    => [],
 			'deleted' => [],
 		];
 
@@ -122,7 +124,7 @@ final class TMV_EM_My_Events {
 				$processed_event_ids[$child_event_id] = true;
 			}
 
-			$section = $group_parent->post_status === 'trash' ? 'deleted' : 'active';
+			$section = self::get_group_section($group_parent);
 
 			$groups[$section][] = [
 				'parent'   => self::prepare_event_row($group_parent, false),
@@ -155,6 +157,36 @@ final class TMV_EM_My_Events {
 			'is_owned'     => (int) $post->post_author === get_current_user_id(),
 			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
 		];
+	}
+
+	/* Determine the My Events section of one event group */
+	private static function get_group_section(WP_Post $group_parent): string {
+		if ($group_parent->post_status === 'trash') {
+			return 'deleted';
+		}
+
+		$end_date = self::get_event_end_date((int) $group_parent->ID);
+
+		if ($end_date !== '' && $end_date < current_time('Y-m-d')) {
+			return 'past';
+		}
+
+		return 'active';
+	}
+
+	/* Return the local date on which the last occurrence of one event ends */
+	private static function get_event_end_date(int $event_id): string {
+		$end_dates = [];
+
+		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence) {
+			$end_date = TMV_EM_Event_Datetime::utc_to_local((string) ($occurrence['end'] ?? ''), 'Y-m-d');
+
+			if ($end_date !== '') {
+				$end_dates[] = $end_date;
+			}
+		}
+
+		return $end_dates === [] ? '' : max($end_dates);
 	}
 
 	/* Handle trash and restore actions */
