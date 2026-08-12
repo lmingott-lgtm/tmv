@@ -524,6 +524,8 @@ final class TMV_EM_Admin_Event_Editor {
 		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true); 
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 		
+		/* Only inconsistent values block the save: empty required fields are reported by
+		   prevent_incomplete_publication_before_save(), which saves the event as a draft */
 		if (!empty($venue_validation['errors'])) {
 			$error_message = implode(' ', array_map('strval', $venue_validation['errors']));
 		
@@ -727,8 +729,8 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 	
-		if (!empty($venue_validation['errors'])) {
-			$missing[] = 'Venue name';
+		if (!empty($venue_validation['errors']) || !empty($venue_validation['missing'])) {
+			$missing[] = __('Venue name', 'tmv-event-manager');
 		}
 	
 		return array_values(array_unique($missing));
