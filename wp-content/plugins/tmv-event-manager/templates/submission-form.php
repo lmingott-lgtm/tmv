@@ -472,18 +472,23 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 <div class="tmv-form-wrapper">
 
 	<!------ INTRODUCTION ------>
-	<p><?php echo wp_kses_post(__(
-		'Fill in the following <strong>event submission</strong> form to submit new events to be uploaded to the TMV public pages.',
-		'tmv-event-manager'
-	));?></p>
-	<p><?php echo wp_kses_post(__(
-		'All the information submitted through this form will be publicly visible if not stated otherwise.<br>Fields marked with * are <strong>mandatory</strong>.',
-		'tmv-event-manager'
-	));?></p>
-	<p><?php echo wp_kses_post(__(
-		'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on <a href="http://localhost/tmv/my-events/">My Events</a>.</em>',
-		'tmv-event-manager'
-	));?></p>
+	<?php if (empty($is_edit_mode)) :?>
+		<p><?php echo wp_kses_post(__(
+			'Fill in the following <strong>event submission</strong> form to submit new events to be uploaded to the TMV public pages.',
+			'tmv-event-manager'
+		));?></p>
+		<p><?php echo wp_kses_post(__(
+			'All the information submitted through this form will be publicly visible if not stated otherwise.<br>Fields marked with * are <strong>mandatory</strong>.',
+			'tmv-event-manager'
+		));?></p>
+		<p><?php echo wp_kses_post(sprintf(
+			__(
+				'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on <a href="%s">My Events</a>.</em>',
+				'tmv-event-manager'
+			),
+			esc_url(home_url(TMV_EM_My_Events::PAGE_URL))
+		));?></p>
+	<?php endif;?>
 
 	<!------ NOTICE ------>
 	<?php echo wp_kses_post($message);?>
