@@ -978,10 +978,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 			preselectVenueFromInstitution();
 			updateVenueFields(false);
 		}
-
-		return {
-			update: updateVenueFields
-		};
 	};
 
 	/* -------- PUBLIC EVENT DATA UTILITIES -------- */
