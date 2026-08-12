@@ -20,6 +20,9 @@ final class TMV_EM_Admin_Event_Editor {
 	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
 	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at';
 
+	/* Events currently being saved, to prevent nested save_post executions */
+	private static array $events_being_saved = [];
+
 	/* Register admin hooks for:
 	- adding the custom meta boxes
 	- enqueueing admin CSS/JS assets
@@ -293,7 +296,13 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 	/* Save all taxonomy and meta-box values submitted from the admin editor */
+	/* NOTE: This method runs on save_post and internally triggers wp_update_post(),
+	   which fires save_post again; the guard below prevents the nested execution */
 	public static function save_admin_meta_boxes(int $post_id): void {
+		if (isset(self::$events_being_saved[$post_id])) {
+			return;
+		}
+
 		if (!isset($_POST['tmv_admin_event_meta_nonce'])
 			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])),'tmv_save_admin_event_meta')) {
 			return;
@@ -311,17 +320,23 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		self::save_standard_taxonomies($post_id);
-		self::save_event_relationships($post_id);
+		self::$events_being_saved[$post_id] = true;
 
-		if (self::event_details_meta_box_was_submitted()) {
-			self::save_meta_fields($post_id);
-			self::save_people_groups($post_id);
+		try {
+			self::save_standard_taxonomies($post_id);
+			self::save_event_relationships($post_id);
+
+			if (self::event_details_meta_box_was_submitted()) {
+				self::save_meta_fields($post_id);
+				self::save_people_groups($post_id);
+			}
+
+			self::save_editorial_review_action($post_id);
+			self::maybe_prevent_incomplete_publication($post_id);
+			self::maybe_set_post_pending($post_id);
+		} finally {
+			unset(self::$events_being_saved[$post_id]);
 		}
-		
-		self::save_editorial_review_action($post_id);
-		self::maybe_prevent_incomplete_publication($post_id);
-		self::maybe_set_post_pending($post_id);
 	}
 
 	/* Save the non-hierarchical taxonomies rendered in the side meta box */
