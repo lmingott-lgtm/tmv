@@ -189,7 +189,7 @@ final class TMV_EM_Submission_Form {
 
 	/* Verify that the current request is a legitimate front-end form submission */
 	private static function submission_request_is_valid(): bool {
-		if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['tmv_public_event_form_submitted'])) {
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || empty($_POST['tmv_public_event_form_submitted'])) {
 			return false;
 		}
 
