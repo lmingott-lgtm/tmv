@@ -282,7 +282,9 @@ if (have_posts()) :
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										<?php echo $online_platform !== '' ? esc_html('on ' . $online_platform) : esc_html__('here', 'tmv-event-manager');?>
+										<?php echo $online_platform !== ''
+											? esc_html(sprintf(__('on %s', 'tmv-event-manager'), $online_platform))
+											: esc_html__('here', 'tmv-event-manager');?>
 									</a>
 								
 								<!-- Platform only -->
