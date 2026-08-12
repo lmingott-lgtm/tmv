@@ -272,7 +272,7 @@ final class TMV_EM_Submission_Form {
 
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields($venue_fields, $has_venue_fields);
 
-		if (!empty($venue_validation['errors'])) {
+		if (!empty($venue_validation['errors']) || !empty($venue_validation['missing'])) {
 			self::redirect_with_status('missing_field', true);
 		}
 
