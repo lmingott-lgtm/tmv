@@ -119,7 +119,16 @@ final class TMV_EM_My_Events {
 			$children = [];
 
 			foreach ($contained_by_container[$group_parent->ID] ?? [] as $child_event_id) {
-				$children[] = self::prepare_event_row($owned_posts[$child_event_id], true);
+				$child_row = self::prepare_event_row($owned_posts[$child_event_id], true);
+				$child_date_range = self::get_event_date_range((int) $child_event_id);
+
+				$child_row['sort'] = [
+					'start' => $child_date_range['start'],
+					'end'   => $child_date_range['end'],
+					'title' => $child_row['title'],
+				];
+
+				$children[] = $child_row;
 
 				$processed_event_ids[$child_event_id] = true;
 			}
@@ -128,6 +137,8 @@ final class TMV_EM_My_Events {
 			$date_range = self::get_event_date_range((int) $group_parent->ID);
 
 			$section = self::get_group_section($group_parent, $date_range);
+
+			self::sort_by_date_and_title($children, $section === 'active');
 
 			$groups[$section][] = [
 				'parent'   => $parent_row,
@@ -143,9 +154,9 @@ final class TMV_EM_My_Events {
 			$processed_event_ids[$group_parent->ID] = true;
 		}
 
-		self::sort_groups($groups['active'], true);
-		self::sort_groups($groups['past'], false);
-		self::sort_groups($groups['deleted'], false);
+		self::sort_by_date_and_title($groups['active'], true);
+		self::sort_by_date_and_title($groups['past'], false);
+		self::sort_by_date_and_title($groups['deleted'], false);
 
 		return $groups;
 	}
@@ -212,7 +223,7 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Sort one table by event dates and title */
-	private static function sort_groups(array &$groups, bool $ascending): void {
+	private static function sort_by_date_and_title(array &$groups, bool $ascending): void {
 		usort(
 			$groups,
 			static function (array $first, array $second) use ($ascending): int {
