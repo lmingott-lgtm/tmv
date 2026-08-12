@@ -200,19 +200,3 @@
 	display: inline-flex;
 	gap: var(--tmv-space-s);
 }
-
-/* -------- COUNTERS (SPEAKERS, ORGANIZERS) -------- */
-#tmv-admin-speakers-container,
-#tmv-admin-organizers-container {
-	counter-reset: tmv-admin-person;
-}
-
-#tmv-admin-speakers-container > .tmv-admin-input-block,
-#tmv-admin-organizers-container > .tmv-admin-input-block {
-	counter-increment: tmv-admin-person;
-}
-
-#tmv-admin-speakers-container .tmv-admin-heading::after,
-#tmv-admin-organizers-container .tmv-admin-heading::after {
-	content: " " counter(tmv-admin-person);
-}
