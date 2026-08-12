@@ -243,6 +243,27 @@ final class TMV_EM_Event_Datetime {
 		return $first_start < $second_end && $first_end > $second_start;
 	}
 
+	/* Return the first pair of overlapping occurrences of the same event */
+	private static function find_overlapping_occurrence_pair(array $occurrences): ?array {
+		$occurrences = array_values($occurrences);
+		$total = count($occurrences);
+
+		for ($first_index = 0; $first_index < $total; $first_index++) {
+			for ($second_index = $first_index + 1; $second_index < $total; $second_index++) {
+				if (self::ranges_overlap(
+					(string) ($occurrences[$first_index]['start'] ?? ''),
+					(string) ($occurrences[$first_index]['end'] ?? ''),
+					(string) ($occurrences[$second_index]['start'] ?? ''),
+					(string) ($occurrences[$second_index]['end'] ?? '')
+				)) {
+					return [$first_index + 1, $second_index + 1];
+				}
+			}
+		}
+
+		return null;
+	}
+
 	/* Check whether a normalized occurrence collection is internally consistent */
 	private static function occurrences_are_valid(array $occurrences): bool {
 		if ($occurrences === []) {
@@ -437,6 +458,18 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		if ($result['errors'] !== []) {
+			return $result;
+		}
+
+		$overlapping_pair = self::find_overlapping_occurrence_pair($occurrences);
+
+		if ($overlapping_pair !== null) {
+			$result['errors'][] = sprintf(
+				__('Occurrences %1$d and %2$d overlap. Each occurrence of the same event must take place in a distinct time interval.', 'tmv-event-manager'),
+				$overlapping_pair[0],
+				$overlapping_pair[1]
+			);
+
 			return $result;
 		}
 	
