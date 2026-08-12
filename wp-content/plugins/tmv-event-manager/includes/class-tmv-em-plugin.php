@@ -91,4 +91,15 @@ final class TMV_EM_Plugin {
 			'selectRoom'					=> __('Select room', 'tmv-event-manager'),
 		];
 	}
+
+	/* Check whether the page currently being served contains one plugin shortcode */
+	public static function current_page_has_shortcode(string $shortcode): bool {
+		if (!is_singular()) {
+			return false;
+		}
+
+		$post = get_post();
+
+		return $post instanceof WP_Post && has_shortcode((string) $post->post_content, $shortcode);
+	}
 }
