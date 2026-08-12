@@ -128,12 +128,14 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!-- Contained events -->
+		<!-- NOTE: The calendar modal shows one occurrence at a time, so only the contained
+		     events overlapping that occurrence are listed here -->
 		<div
 			class="tmv-modal-section"
 			data-tmv-contained-events-section
 			hidden
 		>
-			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
+			<h3><?php esc_html_e('Events in this occurrence', 'tmv-event-manager'); ?></h3>
 			<div
 				class="tmv-wrapper tmv-wrapper--small"
 				data-tmv-contained-events
