@@ -545,7 +545,7 @@ final class TMV_EM_REST_API {
 					'end_before_cutoff' => [
 						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
 						'value'   => $cutoff,
-						'compare' => '<',
+						'compare' => '<=',
 						'type'    => 'DATETIME',
 					],
 
