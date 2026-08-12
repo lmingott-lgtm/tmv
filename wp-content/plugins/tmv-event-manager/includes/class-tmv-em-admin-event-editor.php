@@ -332,7 +332,6 @@ final class TMV_EM_Admin_Event_Editor {
 			}
 
 			self::save_editorial_review_action($post_id);
-			self::maybe_prevent_incomplete_publication($post_id);
 		} finally {
 			unset(self::$events_being_saved[$post_id]);
 		}
@@ -735,106 +734,6 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		return array_values(array_unique($missing));
-	}
-
-	/* Prevent publishing events that do not have the required fields */
-	private static function maybe_prevent_incomplete_publication(int $post_id): void {
-		static $is_updating = false;
-	
-		if ($is_updating) {
-			return;
-		}
-	
-		$post = get_post($post_id);
-	
-		if (!$post || $post->post_status !== 'publish') {
-			return;
-		}
-	
-		$missing_fields = self::get_missing_required_fields_for_publication($post_id);
-	
-		if (empty($missing_fields)) {
-			return;
-		}
-	
-		$is_updating = true;
-	
-		wp_update_post([
-			'ID'          => $post_id,
-			'post_status' => 'draft',
-		]);
-	
-		$is_updating = false;
-	
-		set_transient('tmv_publish_validation_notice_' . get_current_user_id(), $missing_fields, 60);
-	}
-
-	/* Return the list of required fields missing from an event */
-	private static function get_missing_required_fields_for_publication(int $post_id): array {
-		$missing = [];
-	
-		$post = get_post($post_id);
-	
-		if (!$post || trim($post->post_title) === '') {
-			$missing[] = __('Title', 'tmv-event-manager');
-		}
-	
-		$occurrences =TMV_EM_Event_Datetime::get_event_occurrences($post_id);
-		
-		if (empty($occurrences)) {
-			$missing[] = __('Dates and times', 'tmv-event-manager');
-		}
-	
-		$event_type_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_EVENT_TYPE, ['fields' => 'ids']);
-		
-		if (
-			is_wp_error($event_type_ids)
-			|| count($event_type_ids) !== 1
-		) {
-			$missing[] = __('Exactly one event type', 'tmv-event-manager');
-		}
-	
-		$institution_ids = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_INSTITUTION, ['fields' => 'ids']);
-	
-		if (is_wp_error($institution_ids) || empty($institution_ids)) {
-			$missing[] = __('Institution', 'tmv-event-manager');
-		}
-	
-		$format_terms = wp_get_post_terms($post_id, TMV_EM_Event_Types::TAX_FORMAT);
-	
-		if (is_wp_error($format_terms) || empty($format_terms)) {
-			$missing[] = __('Format', 'tmv-event-manager');
-			return $missing;
-		}
-	
-		$format_slug = $format_terms[0]->slug;
-	
-		$venue_name = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
-	
-		if (
-			in_array($format_slug, ['in-person', 'hybrid'], true) &&
-			$venue_name === ''
-		) {
-			$missing[] = __('Venue name', 'tmv-event-manager');
-		}
-
-		$raw_speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
-			? wp_unslash($_POST['tmv_speakers_admin'])
-			: [];
-		
-		$raw_organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
-			? wp_unslash($_POST['tmv_organizers_admin'])
-			: [];
-		
-		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers, true)) {
-			$missing[] = __('First and last name for every speaker, and valid speaker presence dates', 'tmv-event-manager');
-		}
-		
-		if (!TMV_EM_Event_Data::validate_people_group($raw_organizers)) {
-			$missing[] = __('First and last name for every organizer', 'tmv-event-manager');
-		}
-	
-		return $missing;
 	}
 
 	/* Show an admin notice when publication was blocked because required fields are missing */
