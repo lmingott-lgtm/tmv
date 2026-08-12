@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			containerId: 'tmv-admin-occurrences-container',
 			blockSelector: '.tmv-admin-input-block',
 			singleErrorMessage: tmvAdminEventEditorL10n.singleRelationshipError,
-			containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError
+			containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError,
+			overlapErrorMessage: tmvAdminEventEditorL10n.occurrenceOverlapError
 		});
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
