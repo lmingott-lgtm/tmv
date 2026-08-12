@@ -515,6 +515,8 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Validate venue fields already sanitized by get_posted_venue_fields() */
+	/* NOTE: 'missing' reports empty required fields, which only prevent publication;
+	   'errors' reports inconsistent values, which must prevent saving altogether */
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
 		$values = [
 			'venue_name'     => '',
@@ -526,8 +528,9 @@ final class TMV_EM_Event_Types {
 
 		if (!$has_venue_fields) {
 			return [
-				'values' => $values,
-				'errors' => [],
+				'values'  => $values,
+				'errors'  => [],
+				'missing' => [],
 			];
 		}
 
@@ -536,16 +539,17 @@ final class TMV_EM_Event_Types {
 		}
 
 		$errors = [];
+		$missing = [];
 
 		if ($values['venue_name'] === '') {
-			$errors['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
+			$missing['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
 		}
 
 		if ($values['venue_name'] === 'other') {
 			$venue_custom_name = (string) ($venue_fields['venue_custom_name'] ?? '');
 
 			if ($venue_custom_name === '') {
-				$errors['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
+				$missing['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
 			}
 
 			$values['venue_name'] = $venue_custom_name;
@@ -553,8 +557,9 @@ final class TMV_EM_Event_Types {
 			$values['venue_room'] = '';
 
 			return [
-				'values' => $values,
-				'errors' => $errors,
+				'values'  => $values,
+				'errors'  => $errors,
+				'missing' => $missing,
 			];
 		}
 
@@ -565,8 +570,9 @@ final class TMV_EM_Event_Types {
 		$values['venue_notes'] = '';
 
 		return [
-			'values' => $values,
-			'errors' => $errors,
+			'values'  => $values,
+			'errors'  => $errors,
+			'missing' => $missing,
 		];
 	}
 
