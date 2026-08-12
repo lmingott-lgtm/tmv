@@ -94,10 +94,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		const filters = Array.isArray(config.filters) ? config.filters : [];
 	
-		const managedParameters = filters.map(function (filter) {
-			return filter.parameter;
-		}).filter(Boolean);
-	
 		/* Return the URL values assigned to one parameter */
 		function getParameterValues(parameter) {
 			const url = new URL(window.location.href);
@@ -153,24 +149,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 			window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 		}
 	
-		/* Remove all managed filter parameters from the URL */
-		function clear(extraParameters = []) {
-			const url = new URL(window.location.href);
-	
-			managedParameters.concat(extraParameters).forEach(function (parameter) {
-				url.searchParams.delete(parameter);
-			});
-	
-			window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-		}
-	
 		restore();
 	
 		return {
-			form: form,
-			restore: restore,
-			update: update,
-			clear: clear
+			update: update
 		};
 	};
 	
@@ -1711,18 +1693,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				closeResults();
 				renderSelectedItems();
-			},
-
-			setSelectedItems: function (items) {
-				selectedItems = Array.isArray(items) ? items.slice() : [];
-				input.value = '';
-
-				closeResults();
-				renderSelectedItems();
-			},
-
-			getSelectedItems: function () {
-				return selectedItems.slice();
 			}
 		};
 	};
