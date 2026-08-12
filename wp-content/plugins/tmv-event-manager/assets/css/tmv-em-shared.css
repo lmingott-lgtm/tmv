@@ -192,7 +192,8 @@
 }
 
 /* Empty date, time and dropdown fields awaiting a value */
-.tmv-placeholder {
+input.tmv-placeholder,
+select.tmv-placeholder {
 	color: var(--tmv-color-gray) !important;
 	font-style: italic;
 }
