@@ -11,12 +11,19 @@ if (!defined('ABSPATH')) {
 ================================================================================= */
 
 final class TMV_EM_Plugin {
+
+	/* Front-end pages reserved to authenticated users with event-editing capabilities */
+	private const PROTECTED_SHORTCODES = [
+		TMV_EM_Submission_Form::SHORTCODE,
+		TMV_EM_My_Events::SHORTCODE,
+	];
 	
 	/* Register all necessary hooks */
 	public static function init(): void {
 		add_action('init', [TMV_EM_Event_Types::class, 'register']);
 		add_action('init', [TMV_EM_Event_Types::class, 'register_event_meta']);
 		add_action('init', [TMV_EM_Public_Templates::class, 'register_shortcodes']);
+		add_action('template_redirect', [__CLASS__, 'enforce_protected_page_access'], 5);
 
 		TMV_EM_Auth::init();
 		TMV_EM_Submission_Form::init();
@@ -92,14 +99,38 @@ final class TMV_EM_Plugin {
 		];
 	}
 
-	/* Check whether the page currently being served contains one plugin shortcode */
-	public static function current_page_has_shortcode(string $shortcode): bool {
+	/* Send anonymous or unauthorized visitors away from the protected pages before any output is produced */
+	public static function enforce_protected_page_access(): void {
 		if (!is_singular()) {
-			return false;
+			return;
 		}
 
 		$post = get_post();
 
-		return $post instanceof WP_Post && has_shortcode((string) $post->post_content, $shortcode);
+		if (!$post instanceof WP_Post) {
+			return;
+		}
+
+		$page_is_protected = false;
+
+		foreach (self::PROTECTED_SHORTCODES as $shortcode) {
+			if (has_shortcode((string) $post->post_content, $shortcode)) {
+				$page_is_protected = true;
+
+				break;
+			}
+		}
+
+		if (!$page_is_protected) {
+			return;
+		}
+
+		if (!is_user_logged_in()) {
+			auth_redirect();
+		}
+
+		if (!current_user_can('edit_posts')) {
+			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
+		}
 	}
 }
