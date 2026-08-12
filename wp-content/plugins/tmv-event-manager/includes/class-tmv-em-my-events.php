@@ -124,15 +124,28 @@ final class TMV_EM_My_Events {
 				$processed_event_ids[$child_event_id] = true;
 			}
 
-			$section = self::get_group_section($group_parent);
+			$parent_row = self::prepare_event_row($group_parent, false);
+			$date_range = self::get_event_date_range((int) $group_parent->ID);
+
+			$section = self::get_group_section($group_parent, $date_range);
 
 			$groups[$section][] = [
-				'parent'   => self::prepare_event_row($group_parent, false),
+				'parent'   => $parent_row,
 				'children' => $children,
+
+				'sort' => [
+					'start' => $date_range['start'],
+					'end'   => $date_range['end'],
+					'title' => $parent_row['title'],
+				],
 			];
 
 			$processed_event_ids[$group_parent->ID] = true;
 		}
+
+		self::sort_groups($groups['active'], true);
+		self::sort_groups($groups['past'], false);
+		self::sort_groups($groups['deleted'], false);
 
 		return $groups;
 	}
@@ -160,12 +173,12 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Determine the My Events section of one event group */
-	private static function get_group_section(WP_Post $group_parent): string {
+	private static function get_group_section(WP_Post $group_parent, array $date_range): string {
 		if ($group_parent->post_status === 'trash') {
 			return 'deleted';
 		}
 
-		$end_date = self::get_event_end_date((int) $group_parent->ID);
+		$end_date = (string) ($date_range['end'] ?? '');
 
 		if ($end_date !== '' && $end_date < current_time('Y-m-d')) {
 			return 'past';
@@ -174,19 +187,51 @@ final class TMV_EM_My_Events {
 		return 'active';
 	}
 
-	/* Return the local date on which the last occurrence of one event ends */
-	private static function get_event_end_date(int $event_id): string {
+	/* Return the local start and end dates spanned by all occurrences of one event */
+	private static function get_event_date_range(int $event_id): array {
+		$start_dates = [];
 		$end_dates = [];
 
 		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence) {
+			$start_date = TMV_EM_Event_Datetime::utc_to_local((string) ($occurrence['start'] ?? ''), 'Y-m-d');
 			$end_date = TMV_EM_Event_Datetime::utc_to_local((string) ($occurrence['end'] ?? ''), 'Y-m-d');
+
+			if ($start_date !== '') {
+				$start_dates[] = $start_date;
+			}
 
 			if ($end_date !== '') {
 				$end_dates[] = $end_date;
 			}
 		}
 
-		return $end_dates === [] ? '' : max($end_dates);
+		return [
+			'start' => $start_dates === [] ? '' : min($start_dates),
+			'end'   => $end_dates === [] ? '' : max($end_dates),
+		];
+	}
+
+	/* Sort one table by event dates and title */
+	private static function sort_groups(array &$groups, bool $ascending): void {
+		usort(
+			$groups,
+			static function (array $first, array $second) use ($ascending): int {
+				$first_sort  = $first['sort'];
+				$second_sort = $second['sort'];
+
+				if (($first_sort['start'] === '') !== ($second_sort['start'] === '')) {
+					return $first_sort['start'] === '' ? 1 : -1;
+				}
+
+				$comparison = [$first_sort['start'], $first_sort['end']] <=> [$second_sort['start'], $second_sort['end']];
+
+				if ($comparison !== 0) {
+					return $ascending ? $comparison : -$comparison;
+				}
+
+				return strnatcasecmp($first_sort['title'], $second_sort['title']);
+			}
+		);
 	}
 
 	/* Handle trash and restore actions */
