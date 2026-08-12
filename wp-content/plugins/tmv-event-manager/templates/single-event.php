@@ -313,17 +313,17 @@ if (have_posts()) :
 						</div>
 					<?php endif;?>
 
-					<!-- Contact e-mail -->
+					<!-- Contact E-mail -->
 					<?php if ($contact_email !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small tmv-se-contact-email">
 							<span class="tmv-highlight">
-								<?php esc_html_e('Contact e-mail', 'tmv-event-manager');?>
+								<?php esc_html_e('Contact E-mail', 'tmv-event-manager');?>
 							</span>
 							<a
 								class="tmv-icon"
 								href="mailto:<?php echo esc_attr($contact_email);?>"
-								aria-label="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
-								title="<?php echo esc_attr__('Send an email to the event contact', 'tmv-event-manager');?>"
+								aria-label="<?php echo esc_attr__('Send an e-mail to the event contact', 'tmv-event-manager');?>"
+								title="<?php echo esc_attr__('Send an e-mail to the event contact', 'tmv-event-manager');?>"
 							>
 								<span
 									class="dashicons dashicons-email-alt"
