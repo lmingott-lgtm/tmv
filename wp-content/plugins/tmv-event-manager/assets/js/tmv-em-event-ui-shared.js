@@ -1087,6 +1087,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
 		const maxItems = Number(config.maxItems) || 50;
 
+		/* NOTE: The admin editor must be able to save an incomplete draft, so browser validation is
+		   disabled there and missing values are reported by the server-side publication notice */
+		const requireFields = config.requireFields !== false;
+
 		/* Notify dependent components that occurrence blocks changed */
 		function notifyOccurrenceChange() {
 			container.dispatchEvent(new CustomEvent('tmv:occurrences-changed', {bubbles: true}));
@@ -1146,7 +1150,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				const isMultiDay = multiDay.checked;
 
 				endDateBlock.classList.toggle(hiddenClass, !isMultiDay);
-				endDate.required = isMultiDay;
+				endDate.required = requireFields && isMultiDay;
 
 				if (!isMultiDay || !startDate.value) {
 					setDateTimeValue(endDate, '');
@@ -1170,8 +1174,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				timeBlock.classList.toggle(hiddenClass, !specifiesTime);
 
-				startTime.required = specifiesTime;
-				endTime.required = specifiesTime;
+				startTime.required = requireFields && specifiesTime;
+				endTime.required = requireFields && specifiesTime;
 
 				startTime.setCustomValidity('');
 				endTime.setCustomValidity('');
@@ -1184,7 +1188,17 @@ window.TMVEventUI = window.TMVEventUI || {};
 					return;
 				}
 
-				if (multiDay.checked || !startTime.value) {
+				if (!startTime.value) {
+					return;
+				}
+
+				/* A multi-day occurrence ends on a later date, so its end time has no minimum:
+				   it is only prefilled with the start time to avoid leaving the field empty */
+				if (multiDay.checked) {
+					if (!endTime.value) {
+						setDateTimeValue(endTime, startTime.value);
+					}
+
 					return;
 				}
 
@@ -1192,7 +1206,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				if (!minimumEndTime) {
 					setDateTimeValue(endTime, '');
-					startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
+
+					if (requireFields) {
+						startTime.setCustomValidity(tmvEventUIL10n.singleDayLastMinuteError);
+					}
 
 					return;
 				}
