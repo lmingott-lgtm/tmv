@@ -285,6 +285,7 @@ select.tmv-placeholder {
 
 /* Generic button */
 .tmv-button,
+.tmv-button:focus,
 input[type="submit"] {
 	align-items: center;
 	background-color: var(--tmv-color-base-2);
