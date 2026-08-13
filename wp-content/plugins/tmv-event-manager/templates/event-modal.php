@@ -153,82 +153,6 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ SHORT EVENT SUMMARY (ARCHIVE) ------>
-<template id="tmv-event-summary-short-template">
-	<div>
-
-		<!-- Event Title -->
-		<h3 data-tmv-event-title></h3>
-
-		<!-- Event Type -->
-		<div
-			class="tmv-modal-section tmv-badge tmv-badge--event-type"
-			data-tmv-event-type
-		></div>
-
-		<!-- Occurrences -->
-		<div
-			class="tmv-modal-section"
-			data-tmv-event-datetime-section
-			hidden
-		>
-			<div
-				class="tmv-occurrences"
-				data-tmv-event-datetime
-			></div>
-		</div>
-
-		<!-- Speakers -->
-		<div
-			class="tmv-modal-section"
-			data-tmv-event-speakers-section
-			hidden
-		>
-			<h4><?php esc_html_e('Speakers', 'tmv-event-manager'); ?></h4>
-			<div
-				class="tmv-modal-people"
-				data-tmv-event-speakers
-			></div>
-		</div>
-
-		<!-- Research Areas -->
-		<div
-			class="tmv-modal-section"
-			data-tmv-event-areas-section
-			hidden
-		>
-			<div
-				class="tmv-badges"
-				data-tmv-event-areas
-			></div>
-		</div>
-
-		<!-- Contained events -->
-		<div
-			class="tmv-modal-section"
-			data-tmv-contained-events-section
-			hidden
-		>
-			<h3><?php esc_html_e('Events', 'tmv-event-manager'); ?></h3>
-			<div
-				class="tmv-wrapper tmv-wrapper--small"
-				data-tmv-contained-events
-			></div>
-		</div>
-
-		<!-- Button -->
-		<div
-			class="tmv-modal-section"
-			hidden
-		>
-			<a class="tmv-button">
-				<?php esc_html_e('Go to event page', 'tmv-event-manager'); ?>
-			</a>
-		</div>
-		
-	</div>
-</template>
-
 <!------ WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
 <template id="tmv-day-summary-template">
 	<div>
@@ -419,51 +343,6 @@ if (!defined('ABSPATH')) {
 				></span>
 				
 			</div>
-
-			<!-- Button -->
-			<div
-				class="tmv-contained-event-button"
-				data-tmv-contained-action
-				hidden
-			>
-				<a
-					class="tmv-button tmv-button--small tmv-button--view"
-					data-tmv-contained-link
-					aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
-					data-tooltip="<?php echo esc_attr__('View', 'tmv-event-manager');?>"
-				></a>
-			</div>
-			
-		</div>
-		
-	</article>
-</template>
-
-<!------ CONTAINED EVENT (SHORT) ------>
-<template id="tmv-contained-event-short-template">
-	<article class="tmv-contained-event-short">
-
-		<!-- Start/End Time -->
-		<div
-			class="tmv-highlight"
-			data-tmv-contained-time
-			hidden
-		></div>
-
-		<!-- Event Title & Type -->
-		<div class="tmv-contained-event-content-short">
-
-			<!-- Event Title -->
-			<div
-				class="tmv-heading"
-				data-tmv-contained-title
-			></div>
-
-			<!-- Event Type -->
-			<div
-				class="tmv-badge tmv-badge--small tmv-badge--event-type"
-				data-tmv-contained-type
-			></div>
 
 			<!-- Button -->
 			<div
