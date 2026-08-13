@@ -454,8 +454,8 @@ final class TMV_EM_Admin_Event_Editor {
 	private static function save_meta_fields(int $post_id): void {
 		$format_slug = self::get_submitted_format_slug();
 	
-		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
-		$has_online_fields = in_array($format_slug, ['online', 'hybrid'], true);
+		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
+		$has_venue_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
 	
 		$meta_map = [
 			'tmv_abstract_admin'       => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
@@ -561,7 +561,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$post_id = absint($postarr['ID'] ?? 0);
 		$format_slug = self::get_submitted_format_slug();
 
-		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true); 
+		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 		
 		/* Only inconsistent values block the save: empty required fields are reported by
@@ -766,7 +766,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		$format_slug = $format_term->slug;
-		$has_venue_fields = in_array($format_slug, ['in-person', 'hybrid'], true);
+		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
 	
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
 	
