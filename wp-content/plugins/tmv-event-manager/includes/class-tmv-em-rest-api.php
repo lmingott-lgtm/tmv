@@ -392,15 +392,7 @@ final class TMV_EM_REST_API {
 				continue;
 			}
 
-			$contained_events[] = [
-				'id'			=> (int) $contained_event['id'],
-				'title'			=> (string) $contained_event['title'],
-				'url'			=> (string) $contained_event['url'],
-				'occurrences'	=> self::serialize_occurrences($matching_occurrences),
-				'event_types'	=> $contained_event['event_types'],
-				'format'		=> $contained_event['format'],
-				'venue'			=> self::serialize_venue($contained_event['venue']),
-			];
+			$contained_events[] = self::serialize_contained_event($contained_event, $matching_occurrences);
 		}
 
 		return $contained_events;
@@ -645,7 +637,22 @@ final class TMV_EM_REST_API {
 		return count($tax_query) > 1 ? $tax_query : [];
 	}
 
-/* Return published contained events for the public REST response */
+	/* Serialize one published contained event for the public REST responses */
+	/* NOTE: The occurrences are passed in rather than read from the event, because the calendar exposes
+	   only those overlapping the current container occurrence, while the archive exposes them all */
+	private static function serialize_contained_event(array $contained_event, array $occurrences): array {
+		return [
+			'id'			=> (int) $contained_event['id'],
+			'title'			=> (string) $contained_event['title'],
+			'url'			=> (string) $contained_event['url'],
+			'occurrences'	=> self::serialize_occurrences($occurrences),
+			'event_types'	=> $contained_event['event_types'],
+			'format'		=> $contained_event['format'],
+			'venue'			=> self::serialize_venue($contained_event['venue']),
+		];
+	}
+
+	/* Return published contained events for the public REST response */
 	private static function prepare_public_contained_events(int $container_event_id, array $allowed_contained_event_ids = []): array {
 		$contained_events = [];
 
@@ -660,15 +667,7 @@ final class TMV_EM_REST_API {
 				continue;
 			}
 
-			$contained_events[] = [
-				'id'			=> (int) $contained_event['id'],
-				'title'			=> (string) $contained_event['title'],
-				'url'			=> (string) $contained_event['url'],
-				'occurrences'	=> self::serialize_occurrences($contained_event['occurrences']),
-				'event_types'	=> $contained_event['event_types'],
-				'format'		=> $contained_event['format'],
-				'venue'			=> self::serialize_venue($contained_event['venue']),
-			];
+			$contained_events[] = self::serialize_contained_event($contained_event, $contained_event['occurrences']);
 		}
 
 		return $contained_events;
