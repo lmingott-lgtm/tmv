@@ -493,7 +493,7 @@ final class TMV_EM_Admin_Event_Editor {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 
 		/* Event occurrences */
-		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form(self::get_submitted_occurrences());
+		$occurrence_result = self::get_submitted_occurrences();
 		
 		if ($occurrence_result['errors'] === [] && $occurrence_result['occurrences'] !== []) {
 			TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrence_result['occurrences']);
