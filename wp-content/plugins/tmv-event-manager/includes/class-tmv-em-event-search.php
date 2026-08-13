@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Event_Search {
 
 	/* Score returned when a candidate does not match the search at all */
-	public const NO_MATCH = PHP_INT_MAX;
+	private const NO_MATCH = PHP_INT_MAX;
 
 	/* Fuzzy matching is only attempted from this search length on */
 	private const MIN_FUZZY_SEARCH_LENGTH = 3;
