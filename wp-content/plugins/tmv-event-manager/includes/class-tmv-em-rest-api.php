@@ -297,10 +297,26 @@ final class TMV_EM_REST_API {
 			],
 		];
 
-		$tax_query = self::build_tax_query($request);
-		
-		if (!empty($tax_query)) {
-			$query_args['tax_query'] = $tax_query;
+		/* NOTE: Contained events are never top-level calendar entries, so a filter matching one of them
+		   must surface its published container instead, as the archive already does */
+		$has_filters = !empty(self::build_tax_query($request));
+
+		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
+		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
+
+		if ($has_filters) {
+			if ($display_match_ids === []) {
+				$response_data = [
+					'event_data'  => [],
+					'occurrences' => [],
+				];
+
+				set_transient($cache_key, $response_data, self::CACHE_DURATION);
+
+				return rest_ensure_response($response_data);
+			}
+
+			$query_args['post__in'] = $display_match_ids;
 		}
 		
 		$query = new WP_Query($query_args);
