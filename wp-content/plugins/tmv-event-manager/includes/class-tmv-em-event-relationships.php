@@ -461,8 +461,41 @@ final class TMV_EM_Event_Relationships {
 			return;
 		}
 	
+		self::clear_all_relationships($event_id);
+	}
+
+	/* Release both the container and the contained events of one event */
+	private static function clear_all_relationships(int $event_id): void {
 		self::remove_container_event($event_id);
 		self::remove_all_contained_events($event_id);
+	}
+
+	/* Release the relationships that no longer match the stored Event Type of one event */
+	/* NOTE: This runs when the Event Relationships meta box was not submitted: the selections it carries
+	   are unavailable, but relationships made incompatible by an Event Type change must be released
+	   in any case, or the contained events would silently keep pointing at a former container */
+	public static function prune_incompatible_relationships(int $event_id): void {
+		$event_id = absint($event_id);
+
+		if ($event_id <= 0) {
+			return;
+		}
+
+		$event_type_slug = self::get_event_type_slug($event_id);
+
+		if (self::is_single_event_type($event_type_slug)) {
+			self::remove_all_contained_events($event_id);
+
+			return;
+		}
+
+		if (self::is_container_event_type($event_type_slug)) {
+			self::remove_container_event($event_id);
+
+			return;
+		}
+
+		self::clear_all_relationships($event_id);
 	}
 
 	/* Synchronize all single events associated with one container */
