@@ -269,12 +269,12 @@ document.addEventListener('DOMContentLoaded', function () {
 				}
 
 				setText(
-					groupElement.querySelector('[data-tmv-archive-year-title]'),
+					groupElement.querySelector('[data-tmv-archive-year]'),
 					year !== null ? String(year) : TMVEventArchive.labels.undated
 				);
 
 				currentYear			= year;
-				currentYearElement	= groupElement.querySelector('[data-tmv-archive-year-events]');
+				currentYearElement	= groupElement.querySelector('[data-tmv-archive-events]');
 
 				list.appendChild(groupElement);
 			}
