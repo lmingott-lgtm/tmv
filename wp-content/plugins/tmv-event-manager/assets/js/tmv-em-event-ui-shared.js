@@ -200,7 +200,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	/* Parse the datetime formats used across the plugin into a Date object */
 	/* NOTE: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:mm:ss' are read as local time, as returned by
 	   the public REST API; 'YYYY-MM-DD HH:mm:ss' is read as UTC, the raw database format */
-	api.parseDatetime = function (value) {
+	function parseDatetime(value) {
 		if (!value || typeof value !== 'string') {
 			return null;
 		}
@@ -1019,7 +1019,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return value;
 		}
 	
-		return api.parseDatetime(value);
+		return parseDatetime(value);
 	};
 
 	/* Return normalized occurrences from a REST event or FullCalendar event */
