@@ -282,7 +282,9 @@ final class TMV_EM_Admin_Event_Editor {
 				'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
 				'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
 				'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
-	
+
+				'institution_terms' => TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION),
+			
 				'occurrences' => TMV_EM_Event_Datetime::get_occurrences_for_form($post_id),
 	
 				'speakers'   => $speakers,
