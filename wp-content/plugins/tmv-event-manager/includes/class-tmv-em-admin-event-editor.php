@@ -30,6 +30,7 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
+		add_action('transition_post_status', [__CLASS__, 'clear_editorial_flags_on_final_status'], 10, 3);
 
 		add_filter('wp_insert_post_data', [__CLASS__, 'validate_admin_submission_before_save'], 15, 2);
 		add_filter('wp_insert_post_data', [__CLASS__, 'prevent_incomplete_publication_before_save'], 20, 2);
@@ -793,6 +794,29 @@ final class TMV_EM_Admin_Event_Editor {
 	
 		echo '</ul>';
 		echo '</div>';
+	}
+
+	/* Clear temporary editorial flags when an event is published or trashed */
+	public static function clear_editorial_flags_on_final_status(string $new_status, string $old_status, WP_Post $post): void {
+		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+
+		if (!in_array($new_status, ['publish', 'trash'], true)) {
+			return;
+		}
+
+		if ($old_status === $new_status) {
+			return;
+		}
+
+		$flag = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
+
+		if (!TMV_EM_Event_Types::is_valid_editorial_flag($flag)) {
+			return;
+		}
+
+		delete_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG);
 	}
 
 	/* Save editorial review note and optionally request corrections from the contributor */
