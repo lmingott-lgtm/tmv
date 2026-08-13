@@ -32,6 +32,8 @@ if (have_posts()) :
 		$container_event = $is_single_event ? TMV_EM_Public_Templates::get_public_container_event((int) $event['id']) : [];
 		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']) : [];
 
+		/* NOTE: This day-by-day expansion mirrors groupContainedEventsByDate() in assets/js/event-modal.js.
+		   Any change to the grouping, ordering, or first/last-day rules must be applied to both */
 		$contained_events_by_date = [];
 
 		foreach ($contained_events as $contained_event) {
