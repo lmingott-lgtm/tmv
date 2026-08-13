@@ -98,7 +98,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 			></h3>
 
 			<!-- Event Type and dates -->
-			<div class="tmv-archive-event-meta">
+			<div class="tmv-wrapper-badge-text">
 
 				<span
 					class="tmv-badge tmv-badge--small tmv-badge--event-type"
@@ -116,7 +116,6 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 
 			<!-- Contained events -->
 			<ul
-				class="tmv-archive-contained"
 				data-tmv-archive-contained
 				hidden
 			></ul>
@@ -127,9 +126,11 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 		<div class="tmv-archive-event-action">
 			<button
 				type="button"
-				class="tmv-button tmv-button--details"
+				class="tmv-button tmv-button--small tmv-button--view"
 				data-tmv-archive-event-button
 				aria-haspopup="dialog"
+				aria-label="View event"
+				data-tooltip="View"
 			></button>
 		</div>
 
