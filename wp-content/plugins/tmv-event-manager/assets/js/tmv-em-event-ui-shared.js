@@ -1359,7 +1359,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			event.preventDefault();
 
-			const block = event.target.closest(config.blockSelector);
+			const block = removeButton.closest(config.blockSelector);
 
 			if (!block) {
 				return;
