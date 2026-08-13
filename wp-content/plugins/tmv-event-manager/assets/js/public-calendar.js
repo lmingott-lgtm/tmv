@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		return (mobileMediaQuery.matches && viewType === 'dayGridMonth');
 	}
 
-/* Return the events of a given list occurring during a given day */
+	/* Return the events of a given list occurring during a given day */
 	function filterEventsForDay(events, date) {
 		const dayStart = new Date(date);
 		dayStart.setHours(0, 0, 0, 0);
@@ -267,13 +267,12 @@ document.addEventListener('DOMContentLoaded', function() {
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
 
 	/* Create FullCalendar */
-	const calendar = new FullCalendar.Calendar(calendarEl,
-		{
-			initialView: initialView,
-			locale: 'en-gb',
-			firstDay: 1,
-			
-			headerToolbar: {
+	const calendar = new FullCalendar.Calendar(calendarEl, {
+		initialView: initialView,
+		locale: 'en-gb',
+		firstDay: 1,
+		
+		headerToolbar: {
 			left: 'prev,next today',
 			center: 'title',
 			right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
