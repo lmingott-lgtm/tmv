@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		]
 	});
 
-/* -------- TEMPLATE UTILITIES -------- */
+	/* -------- TEMPLATE UTILITIES -------- */
 
 	/* Clone the first root element of one template */
 	function cloneTemplate(templateId) {
