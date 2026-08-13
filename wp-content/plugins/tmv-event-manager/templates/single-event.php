@@ -546,7 +546,7 @@ if (have_posts()) :
 									<div class="tmv-contained-event-content">
 
 										<!-- Event title -->
-										<div class="tmv-heading">
+										<div class="tmv-heading-large">
 											<?php echo esc_html($contained_event['title']);?>
 										</div>
 
