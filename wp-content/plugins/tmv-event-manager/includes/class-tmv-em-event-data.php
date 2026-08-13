@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Event_Data {
 
+	private static array $event_cache = [];
 	public const MAX_PEOPLE = 5;
 
 	private const PERSON_FIELDS = [
@@ -29,16 +30,14 @@ final class TMV_EM_Event_Data {
 
 	/* Return the normalized data of one event */
 	public static function get(int $event_id): array {
-		static $cache = [];
-
-		if (isset($cache[$event_id])) {
-			return $cache[$event_id];
+		if (isset(self::$event_cache[$event_id])) {
+			return self::$event_cache[$event_id];
 		}
 
 		$post = get_post($event_id);
 
 		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
-			$cache[$event_id] = [];
+			self::$event_cache[$event_id] = [];
 			
 			return [];
 		}
@@ -48,7 +47,7 @@ final class TMV_EM_Event_Data {
 
 		$abstract = self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
 
-		$cache[$event_id] = [
+		self::$event_cache[$event_id] = [
 			'id'    => $event_id,
 			'title' => get_the_title($event_id),
 			'url'   => get_permalink($event_id),
@@ -74,7 +73,7 @@ final class TMV_EM_Event_Data {
 			'online' => self::get_online($event_id),
 		];
 
-		return $cache[$event_id];
+		return self::$event_cache[$event_id];
 	}
 
 	/* Return a scalar meta value as a trimmed string */
@@ -265,5 +264,16 @@ final class TMV_EM_Event_Data {
 	/* Read a string value from an array */
 	private static function get_array_value(array $array, string $key): string {
 		return isset($array[$key]) ? trim((string) $array[$key]) : '';
+	}
+
+	/* Clear the cached normalized data of one event, or of every event */
+	public static function clear_cache(int $event_id = 0): void {
+		if ($event_id > 0) {
+			unset(self::$event_cache[$event_id]);
+
+			return;
+		}
+
+		self::$event_cache = [];
 	}
 }
