@@ -85,17 +85,20 @@ if (!defined('ABSPATH')) {
 		<!-- Format and Venue -->
 		<div
 			class="tmv-modal-section tmv-wrapper-badge-text"
+			data-tmv-event-format-section
 			hidden
 		>
 			<!-- Format -->
 			<span
 				class="tmv-badge tmv-badge--format"
+				data-tmv-event-format
 				hidden
 			></span>
 			
 			<!-- Venue -->
 			<span
 				class="tmv-description"
+				data-tmv-event-venue
 				hidden
 			></span>
 		</div>
@@ -145,7 +148,10 @@ if (!defined('ABSPATH')) {
 			class="tmv-modal-section"
 			hidden
 		>
-			<a class="tmv-button">
+			<a
+				class="tmv-button"
+				data-tmv-event-link
+			>
 				<?php esc_html_e('Go to event page', 'tmv-event-manager'); ?>
 			</a>
 		</div>
