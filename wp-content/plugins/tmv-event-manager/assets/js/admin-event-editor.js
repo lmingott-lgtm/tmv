@@ -1,7 +1,7 @@
 /* ================================================
    ADMIN EVENT EDITOR JAVASCRIPT
 ---------------------------------------------------
-   Initialises the custom WordPress event editor
+   Initializes the custom WordPress event editor
 ================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		templateId: 'tmv-admin-speaker-template',
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
-		maxItems: 5,
+		maxItems: tmvEventUIL10n.maxPeople,
 		insertPosition: 'beforeend'
 	});
 
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		templateId: 'tmv-admin-organizer-template',
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
-		maxItems: 5,
+		maxItems: tmvEventUIL10n.maxPeople,
 		insertPosition: 'beforeend'
 	});
 
