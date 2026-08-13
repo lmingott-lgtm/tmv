@@ -55,9 +55,186 @@ document.addEventListener('DOMContentLoaded', function () {
 		]
 	});
 
+/* -------- TEMPLATE UTILITIES -------- */
+
+	/* Clone the first root element of one template */
+	function cloneTemplate(templateId) {
+		const template = document.getElementById(templateId);
+
+		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
+			return null;
+		}
+
+		return template.content.firstElementChild.cloneNode(true);
+	}
+
+	/* Set one element's text and visibility */
+	function setText(element, value) {
+		if (!element) {
+			return;
+		}
+
+		const text = String(value || '');
+
+		element.textContent = text;
+		element.hidden = !text;
+	}
+
+	/* -------- DATE UTILITIES -------- */
+
+	const dayFormatter		= new Intl.DateTimeFormat('en-GB', {day: '2-digit'});
+	const dayMonthFormatter	= new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'long'});
+
+	/* Return the last visible date of one occurrence */
+	function getOccurrenceEndDate(occurrence) {
+		const startDate	= TMVEventUI.getEventDate(occurrence.start);
+		const endDate	= TMVEventUI.getEventDate(occurrence.end);
+
+		if (!endDate) {
+			return startDate;
+		}
+
+		const lastDate = new Date(endDate);
+
+		/* All-day end dates are exclusive, so the last visible day is the previous one */
+		if (occurrence.allDay) {
+			lastDate.setDate(lastDate.getDate() - 1);
+		}
+
+		return (startDate && lastDate < startDate) ? startDate : lastDate;
+	}
+
+	/* Return the first date, the last date and the number of occurrences of one event */
+	function getEventRange(event) {
+		const occurrences = TMVEventUI.getEventOccurrences(event);
+
+		let firstDate	= null;
+		let lastDate	= null;
+
+		occurrences.forEach(function (occurrence) {
+			const startDate = TMVEventUI.getEventDate(occurrence.start);
+
+			if (!startDate) {
+				return;
+			}
+
+			const endDate = getOccurrenceEndDate(occurrence) || startDate;
+
+			if (!firstDate || startDate < firstDate) {
+				firstDate = startDate;
+			}
+
+			if (!lastDate || endDate > lastDate) {
+				lastDate = endDate;
+			}
+		});
+
+		return {
+			firstDate: firstDate,
+			lastDate: lastDate,
+			count: occurrences.length
+		};
+	}
+
+	/* Return one compact date range */
+	function formatDateRange(firstDate, lastDate) {
+		if (!firstDate) {
+			return '';
+		}
+
+		const firstText = TMVEventUI.formatDateOnly(firstDate, false);
+
+		if (!lastDate || firstDate.toDateString() === lastDate.toDateString()) {
+			return firstText;
+		}
+
+		const lastText = TMVEventUI.formatDateOnly(lastDate, false);
+
+		/* 28 December 2024 – 3 January 2025 */
+		if (firstDate.getFullYear() !== lastDate.getFullYear()) {
+			return `${firstText} – ${lastText}`;
+		}
+
+		/* 28 March – 3 April 2024 */
+		if (firstDate.getMonth() !== lastDate.getMonth()) {
+			return `${dayMonthFormatter.format(firstDate)} – ${lastText}`;
+		}
+
+		/* 12–15 March 2024 */
+		return `${dayFormatter.format(firstDate)}–${lastText}`;
+	}
+
 	/* -------- EVENT RENDERING -------- */
 
-	/* Render the current archive event page */
+	/* Render the contained events of one event as a list of titles */
+	function renderContainedEvents(listElement, props) {
+		if (!listElement) {
+			return;
+		}
+
+		const relationships = props.event_relationships && typeof props.event_relationships === 'object' ? props.event_relationships : {};
+		const containedEvents = Array.isArray(relationships.contained_events) ? relationships.contained_events : [];
+
+		containedEvents.forEach(function (containedEvent) {
+			if (!containedEvent || typeof containedEvent !== 'object' || !containedEvent.title) {
+				return;
+			}
+
+			const itemElement = cloneTemplate('tmv-archive-contained-template');
+
+			if (!itemElement) {
+				return;
+			}
+
+			setText(itemElement, containedEvent.title);
+
+			listElement.appendChild(itemElement);
+		});
+
+		listElement.hidden = !listElement.children.length;
+	}
+
+	/* Render one archive entry */
+	function createEventElement(event, range) {
+		const element = cloneTemplate('tmv-archive-event-template');
+
+		if (!element) {
+			return null;
+		}
+
+		const data = TMVEventModal.getEventDisplayData(event);
+
+		setText(element.querySelector('[data-tmv-archive-event-title]'), data.title);
+		setText(element.querySelector('[data-tmv-archive-event-type]'), data.eventTypes);
+
+		/* Occurrence dates */
+		let dateText = formatDateRange(range.firstDate, range.lastDate);
+
+		if (dateText && range.count > 1) {
+			dateText += ` · ${range.count} ${TMVEventArchive.labels.occurrences}`;
+		}
+
+		setText(element.querySelector('[data-tmv-archive-event-dates]'), dateText);
+
+		/* Contained events */
+		renderContainedEvents(element.querySelector('[data-tmv-archive-contained]'), data.props);
+
+		/* Button opening the event modal */
+		const buttonElement = element.querySelector('[data-tmv-archive-event-button]');
+
+		if (buttonElement) {
+			buttonElement.textContent = TMVEventArchive.labels.details;
+			buttonElement.setAttribute('aria-label', `${TMVEventArchive.labels.details}: ${data.title}`);
+
+			buttonElement.addEventListener('click', function () {
+				TMVEventModal.openEvent(event, {showAction: true});
+			});
+		}
+
+		return element;
+	}
+
+	/* Render the current archive event page, grouped by year */
 	function renderEvents(events) {
 		list.replaceChildren();
 
@@ -69,23 +246,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		status.textContent = '';
 
-		events.forEach(function (event) {
-			const article = document.createElement('article');
-		
-			article.className = 'tmv-modal-content';
+		let currentYear			= null;
+		let currentYearElement	= null;
 
-			const eventElement = TMVEventModal.getEventElement(event, {
-				variant: 'short',
-				showAction: true
-			});
-			
+		events.forEach(function (event) {
+			const range = getEventRange(event);
+			const eventElement = createEventElement(event, range);
+
 			if (!eventElement) {
 				return;
 			}
-			
-			article.appendChild(eventElement);
-		
-			list.appendChild(article);
+
+			const year = range.firstDate ? range.firstDate.getFullYear() : null;
+
+			/* NOTE: Events arrive already ordered by the REST endpoint, so a new year group is
+			   opened whenever the year changes */
+			if (!currentYearElement || year !== currentYear) {
+				const groupElement = cloneTemplate('tmv-archive-year-template');
+
+				if (!groupElement) {
+					return;
+				}
+
+				setText(
+					groupElement.querySelector('[data-tmv-archive-year-title]'),
+					year !== null ? String(year) : TMVEventArchive.labels.undated
+				);
+
+				currentYear			= year;
+				currentYearElement	= groupElement.querySelector('[data-tmv-archive-year-events]');
+
+				list.appendChild(groupElement);
+			}
+
+			currentYearElement.appendChild(eventElement);
 		});
 	}
 
