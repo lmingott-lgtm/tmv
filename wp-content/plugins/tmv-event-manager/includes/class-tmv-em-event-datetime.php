@@ -490,6 +490,8 @@ final class TMV_EM_Event_Datetime {
 		}
 		
 		if ($event_id <= 0 || get_post_type($event_id) !== TMV_EM_Event_Types::CPT) {
+			self::$occurrence_cache[$event_id] = [];
+			
 			return [];
 		}
 	
