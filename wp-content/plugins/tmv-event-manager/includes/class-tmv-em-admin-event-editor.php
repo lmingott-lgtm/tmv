@@ -273,11 +273,6 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Limit Speaker/Organizer rows to the maximum the editor can render */
-	public static function get_people_group_rows(array $people): array {
-		return array_slice($people, 0, TMV_EM_Event_Data::MAX_PEOPLE);
-	}
-
 	/* Render one Speaker or Organizer field block */
 	public static function render_single_person_fields(string $type, int|string $index, array $person): void {
 		$template_path = TMV_EM_PATH . 'templates/admin-event-person-fields.php';
