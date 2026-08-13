@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
 		hiddenClass: 'tmv-hidden',
-		maxItems: 50,
+		maxItems: tmvEventUIL10n.maxOccurrences
 		requireFields: false
 	});
 
