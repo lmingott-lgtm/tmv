@@ -670,8 +670,6 @@ final class TMV_EM_Event_Types {
 			'pending' => __('Pending Review', 'tmv-event-manager'),
 			'draft'   => __('Draft', 'tmv-event-manager'),
 			'trash'   => __('Deleted', 'tmv-event-manager'),
-			'future'  => __('Scheduled', 'tmv-event-manager'),
-			'private' => __('Private', 'tmv-event-manager'),
 		];
 
 		return $status_labels[$status] ?? ucfirst($status);
