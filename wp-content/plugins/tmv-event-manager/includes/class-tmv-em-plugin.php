@@ -85,7 +85,7 @@ final class TMV_EM_Plugin {
 				'removeEvent'				=> __('Remove event', 'tmv-event-manager'),
 				'suggestionsError'			=> __('Event suggestions could not be loaded.', 'tmv-event-manager'),
 				'characters'				=> __('characters', 'tmv-event-manager'),
-
+				'maxOccurrences'			=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
 				'maxPeople'					=> TMV_EM_Event_Data::MAX_PEOPLE,
 			]
 		);
