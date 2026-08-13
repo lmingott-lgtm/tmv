@@ -114,7 +114,6 @@
 	display: inline-flex;
 	gap: var(--tmv-space-s);
 	justify-content: center;
-	margin-bottom: var(--tmv-space-l);
 	padding: var(--tmv-space-l) var(--tmv-space-m);
 	width: 100%;
 }
