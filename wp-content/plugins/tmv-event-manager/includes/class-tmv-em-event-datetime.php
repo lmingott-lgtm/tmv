@@ -12,6 +12,9 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Event_Datetime {
 
+	/* Maximum number of occurrences accepted for one event */
+	public const MAX_OCCURRENCES = 50;
+
 	private const MYSQL_FORMAT = 'Y-m-d H:i:s';
 	private const LOCAL_INPUT_FORMAT = 'Y-m-d\TH:i';
 	
@@ -364,6 +367,12 @@ final class TMV_EM_Event_Datetime {
 		if ($raw_occurrences === []) {
 			$result['missing'][] = __('At least one occurrence is required.', 'tmv-event-manager');
 	
+			return $result;
+		}
+
+		if (count($raw_occurrences) > self::MAX_OCCURRENCES) {
+			$result['errors'][] = sprintf(__('An event cannot have more than %d occurrences.', 'tmv-event-manager'), self::MAX_OCCURRENCES);
+
 			return $result;
 		}
 	
