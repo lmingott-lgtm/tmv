@@ -48,6 +48,19 @@ final class TMV_EM_Event_Types {
 	const FLAG_CRITICAL_UPDATE		= 'critical_update';
 	const FLAG_RESTORED				= 'restored';
 
+	private const FORMATS_WITH_VENUE = ['in-person', 'hybrid'];
+	private const FORMATS_WITH_ONLINE = ['online', 'hybrid'];
+
+	/* Check whether one Format slug requires venue information */
+	public static function format_has_venue(string $format_slug): bool {
+		return in_array($format_slug, self::FORMATS_WITH_VENUE, true);
+	}
+
+	/* Check whether one Format slug requires videoconference information */
+	public static function format_has_online(string $format_slug): bool {
+		return in_array($format_slug, self::FORMATS_WITH_ONLINE, true);
+	}
+
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
