@@ -561,7 +561,7 @@ if (have_posts()) :
 
 										<!-- Format and venue -->
 										<?php if ($contained_format !== '' || $contained_venue !== '') :?>
-											<div class="tmv-format-venue">
+											<div class="tmv-wrapper-badge-text">
 
 												<!-- Format -->
 												<?php if ($contained_format !== '') :?>
