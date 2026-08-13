@@ -66,3 +66,77 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 
 	</div>
 </section>
+
+
+<!------ YEAR GROUP ------>
+<template id="tmv-archive-year-template">
+	<section class="tmv-archive-year">
+
+		<!-- Year -->
+		<h2
+			class="tmv-archive-year-title"
+			data-tmv-archive-year-title
+		></h2>
+
+		<!-- Event list -->
+		<div data-tmv-archive-year-events></div>
+
+	</section>
+</template>
+
+<!------ ARCHIVE EVENT ------>
+<template id="tmv-archive-event-template">
+	<article class="tmv-archive-event">
+
+		<!-- Title, Event Type, dates, contained events -->
+		<div class="tmv-archive-event-main">
+
+			<!-- Event Title -->
+			<h3
+				class="tmv-heading-large tmv-archive-event-title"
+				data-tmv-archive-event-title
+			></h3>
+
+			<!-- Event Type and dates -->
+			<div class="tmv-archive-event-meta">
+
+				<span
+					class="tmv-badge tmv-badge--small tmv-badge--event-type"
+					data-tmv-archive-event-type
+					hidden
+				></span>
+
+				<span
+					class="tmv-description tmv-text-small"
+					data-tmv-archive-event-dates
+					hidden
+				></span>
+
+			</div>
+
+			<!-- Contained events -->
+			<ul
+				class="tmv-archive-contained"
+				data-tmv-archive-contained
+				hidden
+			></ul>
+
+		</div>
+
+		<!-- Button -->
+		<div class="tmv-archive-event-action">
+			<button
+				type="button"
+				class="tmv-button tmv-button--details"
+				data-tmv-archive-event-button
+				aria-haspopup="dialog"
+			></button>
+		</div>
+
+	</article>
+</template>
+
+<!------ CONTAINED EVENT (ARCHIVE) ------>
+<template id="tmv-archive-contained-template">
+	<li data-tmv-archive-contained-title></li>
+</template>
