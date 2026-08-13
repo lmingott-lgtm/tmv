@@ -23,13 +23,13 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Render My Events through shortcode */
+	/* NOTE: Access is enforced by TMV_EM_Plugin::enforce_protected_page_access() on template_redirect,
+	   before any output: redirects and wp_die() must never be issued from inside a shortcode */
 	public static function render_shortcode(): string {
-		if (!is_user_logged_in()) {
-			auth_redirect();
-		}
-
 		if (!current_user_can('edit_posts')) {
-			wp_die(__('You are not allowed to access this page.', 'tmv-event-manager'));
+			return '<div class="tmv-notice tmv-notice--error">'
+				. esc_html__('You are not allowed to access this page.', 'tmv-event-manager')
+				. '</div>';
 		}
 
 		self::enqueue_assets();
