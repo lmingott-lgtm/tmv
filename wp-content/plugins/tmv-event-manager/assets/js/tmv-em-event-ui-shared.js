@@ -1614,6 +1614,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 			const searchValue = input.value.trim();
 			const eventTypeSlug = typeof config.getEventTypeSlug === 'function' ? config.getEventTypeSlug() : '';
 
+			/* NOTE: Two characters are enough for prefix and substring matches; fuzzy matching starts
+			   at three, see MIN_FUZZY_SEARCH_LENGTH in TMV_EM_Event_Search */
 			if (searchValue.length < 2 || !eventTypeSlug) {
 				closeResults();
 				return;
