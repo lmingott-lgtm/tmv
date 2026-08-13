@@ -389,7 +389,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const containedTemplateId = variant === 'short' ? 'tmv-contained-event-short-template' : 'tmv-contained-event-template';
+		const containedTemplateId = 'tmv-contained-event-template';
 		const element = cloneTemplate(containedTemplateId);
 
 		if (!element) {
@@ -551,7 +551,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		const variant = options.variant === 'short' ? 'short' : 'standard';
-		const element = cloneTemplate(variant === 'short' ? 'tmv-event-summary-short-template' : 'tmv-event-summary-template');
+		const element = cloneTemplate('tmv-event-summary-template');
 
 		if (!element) {
 			return null;
