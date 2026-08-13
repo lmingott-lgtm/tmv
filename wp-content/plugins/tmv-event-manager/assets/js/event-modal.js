@@ -811,6 +811,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	api.init = init;
 	api.getEventElement = getEventElement;
+	api.getEventDisplayData = getEventDisplayData;
 	api.openEvent = openEvent;
 	api.openDay = openDay;
 	api.close = close;
