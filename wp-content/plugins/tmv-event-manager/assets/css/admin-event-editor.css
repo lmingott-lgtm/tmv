@@ -72,7 +72,8 @@
 .tmv-admin-heading {
 	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
-	margin: 0;
+	margin-bottom: var(--tmv-space-s);
+	margin-top: 0;
 	text-transform: uppercase;
 }
 
@@ -84,8 +85,8 @@
 }
 
 /* Heading not in header */
-.tmv-admin-heading:not(.tmv-admin-header *) {
-	margin-bottom: var(--tmv-space-s);
+.tmv-admin-header .tmv-admin-heading {
+	margin-bottom: 0;
 }
 
 /* Explanation */
