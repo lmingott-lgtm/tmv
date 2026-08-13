@@ -441,7 +441,9 @@ final class TMV_EM_Submission_Form {
 
 			$post_id = wp_update_post($post_data, true);
 
-			TMV_EM_Notifications::restore_status_change_notification();
+			if ($requires_review) {
+				TMV_EM_Notifications::restore_status_change_notification();
+			}
 
 		} else {
 			$post_id = wp_insert_post([
