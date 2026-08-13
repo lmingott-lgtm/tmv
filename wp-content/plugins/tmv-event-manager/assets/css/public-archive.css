@@ -98,3 +98,19 @@
 #tmv-archive-next span {
 	transform: translateX(1px);
 }
+
+/* =================
+ * RESPONSIVE DESIGN
+ * ================= */
+
+/* -------- TABLET AND MOBILE -------- */
+@media(max-width:1024px) {
+
+	/* Archive layout */
+	.tmv-archive-layout {
+		display: flex;
+		flex-direction: column;
+		gap: var(--tmv-space-xl);
+	}
+
+}
