@@ -540,6 +540,8 @@ final class TMV_EM_REST_API {
 
 				'orderby' => [
 					'archive_start' => 'DESC',
+					'archive_end'   => 'DESC',
+					'title'         => 'ASC',
 				],
 
 				'meta_query' => [
