@@ -164,7 +164,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	/* -------- EVENT OCCURRENCES -------- */
 
 	/* Render one event occurrence */
-	function createOccurrenceElement(occurrence, variant = 'standard') {
+	function createOccurrenceElement(occurrence) {
 		if (!occurrence || typeof occurrence !== 'object') {
 			return null;
 		}
@@ -191,9 +191,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			displayEndDate.setDate(displayEndDate.getDate() - 1);
 		}
 
-		const showWeekday = variant !== 'short';
-
-		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject, showWeekday));
+		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject, true));
 
 		/* Render the end date only when the occurrence spans more than one day */
 		if (displayEndDate && getLocalDateKey(startDateObject) !== getLocalDateKey(displayEndDate)) {
@@ -203,7 +201,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 				dateToLabel.textContent = ` ${labels.to} `;
 			}
 
-			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate, showWeekday));
+			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate, true));
 			setVisible(getElement(element, '[data-tmv-occurrence-end-date-group]'), true);
 		}
 
@@ -376,7 +374,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Render one contained event */
-	function createContainedEventElement(dateEvent, variant = 'standard') {
+	function createContainedEventElement(dateEvent) {
 		if (!dateEvent || typeof dateEvent !== 'object') {
 			return null;
 		}
@@ -420,9 +418,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		let timeText = '';
 
 		if (dateEvent.isFirstDay && dateEvent.isLastDay) {
-			timeText = startTime && endTime && endTime !== startTime
-				? `${startTime}–${endTime}`
-				: startTime;
+			timeText = startTime && endTime && endTime !== startTime ? `${startTime}–${endTime}` : startTime;
 		} else if (dateEvent.isFirstDay && startTime) {
 			timeText = `${labels.from} ${startTime}`;
 		} else if (dateEvent.isLastDay && endTime) {
@@ -454,7 +450,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Render one contained-event day group */
-	function createContainedDayElement(dateEvents, variant = 'standard') {
+	function createContainedDayElement(dateEvents) {
 		if (!Array.isArray(dateEvents) || !dateEvents.length) {
 			return null;
 		}
@@ -469,7 +465,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].sortObject, variant !== 'short');
+		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].sortObject);
 		
 		const titleElement  = getElement(element, '[data-tmv-contained-day-title]');
 		const eventsElement = getElement(element,'[data-tmv-contained-day-events]');
@@ -477,7 +473,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setText(titleElement, dateLabel);
 
 		dateEvents.forEach(function (dateEvent) {
-			const eventElement = createContainedEventElement(dateEvent, variant);
+			const eventElement = createContainedEventElement(dateEvent);
 
 			if (eventElement && eventsElement) {
 				eventsElement.appendChild(eventElement);
@@ -550,7 +546,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const variant = options.variant === 'short' ? 'short' : 'standard';
 		const element = cloneTemplate('tmv-event-summary-template');
 
 		if (!element) {
@@ -568,7 +563,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			getElement(element, '[data-tmv-event-datetime-section]'),
 			TMVEventUI.getEventOccurrences(event),
 			function (occurrence) {
-				return createOccurrenceElement(occurrence, variant);
+				return createOccurrenceElement(occurrence);
 			}
 		);
 
@@ -599,7 +594,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			getElement(element, '[data-tmv-contained-events-section]'),
 			Object.keys(containedGroups).sort(),
 			function (dateKey) {
-				return createContainedDayElement(containedGroups[dateKey], variant);
+				return createContainedDayElement(containedGroups[dateKey]);
 			}
 		);
 
