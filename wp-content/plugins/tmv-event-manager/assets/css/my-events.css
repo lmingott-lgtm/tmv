@@ -22,6 +22,7 @@
 	margin-bottom: var(--tmv-space-s);
 	min-width: 720px;
 	table-layout: fixed;
+	width: 100%;
 }
 
 /* Columns */
