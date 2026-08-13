@@ -146,6 +146,7 @@ if (!defined('ABSPATH')) {
 		<!-- Button -->
 		<div
 			class="tmv-modal-section"
+			data-tmv-event-actions
 			hidden
 		>
 			<a
