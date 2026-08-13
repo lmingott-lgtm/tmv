@@ -398,7 +398,7 @@ final class TMV_EM_My_Events {
 
 	/* Build the front-end edit URL */
 	public static function get_edit_url(int $event_id): string {
-		return add_query_arg('tmv_event_id', $event_id, home_url(TMV_EM_Auth::REDIRECT_URL));
+		return add_query_arg('tmv_event_id', $event_id, home_url(TMV_EM_Submission_Form::PAGE_URL));
 	}
 
 	/* Build a nonce-protected action URL */
