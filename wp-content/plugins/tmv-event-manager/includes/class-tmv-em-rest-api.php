@@ -41,6 +41,7 @@ final class TMV_EM_REST_API {
 		ksort($parameters);
 	
 		return 'tmv_em_rest_' . md5(wp_json_encode([
+				'plugin'     => TMV_EM_VERSION,
 				'version'    => self::get_cache_version(),
 				'endpoint'   => $endpoint,
 				'parameters' => $parameters,
