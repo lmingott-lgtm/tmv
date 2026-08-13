@@ -393,7 +393,6 @@ if (!defined('ABSPATH')) {
 		<div
 			class="tmv-highlight"
 			data-tmv-contained-time
-			hidden
 		></div>
 
 		<!-- Event Title, Type, Format, Venue -->
