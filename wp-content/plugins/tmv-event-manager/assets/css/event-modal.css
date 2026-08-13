@@ -92,7 +92,8 @@ body.tmv-modal-open {
 
 /* Button section */
 .tmv-modal-section:has(> .tmv-button) {
-	justify-self: center;
+	display: flex;
+	justify-content: center;
 }
 
 /* -------- DAILY EVENTS (CALENDAR MONTH VIEW, MOBILE) -------- */
