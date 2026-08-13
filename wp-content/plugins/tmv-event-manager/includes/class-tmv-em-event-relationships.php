@@ -175,10 +175,8 @@ final class TMV_EM_Event_Relationships {
 			return self::$contained_event_ids_cache[$container_event_id];
 		}
 
-		if (!self::event_is_container($container_event_id)) {
-			return [];
-		}
-
+		/* NOTE: The relationship metadata is the single source of truth here, not the Event Type:
+		   a container converted into a single event must still be able to release its children */
 		$event_ids = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status' 	 => self::RELATIONSHIP_STATUSES,
