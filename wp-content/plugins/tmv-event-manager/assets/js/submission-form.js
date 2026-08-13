@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-form-input-block',
 		removeSelector: '.tmv-button--remove',
 		hiddenClass: 'tmv-hidden',
-		maxItems: 50
+		maxItems: tmvEventUIL10n.maxOccurrences
 	});
 
 	if (relationshipDateTimeRestrictions) {
