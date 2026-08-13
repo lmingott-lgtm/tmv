@@ -547,7 +547,9 @@ final class TMV_EM_Admin_Event_Editor {
 		$occurrences = $occurrence_result['occurrences'];
 		$occurrence_errors = $occurrence_result['errors'];
 		
-		if ($occurrence_errors !== [] && ($data['post_status'] ?? '') === 'publish') {
+		/* NOTE: Only inconsistent occurrence values block the save. Empty required fields are collected in
+		   'missing' and reported by prevent_incomplete_publication_before_save(), which saves a draft */
+		if ($occurrence_errors !== []) {
 			wp_die(esc_html(implode(' ', $occurrence_errors)), esc_html__('Event not saved', 'tmv-event-manager'),
 				[
 					'back_link' => true,
