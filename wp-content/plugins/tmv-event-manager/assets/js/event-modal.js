@@ -329,6 +329,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Group contained-event occurrences by local date, with one entry per day covered */
+	/* NOTE: Mirrors the day-by-day expansion in templates/single-event.php: keep both in sync */
 	function groupContainedEventsByDate(containedEvents) {
 		const groups = {};
 
