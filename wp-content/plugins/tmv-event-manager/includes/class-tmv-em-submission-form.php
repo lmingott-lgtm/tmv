@@ -273,7 +273,7 @@ final class TMV_EM_Submission_Form {
 		$raw_occurrences = isset($_POST['tmv_occurrences']) && is_array($_POST['tmv_occurrences']) ? wp_unslash($_POST['tmv_occurrences']) : [];
 		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
 
-		if ($occurrence_result['errors'] !== []) {
+		if ($occurrence_result['errors'] !== [] || $occurrence_result['missing'] !== []) {
 			self::redirect_with_status('missing_field', true);
 		}
 
