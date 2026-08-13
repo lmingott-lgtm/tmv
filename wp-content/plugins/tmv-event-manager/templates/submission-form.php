@@ -30,16 +30,7 @@ if (!is_array($old_occurrences)) {
 }
 
 if (empty($old_occurrences)) {
-	$old_occurrences = [
-		[
-			'date_start'   => '',
-			'date_end'     => '',
-			'time_start'   => '',
-			'time_end'     => '',
-			'is_multi_day' => '',
-			'has_time'     => '',
-		],
-	];
+	$old_occurrences = [TMV_EM_Event_Datetime::get_empty_occurrence_row()];
 }
 
 /* Container event */
