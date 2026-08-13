@@ -37,45 +37,74 @@ final class TMV_EM_Admin_Event_Editor {
 		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'save_admin_meta_boxes'], 10, 2);
 	}
 
-	/* Register the admin meta boxes used in the event editor: Taxonomies; Editorial Review; Event Details */
-	public static function add_meta_boxes(): void {		
-		add_meta_box(
-			'tmv_taxonomies_box',
-			__('Taxonomies', 'tmv-event-manager'),
-			[__CLASS__, 'render_taxonomies_meta_box'],
-			TMV_EM_Event_Types::CPT,
-			'side',
-			'core'
-		);
+	/* Return the configuration of every custom meta box rendered in the event editor */
+	/* NOTE: Each meta box carries its own nonce so that a partial request can never overwrite the
+	   fields of a box that was not submitted */
+	private static function get_meta_box_configs(): array {
+		return [
+			'taxonomies' => [
+				'id'            => 'tmv_taxonomies_box',
+				'title'         => __('Taxonomies', 'tmv-event-manager'),
+				'context'       => 'side',
+				'priority'      => 'core',
+				'template'      => 'admin-event-taxonomies-meta-box.php',
+				'data_callback' => 'get_taxonomies_template_data',
+				'nonce_action'  => 'tmv_save_admin_event_meta',
+				'nonce_name'    => 'tmv_admin_event_meta_nonce',
+			],
 
-		add_meta_box(
-			'tmv-event-relationships',
-			__('Event Relationships', 'tmv-event-manager'),
-			[__CLASS__, 'render_event_relationships_meta_box'],
-			TMV_EM_Event_Types::CPT,
-			'side',
-			'core'
-		);
+			'relationships' => [
+				'id'            => 'tmv-event-relationships',
+				'title'         => __('Event Relationships', 'tmv-event-manager'),
+				'context'       => 'side',
+				'priority'      => 'core',
+				'template'      => 'admin-event-relationships-meta-box.php',
+				'data_callback' => 'get_relationship_template_data',
+				'nonce_action'  => 'tmv_save_admin_event_relationships',
+				'nonce_name'    => 'tmv_admin_event_relationships_nonce',
+			],
 
-		add_meta_box(
-			'tmv_editorial_review_box',
-			__('Editorial Review', 'tmv-event-manager'),
-			[__CLASS__, 'render_editorial_review_meta_box'],
-			TMV_EM_Event_Types::CPT,
-			'normal',
-			'high'
-		);
+			'review' => [
+				'id'            => 'tmv_editorial_review_box',
+				'title'         => __('Editorial Review', 'tmv-event-manager'),
+				'context'       => 'normal',
+				'priority'      => 'high',
+				'template'      => 'admin-event-editorial-review-meta-box.php',
+				'data_callback' => 'get_editorial_review_template_data',
+				'nonce_action'  => 'tmv_save_admin_event_review',
+				'nonce_name'    => 'tmv_admin_event_review_nonce',
+			],
 
-		add_meta_box(
-			'tmv_event_details_box',
-			__('Event Details', 'tmv-event-manager'),
-			[__CLASS__, 'render_event_details_meta_box'],
-			TMV_EM_Event_Types::CPT,
-			'normal',
-			'default'
-		);
+			'details' => [
+				'id'            => 'tmv_event_details_box',
+				'title'         => __('Event Details', 'tmv-event-manager'),
+				'context'       => 'normal',
+				'priority'      => 'default',
+				'template'      => 'admin-event-details-meta-box.php',
+				'data_callback' => 'get_event_details_template_data',
+				'nonce_action'  => 'tmv_save_admin_event_details',
+				'nonce_name'    => 'tmv_admin_event_details_nonce',
+			],
+		];
 	}
 
+	/* Register the custom meta boxes used in the event editor */
+	public static function add_meta_boxes(): void {
+		foreach (self::get_meta_box_configs() as $box_key => $config) {
+			add_meta_box(
+				$config['id'],
+				$config['title'],
+				[__CLASS__, 'render_meta_box'],
+				TMV_EM_Event_Types::CPT,
+				$config['context'],
+				$config['priority'],
+				[
+					'tmv_meta_box_key' => $box_key,
+				]
+			);
+		}
+	}
+	
 	/* Load the CSS/JS assets used by the custom admin editor UI */
 	public static function enqueue_admin_assets(string $hook): void {
 		if (!in_array($hook, ['post.php', 'post-new.php'], true)) {
@@ -97,61 +126,31 @@ final class TMV_EM_Admin_Event_Editor {
 		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n', TMV_EM_Plugin::get_shared_event_form_labels());
 	}
 
-	/* Render the Taxonomies meta box */
-	public static function render_taxonomies_meta_box(\WP_Post $post): void {
-		wp_nonce_field('tmv_save_admin_event_meta', 'tmv_admin_event_meta_nonce');
+	/* Render one custom meta box: emit its nonce, prepare its data, load its template */
+	/* NOTE: extract() makes each data key available to the template as a local variable, the same way
+	   WordPress does in load_template() */
+	public static function render_meta_box(\WP_Post $post, array $box): void {
+		$box_key = (string) ($box['args']['tmv_meta_box_key'] ?? '');
 
-		$taxonomy_configs = self::get_taxonomy_configs();
-		$taxonomies = [];
+		$config = self::get_meta_box_configs()[$box_key] ?? null;
 
-		foreach ($taxonomy_configs as $taxonomy => $config) {
-			$terms = get_terms([
-				'taxonomy'   => $taxonomy,
-				'hide_empty' => false,
-			]);
-
-			$current_terms = wp_get_post_terms($post->ID, $taxonomy, ['fields' => 'ids']);
-			$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
-
-			$taxonomies[] = [
-				'taxonomy'      => $taxonomy,
-				'label'         => $config['label'],
-				'input'         => $config['input'],
-				'name'          => $config['name'],
-				'multiple'      => $config['multiple'],
-				'terms'         => is_wp_error($terms) ? [] : $terms,
-				'current_terms' => $current_terms,
-			];
+		if ($config === null) {
+			return;
 		}
 
-		require TMV_EM_PATH . 'templates/admin-event-taxonomies-meta-box.php';
-	}
+		wp_nonce_field($config['nonce_action'], $config['nonce_name']);
 
-	/* Render the Event Relationships meta box */
-	public static function render_event_relationships_meta_box(\WP_Post $post): void {
-		$relationship_data = self::get_relationship_template_data($post->ID);
+		$template_path = TMV_EM_PATH . 'templates/' . $config['template'];
+
+		if (!is_readable($template_path)) {
+			return;
+		}
+
+		extract(call_user_func([__CLASS__, $config['data_callback']], (int) $post->ID), EXTR_SKIP);
+
+		require $template_path;
+	}
 	
-		require TMV_EM_PATH . 'templates/admin-event-relationships-meta-box.php';
-	}
-	
-	/* Render the Editorial Review meta box */
-	public static function render_editorial_review_meta_box(\WP_Post $post): void {
-		wp_nonce_field('tmv_save_admin_event_review', 'tmv_admin_event_review_nonce');
-		
-		$details = self::get_editorial_review_template_data($post->ID);
-
-		require TMV_EM_PATH . 'templates/admin-event-editorial-review-meta-box.php';
-	}
-
-	/* Render the Event Details meta box */
-	public static function render_event_details_meta_box(\WP_Post $post): void {
-		wp_nonce_field('tmv_save_admin_event_details', 'tmv_admin_event_details_nonce');
-		
-		$details = self::get_event_details_template_data($post->ID);
-		
-		require TMV_EM_PATH . 'templates/admin-event-details-meta-box.php';
-	}
-
 	/* Return the configuration used both for rendering and saving the taxonomies shown in the editor */
 	private static function get_taxonomy_configs(): array {
 		return [
@@ -186,18 +185,42 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Prepare the relationship data needed by the Event Relationships meta-box template */
-	private static function get_relationship_template_data(int $post_id): array {
-		$current_contained_event_ids = array_map(
-			static function (array $event): int {
-				return absint($event['id'] ?? 0);
-			},
-			TMV_EM_Event_Relationships::get_contained_events($post_id)
-		);
+	/* Prepare the taxonomy terms needed by the Taxonomies template */
+	private static function get_taxonomies_template_data(int $post_id): array {
+		$taxonomy_configs = self::get_taxonomy_configs();
+		$taxonomies = [];
+
+		foreach ($taxonomy_configs as $taxonomy => $config) {
+			$terms = get_terms([
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+			]);
+
+			$current_terms = wp_get_post_terms($post_id, $taxonomy, ['fields' => 'ids']);
+			$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
+
+			$taxonomies[] = [
+				'taxonomy'      => $taxonomy,
+				'label'         => $config['label'],
+				'input'         => $config['input'],
+				'name'          => $config['name'],
+				'multiple'      => $config['multiple'],
+				'terms'         => is_wp_error($terms) ? [] : $terms,
+				'current_terms' => $current_terms,
+			];
+		}
 
 		return [
-			'current_container_event_id'  => absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
-			'current_contained_event_ids' => $current_contained_event_ids,
+			'taxonomies' => $taxonomies,
+		];
+	}
+
+	private static function get_relationship_template_data(int $post_id): array {
+		return [
+			'relationship_data' => [
+				'current_container_event_id'  => absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
+				'current_contained_event_ids' => TMV_EM_Event_Relationships::get_contained_event_ids($post_id),
+			],
 		];
 	}
 
@@ -231,11 +254,13 @@ final class TMV_EM_Admin_Event_Editor {
 	/* Prepare the editorial values needed by the Editorial Review template */
 	private static function get_editorial_review_template_data(int $post_id): array {
 		return [
-			'notes_to_reviewer'	=> (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
-			'review_note'		=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
-			'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
-			'review_note_by'	=> self::get_review_note_author_label($post_id),
-			'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+			'details' => [
+				'notes_to_reviewer'	=> (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
+				'review_note'		=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
+				'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
+				'review_note_by'	=> self::get_review_note_author_label($post_id),
+				'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+			];
 		];
 	}
 
@@ -252,26 +277,28 @@ final class TMV_EM_Admin_Event_Editor {
 		$venue_custom_name = $venue_is_other ? $venue_name : '';
 
 		return [
-			'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
-			'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
-			'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
-
-			'occurrences' => TMV_EM_Event_Datetime::get_occurrences_for_form($post_id),
-
-			'speakers'   => $speakers,
-			'organizers' => $organizers,
-			
-			'venue_name'        => $venue_select_value,
-			'venue_is_other'    => $venue_is_other,
-			'venue_custom_name' => $venue_custom_name,
-			'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
-			'venue_room'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
-			'venue_address'    	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
-			'venue_notes'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, true),
-			
-			'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
-			'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
-			'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
+			'details' => [
+				'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
+				'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
+				'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
+	
+				'occurrences' => TMV_EM_Event_Datetime::get_occurrences_for_form($post_id),
+	
+				'speakers'   => $speakers,
+				'organizers' => $organizers,
+				
+				'venue_name'        => $venue_select_value,
+				'venue_is_other'    => $venue_is_other,
+				'venue_custom_name' => $venue_custom_name,
+				'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
+				'venue_room'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
+				'venue_address'    	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
+				'venue_notes'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, true),
+				
+				'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
+				'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
+				'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
+			];
 		];
 	}
 
@@ -318,15 +345,22 @@ final class TMV_EM_Admin_Event_Editor {
 		self::$events_being_saved[$post_id] = true;
 
 		try {
-			self::save_standard_taxonomies($post_id);
-			self::save_event_relationships($post_id);
+			if (self::meta_box_was_submitted('taxonomies')) {
+				self::save_standard_taxonomies($post_id);
+			}
 
-			if (self::event_details_meta_box_was_submitted()) {
+			if (self::meta_box_was_submitted('relationships')) {
+				self::save_event_relationships($post_id);
+			} else {
+				TMV_EM_Event_Relationships::prune_incompatible_relationships($post_id);
+			}
+
+			if (self::meta_box_was_submitted('details')) {
 				self::save_meta_fields($post_id);
 				self::save_people_groups($post_id);
 			}
 
-			if (self::editorial_review_meta_box_was_submitted()) {
+			if (self::meta_box_was_submitted('review')) {
 				self::save_editorial_review_action($post_id);
 			}
 		} finally {
@@ -398,24 +432,16 @@ final class TMV_EM_Admin_Event_Editor {
 		return $term->slug;
 	}
 
-	/* Check whether the Editorial Review meta box was actually submitted with the request */
-	private static function editorial_review_meta_box_was_submitted(): bool {
-		if (!isset($_POST['tmv_admin_event_review_nonce'])) {
+	/* Check whether one specific meta box was actually submitted with the request */
+	private static function meta_box_was_submitted(string $box_key): bool {
+		$config = self::get_meta_box_configs()[$box_key] ?? null;
+
+		if ($config === null || !isset($_POST[$config['nonce_name']])) {
 			return false;
 		}
 
 		return (bool) wp_verify_nonce(
-			sanitize_text_field(wp_unslash($_POST['tmv_admin_event_review_nonce'])), 'tmv_save_admin_event_review');
-	}
-
-	/* Check whether the Event Details meta box was actually submitted with the request */
-	private static function event_details_meta_box_was_submitted(): bool {
-		if (!isset($_POST['tmv_admin_event_details_nonce'])) {
-			return false;
-		}
-
-		return (bool) wp_verify_nonce(
-			sanitize_text_field(wp_unslash($_POST['tmv_admin_event_details_nonce'])), 'tmv_save_admin_event_details');
+			sanitize_text_field(wp_unslash($_POST[$config['nonce_name']])), $config['nonce_action']);
 	}
 
 	/* Save scalar meta fields from the Event Details meta box */
@@ -518,8 +544,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
-		if (!isset($_POST['tmv_admin_event_meta_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])), 'tmv_save_admin_event_meta')) {
+		if (!self::meta_box_was_submitted('taxonomies')) {
 			return $data;
 		}
 
@@ -661,10 +686,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 	
-		if (
-			!isset($_POST['tmv_admin_event_meta_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])), 'tmv_save_admin_event_meta')
-		) {
+		if (!self::meta_box_was_submitted('taxonomies')) {
 			return $data;
 		}
 	
