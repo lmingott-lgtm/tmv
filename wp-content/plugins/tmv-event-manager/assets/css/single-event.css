@@ -142,6 +142,7 @@
 	overflow-wrap: anywhere;
 }
 
+/* Organizer cards are denser than speaker cards */
 .tmv-se-organizer-content {
 	line-height: 1.2;
 }
