@@ -21,6 +21,12 @@ final class TMV_EM_Admin_Event_Editor {
 	/* Events currently being saved, to prevent nested save_post executions */
 	private static array $events_being_saved = [];
 
+	/* Parsed request data, computed once per request */
+	/* NOTE: $_POST cannot change while a request is being processed, so the occurrences and the venue
+	   fields are parsed by the first caller and reused by the following ones */
+	private static ?array $submitted_occurrences = null;
+	private static ?array $submitted_venue_validation = null;
+
 	/* Register admin hooks for:
 	- adding the custom meta boxes
 	- enqueueing admin CSS/JS assets
@@ -252,6 +258,36 @@ final class TMV_EM_Admin_Event_Editor {
 		return $term instanceof WP_Term && !is_wp_error($term) ? $term->slug : '';
 	}
 
+	/* Return the occurrences submitted with the current request, parsed once */
+	private static function get_submitted_occurrences(): array {
+		if (self::$submitted_occurrences !== null) {
+			return self::$submitted_occurrences;
+		}
+
+		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
+			? wp_unslash($_POST['tmv_occurrences_admin'])
+			: [];
+
+		self::$submitted_occurrences = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+
+		return self::$submitted_occurrences;
+	}
+
+	/* Return the venue fields submitted with the current request, validated once */
+	private static function get_submitted_venue_validation(): array {
+		if (self::$submitted_venue_validation !== null) {
+			return self::$submitted_venue_validation;
+		}
+
+		$has_venue_fields = TMV_EM_Event_Types::format_has_venue(
+			self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT));
+
+		self::$submitted_venue_validation = TMV_EM_Event_Types::validate_venue_fields(
+			TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
+
+		return self::$submitted_venue_validation;
+	}
+
 	/* Prepare the editorial values needed by the Editorial Review template */
 	private static function get_editorial_review_template_data(int $post_id): array {
 		return [
@@ -433,9 +469,8 @@ final class TMV_EM_Admin_Event_Editor {
 	/* Save scalar meta fields from the Event Details meta box */
 	private static function save_meta_fields(int $post_id): void {
 		$format_slug = self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT);
-	
-		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
-		$has_venue_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
+
+		$has_online_fields = TMV_EM_Event_Types::format_has_online($format_slug);
 	
 		$meta_map = [
 			'tmv_abstract_admin'       => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
@@ -458,18 +493,14 @@ final class TMV_EM_Admin_Event_Editor {
 		update_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, $contact_email);
 
 		/* Event occurrences */
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin']) ? wp_unslash($_POST['tmv_occurrences_admin']) : [];
-		
-		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form(self::get_submitted_occurrences());
 		
 		if ($occurrence_result['errors'] === [] && $occurrence_result['occurrences'] !== []) {
 			TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrence_result['occurrences']);
 		}
 
 		/* Venue fields */
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
-		
-		$venue_values = $venue_validation['values'];
+		$venue_values = self::get_submitted_venue_validation()['values'];
 		
 		$venue_name = $venue_values['venue_name'];
 		$venue_building = $venue_values['venue_building'];
@@ -539,10 +570,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$post_id = absint($postarr['ID'] ?? 0);
-		$format_slug = self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT);
-
-		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
+		$venue_validation = self::get_submitted_venue_validation();
 		
 		/* Only inconsistent values block the save: empty required fields are reported by
 		   prevent_incomplete_publication_before_save(), which saves the event as a draft */
@@ -558,13 +586,9 @@ final class TMV_EM_Admin_Event_Editor {
 			);
 		}
 
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
-			? wp_unslash($_POST['tmv_occurrences_admin'])
-			: [];
+		$occurrence_result = self::get_submitted_occurrences();
 		
-		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
-		
-		$occurrences = $occurrence_result['occurrences'];
+		$occurrences	   = $occurrence_result['occurrences'];
 		$occurrence_errors = $occurrence_result['errors'];
 		
 		/* NOTE: Only inconsistent occurrence values block the save. Empty required fields are collected in
@@ -697,11 +721,7 @@ final class TMV_EM_Admin_Event_Editor {
 			$missing[] = __('Title', 'tmv-event-manager');
 		}
 	
-		$raw_occurrences = isset($_POST['tmv_occurrences_admin']) && is_array($_POST['tmv_occurrences_admin'])
-			? wp_unslash($_POST['tmv_occurrences_admin'])
-			: [];
-	
-		$occurrence_result = TMV_EM_Event_Datetime::build_occurrences_from_form($raw_occurrences);
+		$occurrence_result = self::get_submitted_occurrences();
 
 		if ($occurrence_result['errors'] !== [] || $occurrence_result['occurrences'] === []) {
 			$missing[] = __('Dates and times', 'tmv-event-manager');
@@ -746,9 +766,8 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		$format_slug = $format_term->slug;
-		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
-	
-		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
+		
+		$venue_validation = self::get_submitted_venue_validation();
 	
 		if (!empty($venue_validation['errors']) || !empty($venue_validation['missing'])) {
 			$missing[] = __('Venue name', 'tmv-event-manager');
