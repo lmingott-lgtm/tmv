@@ -19,7 +19,8 @@
 
 /* Button wrapper */
 .tmv-form-actions {
-	justify-self: center;
+	display: flex;
+	justify-content: center;
 	padding-top: var(--tmv-space-m);
 }
 
