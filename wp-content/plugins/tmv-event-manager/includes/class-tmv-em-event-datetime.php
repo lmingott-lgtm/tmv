@@ -549,7 +549,7 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Clear the cached occurrences of one event */
-	public static function clear_occurrence_cache(int $event_id): void {
+	private static function clear_occurrence_cache(int $event_id): void {
 		unset(self::$occurrence_cache[$event_id]);
 	}
 
