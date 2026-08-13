@@ -438,6 +438,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 			timeText = `${labels.until} ${endTime}`;
 		}
 
+		/* NOTE: The time column stays in the layout even when empty, so that the contained-event
+		   grid keeps its alignment for date-only occurrences */
 		setText(timeElement, timeText);
 		setVisible(timeElement, true);
 
