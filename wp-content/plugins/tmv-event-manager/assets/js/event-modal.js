@@ -191,7 +191,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			displayEndDate.setDate(displayEndDate.getDate() - 1);
 		}
 
-		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject, true));
+		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject));
 
 		/* Render the end date only when the occurrence spans more than one day */
 		if (displayEndDate && getLocalDateKey(startDateObject) !== getLocalDateKey(displayEndDate)) {
@@ -201,7 +201,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 				dateToLabel.textContent = ` ${labels.to} `;
 			}
 
-			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate, true));
+			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate));
 			setVisible(getElement(element, '[data-tmv-occurrence-end-date-group]'), true);
 		}
 
@@ -387,7 +387,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const containedTemplateId = 'tmv-contained-event-template';
 		const element = cloneTemplate(containedTemplateId);
 
 		if (!element) {
