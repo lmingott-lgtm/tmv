@@ -52,16 +52,14 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Render Event Submission Form through shortcode */
+	/* NOTE: Access is enforced by TMV_EM_Plugin::enforce_protected_page_access() on template_redirect,
+	   before any output: redirects must never be issued from inside a shortcode */
 	public static function render_shortcode(): string {
-		self::enqueue_assets();
-	
-		if (!is_user_logged_in()) {
-			auth_redirect();
-		}
-	
 		if (!current_user_can('edit_posts')) {
 			return self::get_access_denied_notice(__('You are not allowed to access this page.', 'tmv-event-manager'));
 		}
+
+		self::enqueue_assets();
 
 		$edit_event_id = self::get_edit_event_id_from_request();
 		$is_edit_mode = $edit_event_id > 0;
