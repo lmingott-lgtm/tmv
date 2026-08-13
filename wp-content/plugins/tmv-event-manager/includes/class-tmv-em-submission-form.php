@@ -492,6 +492,8 @@ final class TMV_EM_Submission_Form {
 			update_post_meta($post_id, $meta_key, $meta_value);
 		}
 
+		TMV_EM_REST_API::invalidate_public_cache();
+
 		if (!$is_edit_mode) {
 			do_action('tmv_em_event_submitted', $post_id);
 
