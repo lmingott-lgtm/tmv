@@ -79,10 +79,16 @@ final class TMV_EM_Public_Templates {
 		ob_start();
 
 		foreach ($template_files as $template_file) {
+			if (isset($rendered_templates[$template_file])) {
+				continue;
+			}
+			
 			$template_path = TMV_EM_PATH . 'templates/' . $template_file;
 
 			if (file_exists($template_path)) {
 				include $template_path;
+
+				$rendered_templates[$template_file] = true;
 			}
 		}
 
