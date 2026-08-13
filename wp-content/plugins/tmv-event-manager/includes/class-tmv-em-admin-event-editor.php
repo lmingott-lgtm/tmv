@@ -192,10 +192,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$taxonomies = [];
 
 		foreach ($taxonomy_configs as $taxonomy => $config) {
-			$terms = get_terms([
-				'taxonomy'   => $taxonomy,
-				'hide_empty' => false,
-			]);
+			$terms = TMV_EM_Event_Types::get_taxonomy_terms($taxonomy);
 
 			$current_terms = wp_get_post_terms($post_id, $taxonomy, ['fields' => 'ids']);
 			$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
