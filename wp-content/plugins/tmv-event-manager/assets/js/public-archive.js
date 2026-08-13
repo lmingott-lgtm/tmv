@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	const archive = document.querySelector('.tmv-archive');
 
-	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined' || typeof TMVEventModal === 'undefined') {
+	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
 		return;
 	}
 
@@ -26,8 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (!form || !status || !list || !pagination || !previousButton || !nextButton || !pageInfo) {
 		return;
 	}
-
-	TMVEventModal.init();
 	
 	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('tmv_page'), 10) || 1);
 	let totalPages = 1;
@@ -166,13 +164,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- EVENT RENDERING -------- */
 
-	/* Render the contained events of one event as a list of titles */
-	function renderContainedEvents(listElement, props) {
+/* Render the contained events of one event as a list of titles */
+	function renderContainedEvents(listElement, event) {
 		if (!listElement) {
 			return;
 		}
 
-		const relationships = props.event_relationships && typeof props.event_relationships === 'object' ? props.event_relationships : {};
+		const relationships = event.event_relationships && typeof event.event_relationships === 'object' ? event.event_relationships : {};
 		const containedEvents = Array.isArray(relationships.contained_events) ? relationships.contained_events : [];
 
 		containedEvents.forEach(function (containedEvent) {
@@ -195,6 +193,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	/* Render one archive entry */
+	/* NOTE: The archive endpoint returns plain event objects, so their fields are read directly;
+	   the calendar instead wraps the same data into FullCalendar events */
 	function createEventElement(event, range) {
 		const element = cloneTemplate('tmv-archive-event-template');
 
@@ -202,10 +202,10 @@ document.addEventListener('DOMContentLoaded', function () {
 			return null;
 		}
 
-		const data = TMVEventModal.getEventDisplayData(event);
+		const title = String(event.title || '');
 
-		setText(element.querySelector('[data-tmv-archive-event-title]'), data.title);
-		setText(element.querySelector('[data-tmv-archive-event-type]'), data.eventTypes);
+		setText(element.querySelector('[data-tmv-archive-event-title]'), title);
+		setText(element.querySelector('[data-tmv-archive-event-type]'), TMVEventUI.getTermNames(event.event_types));
 
 		/* Occurrence dates */
 		let dateText = formatDateRange(range.firstDate, range.lastDate);
@@ -217,18 +217,18 @@ document.addEventListener('DOMContentLoaded', function () {
 		setText(element.querySelector('[data-tmv-archive-event-dates]'), dateText);
 
 		/* Contained events */
-		renderContainedEvents(element.querySelector('[data-tmv-archive-contained]'), data.props);
+		renderContainedEvents(element.querySelector('[data-tmv-archive-contained]'), event);
 
 		/* Link to the event page */
 		const linkElement = element.querySelector('[data-tmv-archive-event-link]');
 
 		if (linkElement) {
-			const safeUrl = TMVEventUI.getSafeUrl(data.url);
+			const safeUrl = TMVEventUI.getSafeUrl(event.url);
 
 			if (safeUrl) {
 				linkElement.href = safeUrl;
 
-				linkElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${data.title}`);
+				linkElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${title}`);
 				linkElement.setAttribute('data-tooltip', TMVEventArchive.labels.view);
 			} else {
 				linkElement.hidden = true;
