@@ -246,6 +246,18 @@ final class TMV_EM_Event_Datetime {
 		return $first_start < $second_end && $first_end > $second_start;
 	}
 
+	/* Return one empty occurrence row for the submission and admin forms */
+	public static function get_empty_occurrence_row(): array {
+		return [
+			'date_start'   => '',
+			'date_end'     => '',
+			'time_start'   => '',
+			'time_end'     => '',
+			'is_multi_day' => '',
+			'has_time'     => '',
+		];
+	}
+
 	/* Return the first pair of overlapping occurrences of the same event */
 	private static function find_overlapping_occurrence_pair(array $occurrences): ?array {
 		$occurrences = array_values($occurrences);
