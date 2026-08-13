@@ -50,7 +50,7 @@ final class TMV_EM_REST_API {
 	/* Register hooks */
 	public static function init(): void {
 		add_action('rest_api_init', [__CLASS__, 'register_routes']);
-		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache']);
+		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache'], 99);
 		add_action('trashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('untrashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('deleted_post', [__CLASS__, 'maybe_invalidate_public_cache']);
