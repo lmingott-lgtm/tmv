@@ -304,7 +304,7 @@ final class TMV_EM_Submission_Form {
 		}
 
 		/* Venue */
-		$has_venue_fields = in_array($data['format_slug'], ['in-person', 'hybrid'], true);
+		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
 
 		$venue_fields = TMV_EM_Event_Types::get_posted_venue_fields();
 
@@ -320,7 +320,7 @@ final class TMV_EM_Submission_Form {
 		$data['venue'] = $venue_validation['values'];
 
 		/* Online participation */
-		$has_online_fields = in_array($data['format_slug'], ['online', 'hybrid'], true);
+		$has_venue_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
 
 		$raw_online_url = isset($_POST['tmv_online_url']) ? trim((string) wp_unslash($_POST['tmv_online_url'])) : '';
 		$online_url = TMV_EM_Event_Types::sanitize_public_url($raw_online_url);
