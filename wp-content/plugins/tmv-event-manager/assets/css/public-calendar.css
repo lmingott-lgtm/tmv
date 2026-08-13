@@ -1,6 +1,15 @@
 /* ======================
  * STYLE: PUBLIC CALENDAR
- * ====================== */
+ * ======================
+ *
+ * NOTE: This file styles FullCalendar 6.1.19, loaded from cdn.jsdelivr.net in
+ * TMV_EM_Public_Templates::render_events_calendar(). Rules targeting .fc-* selectors depend on the
+ * internal markup and specificity of that exact version, which is why they need !important.
+ *
+ * Before upgrading FullCalendar, check the .fc-* rules below against the new markup and verify:
+ * toolbar and view buttons, Month/Week/Day/List views, the mobile Month View dots, and the borders
+ * of the scroll grid. The version is pinned in both wp_enqueue_style() and wp_enqueue_script().
+ */
 
 /* -------- CALENDAR LAYOUT -------- */
 
