@@ -225,7 +225,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Save submitted event relationships */
 	private static function save_event_relationships(int $post_id): void {
-		$event_type_slug = self::get_submitted_event_type_slug();
+		$event_type_slug = self::get_submitted_term_slug('tmv_tax_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
 	
 		$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
 		$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
@@ -235,19 +235,21 @@ final class TMV_EM_Admin_Event_Editor {
 		TMV_EM_Event_Relationships::save_event_relationships($post_id, $event_type_slug, $container_event_id, $contained_event_ids);
 	}
 
-	/* Return the Event Type slug submitted in the admin editor */
-	private static function get_submitted_event_type_slug(): string {
-		$event_type_id = isset($_POST['tmv_tax_event_type']) && !is_array($_POST['tmv_tax_event_type'])
-			? absint(wp_unslash($_POST['tmv_tax_event_type']))
-			: 0;
-
-		if ($event_type_id <= 0) {
+	/* Return the slug of one taxonomy term submitted in the admin editor */
+	private static function get_submitted_term_slug(string $field_name, string $taxonomy): string {
+		if (!isset($_POST[$field_name]) || is_array($_POST[$field_name])) {
 			return '';
 		}
 
-		$event_type = get_term($event_type_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
+		$term_id = absint(wp_unslash($_POST[$field_name]));
 
-		return $event_type instanceof WP_Term && !is_wp_error($event_type) ? $event_type->slug : '';
+		if ($term_id <= 0) {
+			return '';
+		}
+
+		$term = get_term($term_id, $taxonomy);
+
+		return $term instanceof WP_Term && !is_wp_error($term) ? $term->slug : '';
 	}
 
 	/* Prepare the editorial values needed by the Editorial Review template */
@@ -414,27 +416,6 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	}
 
-	/* Return the slug of the Format term currently submitted in the admin editor */
-	private static function get_submitted_format_slug(): string {
-		if (!isset($_POST['tmv_tax_format'])) {
-			return '';
-		}
-	
-		$format_id = absint(wp_unslash($_POST['tmv_tax_format']));
-	
-		if ($format_id <= 0) {
-			return '';
-		}
-	
-		$term = get_term($format_id, TMV_EM_Event_Types::TAX_FORMAT);
-	
-		if (!$term instanceof WP_Term || is_wp_error($term)) {
-			return '';
-		}
-	
-		return $term->slug;
-	}
-
 	/* Check whether one specific meta box was actually submitted with the request */
 	private static function meta_box_was_submitted(string $box_key): bool {
 		$config = self::get_meta_box_configs()[$box_key] ?? null;
@@ -449,7 +430,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Save scalar meta fields from the Event Details meta box */
 	private static function save_meta_fields(int $post_id): void {
-		$format_slug = self::get_submitted_format_slug();
+		$format_slug = self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT);
 	
 		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
 		$has_venue_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
@@ -556,7 +537,7 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$post_id = absint($postarr['ID'] ?? 0);
-		$format_slug = self::get_submitted_format_slug();
+		$format_slug = self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT);
 
 		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
 		$venue_validation = TMV_EM_Event_Types::validate_venue_fields(TMV_EM_Event_Types::get_posted_venue_fields('_admin'), $has_venue_fields);
@@ -615,7 +596,7 @@ final class TMV_EM_Admin_Event_Editor {
 	/* NOTE: A missing Event Type is an incomplete-event matter, not an inconsistent-data one:
 	   it is reported by prevent_incomplete_publication_before_save(), which saves the event as a draft */
 	private static function get_admin_relationship_validation_error(int $post_id, array $occurrences): string {
-		$event_type_slug = self::get_submitted_event_type_slug();
+		$event_type_slug = self::get_submitted_term_slug('tmv_tax_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
 	
 		if (TMV_EM_Event_Relationships::is_single_event_type($event_type_slug)) {
 			$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
