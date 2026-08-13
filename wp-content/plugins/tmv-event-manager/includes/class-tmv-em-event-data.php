@@ -12,6 +12,8 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Event_Data {
 
+	public const MAX_PEOPLE = 5;
+
 	private const PERSON_FIELDS = [
 		'first_name',
 		'last_name',
@@ -144,7 +146,7 @@ final class TMV_EM_Event_Data {
 			}
 		}
 
-		return $sanitized;
+		return array_slice($sanitized, 0, self::MAX_PEOPLE);
 	}
 
 	/* Sanitize dates */
