@@ -69,10 +69,10 @@ final class TMV_EM_Submission_Form {
 			return self::get_access_denied_notice(__('You are not allowed to edit this event.', 'tmv-event-manager'));
 		}
 	
-		$event_types	= self::get_terms_safe(TMV_EM_Event_Types::TAX_EVENT_TYPE);
-		$institutions	= self::get_terms_safe(TMV_EM_Event_Types::TAX_INSTITUTION);
-		$formats		= self::get_terms_safe(TMV_EM_Event_Types::TAX_FORMAT);
-		$research_areas	= self::get_terms_safe(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
+		$event_types	= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_EVENT_TYPE);
+		$institutions	= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION);
+		$formats		= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_FORMAT);
+		$research_areas	= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
 	
 		$message = '';
 		$status = '';
@@ -512,18 +512,6 @@ final class TMV_EM_Submission_Form {
 		self::maybe_mark_correction_submitted_after_contributor_update($post_id);
 
 		self::redirect_with_status('updated');
-	}
-
-	/* Retrieve all taxonomy terms */
-	private static function get_terms_safe(string $taxonomy): array {
-		$terms = get_terms([
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-		]);
-
-		return is_wp_error($terms) ? [] : $terms;
 	}
 
 	/* Retrieve the event ID from the edit URL */
