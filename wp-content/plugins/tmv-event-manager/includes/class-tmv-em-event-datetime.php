@@ -532,6 +532,7 @@ final class TMV_EM_Event_Datetime {
 	/* Save occurrences and synchronize legacy datetime meta */
 	public static function save_event_occurrences(int $event_id, array $occurrences): void {
 		self::clear_occurrence_cache($event_id);
+		TMV_EM_Event_Data::clear_cache($event_id);
 		
 		$occurrences = self::sanitize_occurrences($occurrences);
 	
