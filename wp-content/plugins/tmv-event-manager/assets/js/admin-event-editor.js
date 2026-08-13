@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		blockSelector: '.tmv-admin-input-block',
 		removeSelector: '.tmv-admin-button--remove',
 		hiddenClass: 'tmv-hidden',
-		maxItems: 50
+		maxItems: 50,
+		requireFields: false
 	});
 
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
