@@ -132,8 +132,6 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 				class="tmv-button tmv-button--small tmv-button--view"
 				data-tmv-archive-event-button
 				aria-haspopup="dialog"
-				aria-label="View event"
-				data-tooltip="View"
 			></button>
 		</div>
 
