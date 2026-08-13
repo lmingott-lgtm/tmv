@@ -1074,77 +1074,34 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 	}
 
-	/* Initialize a repeatable collection of event occurrences */
-	api.initOccurrenceGroup = function (config) {
-		const container = document.getElementById(config.containerId);
-		const addButton = document.getElementById(config.addButtonId);
-		const template  = document.getElementById(config.templateId);
-	
-		if (!container || !addButton || !template) {
-			return null;
-		}
-	
-		const hiddenClass = config.hiddenClass || 'tmv-hidden';
-		const maxItems = Number(config.maxItems) || 50;
+	/* Build the per-block initialiser that applies the date and time rules of one occurrence */
+	/* NOTE: Returns a function, because the rules need the hidden class and the validation mode of the
+	   group they belong to; the admin editor disables browser validation to allow incomplete drafts */
+	function createOccurrenceBlockInitialiser(options) {
+		const hiddenClass	= options.hiddenClass || 'tmv-hidden';
+		const requireFields = options.requireFields !== false;
 
-		/* NOTE: The admin editor must be able to save an incomplete draft, so browser validation is
-		   disabled there and missing values are reported by the server-side publication notice */
-		const requireFields = config.requireFields !== false;
-
-		/* Notify dependent components that occurrence blocks changed */
-		function notifyOccurrenceChange() {
-			container.dispatchEvent(new CustomEvent('tmv:occurrences-changed', {bubbles: true}));
-		}
-	
-		/* Return the repeatable blocks currently present */
-		function getBlocks() {
-			return Array.from(container.querySelectorAll(config.blockSelector));
-		}
-	
-		/* Update occurrence removal-button availability */
-		function updateRemoveButtons() {
-			const blocks = getBlocks();
-			const disableRemoval = blocks.length <= 1;
-		
-			blocks.forEach(function (block) {
-				const button = block.querySelector(config.removeSelector);
-		
-				if (!button) {
-					return;
-				}
-		
-				button.disabled = disableRemoval;
-				button.classList.toggle(hiddenClass, disableRemoval);
-			});
-		}
-	
-		/* Update occurrence add-button visibility */
-		function updateAddButton() {
-			addButton.hidden = getBlocks().length >= maxItems;
-		}
-	
-		/* Initialize date and time rules for one occurrence block */
-		function initialiseBlock(block) {
+		return function (block) {
 			if (!block || block.dataset.tmvOccurrenceInitialised === 'true') {
 				return;
 			}
-	
+
 			const startDate = block.querySelector('input[name$="[date_start]"]');
 			const endDate	= block.querySelector('input[name$="[date_end]"]');
 			const startTime	= block.querySelector('input[name$="[time_start]"]');
 			const endTime	= block.querySelector('input[name$="[time_end]"]');
 			const multiDay	= block.querySelector('input[name$="[is_multi_day]"]');
 			const hasTime	= block.querySelector('input[name$="[has_time]"]');
-		
+
 			const endDateBlock 	= block.querySelector('[data-tmv-occurrence-end-date-block]');
 			const timeBlock		= block.querySelector('[data-tmv-occurrence-time-block]');
-	
+
 			if (!startDate || !endDate || !startTime || !endTime || !multiDay || !hasTime || !endDateBlock || !timeBlock) {
 				return;
 			}
 
 			block.dataset.tmvOccurrenceInitialised = 'true';
-	
+
 			/* Apply the multi-day date rules */
 			function updateDateRules() {
 				const isMultiDay = multiDay.checked;
@@ -1226,111 +1183,106 @@ window.TMVEventUI = window.TMVEventUI || {};
 				updateDateRules();
 				updateTimeRules();
 			}
-	
+
 			[startDate, endDate, startTime, endTime, multiDay, hasTime].forEach(function (field) {
 				field.addEventListener('change', updateRules);
 			});
-	
+
 			startTime.addEventListener('input', updateRules);
 			endTime.addEventListener('input', updateRules);
-	
+
 			updateRules();
+		};
+	}
+
+	/* Initialize a repeatable collection of blocks with add/remove buttons and automatic reindexing */
+	api.initRepeatableGroup = function (config) {
+		const container = document.getElementById(config.containerId);
+		const addButton = document.getElementById(config.addButtonId);
+		const template  = document.getElementById(config.templateId);
+
+		if (!container || !addButton || !template) {
+			return null;
 		}
-	
-		/* Refresh numbering, listeners and controls for all occurrence blocks */
+
+		const blockSelector  = config.blockSelector;
+		const removeSelector = config.removeSelector;
+
+		const hiddenClass    = config.hiddenClass || 'tmv-hidden';
+		const insertPosition = config.insertPosition || 'beforeend';
+
+		/* Zero means no limit */
+		const maxItems = Number(config.maxItems) || 0;
+
+		/* Groups with a minimum keep that many blocks and hide their remove buttons */
+		const minItems = Number(config.minItems) || 0;
+
+		const initialiseBlock = typeof config.initialiseBlock === 'function' ? config.initialiseBlock : null;
+		const changeEventName = typeof config.changeEventName === 'string' ? config.changeEventName : '';
+
+		/* Return the repeatable blocks currently present */
+		function getBlocks() {
+			return Array.from(container.querySelectorAll(blockSelector));
+		}
+
+		/* Notify dependent components that the blocks changed */
+		function notifyChange() {
+			if (!changeEventName) {
+				return;
+			}
+
+			container.dispatchEvent(new CustomEvent(changeEventName, {bubbles: true}));
+		}
+
+		/* Update add-button availability */
+		function updateAddButton() {
+			addButton.hidden = maxItems > 0 && getBlocks().length >= maxItems;
+		}
+
+		/* Update remove-button availability, preserving the minimum number of blocks */
+		function updateRemoveButtons() {
+			if (minItems <= 0) {
+				return;
+			}
+
+			const blocks = getBlocks();
+			const disableRemoval = blocks.length <= minItems;
+
+			blocks.forEach(function (block) {
+				const button = block.querySelector(removeSelector);
+
+				if (!button) {
+					return;
+				}
+
+				button.disabled = disableRemoval;
+				button.classList.toggle(hiddenClass, disableRemoval);
+			});
+		}
+
+		/* Refresh numbering, per-block rules and controls */
 		function refresh(notify = true) {
 			const blocks = getBlocks();
 
 			renumberRepeatableBlocks(blocks);
-			blocks.forEach(initialiseBlock);
+
+			if (initialiseBlock) {
+				blocks.forEach(initialiseBlock);
+			}
 
 			updateRemoveButtons();
 			updateAddButton();
 
 			if (notify) {
-				notifyOccurrenceChange();
+				notifyChange();
 			}
 		}
-	
+
 		/* Add one repeatable block from its template */
 		function addBlock() {
 			const index = getBlocks().length;
 
-			if (index >= maxItems) {
-				return;
-			}
-
-			container.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, String(index)));
-
-			refresh();
-		}
-	
-		addButton.addEventListener('click', function (event) {
-			event.preventDefault();
-			addBlock();
-		});
-	
-		container.addEventListener('click', function (event) {
-			const removeButton = event.target.closest(config.removeSelector);
-	
-			if (!removeButton) {
-				return;
-			}
-	
-			event.preventDefault();
-	
-			if (getBlocks().length <= 1) {
-				return;
-			}
-	
-			const block = removeButton.closest(config.blockSelector);
-	
-			if (block) {
-				block.remove();
-				refresh();
-			}
-		});
-
-		if (!getBlocks().length) {
-			addBlock();
-		} else {
-			refresh(false);
-		}
-	};
-	
-	/* Initialize a repeatable group with add/remove buttons and automatic reindexing */
-	api.initRepeatableGroup = function (config) {
-		const container = document.getElementById(config.containerId);
-		const addButton = document.getElementById(config.addButtonId);
-		const template = document.getElementById(config.templateId);
-
-		const insertPosition = config.insertPosition || 'beforeend';
-
-		if (!container || !addButton || !template) {
-			return;
-		}
-
-		/* Zero means no limit */
-		const maxItems = Number(config.maxItems) || 0;
-
-		/* Return the repeatable blocks currently present */
-		function getBlocks() {
-			return container.querySelectorAll(config.blockSelector);
-		}
-
-		/* Return the number of repeatable blocks */
-		function getCount() {
-			return getBlocks().length;
-		}
-
-		/* Update repeatable-group add-button availability */
-		function updateAddButtonState() {
-			addButton.hidden = maxItems > 0 && getCount() >= maxItems;
-		}
-
-		/* Add one repeatable block from its template */
-		function addBlock() {
-			if (maxItems > 0 && getCount() >= maxItems) {
+			if (maxItems > 0 && index >= maxItems) {
 				return;
 			}
 
@@ -1338,40 +1290,66 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			const html = template.innerHTML.replace(/__INDEX__/g, String(getCount()));
+			container.insertAdjacentHTML(insertPosition, template.innerHTML.replace(/__INDEX__/g, String(index)));
 
-			container.insertAdjacentHTML(insertPosition, html);
-			renumberRepeatableBlocks(getBlocks());
-			updateAddButtonState();
+			refresh();
 		}
 
 		addButton.addEventListener('click', function (event) {
 			event.preventDefault();
+
 			addBlock();
 		});
 
 		container.addEventListener('click', function (event) {
-			const removeButton = event.target.closest(config.removeSelector);
+			const removeButton = event.target.closest(removeSelector);
 
 			if (!removeButton) {
-			    return;
+				return;
 			}
 
 			event.preventDefault();
 
-			const block = removeButton.closest(config.blockSelector);
+			if (getBlocks().length <= minItems) {
+				return;
+			}
+
+			const block = removeButton.closest(blockSelector);
 
 			if (!block) {
 				return;
 			}
 
 			block.remove();
-			renumberRepeatableBlocks(getBlocks());
-			updateAddButtonState();
+
+			refresh();
 		});
 
-		renumberRepeatableBlocks(getBlocks());
-		updateAddButtonState();
+		if (minItems > 0 && !getBlocks().length) {
+			addBlock();
+		} else {
+			refresh(false);
+		}
+
+		return {
+			refresh: refresh
+		};
+	};
+
+	/* Initialize a repeatable collection of event occurrences */
+	/* NOTE: A thin wrapper over initRepeatableGroup() carrying the occurrence-specific defaults:
+	   at least one block, date and time rules, and a change event for the relationship validation */
+	api.initOccurrenceGroup = function (config) {
+		return api.initRepeatableGroup(Object.assign({}, config, {
+			minItems: 1,
+			maxItems: Number(config.maxItems) || 50,
+			changeEventName: 'tmv:occurrences-changed',
+
+			initialiseBlock: createOccurrenceBlockInitialiser({
+				hiddenClass: config.hiddenClass,
+				requireFields: config.requireFields
+			})
+		}));
 	};
 
 	/* -------- CHARACTER COUNTER -------- */
