@@ -141,11 +141,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		});
 	}
 
-	/* Return all calendar events occurring during a given day */
-	function getEventsForDay(date) {
-		return filterEventsForDay(calendar.getEvents(), date);
-	}
-
 	/* Show or hide Month View events according to the mobile layout */
 	function updateMonthEventVisibility() {
 		const shouldHideEvents = isMobileMonthView(calendar.view.type);
@@ -531,7 +526,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		
 		const date = new Date(`${dateValue}T00:00:00`);
-		const dayEvents = getEventsForDay(date);
+		const dayEvents = filterEventsForDay(calendar.getEvents(), date);
 		
 		if (!dayEvents.length) {
 			return;
