@@ -114,6 +114,12 @@
 	margin: var(--tmv-space-xs) 0;
 }
 
+/* Input placeholders */
+.tmv-admin-input::placeholder {
+	color: var(--tmv-color-gray) !important;
+	font-style: italic;
+}
+
 /* -------- BUTTONS -------- */
 
 /* Button (general) */
