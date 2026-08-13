@@ -37,17 +37,6 @@ body.tmv-modal-open {
 	width: 700px;
 }
 
-.tmv-archive-main .tmv-modal-content {
-	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
-	max-width: none;
-	padding: var(--tmv-space-l) 0;
-	width: 100%;
-}
-
-.tmv-archive-main .tmv-modal-content:first-child {
-	padding-top: 0;
-}
-
 /* -------- MODAL ELEMENTS -------- */
 
 /* Close button */
