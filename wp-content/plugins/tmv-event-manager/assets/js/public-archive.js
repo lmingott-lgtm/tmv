@@ -219,16 +219,20 @@ document.addEventListener('DOMContentLoaded', function () {
 		/* Contained events */
 		renderContainedEvents(element.querySelector('[data-tmv-archive-contained]'), data.props);
 
-		/* Button opening the event modal */
-		const buttonElement = element.querySelector('[data-tmv-archive-event-button]');
+		/* Link to the event page */
+		const linkElement = element.querySelector('[data-tmv-archive-event-link]');
 
-		if (buttonElement) {
-			buttonElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${data.title}`);
-			buttonElement.setAttribute('data-tooltip', TMVEventArchive.labels.view);
+		if (linkElement) {
+			const safeUrl = TMVEventUI.getSafeUrl(data.url);
 
-			buttonElement.addEventListener('click', function () {
-				TMVEventModal.openEvent(event, {showAction: true});
-			});
+			if (safeUrl) {
+				linkElement.href = safeUrl;
+
+				linkElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${data.title}`);
+				linkElement.setAttribute('data-tooltip', TMVEventArchive.labels.view);
+			} else {
+				linkElement.hidden = true;
+			}
 		}
 
 		return element;
