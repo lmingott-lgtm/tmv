@@ -224,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		if (buttonElement) {
 			buttonElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}`);
+			buttonElement.setAttribute('data-tooltip', `${TMVEventArchive.labels.view}`);
 
 			buttonElement.addEventListener('click', function () {
 				TMVEventModal.openEvent(event, {showAction: true});
