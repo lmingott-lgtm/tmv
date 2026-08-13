@@ -101,13 +101,13 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 			<div class="tmv-wrapper-badge-text">
 
 				<span
-					class="tmv-badge tmv-badge--small tmv-badge--event-type"
+					class="tmv-badge tmv-badge--event-type"
 					data-tmv-archive-event-type
 					hidden
 				></span>
 
 				<span
-					class="tmv-description tmv-text-small"
+					class="tmv-description"
 					data-tmv-archive-event-dates
 					hidden
 				></span>
