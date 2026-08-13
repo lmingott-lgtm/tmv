@@ -156,7 +156,6 @@ final class TMV_EM_Public_Templates {
 					'empty'         => __('No archived events found.', 'tmv-event-manager'),
 					'page'          => __('Page', 'tmv-event-manager'),
 					'of'            => __('of', 'tmv-event-manager'),
-					'details'       => __('Details', 'tmv-event-manager'),
 					'occurrences'   => __('occurrences', 'tmv-event-manager'),
 					'undated'       => __('Undated', 'tmv-event-manager'),
 				],
