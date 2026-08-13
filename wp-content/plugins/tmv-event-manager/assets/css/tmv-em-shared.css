@@ -290,6 +290,7 @@ input[type="submit"] {
 	align-items: center;
 	background-color: var(--tmv-color-base-2);
 	color: white;
+	display: inline-flex;
 	font-family: var(--tmv-font-family);
 	font-weight: var(--tmv-font-weight-xl);
 	justify-content: center;
