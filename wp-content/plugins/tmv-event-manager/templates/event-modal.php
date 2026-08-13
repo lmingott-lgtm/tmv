@@ -84,7 +84,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Format and Venue -->
 		<div
-			class="tmv-modal-section tmv-format-venue"
+			class="tmv-modal-section tmv-wrapper-badge-text"
 			data-tmv-event-format-section
 			hidden
 		>
@@ -277,7 +277,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Format and Venue -->
 		<div
-			class="tmv-format-venue"
+			class="tmv-wrapper-badge-text"
 			data-tmv-day-event-format-section
 			hidden>
 
@@ -409,7 +409,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- Format and Venue -->
 			<div
-				class="tmv-format-venue"
+				class="tmv-wrapper-badge-text"
 				data-tmv-contained-location
 				hidden
 			>
