@@ -229,21 +229,6 @@ final class TMV_EM_Event_Relationships {
 		return array_keys($sort_keys);
 	}
 
-	/* Return all single events associated with one container event */
-	public static function get_contained_events(int $container_event_id): array {
-		$contained_events = [];
-
-		foreach (self::get_contained_event_ids($container_event_id) as $single_event_id) {
-			$event_reference = self::get_event_reference($single_event_id);
-
-			if (!empty($event_reference)) {
-				$contained_events[] = $event_reference;
-			}
-		}
-
-		return $contained_events;
-	}
-
 	/* Return relationship candidates allowed for the current user and selected Event Type */
 	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0, string $search = '', int $limit = 20): array {
 		$role				= sanitize_key($role);
