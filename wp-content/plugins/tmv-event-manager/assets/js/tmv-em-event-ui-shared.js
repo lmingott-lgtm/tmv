@@ -192,7 +192,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		});
 
-		container.addEventListener('tmv:occurrences-changed', updateAllFields);
+		['tmv:occurrences-changed', 'tmv:repeatable-changed'].forEach(function (eventName) {
+			container.addEventListener(eventName, updateAllFields);
+		});
 
 		updateAllFields();
 	};
@@ -1218,7 +1220,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const minItems = Number(config.minItems) || 0;
 
 		const initialiseBlock = typeof config.initialiseBlock === 'function' ? config.initialiseBlock : null;
-		const changeEventName = typeof config.changeEventName === 'string' ? config.changeEventName : '';
+		const changeEventName = typeof config.changeEventName === 'string' ? config.changeEventName : 'tmv:repeatable-changed';
 
 		/* Return the repeatable blocks currently present */
 		function getBlocks() {
