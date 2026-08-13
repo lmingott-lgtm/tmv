@@ -92,10 +92,10 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 		<div class="tmv-archive-event-main">
 
 			<!-- Event Title -->
-			<h3
+			<div
 				class="tmv-heading-large"
 				data-tmv-archive-event-title
-			></h3>
+			></div>
 
 			<!-- Event Type and dates -->
 			<div class="tmv-wrapper-badge-text">
