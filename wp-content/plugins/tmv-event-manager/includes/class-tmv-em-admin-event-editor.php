@@ -332,6 +332,8 @@ final class TMV_EM_Admin_Event_Editor {
 			self::save_editorial_review_action($post_id);
 		} finally {
 			unset(self::$events_being_saved[$post_id]);
+
+			TMV_EM_REST_API::invalidate_public_cache();
 		}
 	}
 
