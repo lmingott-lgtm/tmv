@@ -23,7 +23,10 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 			></p>
 		
 			<!---- EVENT LIST ---->
-			<div id="tmv-archive-list"></div>
+			<div
+				id="tmv-archive-list"
+				class="tmv-archive-list"
+			></div>
 		
 			<!---- PAGINATION ---->
 			<nav
@@ -70,16 +73,16 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 
 <!------ YEAR GROUP ------>
 <template id="tmv-archive-year-template">
-	<section class="tmv-archive-year">
+	<section>
 
 		<!-- Year -->
 		<h2
-			class="tmv-archive-year-title"
-			data-tmv-archive-year-title
+			class="tmv-archive-year"
+			data-tmv-archive-year
 		></h2>
 
 		<!-- Event list -->
-		<div data-tmv-archive-year-events></div>
+		<div data-tmv-archive-events></div>
 
 	</section>
 </template>
