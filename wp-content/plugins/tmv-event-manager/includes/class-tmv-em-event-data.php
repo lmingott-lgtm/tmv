@@ -63,8 +63,8 @@ final class TMV_EM_Event_Data {
 			'format'		 => $format_terms,
 			'research_areas' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
 
-			'has_venue'  => in_array('in-person', $format_slugs, true) || in_array('hybrid', $format_slugs, true),
-			'has_online' => in_array('online', $format_slugs, true) || in_array('hybrid', $format_slugs, true),
+			'has_venue'  => TMV_EM_Event_Types::format_has_venue((string) ($format_slugs[0] ?? '')),
+			'has_online' => TMV_EM_Event_Types::format_has_online((string) ($format_slugs[0] ?? '')),
 
 			'speakers' => self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
 			'organizers' => self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
