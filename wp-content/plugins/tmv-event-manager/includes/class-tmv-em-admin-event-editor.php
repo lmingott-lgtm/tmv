@@ -136,6 +136,8 @@ final class TMV_EM_Admin_Event_Editor {
 	
 	/* Render the Editorial Review meta box */
 	public static function render_editorial_review_meta_box(\WP_Post $post): void {
+		wp_nonce_field('tmv_save_admin_event_review', 'tmv_admin_event_review_nonce');
+		
 		$details = self::get_editorial_review_template_data($post->ID);
 
 		require TMV_EM_PATH . 'templates/admin-event-editorial-review-meta-box.php';
@@ -324,7 +326,9 @@ final class TMV_EM_Admin_Event_Editor {
 				self::save_people_groups($post_id);
 			}
 
-			self::save_editorial_review_action($post_id);
+			if (self::editorial_review_meta_box_was_submitted()) {
+				self::save_editorial_review_action($post_id);
+			}
 		} finally {
 			unset(self::$events_being_saved[$post_id]);
 
@@ -392,6 +396,16 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	
 		return $term->slug;
+	}
+
+	/* Check whether the Editorial Review meta box was actually submitted with the request */
+	private static function editorial_review_meta_box_was_submitted(): bool {
+		if (!isset($_POST['tmv_admin_event_review_nonce'])) {
+			return false;
+		}
+
+		return (bool) wp_verify_nonce(
+			sanitize_text_field(wp_unslash($_POST['tmv_admin_event_review_nonce'])), 'tmv_save_admin_event_review');
 	}
 
 	/* Check whether the Event Details meta box was actually submitted with the request */
