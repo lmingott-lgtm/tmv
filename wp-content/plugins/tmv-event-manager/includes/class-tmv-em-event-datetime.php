@@ -352,6 +352,7 @@ final class TMV_EM_Event_Datetime {
 		$result = [
 			'occurrences' => [],
 			'errors'      => [],
+			'missing'     => [],
 		];
 	
 		if (!is_array($raw_occurrences)) {
@@ -361,7 +362,7 @@ final class TMV_EM_Event_Datetime {
 		}
 	
 		if ($raw_occurrences === []) {
-			$result['errors'][] = __('At least one occurrence is required.', 'tmv-event-manager');
+			$result['missing'][] = __('At least one occurrence is required.', 'tmv-event-manager');
 	
 			return $result;
 		}
@@ -387,7 +388,7 @@ final class TMV_EM_Event_Datetime {
 			$has_time 		= !empty($raw_occurrence['has_time']);
 	
 			if ($date_start === '') {
-				$result['errors'][] = sprintf(
+				$result['missing'][] = sprintf(
 					__('Occurrence %d requires a start date.', 'tmv-event-manager'), $occurrence_number);
 	
 				continue;
@@ -405,7 +406,7 @@ final class TMV_EM_Event_Datetime {
 	
 			if ($is_multi_day) {
 				if ($date_end === '') {
-					$result['errors'][] = sprintf(__('Occurrence %d requires an end date.', 'tmv-event-manager'), $occurrence_number);
+					$result['missing'][] = sprintf(__('Occurrence %d requires an end date.', 'tmv-event-manager'), $occurrence_number);
 	
 					continue;
 				}
@@ -425,7 +426,7 @@ final class TMV_EM_Event_Datetime {
 			}
 	
 			if ($has_time && ($time_start === '' || $time_end === '')) {
-				$result['errors'][] = sprintf(
+				$result['missing'][] = sprintf(
 					__('Occurrence %d requires both a start time and an end time.', 'tmv-event-manager'), $occurrence_number);
 	
 				continue;
@@ -457,7 +458,7 @@ final class TMV_EM_Event_Datetime {
 			];
 		}
 	
-		if ($result['errors'] !== []) {
+		if ($result['errors'] !== [] || $result['missing'] !== []) {
 			return $result;
 		}
 
