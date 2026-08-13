@@ -223,8 +223,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		const buttonElement = element.querySelector('[data-tmv-archive-event-button]');
 
 		if (buttonElement) {
-			buttonElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}`);
-			buttonElement.setAttribute('data-tooltip', `${TMVEventArchive.labels.view}`);
+			buttonElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${data.title}`);
+			buttonElement.setAttribute('data-tooltip', TMVEventArchive.labels.view);
 
 			buttonElement.addEventListener('click', function () {
 				TMVEventModal.openEvent(event, {showAction: true});
