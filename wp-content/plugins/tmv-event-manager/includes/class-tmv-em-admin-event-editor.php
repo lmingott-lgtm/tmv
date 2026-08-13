@@ -11,8 +11,6 @@ if (!defined('ABSPATH')) {
 =============================================================== */
 
 final class TMV_EM_Admin_Event_Editor {
-	/* Maximum number of Speaker and Organizer blocks the editor can render */
-	const MAX_PEOPLE_ITEMS = 5;
 	
 	public const META_NOTES_TO_REVIEWER = '_tmv_notes_to_reviewer';
 	public const META_REVIEW_NOTE = '_tmv_review_note';
@@ -277,7 +275,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Limit Speaker/Organizer rows to the maximum the editor can render */
 	public static function get_people_group_rows(array $people): array {
-		return array_slice($people, 0, self::MAX_PEOPLE_ITEMS);
+		return array_slice($people, 0, TMV_EM_Event_Data::MAX_PEOPLE);
 	}
 
 	/* Render one Speaker or Organizer field block */
