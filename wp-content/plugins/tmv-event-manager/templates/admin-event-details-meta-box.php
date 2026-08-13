@@ -181,7 +181,6 @@ if (!defined('ABSPATH')) {
 								name="tmv_occurrences_admin[<?php echo esc_attr($index);?>][date_start]"
 								class="tmv-admin-input"
 								value="<?php echo esc_attr($occurrence['date_start'] ?? '');?>"
-								required
 							>
 							
 						</div>
@@ -745,7 +744,6 @@ if (!defined('ABSPATH')) {
 					id="tmv_occurrence_admin___INDEX___date_start"
 					name="tmv_occurrences_admin[__INDEX__][date_start]"
 					class="tmv-admin-input"
-					required
 				>
 				
 			</div>
