@@ -553,7 +553,7 @@ final class TMV_EM_REST_API {
 						'type'    => 'DATETIME',
 					],
 
-					'end_before_cutoff' => [
+					'archive_end' => [
 						'key'     => TMV_EM_Event_Types::META_DATETIME_END,
 						'value'   => $cutoff,
 						'compare' => '<=',
