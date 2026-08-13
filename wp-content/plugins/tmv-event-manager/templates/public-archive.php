@@ -126,7 +126,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 		</div>
 
 		<!-- Button -->
-		<div class="tmv-archive-event-action">
+		<div>
 			<button
 				type="button"
 				class="tmv-button tmv-button--small tmv-button--view"
