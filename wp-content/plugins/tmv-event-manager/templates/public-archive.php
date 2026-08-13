@@ -93,7 +93,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 
 			<!-- Event Title -->
 			<h3
-				class="tmv-heading-large tmv-archive-event-title"
+				class="tmv-heading-large"
 				data-tmv-archive-event-title
 			></h3>
 
