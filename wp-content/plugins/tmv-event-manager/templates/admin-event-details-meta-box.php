@@ -87,16 +87,7 @@ if (!defined('ABSPATH')) {
 	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];
 
 	if (empty($occurrences)) {
-		$occurrences = [
-			[
-				'date_start'   => '',
-				'date_end'     => '',
-				'time_start'   => '',
-				'time_end'     => '',
-				'is_multi_day' => '',
-				'has_time'     => '',
-			],
-		];
+		$occurrences = [TMV_EM_Event_Datetime::get_empty_occurrence_row()];
 	}
 	?>
 
