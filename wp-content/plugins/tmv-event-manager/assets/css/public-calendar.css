@@ -89,6 +89,7 @@
 .tmv-calendar .fc-col-header-cell {
 	background-color: var(--tmv-color-light-1);
 	border-bottom: none;
+	border-color: var(--tmv-color-xdark);
 	padding: 0;
 }
 
@@ -105,8 +106,7 @@
 /* Borders */
 .tmv-calendar .fc-scrollgrid,
 .tmv-calendar .fc-scrollgrid-section > td,
-.tmv-calendar .fc-scrollgrid-section > th,
-.tmv-calendar .fc-col-header-cell {
+.tmv-calendar .fc-scrollgrid-section > th {
 	border-color: var(--tmv-color-xdark);
 }
 
