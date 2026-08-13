@@ -22,7 +22,6 @@ final class TMV_EM_Admin_Columns {
 
 		/* Editorial status */
 		add_filter('display_post_states', [__CLASS__, 'remove_default_post_states'], 10, 2);
-		add_action('transition_post_status', [__CLASS__, 'clear_editorial_flags_on_final_status'], 10, 3);
 
 		/* Filters and sorting */
 		add_action('restrict_manage_posts', [__CLASS__, 'render_admin_filters']);
@@ -162,29 +161,6 @@ final class TMV_EM_Admin_Columns {
 		unset($post_states['draft']);
 		unset($post_states['pending']);
 		return $post_states;
-	}
-
-	/* Clear temporary editorial flags when an event is published or trashed */
-	public static function clear_editorial_flags_on_final_status(string $new_status, string $old_status, WP_Post $post): void {
-		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
-			return;
-		}
-
-		if (!in_array($new_status, ['publish', 'trash'], true)) {
-			return;
-		}
-
-		if ($old_status === $new_status) {
-			return;
-		}
-
-		$flag = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
-
-		if (!TMV_EM_Event_Types::is_valid_editorial_flag($flag)) {
-			return;
-		}
-
-		delete_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG);
 	}
 
 	/* Register which custom admin columns can be sorted by clicking on the column header */
