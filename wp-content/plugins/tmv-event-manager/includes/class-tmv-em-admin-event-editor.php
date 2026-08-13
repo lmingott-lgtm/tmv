@@ -327,8 +327,9 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		if (!isset($_POST['tmv_admin_event_meta_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tmv_admin_event_meta_nonce'])),'tmv_save_admin_event_meta')) {
+		/* NOTE: The Taxonomies nonce doubles as the request-level gate: its presence proves that the
+		   request comes from the custom editor form and not from a programmatic wp_update_post() */
+		if (!self::meta_box_was_submitted('taxonomies')) {
 			return;
 		}
 
@@ -351,6 +352,9 @@ final class TMV_EM_Admin_Event_Editor {
 				self::save_standard_taxonomies($post_id);
 			}
 
+			/* NOTE: The submitted selections require their own meta box, but relationships that have
+			   become incompatible with the current Event Type must be released in any case.
+			   This runs after save_standard_taxonomies(), so the stored Event Type is already up to date */
 			if (self::meta_box_was_submitted('relationships')) {
 				self::save_event_relationships($post_id);
 			} else {
