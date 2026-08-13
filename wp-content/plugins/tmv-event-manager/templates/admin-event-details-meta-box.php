@@ -56,7 +56,7 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!---- SPEAKER BLOCK PREPARATION ---->
-		<?php $speaker_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['speakers'] ?? []);?>
+		<?php $speaker_rows = is_array($details['speakers'] ?? null) ? $details['speakers'] : [];?>
 		<div
 			id="tmv-admin-speakers-container"
 			class="tmv-admin-section-container"
@@ -621,7 +621,7 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!---- ORGANIZER BLOCK PREPARATION ---->
-		<?php $organizer_rows = TMV_EM_Admin_Event_Editor::get_people_group_rows($details['organizers'] ?? []);?>
+		<?php $organizer_rows = is_array($details['organizers'] ?? null) ? $details['organizers'] : [];?>
 		<div
 			id="tmv-admin-organizers-container"
 			class="tmv-admin-section-container"
