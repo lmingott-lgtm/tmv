@@ -665,8 +665,7 @@ input[type="submit"]:hover {
 @media (max-width: 640px) {
 
 	/* Event block (time + content) */
-	.tmv-contained-event,
-	.tmv-contained-event-short {
+	.tmv-contained-event {
 		gap: var(--tmv-space-s);
 		grid-template-columns: 1fr;
 	}
