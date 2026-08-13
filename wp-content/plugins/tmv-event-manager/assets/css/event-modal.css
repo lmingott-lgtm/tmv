@@ -41,11 +41,11 @@ body.tmv-modal-open {
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	max-width: none;
 	padding: var(--tmv-space-l) 0;
-	width: 100% !important;
+	width: 100%;
 }
 
 .tmv-archive-main .tmv-modal-content:first-child {
-	padding-top: 0 !important;
+	padding-top: 0;
 }
 
 /* -------- MODAL ELEMENTS -------- */
