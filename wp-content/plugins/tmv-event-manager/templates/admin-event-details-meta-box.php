@@ -335,10 +335,7 @@ if (!defined('ABSPATH')) {
 						</option>
 	
 						<!-- Valid options -->
-						<?php $venue_terms = get_terms([
-							'taxonomy'   => TMV_EM_Event_Types::TAX_INSTITUTION,
-							'hide_empty' => false,
-						]);?>
+						<?php $venue_terms = TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION);?>
 						<?php if (!is_wp_error($venue_terms)) :?>
 							<?php foreach ($venue_terms as $venue_term) :?>
 								<option
