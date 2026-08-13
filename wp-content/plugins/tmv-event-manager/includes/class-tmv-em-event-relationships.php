@@ -54,8 +54,6 @@ final class TMV_EM_Event_Relationships {
 	private const OWN_NON_PUBLIC_STATUSES = [
 		'pending',
 		'draft',
-		'future',
-		'private',
 	];
 
 	/* Define all statuses that must remain visible to relationship-management methods */
@@ -63,8 +61,6 @@ final class TMV_EM_Event_Relationships {
 		'publish',
 		'pending',
 		'draft',
-		'future',
-		'private',
 		'trash',
 	];
 
