@@ -13,6 +13,7 @@ if (!defined('ABSPATH')) {
 final class TMV_EM_Submission_Form {
 	const NONCE_ACTION = 'tmv_public_event_form_submit';
 	const SHORTCODE = 'tmv_event_submission_form';
+	const PAGE_URL = '/submit-event/';
 	const OLD_VALUES_TRANSIENT_PREFIX = 'tmv_submission_form_old_';
 
 	/* Form fields repopulated after a failed submission, with the sanitizer each one needs */
