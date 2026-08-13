@@ -87,26 +87,17 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Clone the first element contained in a template */
-	function cloneTemplate(templateId) {
+	/* Clone a template: its first root element, or its whole content for multi-root templates */
+	function cloneTemplate(templateId, wholeContent = false) {
 		const template = document.getElementById(templateId);
 
 		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
 			return null;
 		}
 
-		return template.content.firstElementChild.cloneNode(true);
-	}
-
-	/* Clone every root element of a template, for templates with more than one */
-	function cloneTemplateContent(templateId) {
-		const template = document.getElementById(templateId);
-
-		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
-			return null;
-		}
-
-		return template.content.cloneNode(true);
+		return wholeContent
+			? template.content.cloneNode(true)
+			: template.content.firstElementChild.cloneNode(true);
 	}
 
 	/* Return one descendant matching a selector */
@@ -472,7 +463,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return (firstItem.sortObject.getTime() - secondItem.sortObject.getTime());
 		});
 
-		const element = cloneTemplateContent('tmv-contained-day-template');
+		const element = cloneTemplate('tmv-contained-day-template', true);
 
 		if (!element) {
 			return null;
