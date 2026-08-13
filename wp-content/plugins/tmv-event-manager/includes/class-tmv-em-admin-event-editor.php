@@ -579,6 +579,8 @@ final class TMV_EM_Admin_Event_Editor {
 				'back_link' => true,
 			]
 		);
+
+		return $data;
 	}
 
 	/* Validate submitted admin event relationships and their dates */
