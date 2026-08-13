@@ -16,7 +16,6 @@
 
 }
 
-
 /* -------- ARCHIVE SIDEBAR -------- */
 
 /* Event Type options */
@@ -59,6 +58,53 @@
 	
 }
 
+/* -------- EVENT LIST -------- */
+
+/* Year groups */
+.tmv-archive-list > section {
+	margin-bottom: var(--tmv-space-xl) !important;
+}
+
+.tmv-archive-list > section:last-of-type {
+    margin-bottom: 0 !important;
+}
+
+/* Year title */
+.tmv-archive-year {
+	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-dark);
+	margin-bottom: var(--tmv-space-s);
+	padding-bottom: var(--tmv-space-s);
+}
+
+/* Single event */
+.tmv-archive-event {
+	align-items: start;
+	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
+	display: flex;
+	gap: var(--tmv-space-m);
+	justify-content: space-between;
+	padding: var(--tmv-space-m) 0;
+}
+
+.tmv-archive-event:last-child {
+	border-bottom: none;
+}
+
+/* Event Title, Event Type, Occurrences & Contained Events */
+.tmv-archive-event-main {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tmv-space-s);
+}
+
+/* Contained events block */
+.tmv-archive-event-main ul {
+	list-style: disc;
+	margin-left: 0;
+	margin-top: var(--tmv-space-s);
+	margin-bottom: 0;
+	padding-left: var(--tmv-space-l);
+}
 
 /* -------- PAGINATION -------- */
 
@@ -104,7 +150,7 @@
  * ================= */
 
 /* -------- TABLET AND MOBILE -------- */
-@media(max-width:1024px) {
+@media(max-width: 1024px) {
 
 	/* Archive layout */
 	.tmv-archive-layout {
@@ -113,4 +159,26 @@
 		gap: var(--tmv-space-xl);
 	}
 
+}
+
+/* -------- MOBILE -------- */
+@media(max-width: 640px) {
+
+	/* Single event stacked vertically */
+	.tmv-archive-event {
+		flex-direction: column;
+		gap: 0;
+	}
+	
+	/* Event Title, Event Type, Occurrences & Contained Events */
+	.tmv-archive-event-main {
+		margin-bottom: var(--tmv-space-m);
+	}
+	
+	/* Event Type & Occurrences */
+	.tmv-archive-event-main .tmv-wrapper-badge-text {
+		font-size: var(--tmv-font-size-s);
+		
+	}
+	
 }
