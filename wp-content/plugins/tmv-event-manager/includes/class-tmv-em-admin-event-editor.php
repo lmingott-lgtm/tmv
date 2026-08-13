@@ -216,6 +216,7 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
+	/* Prepare the relationship data needed by the Event Relationships template */
 	private static function get_relationship_template_data(int $post_id): array {
 		return [
 			'relationship_data' => [
@@ -261,7 +262,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
 				'review_note_by'	=> self::get_review_note_author_label($post_id),
 				'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
-			];
+			],
 		];
 	}
 
@@ -299,7 +300,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
 				'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
 				'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
-			];
+			],
 		];
 	}
 
