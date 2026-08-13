@@ -1859,7 +1859,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- SPEAKER PRESENCE DATES -------- */
 
-/* Initialize validation rules for repeatable Speaker presence dates */
+	/* Initialize validation rules for repeatable Speaker presence dates */
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
 
@@ -1871,7 +1871,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const endSelector   = config.endSelector || 'input[name$="[presence_date_end]"]';
 
 		/* Update the valid presence-date range for one speaker */
-		function updateDateRange(block) {
+		/* NOTE: The end date is only prefilled while the user edits the start date, never on page load:
+		   an existing speaker may deliberately have an open-ended stay */
+		function updateDateRange(block, prefillEndDate) {
 			if (!block) {
 				return;
 			}
@@ -1891,6 +1893,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			endDate.min = startDate.value;
 
+			if (prefillEndDate === true && !endDate.value) {
+				setDateTimeValue(endDate, startDate.value);
+
+				return;
+			}
+
 			if (endDate.value && endDate.value < startDate.value) {
 				setDateTimeValue(endDate, startDate.value);
 			}
@@ -1898,13 +1906,23 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		['input', 'change'].forEach(function (eventName) {
 			container.addEventListener(eventName, function (event) {
-				if (event.target.matches(startSelector) || event.target.matches(endSelector)) {
+				if (event.target.matches(startSelector)) {
+					updateDateRange(event.target.closest(config.blockSelector), true);
+
+					return;
+				}
+
+				if (event.target.matches(endSelector)) {
 					updateDateRange(event.target.closest(config.blockSelector));
 				}
 			});
 		});
 
-		container.querySelectorAll(config.blockSelector).forEach(updateDateRange);
+		/* NOTE: forEach passes the index as second argument, which would be read as prefillEndDate
+		   for every block after the first */
+		container.querySelectorAll(config.blockSelector).forEach(function (block) {
+			updateDateRange(block);
+		});
 	};
 
 })(window.TMVEventUI);
