@@ -266,6 +266,18 @@ final class TMV_EM_Event_Types {
 		return get_post_status($container_event_id) === 'publish';
 	}
 
+	/* Return every term of one taxonomy, ordered by name */
+	public static function get_taxonomy_terms(string $taxonomy): array {
+		$terms = get_terms([
+			'taxonomy'   => $taxonomy,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		]);
+
+		return is_wp_error($terms) ? [] : $terms;
+	}
+	
 	/* Return all public filter taxonomy terms, already normalized */
 	public static function get_filter_terms(): array {
 		$taxonomies = [
@@ -278,14 +290,7 @@ final class TMV_EM_Event_Types {
 		$filter_terms = [];
 
 		foreach ($taxonomies as $key => $taxonomy) {
-			$terms = get_terms([
-				'taxonomy'   => $taxonomy,
-				'hide_empty' => false,
-				'orderby'    => 'name',
-				'order'      => 'ASC',
-			]);
-
-			$filter_terms[$key] = is_wp_error($terms) ? [] : $terms;
+			$filter_terms[$key] = self::get_taxonomy_terms($taxonomy);
 		}
 
 		return $filter_terms;
