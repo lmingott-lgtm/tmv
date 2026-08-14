@@ -301,8 +301,16 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Prepare all event meta values needed by the Event Details template */
 	private static function get_event_details_template_data(int $post_id): array {
+		$details = TMV_EM_Event_Data::get_editable_fields($post_id);
+
+		/* NOTE: A new event has no stored occurrences: the first empty row is rendered server-side,
+		   as the public form already does, so both editors behave the same without JavaScript */
+		if ($details['occurrences'] === []) {
+			$details['occurrences'] = [TMV_EM_Event_Datetime::get_empty_occurrence_row()];
+		}
+
 		return [
-			'details' => TMV_EM_Event_Data::get_editable_fields($post_id) + [
+			'details' => $details + [
 				'institution_terms' => TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION),
 			],
 		];
