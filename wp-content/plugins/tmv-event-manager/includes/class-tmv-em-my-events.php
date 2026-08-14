@@ -119,12 +119,12 @@ final class TMV_EM_My_Events {
 			$children = [];
 
 			foreach ($contained_by_container[$group_parent->ID] ?? [] as $child_event_id) {
-				$child_row = self::prepare_event_row($owned_posts[$child_event_id], true);
-				$child_date_range = self::get_event_date_range((int) $child_event_id);
+				$child_summary = self::get_occurrence_summary((int) $child_event_id);
+				$child_row = self::prepare_event_row($owned_posts[$child_event_id], true, $child_summary);
 
 				$child_row['sort'] = [
-					'start' => $child_date_range['start'],
-					'end'   => $child_date_range['end'],
+					'start' => $child_summary['start'],
+					'end'   => $child_summary['end'],
 					'title' => $child_row['title'],
 				];
 
@@ -133,10 +133,10 @@ final class TMV_EM_My_Events {
 				$processed_event_ids[$child_event_id] = true;
 			}
 
-			$parent_row = self::prepare_event_row($group_parent, false);
-			$date_range = self::get_event_date_range((int) $group_parent->ID);
+			$parent_summary = self::get_occurrence_summary((int) $group_parent->ID);
+			$parent_row = self::prepare_event_row($group_parent, false, $parent_summary);
 
-			$section = self::get_group_section($group_parent, $date_range);
+			$section = self::get_group_section($group_parent, $parent_summary);
 
 			self::sort_by_date_and_title($children, $section === 'active');
 
@@ -145,8 +145,8 @@ final class TMV_EM_My_Events {
 				'children' => $children,
 
 				'sort' => [
-					'start' => $date_range['start'],
-					'end'   => $date_range['end'],
+					'start' => $parent_summary['start'],
+					'end'   => $parent_summary['end'],
 					'title' => $parent_row['title'],
 				],
 			];
@@ -162,7 +162,7 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Prepare one event row for the My Events template */
-	private static function prepare_event_row(WP_Post $post, bool $is_contained): array {
+	private static function prepare_event_row(WP_Post $post, bool $is_contained, array $occurrence_summary): array {
 		$event_id = (int) $post->ID;
 
 		$is_publicly_accessible = TMV_EM_Event_Types::event_is_publicly_accessible($event_id);
@@ -171,7 +171,7 @@ final class TMV_EM_My_Events {
 			'id'           => $event_id,
 			'title'        => get_the_title($post),
 			'status'       => (string) $post->post_status,
-			'dates'         => self::get_event_dates($event_id),
+			'dates'        => $occurrence_summary['dates'],
 			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
 			'is_preview'   => !$is_publicly_accessible,
 			'edit_url'     => self::get_edit_url($event_id),
@@ -198,25 +198,37 @@ final class TMV_EM_My_Events {
 		return 'active';
 	}
 
-	/* Return the local start and end dates spanned by all occurrences of one event */
-	private static function get_event_date_range(int $event_id): array {
+	/* Return the formatted occurrence dates and the overall date range of one event, in one pass */
+	private static function get_occurrence_summary(int $event_id): array {
+		$formatted_dates = [];
 		$start_dates = [];
 		$end_dates = [];
 
 		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence) {
-			$start_date = TMV_EM_Event_Datetime::utc_to_local((string) ($occurrence['start'] ?? ''), 'Y-m-d');
-			$end_date = TMV_EM_Event_Datetime::utc_to_local((string) ($occurrence['end'] ?? ''), 'Y-m-d');
+			$start_raw = (string) ($occurrence['start'] ?? '');
+			$end_raw = (string) ($occurrence['end'] ?? '');
 
-			if ($start_date !== '') {
-				$start_dates[] = $start_date;
+			$start_date = TMV_EM_Event_Datetime::get_date_parts($start_raw);
+
+			if ($start_date === null) {
+				continue;
 			}
 
-			if ($end_date !== '') {
-				$end_dates[] = $end_date;
+			$end_date = TMV_EM_Event_Datetime::get_date_parts($end_raw);
+
+			$formatted_dates[] = ($end_date === null || $start_date['full'] === $end_date['full'])
+				? $start_date['full']
+				: self::format_date_range($start_date, $end_date);
+
+			$start_dates[] = $start_date['year'] . '-' . $start_date['month'] . '-' . $start_date['day'];
+
+			if ($end_date !== null) {
+				$end_dates[] = $end_date['year'] . '-' . $end_date['month'] . '-' . $end_date['day'];
 			}
 		}
 
 		return [
+			'dates' => $formatted_dates,
 			'start' => $start_dates === [] ? '' : min($start_dates),
 			'end'   => $end_dates === [] ? '' : max($end_dates),
 		];
@@ -338,27 +350,6 @@ final class TMV_EM_My_Events {
 		}
 	
 		return '';
-	}
-
-	/* Return all event occurrence dates as formatted strings */
-	private static function get_event_dates(int $event_id): array {
-		$formatted_occurrences = [];
-
-		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence) {
-			$start_date = TMV_EM_Event_Datetime::get_date_parts((string) $occurrence['start']);
-
-			if ($start_date === null) {
-				continue;
-			}
-
-			$end_date = TMV_EM_Event_Datetime::get_date_parts((string) $occurrence['end']);
-
-			$formatted_occurrences[] = ($end_date === null || $start_date['full'] === $end_date['full'])
-				? $start_date['full']
-				: self::format_date_range($start_date, $end_date);
-		}
-
-		return $formatted_occurrences;
 	}
 		
 	/* Format a date range compactly */
