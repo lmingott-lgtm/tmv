@@ -34,30 +34,9 @@
 
 /* EDIT button */
 .tmv-se-header-action {
-	align-items: center;
 	background-color: var(--tmv-color-xlight);
-	border-radius: var(--tmv-radius-xs);
 	color: var(--tmv-color-xdark);
-	display: inline-flex;
-	height: var(--tmv-icon-size-l);
-	justify-content: center;
 	position: relative;
-	text-decoration: none;
-	transition: all 0.2s ease;
-	width: var(--tmv-icon-size-l);
-}
-
-.tmv-se-header-action svg {
-	display: block;
-	fill: currentColor;
-	height: var(--tmv-icon-size-m);
-	width: var(--tmv-icon-size-m);
-}
-
-.tmv-se-header-action:focus,
-.tmv-se-header-action:hover {
-	background-color: var(--tmv-color-light-1);
-	color: var(--tmv-color-xdark);
 }
 
 /* -------- TWO-COLUMN LAYOUT -------- */
