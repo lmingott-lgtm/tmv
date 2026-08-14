@@ -29,10 +29,11 @@ require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<?php tmv_em_render_autocomplete_field([
+		'context'          => 'admin',
+		'role'             => 'container',
+		'label_tag'        => 'p',
 		'root_id'          => 'tmv-admin-container-event-autocomplete',
-		'root_class'       => 'tmv-admin-autocomplete',
 		'input_id'         => 'tmv_container_event_search_admin',
-		'input_class'      => 'widefat',
 		'results_id'       => 'tmv-admin-container-event-results',
 		'selected_id'      => 'tmv-admin-container-event-selected',
 		'hidden_inputs_id' => 'tmv-admin-container-event-hidden-inputs',
@@ -58,10 +59,11 @@ require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<?php tmv_em_render_autocomplete_field([
+		'context'          => 'admin',
+		'role'             => 'contained',
+		'label_tag'        => 'p',
 		'root_id'          => 'tmv-admin-contained-events-autocomplete',
-		'root_class'       => 'tmv-admin-autocomplete',
 		'input_id'         => 'tmv_contained_events_search_admin',
-		'input_class'      => 'widefat',
 		'results_id'       => 'tmv-admin-contained-events-results',
 		'selected_id'      => 'tmv-admin-contained-events-selected',
 		'hidden_inputs_id' => 'tmv-admin-contained-events-hidden-inputs',
