@@ -14,6 +14,7 @@ final class TMV_EM_My_Events {
 	const SHORTCODE = 'tmv_my_events';
 	const PAGE_URL = '/my-events/';
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
+	const STATUS_QUERY_VAR = 'tmv_my_events_status';
 
 	/* Register all the necessary hooks */
 	public static function init(): void {
@@ -39,6 +40,14 @@ final class TMV_EM_My_Events {
 		$active_events	= $grouped_events['active'];
 		$past_events	= $grouped_events['past'];
 		$trashed_events = $grouped_events['deleted'];
+
+		$notice = '';
+
+		if (isset($_GET[self::STATUS_QUERY_VAR]) && sanitize_key(wp_unslash($_GET[self::STATUS_QUERY_VAR])) === 'denied') {
+			$notice = '<div class="tmv-notice tmv-notice--error">'
+				. esc_html__('You are not allowed to manage this event.', 'tmv-event-manager')
+				. '</div>';
+		}
 
 		ob_start();
 
@@ -277,8 +286,12 @@ final class TMV_EM_My_Events {
 
 		check_admin_referer(self::get_nonce_action($action, $event_id));
 
+		$redirect_url = remove_query_arg([self::ACTION_QUERY_VAR, 'event_id', '_wpnonce']);
+
 		if (!self::current_user_owns_event($event_id)) {
-			wp_die(__('You are not allowed to manage this event.', 'tmv-event-manager'));
+			wp_safe_redirect(add_query_arg(self::STATUS_QUERY_VAR, 'denied', $redirect_url));
+
+			exit;
 		}
 
 		if ($action === 'trash') {
@@ -289,7 +302,7 @@ final class TMV_EM_My_Events {
 			self::restore_event($event_id);
 		}
 
-		wp_safe_redirect(remove_query_arg([self::ACTION_QUERY_VAR, 'event_id', '_wpnonce']));
+		wp_safe_redirect($redirect_url);
 
 		exit;
 	}
