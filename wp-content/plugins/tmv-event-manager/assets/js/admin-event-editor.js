@@ -96,8 +96,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		hiddenClass: 'tmv-hidden',
 
 		labels: {
-			selectBuilding: .selectBuilding,
-			selectRoom: .selectRoom
+			selectBuilding: tmvEventUIL10n.selectBuilding,
+			selectRoom: tmvEventUIL10n.selectRoom
 		}
 	});
 	
