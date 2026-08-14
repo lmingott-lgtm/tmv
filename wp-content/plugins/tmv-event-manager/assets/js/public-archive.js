@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- EVENT RENDERING -------- */
 
-/* Render the contained events of one event as a list of titles */
+	/* Render the contained events of one event as a list of titles */
 	function renderContainedEvents(listElement, event) {
 		if (!listElement) {
 			return;
