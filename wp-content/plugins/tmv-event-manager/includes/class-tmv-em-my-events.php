@@ -328,6 +328,8 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Return a readable front-end editorial flag label for the event owner */
+	/* NOTE: Only "needs correction" is exposed to the event owner, deliberately. The other editorial
+	   flags describe consequences of the owner's own actions and would add noise, not information */
 	private static function get_frontend_editorial_flag_label(int $event_id): string {
 		$flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 	
