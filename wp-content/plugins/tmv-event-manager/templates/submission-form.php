@@ -501,17 +501,17 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			</div>
 		</div>
 
-	<?php endif; ?>
+	<?php endif;?>
 
 	<!------ FORM ------>
 	<form
 		method="post"
 		class="tmv-form tmv-wrapper tmv-wrapper--large"
-		action="<?php echo esc_url(remove_query_arg('tmv_form_status')); ?>"
+		action="<?php echo esc_url(remove_query_arg('tmv_form_status'));?>"
 	>
 		
 		<!---- NONCE ---->
-		<?php wp_nonce_field(TMV_EM_Submission_Form::NONCE_ACTION, 'tmv_public_event_form_nonce'); ?>
+		<?php wp_nonce_field(TMV_EM_Submission_Form::NONCE_ACTION, 'tmv_public_event_form_nonce');?>
 
 		<!---- ANTI-SPAM FIELDS ---->
 
