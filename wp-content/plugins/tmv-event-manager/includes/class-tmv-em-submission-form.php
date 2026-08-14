@@ -578,43 +578,38 @@ final class TMV_EM_Submission_Form {
 	
 	/* Convert an existing event into form values used by the submission template */
 	private static function get_event_values_for_form(int $event_id): array {
-		$stored_venue_name = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
+		$fields = TMV_EM_Event_Data::get_editable_fields($event_id);
 
-		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($stored_venue_name);
-
-		$form_venue_name = $venue_is_other ? 'other' : $stored_venue_name;
-		$form_venue_custom_name = $venue_is_other ? $stored_venue_name : '';
-	
 		return [
-			'tmv_title'             => get_the_title($event_id),
-			'tmv_abstract'          => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT, true),
-			'tmv_contact_email'     => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
-			'tmv_notes'             => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_NOTES, true),
-			'tmv_occurrences' 		=> TMV_EM_Event_Datetime::get_occurrences_for_form($event_id),
-	
-			'tmv_event_type' 		  => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
-			'tmv_container_event_id'  => (string) absint(get_post_meta($event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
-			'tmv_contained_event_ids' => array_map('strval', TMV_EM_Event_Relationships::get_contained_event_ids($event_id)),
-		
-			'tmv_institutions'      => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
-			'tmv_format'            => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_FORMAT),
-			'tmv_research_areas'    => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
-	
-			'tmv_venue_name'        => $form_venue_name,
-			'tmv_venue_custom_name' => $form_venue_custom_name,
-			'tmv_venue_building'    => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
-			'tmv_venue_room'        => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
-			'tmv_venue_address'     => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
-			'tmv_venue_notes'       => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_VENUE_NOTES, true),
-	
-			'tmv_online_platform'   => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
-			'tmv_online_url'        => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
-			'tmv_online_notes'      => (string) get_post_meta($event_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
-	
-			'tmv_speakers'          => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_SPEAKERS),
-			'tmv_organizers'        => self::get_array_post_meta($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
+			'tmv_title'					=> get_the_title($event_id),
+			'tmv_abstract'				=> $fields['abstract'],
+			'tmv_contact_email'			=> $fields['contact_email'],
+			'tmv_notes'					=> $fields['notes'],
+			'tmv_occurrences'			=> $fields['occurrences'],
 
-			'tmv_notes_to_reviewer' => (string) get_post_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true),
+			'tmv_event_type'			=> self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'tmv_container_event_id'	=> (string) TMV_EM_Event_Relationships::get_container_event_id($event_id),
+			'tmv_contained_event_ids'	=> array_map('strval', TMV_EM_Event_Relationships::get_contained_event_ids($event_id)),
+
+			'tmv_institutions'			=> self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
+			'tmv_format'				=> self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_FORMAT),
+			'tmv_research_areas'		=> self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
+
+			'tmv_venue_name'			=> $fields['venue_name'],
+			'tmv_venue_custom_name'		=> $fields['venue_custom_name'],
+			'tmv_venue_building'		=> $fields['venue_building'],
+			'tmv_venue_room'			=> $fields['venue_room'],
+			'tmv_venue_address'			=> $fields['venue_address'],
+			'tmv_venue_notes'			=> $fields['venue_notes'],
+
+			'tmv_online_platform'		=> $fields['online_platform'],
+			'tmv_online_url'			=> $fields['online_url'],
+			'tmv_online_notes'			=> $fields['online_notes'],
+
+			'tmv_speakers'				=> $fields['speakers'],
+			'tmv_organizers'			=> $fields['organizers'],
+
+			'tmv_notes_to_reviewer'		=> $fields['notes_to_reviewer'],
 		];
 	}
 	
