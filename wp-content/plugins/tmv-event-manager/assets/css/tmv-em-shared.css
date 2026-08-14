@@ -529,8 +529,10 @@ input[type="submit"]:hover {
 
 /* -------- ICONS -------- */
 
-/* General icons (Dashicons) */
-.tmv-icon {
+/* Square icon button */
+.tmv-icon,
+.tmv-me-action,
+.tmv-se-header-action {
 	align-items: center;
 	border-radius: var(--tmv-radius-xs);
 	display: inline-flex;
@@ -538,15 +540,34 @@ input[type="submit"]:hover {
 	justify-content: center;
 	line-height: 1;
 	text-decoration: none;
+	transition: all 0.2s ease;
 	width: var(--tmv-icon-size-l);
 }
 
+/* Default hover state, overridden by the destructive variants */
 .tmv-icon:hover,
-.tmv-icon:focus {
+.tmv-icon:focus,
+.tmv-me-action--edit:hover,
+.tmv-me-action--edit:focus,
+.tmv-me-action--restore:hover,
+.tmv-me-action--restore:focus,
+.tmv-se-header-action:hover,
+.tmv-se-header-action:focus {
 	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-xdark);
 	text-decoration: none;
 }
 
+/* Inline SVG icons inside icon buttons */
+.tmv-me-action svg,
+.tmv-se-header-action svg {
+	display: block;
+	fill: currentColor;
+	height: var(--tmv-icon-size-m);
+	width: var(--tmv-icon-size-m);
+}
+
+/* Dashicons */
 .tmv-icon .dashicons {
 	color: var(--tmv-color-xdark);
 	font-size: var(--tmv-font-size-xl);
