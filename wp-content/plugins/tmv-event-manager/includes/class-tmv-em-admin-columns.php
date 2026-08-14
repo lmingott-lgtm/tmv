@@ -116,11 +116,15 @@ final class TMV_EM_Admin_Columns {
 			$row = '';
 
 			if ($show_occurrence_number) {
-				$row .= '<strong>' . esc_html('Occurrence ' . ($index + 1)) . '</strong><br>';
+				$row .= '<strong>' . esc_html(sprintf(__('Occurrence %d', 'tmv-event-manager'), $index + 1)) . '</strong><br>';
 			}
 
-			$row .= 'Start: ' . esc_html(TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['start']))
-				. '<br>End: ' . esc_html(TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['end']));
+			$datetime_format = !empty($occurrence['has_time']) ? 'Y-m-d H:i' : 'Y-m-d';
+
+			$row .= esc_html__('Start:', 'tmv-event-manager') . ' '
+				. esc_html(TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['start'], $datetime_format))
+				. '<br>' . esc_html__('End:', 'tmv-event-manager') . ' '
+				. esc_html(TMV_EM_Event_Datetime::utc_to_local((string) $occurrence['end'], $datetime_format));
 
 			$rows[] = $row;
 		}
