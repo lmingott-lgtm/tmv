@@ -492,6 +492,27 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return rangeContains(range, occurrence);
 			});
 		}
+
+		/* Return the range that best matches one occurrence */
+		/* NOTE: min(ends) - max(starts) is positive when two ranges overlap and negative when they
+		   do not, and grows as they get closer. Maximising it therefore picks the overlapping range
+		   when one exists and the nearest range otherwise, with no separate branch.
+		   Ties go to the earliest range, because the list is sorted by start. */
+		function findClosestRange(occurrence, ranges) {
+			let closestRange = null;
+			let bestOverlap = -Infinity;
+
+			ranges.forEach(function (range) {
+				const overlap = Math.min(occurrence.end, range.end) - Math.max(occurrence.start, range.start);
+
+				if (overlap > bestOverlap) {
+					bestOverlap = overlap;
+					closestRange = range;
+				}
+			});
+
+			return closestRange;
+		}
 	
 		/* Clear occurrence validation messages */
 		function clearValidation() {
@@ -528,11 +549,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			invalidFields.add(field);
 		}
 	
-		/* Apply container errors to the relevant current occurrence */
+		/* Apply container errors to the current occurrence that should have covered the contained one */
 		function applyContainedOccurrenceError(containedOccurrence, orderedOccurrences) {
-			const target = orderedOccurrences.find(function (occurrence) {
-				return occurrence.start > containedOccurrence.start;
-			}) || orderedOccurrences[orderedOccurrences.length - 1];
+			const target = findClosestRange(containedOccurrence, orderedOccurrences) || orderedOccurrences[0];
 
 			setOccurrenceError(target, containerErrorMessage, 'startDate');
 		}
