@@ -532,7 +532,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
-		if (defined('DOING_AUTOSAVE')&& DOING_AUTOSAVE) {
+		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
 			return $data;
 		}
 
