@@ -62,7 +62,12 @@ if (!defined('ABSPATH')) {
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($speaker_rows as $index => $person) :?>
-				<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('speaker', $index, $person);?>
+				<?php tmv_em_render_person_fields([
+					'context' => 'admin',
+					'type'    => 'speaker',
+					'index'   => $index,
+					'person'  => $person
+				]);?>
 			<?php endforeach;?>
 		</div>
 		
@@ -115,7 +120,11 @@ if (!defined('ABSPATH')) {
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($occurrences as $index => $occurrence) :?>
-				<?php TMV_EM_Admin_Event_Editor::render_single_occurrence_fields($index, $occurrence);?>
+				<?php tmv_em_render_occurrence_fields([
+					'context'    => 'admin',
+					'index'      => $index,
+					'occurrence' => $occurrence
+				]);?>
 			<?php endforeach;?>
 		</div>
 		
@@ -445,7 +454,12 @@ if (!defined('ABSPATH')) {
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($organizer_rows as $index => $person) :?>
-				<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('organizer', $index, $person);?>
+				<?php tmv_em_render_person_fields([
+					'context' => 'admin',
+					'type'    => 'organizer',
+					'index'   => $index,
+					'person'  => $person
+				]);?>
 			<?php endforeach;?>
 		</div>
 		
@@ -510,34 +524,28 @@ if (!defined('ABSPATH')) {
 
 <!---- TEMPLATE: SPEAKER BLOCK ---->
 <template id="tmv-admin-speaker-template">
-	<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('speaker','__INDEX__',
-		[
-			'first_name'         => '',
-			'last_name'          => '',
-			'affiliation'        => '',
-			'email'              => '',
-			'website'            => '',
-			'presence_date_start' => '',
-			'presence_date_end'   => '',
-		]
-	);?>
+	<?php tmv_em_render_person_fields([
+		'context' => 'admin',
+		'type'    => 'speaker',
+		'index'   => '__INDEX__'
+	]);?>
 </template>
 
 <!------ TEMPLATE: OCCURRENCE BLOCK ------>
 <template id="tmv-admin-occurrence-template">
-	<?php TMV_EM_Admin_Event_Editor::render_single_occurrence_fields('__INDEX__');?>
+	<?php tmv_em_render_occurrence_fields([
+		'context'    => 'admin',
+		'index'      => '__INDEX__'
+	]);?>
 </template>
 
 <!---- TEMPLATE: ORGANIZER BLOCK ---->
 <template id="tmv-admin-organizer-template">
-	<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('organizer','__INDEX__',
-		[
-			'first_name'         => '',
-			'last_name'          => '',
-			'affiliation'        => '',
-			'email'              => '',
-		]
-	);?>
+	<?php tmv_em_render_person_fields([
+		'context' => 'admin',
+		'type'    => 'organizer',
+		'index'   => '__INDEX__'
+	]);?>
 </template>
 
 
