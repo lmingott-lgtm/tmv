@@ -287,4 +287,37 @@ final class TMV_EM_Event_Data {
 
 		return $user->display_name ?: $user->user_login;
 	}
+
+	/* Return the raw editable values of one event, in the shape both editing forms need */
+	/* NOTE: Single source of truth for the front-end submission form and the admin Event Details
+	   meta box: the two differ only in the key names their templates expect */
+	public static function get_editable_fields(int $event_id): array {
+		$stored_venue_name = self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME);
+		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($stored_venue_name);
+
+		return [
+			'abstract'			=> self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT),
+			'contact_email'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL),
+			'notes'				=> self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
+
+			'occurrences'		=> TMV_EM_Event_Datetime::get_occurrences_for_form($event_id),
+
+			'speakers'			=> self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
+			'organizers'		=> self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
+
+			'venue_name'		=> $venue_is_other ? 'other' : $stored_venue_name,
+			'venue_is_other'	=> $venue_is_other,
+			'venue_custom_name'	=> $venue_is_other ? $stored_venue_name : '',
+			'venue_building'	=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
+			'venue_room'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ROOM),
+			'venue_address'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
+			'venue_notes'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_NOTES),
+
+			'online_platform'	=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM),
+			'online_url'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL),
+			'online_notes'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
+
+			'notes_to_reviewer'	=> self::get_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER),
+		];
+	}
 }
