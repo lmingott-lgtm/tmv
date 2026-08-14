@@ -142,7 +142,7 @@ require_once TMV_EM_PATH . 'templates/icons.php';
 
 											<?php endif;?>
 										</span>
-									<?php endif; ?>
+									<?php endif;?>
 
 								</div>
 							</td>
@@ -181,4 +181,4 @@ require_once TMV_EM_PATH . 'templates/icons.php';
 		</table>
 	</div>
 
-<?php endif; ?>
+<?php endif;?>
