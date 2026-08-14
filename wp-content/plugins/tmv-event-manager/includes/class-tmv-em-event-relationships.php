@@ -569,4 +569,20 @@ final class TMV_EM_Event_Relationships {
 	
 		return $event_references;
 	}
+
+	/* Return the configuration consumed by the relationship autocomplete JavaScript */
+	/* NOTE: Shared by the submission form and the admin meta box: the endpoint, the nonce and the
+	   shape of the selected items must stay identical on both sides */
+	public static function get_autocomplete_config(int $event_id): array {
+		$container_event_id = $event_id > 0 ? self::get_container_event_id($event_id) : 0;
+		$container_event = $container_event_id > 0 ? self::get_event_reference($container_event_id) : [];
+
+		return [
+			'endpoint'                 => rest_url('v1/event-relationship-candidates'),
+			'nonce'                    => wp_create_nonce('wp_rest'),
+			'current_event_id'         => $event_id,
+			'selected_container_items' => $container_event !== [] ? [$container_event] : [],
+			'selected_contained_items' => self::get_event_references($event_id > 0 ? self::get_contained_event_ids($event_id) : []),
+		];
+	}
 }
