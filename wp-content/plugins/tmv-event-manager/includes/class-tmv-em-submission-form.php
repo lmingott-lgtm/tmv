@@ -120,17 +120,18 @@ final class TMV_EM_Submission_Form {
 			}
 		}
 	
-		ob_start();
-	
-		$template_path = TMV_EM_PATH . 'templates/submission-form.php';
-	
-		if (!file_exists($template_path)) {
-			return '<div class="tmv-notice tmv-notice--error">' . esc_html__('Form template not found.', 'tmv-event-manager') . '</div>';
-		}
-	
-		include $template_path;
-	
-		return ob_get_clean();
+		return TMV_EM_Plugin::render_template('submission-form.php', compact(
+			'edit_event_id',
+			'is_edit_mode',
+			'event_types',
+			'institutions',
+			'formats',
+			'research_areas',
+			'message',
+			'status',
+			'old_values',
+			'correction_warning'
+		));
 	}
 
 	/* Return a styled notice shown instead of the form when access is denied */
