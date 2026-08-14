@@ -166,16 +166,16 @@ require_once TMV_EM_PATH . 'templates/icons.php';
 										<span class="tmv-badge tmv-badge--small tmv-badge--flag">
 											<?php echo esc_html($flag_label);?>
 										</span>
-									<?php endif; ?>
+									<?php endif;?>
 
 								</div>
 							</td>
 
 						</tr>
 
-					<?php endforeach; ?>
+					<?php endforeach;?>
 
-				<?php endforeach; ?>
+				<?php endforeach;?>
 			</tbody>
 
 		</table>
