@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 ========================================================= -->
 
 <!------ TAXONOMIES ------>
-<?php foreach ($taxonomies as $taxonomy_data) : ?>
+<?php foreach ($taxonomies as $taxonomy_data) :?>
 	<?php
 
 	/* These three taxonomies are mandatory and drive the JavaScript through their term slugs */
