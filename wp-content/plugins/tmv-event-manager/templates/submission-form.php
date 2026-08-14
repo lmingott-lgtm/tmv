@@ -1409,13 +1409,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 	type="application/json"
 	id="tmv-relationship-autocomplete-config"
 >
-	<?php echo wp_json_encode([
-		'endpoint' => rest_url('v1/event-relationship-candidates'),
-		'nonce' => wp_create_nonce('wp_rest'),
-		'current_event_id' => absint($edit_event_id ?? 0),
-		'selected_container_items' => !empty($selected_container_event) ? [$selected_container_event] : [],
-		'selected_contained_items' => $selected_contained_events,
-	]);?>
+	<?php echo wp_json_encode(TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id)));?>
 </script>
 
 <!------ SCRIPT: VENUE DATA ------>
