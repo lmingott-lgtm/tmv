@@ -17,9 +17,34 @@ final class TMV_EM_Plugin {
 		TMV_EM_Submission_Form::SHORTCODE,
 		TMV_EM_My_Events::SHORTCODE,
 	];
+
+	/* Template partials that define shared rendering functions */
+	private const TEMPLATE_FUNCTION_FILES = [
+		'autocomplete-field.php',
+		'occurrence-fields.php',
+		'person-fields.php',
+		'event-filters.php',
+		'person-links.php',
+		'icons.php',
+	];
+
+	/* Load every template partial that defines rendering functions */
+	/* NOTE: Loaded once, centrally, so that no template has to remember its own require_once and
+	   the front-end and the admin editor always have the same partials available */
+	public static function load_template_functions(): void {
+		foreach (self::TEMPLATE_FUNCTION_FILES as $template_file) {
+			$template_path = TMV_EM_PATH . 'templates/' . $template_file;
+
+			if (file_exists($template_path)) {
+				require_once $template_path;
+			}
+		}
+	}
 	
 	/* Register all necessary hooks */
 	public static function init(): void {
+		self::load_template_functions();
+		
 		add_action('init', [TMV_EM_Event_Types::class, 'register']);
 		add_action('init', [TMV_EM_Event_Types::class, 'register_event_meta']);
 		add_action('init', [TMV_EM_Public_Templates::class, 'register_shortcodes']);
