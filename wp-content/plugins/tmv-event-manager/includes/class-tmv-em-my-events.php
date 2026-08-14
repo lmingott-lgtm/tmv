@@ -68,6 +68,14 @@ final class TMV_EM_My_Events {
 	private static function enqueue_assets(): void {
 		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
 		TMV_EM_Plugin::enqueue_style('tmv-em-my-events', 'assets/css/my-events.css', ['tmv-em-shared']);
+
+		TMV_EM_Plugin::enqueue_script('tmv-em-my-events', 'assets/js/my-events.js');
+
+		wp_localize_script('tmv-em-my-events', 'tmvMyEventsL10n',
+			[
+				'deleteConfirmation' => __('Are you sure you want to delete this event?', 'tmv-event-manager'),
+			]
+		);
 	}
 
 	/* Return the current user's events grouped by container */
