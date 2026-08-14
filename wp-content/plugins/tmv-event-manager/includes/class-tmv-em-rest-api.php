@@ -19,11 +19,12 @@ final class TMV_EM_REST_API {
 	private const CALENDAR_PAST_DAYS = 180;
 	private const CALENDAR_FUTURE_DAYS = 365;
 	
+	/* Public filter parameter => taxonomy it queries */
 	private const TAXONOMY_FILTER_PARAMETERS = [
-		'institution',
-		'format',
-		'research_area',
-		'event_type',
+		'institution'   => TMV_EM_Event_Types::TAX_INSTITUTION,
+		'format'        => TMV_EM_Event_Types::TAX_FORMAT,
+		'research_area' => TMV_EM_Event_Types::TAX_RESEARCH_AREA,
+		'event_type'    => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 	];
 
 	/* Invalidate every cached public REST response */
@@ -91,7 +92,7 @@ final class TMV_EM_REST_API {
 	private static function get_taxonomy_route_args(): array {
 		$taxonomy_args = [];
 
-		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter) {
+		foreach (array_keys(self::TAXONOMY_FILTER_PARAMETERS) as $parameter) {
 			$taxonomy_args[$parameter] = [
 				'required'          => false,
 				'sanitize_callback' => [__CLASS__, 'sanitize_slug_list'],
@@ -599,18 +600,11 @@ final class TMV_EM_REST_API {
 
 	/* Build the public event taxonomy query */
 	private static function build_tax_query(WP_REST_Request $request): array {
-		$taxonomy_parameters = [
-			'institution'	=> TMV_EM_Event_Types::TAX_INSTITUTION,
-			'format'		=> TMV_EM_Event_Types::TAX_FORMAT,
-			'research_area'	=> TMV_EM_Event_Types::TAX_RESEARCH_AREA,
-			'event_type'	=> TMV_EM_Event_Types::TAX_EVENT_TYPE,
-		];
-	
 		$tax_query = [
 			'relation' => 'AND',
 		];
 	
-		foreach ($taxonomy_parameters as $parameter => $taxonomy) {
+		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter => $taxonomy) {
 			$slugs = self::get_slug_list_parameter($request, $parameter);
 	
 			if (empty($slugs)) {
