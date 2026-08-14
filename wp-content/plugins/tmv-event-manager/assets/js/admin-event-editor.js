@@ -94,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		venueFieldsId: 'tmv-admin-venue-fields',
 		venueDataElementId: 'tmv_admin_venue_data',
 		hiddenClass: 'tmv-hidden',
+		requireFields: false,
 
 		labels: {
 			selectBuilding: tmvEventUIL10n.selectBuilding,
