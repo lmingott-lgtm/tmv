@@ -905,16 +905,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
-		/* Update the custom venue name requirement according to the current field visibility */
-		function updateCustomVenueRequirement() {
+		const requireFields = config.requireFields !== false;
+
+		/* Update the custom venue name requirement */
+		function updateCustomVenueRequirement(requireCustomVenue) {
 			if (!customVenueName) {
 				return;
 			}
 
-			const venueFieldsVisible = !venueFields || !venueFields.classList.contains(hiddenClass);
-			const requireCustomVenue = venueSelect.value === 'other' && venueFieldsVisible;
-
-			customVenueName.required = requireCustomVenue;
+			customVenueName.required = requireFields && requireCustomVenue;
 			customVenueName.disabled = !requireCustomVenue;
 
 			if (!requireCustomVenue) {
