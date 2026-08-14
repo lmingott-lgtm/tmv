@@ -144,9 +144,8 @@
 	transform: translateX(1px);
 }
 
-/* =================
- * RESPONSIVE DESIGN
- * ================= */
+
+/* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- TABLET AND MOBILE -------- */
 @media(max-width: 1024px) {
