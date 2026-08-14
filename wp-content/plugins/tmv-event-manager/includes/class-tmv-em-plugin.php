@@ -75,33 +75,39 @@ final class TMV_EM_Plugin {
 		);
 	}
 
-	/* Enqueue the shared event UI script with its localized labels */
+	/* Enqueue the shared event UI script with every label and limit its modules need */
+	/* NOTE: Single localization object: the shared module is the only consumer of all of these, and
+	   splitting them across per-page objects gave no benefit while doubling the naming conventions */
 	public static function enqueue_shared_event_ui_script(): void {
 		self::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
 
 		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
 			[
-				'singleDayLastMinuteError'	=> __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
-				'removeEvent'				=> __('Remove event', 'tmv-event-manager'),
-				'suggestionsError'			=> __('Event suggestions could not be loaded.', 'tmv-event-manager'),
-				'characters'				=> __('characters', 'tmv-event-manager'),
-				'maxOccurrences'			=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
-				'maxPeople'					=> TMV_EM_Event_Data::MAX_PEOPLE,
-				'formatsWithVenue'			=> TMV_EM_Event_Types::FORMATS_WITH_VENUE,
-				'formatsWithOnline'			=> TMV_EM_Event_Types::FORMATS_WITH_ONLINE,
+				/* Limits */
+				'maxOccurrences'				=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
+				'maxPeople'						=> TMV_EM_Event_Data::MAX_PEOPLE,
+				'formatsWithVenue'				=> TMV_EM_Event_Types::get_formats_with_venue(),
+				'formatsWithOnline'				=> TMV_EM_Event_Types::get_formats_with_online(),
+
+				/* Occurrence validation */
+				'singleDayLastMinuteError'		=> __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
+				'occurrenceOverlapError'		=> __('Occurrences of the same event cannot overlap. Please choose a different date or time.', 'tmv-event-manager'),
+				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
+				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
+
+				/* Venue fields */
+				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
+				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
+
+				/* Autocomplete and counters */
+				'removeEvent'					=> __('Remove event', 'tmv-event-manager'),
+				'suggestionsError'				=> __('Event suggestions could not be loaded.', 'tmv-event-manager'),
+				'characters'					=> __('characters', 'tmv-event-manager'),
+
+				/* Submission form */
+				'institutionRequired'			=> __('Please select at least one organizing institution.', 'tmv-event-manager'),
 			]
 		);
-	}
-
-	/* Return the validation labels shared by the submission form and the admin event editor */
-	public static function get_shared_event_form_labels(): array {
-		return [
-			'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
-			'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
-			'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
-			'selectRoom'					=> __('Select room', 'tmv-event-manager'),
-			'occurrenceOverlapError'		=> __('Occurrences of the same event cannot overlap. Please choose a different date or time.', 'tmv-event-manager'),
-		];
 	}
 
 	/* Send anonymous or unauthorized visitors away from the protected pages before any output is produced */
