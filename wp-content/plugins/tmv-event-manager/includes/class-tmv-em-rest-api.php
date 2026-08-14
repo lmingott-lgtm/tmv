@@ -250,11 +250,12 @@ final class TMV_EM_REST_API {
 		$range = self::get_requested_range($request);
 		
 		$cache_parameters = [
-			'start' => $range['start'],
-			'end'   => $range['end'],
-			'event_type'	=> self::get_slug_list_parameter($request, 'event_type'),
-			'institution'	=> self::get_slug_list_parameter($request, 'institution'),
-			'format'		=> self::get_slug_list_parameter($request, 'format'),
+			'start'         => $range['start'],
+			'end'           => $range['end'],
+			
+			'event_type'    => self::get_slug_list_parameter($request, 'event_type'),
+			'institution'   => self::get_slug_list_parameter($request, 'institution'),
+			'format'        => self::get_slug_list_parameter($request, 'format'),
 			'research_area' => self::get_slug_list_parameter($request, 'research_area'),
 		];
 		
@@ -336,16 +337,16 @@ final class TMV_EM_REST_API {
 			}
 		
 			$event_data[$event_id] = [
-				'id'	=> $data['id'],
-				'title'	=> $data['title'],
-				'url'	=> $data['url'],
+				'id'             => $data['id'],
+				'title'          => $data['title'],
+				'url'            => $data['url'],
 
-				'event_types'		=> $data['event_types'],
-				'format'			=> $data['format'],
-				'research_areas'	=> $data['research_areas'],
+				'event_types'    => $data['event_types'],
+				'format'         => $data['format'],
+				'research_areas' => $data['research_areas'],
 
-				'speakers'	=> $data['speakers'],
-				'venue'		=> $data['venue'],
+				'speakers'       => $data['speakers'],
+				'venue'	         => $data['venue'],
 			];
 		
 			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range);
