@@ -908,10 +908,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const requireFields = config.requireFields !== false;
 
 		/* Update the custom venue name requirement */
-		function updateCustomVenueRequirement(requireCustomVenue) {
+		function updateCustomVenueRequirement() {
 			if (!customVenueName) {
 				return;
 			}
+
+			const venueFieldsVisible = !venueFields || !venueFields.classList.contains(hiddenClass);
+			const requireCustomVenue = venueSelect.value === 'other' && venueFieldsVisible;
 
 			customVenueName.required = requireFields && requireCustomVenue;
 			customVenueName.disabled = !requireCustomVenue;
