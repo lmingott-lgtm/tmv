@@ -319,7 +319,7 @@ if (have_posts()) :
 					<?php endif;?>
 
 					<!-- Speakers -->
-					<?php if (!empty($speakers)) : ?>
+					<?php if (!empty($speakers)) :?>
 						<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :
@@ -400,7 +400,7 @@ if (have_posts()) :
 			</div>
 
 			<!------ CONTAINED EVENTS ------>
-			<?php if (!empty($contained_events)) : ?>
+			<?php if (!empty($contained_events)) :?>
 				<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
 
 				<!---- CONTAINED EVENTS LIST ---->
@@ -480,7 +480,7 @@ if (have_posts()) :
 										<!-- Event Type -->
 										<?php if ($contained_event_type !== '') :?>
 											<div class="tmv-badge tmv-badge--small tmv-badge--event-type">
-												<?php echo esc_html($contained_event_type); ?>
+												<?php echo esc_html($contained_event_type);?>
 											</div>
 										<?php endif;?>
 
