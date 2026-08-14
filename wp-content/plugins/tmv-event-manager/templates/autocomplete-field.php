@@ -4,15 +4,19 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-/* Renders one relationship autocomplete field: input, results, selected items and hidden inputs */
-/* NOTE: The four instances (container/contained × front-end/admin) differ only in element IDs and
-   input classes; the ARIA wiring between input, listbox and results must stay identical */
+/* Renders one relationship autocomplete field, in both editing contexts and for both roles */
+/* NOTE: The four instances (container/contained × front-end/admin) share the whole structure and
+   the ARIA wiring between input, listbox and results. Only the element IDs differ structurally:
+   they are contracts with initEventRelationshipFields(), so they stay explicit and are never
+   derived by convention. Classes come from the context, texts from the role. */
 function tmv_em_render_autocomplete_field(array $config): void {
 
+	$context	= ($config['context'] ?? '') === 'admin' ? 'admin' : 'form';
+	$role		= ($config['role'] ?? '') === 'contained' ? 'contained' : 'container';
+	$label_tag	= in_array($config['label_tag'] ?? '', ['label', 'legend', 'p'], true) ? $config['label_tag'] : 'p';
+
 	$root_id			= (string) ($config['root_id'] ?? '');
-	$root_class			= (string) ($config['root_class'] ?? '');
 	$input_id			= (string) ($config['input_id'] ?? '');
-	$input_class		= (string) ($config['input_class'] ?? '');
 	$results_id			= (string) ($config['results_id'] ?? '');
 	$selected_id		= (string) ($config['selected_id'] ?? '');
 	$hidden_inputs_id	= (string) ($config['hidden_inputs_id'] ?? '');
@@ -20,19 +24,64 @@ function tmv_em_render_autocomplete_field(array $config): void {
 	if ($root_id === '' || $input_id === '' || $results_id === '') {
 		return;
 	}
+
+	/* Presentation depends on the editing context */
+	$styles = [
+		'form' => [
+			'root'			=> 'tmv-form-autocomplete',
+			'input'			=> 'tmv-form-input tmv-form-input--full',
+			'label'			=> 'tmv-heading-large',
+			'explanation'	=> 'tmv-explanation tmv-text-small',
+		],
+
+		'admin' => [
+			'root'			=> 'tmv-admin-autocomplete',
+			'input'			=> 'widefat',
+			'label'			=> 'tmv-admin-label',
+			'explanation'	=> 'tmv-admin-explanation',
+		],
+	][$context];
+
+	/* Wording depends on the relationship role */
+	$texts = [
+		'container' => [
+			'label'			=> __('Container Event', 'tmv-event-manager'),
+			'explanation'	=> __('Start typing and select one compatible container event.', 'tmv-event-manager'),
+		],
+
+		'contained' => [
+			'label'			=> __('Contained Events', 'tmv-event-manager'),
+			'explanation'	=> __('Start typing and select one or more compatible contained events.', 'tmv-event-manager'),
+		],
+	][$role];
 ?>
+
+	<!-- Label -->
+	<<?php echo esc_attr($label_tag);?>
+		class="<?php echo esc_attr($styles['label']);?>"
+		<?php if ($label_tag === 'label') :?>
+			for="<?php echo esc_attr($input_id);?>"
+		<?php endif;?>
+	>
+		<?php echo esc_html($texts['label']);?>
+	</<?php echo esc_attr($label_tag);?>>
+
+	<!-- Explanation -->
+	<div class="<?php echo esc_attr($styles['explanation']);?>">
+		<?php echo esc_html($texts['explanation']);?>
+	</div>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<div
 		id="<?php echo esc_attr($root_id);?>"
-		class="<?php echo esc_attr($root_class);?>"
+		class="<?php echo esc_attr($styles['root']);?>"
 	>
 
-		<!-- Autocomplete field -->
+		<!-- Autocomplete input box -->
 		<input
 			type="text"
 			id="<?php echo esc_attr($input_id);?>"
-			class="<?php echo esc_attr($input_class);?>"
+			class="<?php echo esc_attr($styles['input']);?>"
 			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
 			role="combobox"
@@ -41,7 +90,7 @@ function tmv_em_render_autocomplete_field(array $config): void {
 			aria-expanded="false"
 		>
 
-		<!-- Results -->
+		<!-- Autocomplete results -->
 		<div
 			id="<?php echo esc_attr($results_id);?>"
 			class="tmv-autocomplete-results tmv-hidden"
