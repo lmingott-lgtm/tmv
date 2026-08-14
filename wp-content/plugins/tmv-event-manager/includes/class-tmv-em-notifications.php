@@ -275,13 +275,9 @@ final class TMV_EM_Notifications {
 
 	/* Get the event author's display name */
 	private static function get_author_display_name(WP_Post $post): string {
-		$user = get_userdata((int) $post->post_author);
+		$display_name = TMV_EM_Event_Data::get_user_display_name((int) $post->post_author);
 
-		if (!$user) {
-			return __('Unknown user', 'tmv-event-manager');
-		}
-
-		return $user->display_name ?: $user->user_login;
+		return $display_name !== '' ? $display_name : __('Unknown user', 'tmv-event-manager');
 	}
 
 	/* Get a safe event title */
