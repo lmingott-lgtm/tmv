@@ -120,38 +120,14 @@
 	gap: 0;
 }
 
-/* Action buttons */
+/* Action buttons: base styling lives in tmv-em-shared.css */
 .tmv-me-action {
-	align-items: center;
-	border-radius: var(--tmv-radius-xs);
-	display: inline-flex;
-	height: var(--tmv-icon-size-l);
-	justify-content: center;
 	position: relative;
-	text-decoration: none;
-	transition: all 0.2s ease;
-	width: var(--tmv-icon-size-l);
-}
-
-/* Action icons */
-.tmv-me-action svg {
-	display: block;
-	fill: currentColor;
-	height: var(--tmv-icon-size-m);
-	width: var(--tmv-icon-size-m);
 }
 
 /* Edit, Restore */
 .tmv-me-action--edit,
 .tmv-me-action--restore {
-	color: var(--tmv-color-xdark);
-}
-
-.tmv-me-action--edit:focus,
-.tmv-me-action--edit:hover,
-.tmv-me-action--restore:focus,
-.tmv-me-action--restore:hover {
-	background-color: var(--tmv-color-light-1);
 	color: var(--tmv-color-xdark);
 }
 
