@@ -32,25 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* Initialize filter synchronization */
 	const urlSyncedFilters = TMVEventUI.initUrlSyncedFilters({
-		form: form,
-		filters: [
-			{
-				field: 'institution',
-				parameter: 'institution'
-			},
-			{
-				field: 'format',
-				parameter: 'format'
-			},
-			{
-				field: 'research_area',
-				parameter: 'research_area'
-			},
-			{
-				field: 'event_type',
-				parameter: 'event_type'
-			}
-		]
+		form: form
 	});
 
 	/* -------- TEMPLATE UTILITIES -------- */
