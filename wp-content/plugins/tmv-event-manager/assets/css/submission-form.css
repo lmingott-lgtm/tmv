@@ -231,9 +231,8 @@
 	transform: translateY(-0.05em);
 }
 
-/* ====================
-   RESPONSIVE DESIGN
-==================== */
+
+/* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- DESKTOP & TABLET -------- */
 @media(min-width: 641px) {
