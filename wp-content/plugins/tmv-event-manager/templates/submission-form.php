@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
 }
 
 require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
+require_once TMV_EM_PATH . 'templates/person-fields.php';
 ?>
 
 <!-- ===================================
@@ -74,221 +75,6 @@ if (!is_array($old_research_area_values)) {
 }
 
 /* -------- REPEATABLE BLOCKS -------- */
-
-/* Render one repeatable Speaker or Organizer block */
-$render_person_fields = static function (string $type, string|int $index, array $person = []): void {
-	$is_speaker = $type === 'speaker';
-
-	$type_slug 		= $is_speaker ? 'speaker' : 'organizer';
-	$name_prefix 	= $is_speaker ? 'tmv_speakers' : 'tmv_organizers';
-	$label 			= $is_speaker ? __('Speaker', 'tmv-event-manager') : __('Organizer', 'tmv-event-manager');
-	$remove_label	= $is_speaker ? __('Remove speaker', 'tmv-event-manager') : __('Remove organizer', 'tmv-event-manager');
-
-	$index_attribute = esc_attr((string) $index);
-	?>
-
-	<div class="tmv-form-input-block">
-
-		<!---- PERSON NUMBER + REMOVE BUTTON ---->
-		<div class="tmv-form-input-block-header">
-
-			<!-- Person number -->
-			<span class="tmv-heading-large">
-				<?php echo esc_html($label);?>
-				<span class="tmv-item-number"></span>
-			</span>
-
-			<!-- REMOVE button -->
-			<button
-				type="button"
-				class="tmv-button tmv-button--small tmv-button--remove"
-				aria-label="<?php echo esc_attr($remove_label);?>"
-				data-tooltip="<?php echo esc_attr($remove_label);?>"
-			></button>
-
-		</div>
-
-		<!---- FIRST NAME & LAST NAME ---->
-		<div class="tmv-flex-row">
-
-			<!-- First Name -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_first_name"
-					class="tmv-heading"
-				>
-					<?php esc_html_e('First Name*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_first_name"
-					class="tmv-form-input tmv-form-input--full"
-					type="text"
-					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][first_name]"
-					value="<?php echo esc_attr($person['first_name'] ?? '');?>"
-					required
-				>
-			</div>
-
-			<!-- Last Name -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_last_name"
-					class="tmv-heading"
-				>
-					<?php esc_html_e('Last Name*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_last_name"
-					class="tmv-form-input tmv-form-input--full"
-					type="text"
-					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][last_name]"
-					value="<?php echo esc_attr($person['last_name'] ?? '');?>"
-					required
-				>
-
-			</div>
-
-		</div>
-
-		<!---- AFFILIATION & E-MAIL ---->
-		<div class="tmv-flex-row">
-
-			<!-- Affiliation -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_affiliation"
-					class="tmv-heading"
-				>
-					<?php esc_html_e('Affiliation', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_affiliation"
-					class="tmv-form-input tmv-form-input--full"
-					type="text"
-					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][affiliation]"
-					value="<?php echo esc_attr($person['affiliation'] ?? '')?>"
-				>
-
-			</div>
-
-			<!-- E-mail -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_email"
-					class="tmv-heading"
-				>
-					<?php esc_html_e('E-mail', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					id="tmv_<?php echo esc_attr($type_slug);?>_<?php echo $index_attribute;?>_email"
-					class="tmv-form-input tmv-form-input--full"
-					type="email"
-					name="<?php echo esc_attr($name_prefix);?>[<?php echo $index_attribute;?>][email]"
-					placeholder="name@example.com"
-					value="<?php echo esc_attr($person['email'] ?? '');?>"
-				>
-
-			</div>
-
-		</div>
-
-		<?php if ($is_speaker) :?>
-
-			<!---- PERSONAL WEBSITE ---->
-			<div class="tmv-flex-row">
-				<div class="tmv-flex-col">
-
-					<!-- Label -->
-					<label
-						for="tmv_speaker_<?php echo $index_attribute;?>_website"
-						class="tmv-heading"
-					>
-						<?php esc_html_e('Personal website', 'tmv-event-manager');?>
-					</label>
-
-					<!-- Input box -->
-					<input
-						id="tmv_speaker_<?php echo $index_attribute;?>_website"
-						class="tmv-form-input tmv-form-input--full"
-						type="url"
-						name="tmv_speakers[<?php echo $index_attribute;?>][website]"
-						placeholder="https://example.com"
-						value="<?php echo esc_attr($person['website'] ?? '');?>"
-					>
-
-				</div>
-			</div>
-
-			<!---- PRESENCE DATES ---->
-			<div class="tmv-flex-row">
-
-				<!-- In Trieste from -->
-				<div class="tmv-flex-col">
-
-					<!-- Label -->
-					<label
-						for="tmv_speaker_<?php echo $index_attribute;?>_presence_date_start"
-						class="tmv-heading"
-					>
-						<?php esc_html_e('In Trieste from', 'tmv-event-manager');?>
-					</label>
-
-					<!-- Input box -->
-					<input
-						id="tmv_speaker_<?php echo $index_attribute;?>_presence_date_start"
-						class="tmv-form-input tmv-form-input--full"
-						type="date"
-						name="tmv_speakers[<?php echo $index_attribute;?>][presence_date_start]"
-						value="<?php echo esc_attr($person['presence_date_start'] ?? '');?>"
-					>
-
-				</div>
-
-				<!-- In Trieste until -->
-				<div class="tmv-flex-col">
-
-					<!-- Label -->
-					<label
-						for="tmv_speaker_<?php echo $index_attribute;?>_presence_date_end"
-						class="tmv-heading"
-					>
-						<?php esc_html_e('In Trieste until', 'tmv-event-manager');?>
-					</label>
-
-					<!-- Input box -->
-					<input
-						id="tmv_speaker_<?php echo $index_attribute;?>_presence_date_end"
-						class="tmv-form-input tmv-form-input--full"
-						type="date"
-						name="tmv_speakers[<?php echo $index_attribute;?>][presence_date_end]"
-						value="<?php echo esc_attr($person['presence_date_end'] ?? '');?>"
-					>
-
-				</div>
-
-			</div>
-
-		<?php endif;?>
-
-	</div>
-
-<?php };
 
 /* Render one repeatable occurrence block */
 $render_occurrence_fields = static function (string|int $index, array $occurrence = []): void {
@@ -627,7 +413,12 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<!-- Speaker block -->
 			<div id="tmv-speakers-container">
 				<?php foreach ($old_speakers as $index => $speaker) :?>
-					<?php $render_person_fields('speaker', $index, $speaker);?>
+					<?php tmv_em_render_person_fields([
+						'context' => 'form',
+						'type'    => 'speaker',
+						'index'   => $index,
+						'person'  => $speaker
+					]);?>
 				<?php endforeach;?>
 			</div>
 			
@@ -1176,7 +967,12 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<!-- Organizer block -->
 			<div id="tmv-organizers-container">
 				<?php foreach ($old_organizers as $index => $organizer) :?>
-					<?php $render_person_fields('organizer', $index, $organizer);?>
+					<?php tmv_em_render_person_fields([
+						'context' => 'form',
+						'type'    => 'organizer',
+						'index'   => $index,
+						'person'  => $organizer
+					]);?>
 				<?php endforeach;?>
 			</div>
 			
@@ -1323,7 +1119,11 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 <!------ TEMPLATE: SPEAKER BLOCK ------>
 <template id="tmv-speaker-template">
-	<?php $render_person_fields('speaker', '__INDEX__');?>
+	<?php tmv_em_render_person_fields([
+		'context' => 'form',
+		'type'    => 'speaker',
+		'index'   => '__INDEX__'
+	]);?>
 </template>
 
 <!------ TEMPLATE: OCCURRENCE BLOCK ------>
@@ -1333,7 +1133,11 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 <!------ TEMPLATE: ORGANIZER BLOCK ------>
 <template id="tmv-organizer-template">
-	<?php $render_person_fields('organizer', '__INDEX__');?>
+	<?php tmv_em_render_person_fields([
+		'context' => 'form',
+		'type'    => 'organizer',
+		'index'   => '__INDEX__'
+	]);?>
 </template>
 
 
