@@ -276,4 +276,15 @@ final class TMV_EM_Event_Data {
 
 		self::$event_cache = [];
 	}
+
+	/* Return the readable display name of one user */
+	public static function get_user_display_name(int $user_id): string {
+		$user = $user_id > 0 ? get_userdata($user_id) : null;
+
+		if (!$user) {
+			return '';
+		}
+
+		return $user->display_name ?: $user->user_login;
+	}
 }
