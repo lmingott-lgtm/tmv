@@ -183,11 +183,15 @@ final class TMV_EM_Public_Templates {
 	}
 
 	/* Return the published container event associated with a single event */
+	/* NOTE: Only the three public fields are needed here, so the relationship reference is not built:
+	   validity is established by events_can_be_associated() plus the publish check */
 	public static function get_public_container_event(int $event_id): array {
-		$container_event = TMV_EM_Event_Relationships::get_container_event($event_id);
-		$container_event_id = absint($container_event['id'] ?? 0);
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 
-		if ($container_event_id <= 0 || get_post_status($container_event_id) !== 'publish') {
+		if ($container_event_id <= 0
+			|| get_post_status($container_event_id) !== 'publish'
+			|| !TMV_EM_Event_Relationships::events_can_be_associated($event_id, $container_event_id)
+		) {
 			return [];
 		}
 
