@@ -195,9 +195,26 @@
 }
 
 /* Single result */
+.tmv-admin-autocomplete .tmv-autocomplete-result {
+	background-color: white;
+	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
+	border-radius: var(--tmv-radius-s);
+	cursor: pointer;
+	font-size: var(--tmv-admin-font-size-l);
+	padding: var(--tmv-space-s);
+	text-align: left;
+	width: 100%;
+}
+
+.tmv-admin-autocomplete .tmv-autocomplete-result:hover {
+	background-color: rgba(var(--wp-admin-theme-color--rgb), .04);
+	border-color: var(--wp-admin-theme-color);
+}
+
 .tmv-admin-autocomplete .tmv-autocomplete-result.is-active,
 .tmv-admin-autocomplete .tmv-autocomplete-result[aria-selected="true"] {
 	background-color: var(--wp-admin-theme-color);
+	border-color: var(--wp-admin-theme-color);
 	color: white;
 }
 
