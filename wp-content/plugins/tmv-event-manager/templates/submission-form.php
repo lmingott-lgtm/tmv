@@ -730,10 +730,11 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 			<!-- Autocomplete block -->
 			<?php tmv_em_render_autocomplete_field([
+				'context'          => 'form',
+				'role'             => 'container',
+				'label_tag'        => 'label',
 				'root_id'          => 'tmv-container-event-autocomplete',
-				'root_class'       => 'tmv-form-autocomplete',
 				'input_id'         => 'tmv_container_event_search',
-				'input_class'      => 'tmv-form-input tmv-form-input--full',
 				'results_id'       => 'tmv-container-event-results',
 				'selected_id'      => 'tmv-container-event-selected',
 				'hidden_inputs_id' => 'tmv-container-event-hidden-inputs',
@@ -760,10 +761,11 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Autocomplete block -->
 				<?php tmv_em_render_autocomplete_field([
+					'context'          => 'form',
+					'role'             => 'contained',
+					'label_tag'        => 'legend',
 					'root_id'          => 'tmv-contained-events-autocomplete',
-					'root_class'       => 'tmv-form-autocomplete',
 					'input_id'         => 'tmv_contained_events_search',
-					'input_class'      => 'tmv-form-input tmv-form-input--full',
 					'results_id'       => 'tmv-contained-events-results',
 					'selected_id'      => 'tmv-contained-events-selected',
 					'hidden_inputs_id' => 'tmv-contained-events-hidden-inputs',
