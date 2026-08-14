@@ -104,10 +104,11 @@ if (have_posts()) :
 			<!------ CONTAINER EVENT ------>
 			<?php if (!empty($container_event)) :?>
 				<div class="tmv-wrapper tmv-wrapper--small tmv-se-container-event">
-					<?php esc_html_e('This event is part of ', 'tmv-event-manager');?>
-					<a href="<?php echo esc_url($container_event['url']);?>">
-						<?php echo esc_html($container_event['title']);?>
-					</a>
+					<?php printf(
+						/* translators: %s: link to the container event page */
+						esc_html__('This event is part of %s', 'tmv-event-manager'),
+						sprintf('<a href="%s">%s</a>', esc_url($container_event['url']), esc_html($container_event['title']))
+					);?>
 				</div>
 			<?php endif;?>
 
@@ -147,20 +148,26 @@ if (have_posts()) :
 								<!-- Occurrence dates -->
 								<?php if ($occurrence_date_start !== '') :?>
 									<div class="tmv-heading-large">
-										<?php echo esc_html($occurrence_date_start);
-										if ($occurrence_is_multi_day && $occurrence_date_end !== '') {
-											echo esc_html(sprintf(__(' to %s', 'tmv-event-manager'), $occurrence_date_end));
-										}?>
+										<?php
+										echo esc_html(
+											$occurrence_is_multi_day && $occurrence_date_end !== ''
+											/* translators: 1: start date, 2: end date */
+											? sprintf(__('%1$s to %2$s', 'tmv-event-manager'), $occurrence_date_start, $occurrence_date_end)
+											: $occurrence_date_start
+										);?>
 									</div>
 								<?php endif;?>
 
 								<!-- Occurrence times -->
 								<?php if ($occurrence_has_time) :?>
 									<div class="tmv-heading">
-										<?php echo esc_html(sprintf(__('from %s', 'tmv-event-manager'), $occurrence_time_start));
-										if ($occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start) {
-											echo esc_html(sprintf(__(' to %s', 'tmv-event-manager'), $occurrence_time_end));
-										}?>
+										<?php echo esc_html(
+											$occurrence_time_end !== '' && $occurrence_time_end !== $occurrence_time_start
+											/* translators: 1: start time, 2: end time */
+											? sprintf(__('from %1$s to %2$s', 'tmv-event-manager'), $occurrence_time_start, $occurrence_time_end)
+											/* translators: %s: start time */
+											: sprintf(__('from %s', 'tmv-event-manager'), $occurrence_time_start)
+										);?>
 									</div>
 								<?php endif;?>
 					
