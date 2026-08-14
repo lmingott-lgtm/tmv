@@ -88,7 +88,7 @@ final class TMV_EM_Event_Data {
 	}
 
 	/* Return normalized terms */
-	public static function get_terms(int $post_id,string $taxonomy): array {
+	public static function get_terms(int $post_id, string $taxonomy): array {
 		$terms = get_the_terms($post_id, $taxonomy);
 
 		if (empty($terms) || is_wp_error($terms)) {
