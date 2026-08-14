@@ -7,7 +7,6 @@ if (!defined('ABSPATH')) {
 /* Expected variables */
 $groups = isset($groups) && is_array($groups) ? $groups : [];
 $empty_message = isset($empty_message) ? (string) $empty_message : '';
-$delete_confirmation = __('Are you sure you want to delete this event?', 'tmv-event-manager');
 
 require_once TMV_EM_PATH . 'templates/icons.php';
 ?>
@@ -123,7 +122,6 @@ require_once TMV_EM_PATH . 'templates/icons.php';
 													class="tmv-me-action tmv-me-action--delete"
 													aria-label="<?php echo esc_attr__('Delete event', 'tmv-event-manager');?>"
 													data-tooltip="<?php echo esc_attr__('Delete', 'tmv-event-manager');?>"
-													onclick="return confirm('<?php echo esc_js($delete_confirmation);?>');"
 												>
 													<?php tmv_em_render_icon_delete(18);?>
 												</a>
