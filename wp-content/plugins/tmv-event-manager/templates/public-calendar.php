@@ -2,8 +2,7 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-
-require_once TMV_EM_PATH . 'templates/event-filters.php';?>
+?>
 
 <!-- ==================================
      TEMPLATE: PUBLIC EVENT CALENDAR
