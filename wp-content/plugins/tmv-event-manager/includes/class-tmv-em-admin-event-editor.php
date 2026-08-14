@@ -129,8 +129,6 @@ final class TMV_EM_Admin_Event_Editor {
 		TMV_EM_Plugin::enqueue_shared_event_ui_script();
 		
 		TMV_EM_Plugin::enqueue_script('tmv-em-admin-event-editor', 'assets/js/admin-event-editor.js', ['tmv-em-event-ui-shared']);
-
-		wp_localize_script('tmv-em-admin-event-editor', 'tmvAdminEventEditorL10n', TMV_EM_Plugin::get_shared_event_form_labels());
 	}
 
 	/* Render one custom meta box: emit its nonce, prepare its data, load its template */
