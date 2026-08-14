@@ -678,9 +678,7 @@ input[type="submit"]:hover {
 }
 
 
-/* ====================
-   RESPONSIVE DESIGN
-==================== */
+/* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- MOBILE -------- */
 @media (max-width: 640px) {
@@ -711,11 +709,11 @@ input[type="submit"]:hover {
 }
 
 
-/* ================
-   FORCED COLORS
-================ */
+/* ============ FORCED COLORS ============ */
 
 @media (forced-colors: active) {
+
+	/* Checkboxes and radio buttons */
 	.tmv-option input {
 		appearance: auto;
 		-webkit-appearance: auto;
