@@ -121,29 +121,4 @@ if (!defined('ABSPATH')) {
 
 
 <!-- SCRIPT: Relationship autocomplete configuration -->
-<script
-	type="application/json"
-	id="tmv-admin-relationship-autocomplete-config"
->
-	<?php
-
-	/* Prepare the currently selected container event */
-	$current_container_event = [];
-
-	if (!empty($relationship_data['current_container_event_id'])) {
-		$current_container_event = TMV_EM_Event_Relationships::get_event_reference((int) $relationship_data['current_container_event_id']);
-	}
-
-	/* Prepare the currently selected contained events */
-	$current_contained_events = TMV_EM_Event_Relationships::get_event_references($relationship_data['current_contained_event_ids'] ?? []);
-
-	/* Output the autocomplete configuration */
-	echo wp_json_encode([
-		'endpoint' => rest_url('v1/event-relationship-candidates'),
-		'nonce' => wp_create_nonce('wp_rest'),
-		'current_event_id' => get_the_ID(),
-		'selected_container_items' => !empty($current_container_event) ? [$current_container_event] : [],
-		'selected_contained_items' => $current_contained_events,
-	]);
-	?>
-</script>
+<?php echo wp_json_encode(TMV_EM_Event_Relationships::get_autocomplete_config((int) $post->ID));?>
