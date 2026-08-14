@@ -48,29 +48,29 @@ final class TMV_EM_Event_Data {
 		$abstract = self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
 
 		self::$event_cache[$event_id] = [
-			'id'    => $event_id,
-			'title' => get_the_title($event_id),
-			'url'   => get_permalink($event_id),
+			'id'             => $event_id,
+			'title'          => get_the_title($event_id),
+			'url'            => get_permalink($event_id),
 
-			'abstract' 		=> $abstract,
-			'notes' 		=> self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
-			'contact_email' => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
+			'abstract'       => $abstract,
+			'notes'          => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
+			'contact_email'  => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
 
-			'occurrences' => TMV_EM_Event_Datetime::get_event_occurrences($event_id),
+			'occurrences'    => TMV_EM_Event_Datetime::get_event_occurrences($event_id),
 
-			'institutions'	 => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
-			'event_types' 	 => self::get_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
-			'format'		 => $format_terms,
+			'institutions'   => self::get_terms($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
+			'event_types'    => self::get_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
+			'format'         => $format_terms,
 			'research_areas' => self::get_terms($event_id, TMV_EM_Event_Types::TAX_RESEARCH_AREA),
 
-			'has_venue'  => TMV_EM_Event_Types::format_has_venue((string) ($format_slugs[0] ?? '')),
-			'has_online' => TMV_EM_Event_Types::format_has_online((string) ($format_slugs[0] ?? '')),
+			'has_venue'      => TMV_EM_Event_Types::format_has_venue((string) ($format_slugs[0] ?? '')),
+			'has_online'     => TMV_EM_Event_Types::format_has_online((string) ($format_slugs[0] ?? '')),
 
-			'speakers' => self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
-			'organizers' => self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
+			'speakers'       => self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
+			'organizers'     => self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
 
-			'venue' => self::get_venue($event_id),
-			'online' => self::get_online($event_id),
+			'venue'          => self::get_venue($event_id),
+			'online'         => self::get_online($event_id),
 		];
 
 		return self::$event_cache[$event_id];
