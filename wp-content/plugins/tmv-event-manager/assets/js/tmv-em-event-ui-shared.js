@@ -1416,7 +1416,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- CHARACTER COUNTER -------- */
 
-/* Initialize all character counters using data-tmv-counter-for attributes */
+	/* Initialize all character counters using data-tmv-counter-for attributes */
 	api.initCharacterCounters = function () {
 		document.querySelectorAll('[data-tmv-counter-for]').forEach(function (counter) {
 			const field = document.getElementById(counter.getAttribute('data-tmv-counter-for'));
