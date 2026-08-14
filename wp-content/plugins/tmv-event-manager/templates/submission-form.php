@@ -733,7 +733,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				<input
 					type="text"
 					id="tmv_container_event_search"
-					class="tmv-form-input tmv-form-input--full tmv-autocomplete-input"
+					class="tmv-form-input tmv-form-input--full"
 					placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 					autocomplete="off"
 					aria-autocomplete="list"
@@ -788,7 +788,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 					<input
 						type="text"
 						id="tmv_contained_events_search"
-						class="tmv-form-input tmv-form-input--full tmv-autocomplete-input"
+						class="tmv-form-input tmv-form-input--full"
 						placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 						autocomplete="off"
 						aria-autocomplete="list"
