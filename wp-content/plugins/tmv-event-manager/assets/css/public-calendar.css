@@ -1,7 +1,7 @@
 /* ======================
  * STYLE: PUBLIC CALENDAR
- * ======================
- *
+ * ====================== */
+ /*
  * NOTE: This file styles FullCalendar 6.1.19, loaded from cdn.jsdelivr.net in
  * TMV_EM_Public_Templates::render_events_calendar(). Rules targeting .fc-* selectors depend on the
  * internal markup and specificity of that exact version, which is why they need !important.
