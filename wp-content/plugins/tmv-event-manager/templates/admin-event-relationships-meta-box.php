@@ -3,6 +3,8 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+
+require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 ?>
 
 <!-- ===========================================================
@@ -26,41 +28,15 @@ if (!defined('ABSPATH')) {
 	</p>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
-	<div
-		id="tmv-admin-container-event-autocomplete"
-		class="tmv-admin-autocomplete"
-	>
-
-		<!-- Autocomplete field -->
-		<input
-			type="text"
-			id="tmv_container_event_search_admin"
-			class="widefat"
-			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
-			autocomplete="off"
-			role="combobox"
-			aria-autocomplete="list"
-			aria-controls="tmv-admin-container-event-results"
-			aria-expanded="false"
-		>
-
-		<!-- Results -->
-		<div
-			id="tmv-admin-container-event-results"
-			class="tmv-autocomplete-results tmv-hidden"
-			role="listbox"
-		></div>
-
-		<!-- Selected event -->
-		<div
-			id="tmv-admin-container-event-selected"
-			class="tmv-autocomplete-selected"
-		></div>
-
-		<!-- Hidden inputs -->
-		<div id="tmv-admin-container-event-hidden-inputs"></div>
-		
-	</div>
+	<?php tmv_em_render_autocomplete_field([
+		'root_id'          => 'tmv-admin-container-event-autocomplete',
+		'root_class'       => 'tmv-admin-autocomplete',
+		'input_id'         => 'tmv_container_event_search_admin',
+		'input_class'      => 'widefat',
+		'results_id'       => 'tmv-admin-container-event-results',
+		'selected_id'      => 'tmv-admin-container-event-selected',
+		'hidden_inputs_id' => 'tmv-admin-container-event-hidden-inputs',
+	]);?>
 
 </div>
 
@@ -81,41 +57,15 @@ if (!defined('ABSPATH')) {
 	</p>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
-	<div
-		id="tmv-admin-contained-events-autocomplete"
-		class="tmv-admin-autocomplete"
-	>
-
-		<!-- Autocomplete field -->
-		<input
-			type="text"
-			id="tmv_contained_events_search_admin"
-			class="widefat"
-			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
-			autocomplete="off"
-			role="combobox"
-			aria-autocomplete="list"
-			aria-controls="tmv-admin-contained-events-results"
-			aria-expanded="false"
-		>
-
-		<!-- Results -->
-		<div
-			id="tmv-admin-contained-events-results"
-			class="tmv-autocomplete-results tmv-hidden"
-			role="listbox"
-		></div>
-
-		<!-- Selected events -->
-		<div
-			id="tmv-admin-contained-events-selected"
-			class="tmv-autocomplete-selected"
-		></div>
-
-		<!-- Hidden inputs -->
-		<div id="tmv-admin-contained-events-hidden-inputs"></div>
-		
-	</div>
+	<?php tmv_em_render_autocomplete_field([
+		'root_id'          => 'tmv-admin-contained-events-autocomplete',
+		'root_class'       => 'tmv-admin-autocomplete',
+		'input_id'         => 'tmv_contained_events_search_admin',
+		'input_class'      => 'widefat',
+		'results_id'       => 'tmv-admin-contained-events-results',
+		'selected_id'      => 'tmv-admin-contained-events-selected',
+		'hidden_inputs_id' => 'tmv-admin-contained-events-hidden-inputs',
+	]);?>
 
 </div>
 
