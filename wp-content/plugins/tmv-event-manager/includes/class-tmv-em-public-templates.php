@@ -110,7 +110,7 @@ final class TMV_EM_Public_Templates {
 			]
 		);
 
-		return self::render_templates(['public-calendar.php', 'event-modal.php']);
+		return TMV_EM_Plugin::render_template('public-calendar.php') . TMV_EM_Plugin::render_template('event-modal.php');
 	}
 
 	/* Render the public event archive */
@@ -138,7 +138,7 @@ final class TMV_EM_Public_Templates {
 			]
 		);
 
-		return self::render_templates(['public-archive.php']);
+		return TMV_EM_Plugin::render_template('public-archive.php');
 	}
 	
 	/* Load styles and Dashicons on accessible single event pages */
