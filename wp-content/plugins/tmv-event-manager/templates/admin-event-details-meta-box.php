@@ -55,7 +55,7 @@ if (!defined('ABSPATH')) {
 			
 		</div>
 
-		<!---- SPEAKER BLOCK PREPARATION ---->
+		<!---- SPEAKER BLOCK ---->
 		<?php $speaker_rows = is_array($details['speakers'] ?? null) ? $details['speakers'] : [];?>
 		<div
 			id="tmv-admin-speakers-container"
@@ -65,25 +65,10 @@ if (!defined('ABSPATH')) {
 				<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('speaker', $index, $person);?>
 			<?php endforeach;?>
 		</div>
-
-		<!---- SPEAKER TEMPLATE ---->
-		<template id="tmv-admin-speaker-template">
-			<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('speaker','__INDEX__',
-				[
-					'first_name'         => '',
-					'last_name'          => '',
-					'affiliation'        => '',
-					'email'              => '',
-					'website'            => '',
-					'presence_date_start' => '',
-					'presence_date_end'   => '',
-				]
-			);?>
-		</template>
 		
 	</section>
 
-	<!------ OCCURRENCES PREPARATION ------>
+	<!------ OCCURRENCES ------>
 	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];
 
 	if (empty($occurrences)) {
@@ -91,7 +76,6 @@ if (!defined('ABSPATH')) {
 	}
 	?>
 
-	<!------ OCCURRENCES ------>
 	<fieldset
 		id="tmv-occurrences-fieldset"
 		class="tmv-admin-section"
@@ -131,7 +115,7 @@ if (!defined('ABSPATH')) {
 			class="tmv-admin-section-container"
 		>
 			<?php foreach ($occurrences as $index => $occurrence) :?>
-
+				<?php TMV_EM_Admin_Event_Editor::render_single_occurrence_fields($index, $occurrence);?>
 			<?php endforeach;?>
 		</div>
 		
@@ -454,7 +438,7 @@ if (!defined('ABSPATH')) {
 			
 		</div>
 
-		<!---- ORGANIZER BLOCK PREPARATION ---->
+		<!---- ORGANIZER BLOCK ---->
 		<?php $organizer_rows = is_array($details['organizers'] ?? null) ? $details['organizers'] : [];?>
 		<div
 			id="tmv-admin-organizers-container"
@@ -464,18 +448,6 @@ if (!defined('ABSPATH')) {
 				<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('organizer', $index, $person);?>
 			<?php endforeach;?>
 		</div>
-
-		<!---- ORGANIZER TEMPLATE ---->
-		<template id="tmv-admin-organizer-template">
-			<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('organizer','__INDEX__',
-				[
-					'first_name'         => '',
-					'last_name'          => '',
-					'affiliation'        => '',
-					'email'              => '',
-				]
-			);?>
-		</template>
 		
 	</section>
 
@@ -536,157 +508,39 @@ if (!defined('ABSPATH')) {
 </div>
 
 
-<!------ TEMPLATE: OCCURRENCE BLOCK ------>
-<template id="tmv-admin-occurrence-template">
-	<div class="tmv-admin-input-block">
-
-		<!---- HEADER (OCCURRENCE NUMBER + REMOVE BUTTON) ---->
-		<div class="tmv-admin-header">
-
-			<!-- Person number  -->
-			<p class="tmv-admin-heading">
-				<?php esc_html_e('Occurrence', 'tmv-event-manager');?>
-				<span class="tmv-item-number"></span>
-			</p>
-
-			<!-- REMOVE button  -->
-			<button
-				type="button"
-				class="tmv-admin-button tmv-admin-button--remove"
-				aria-label="<?php echo esc_attr__('Remove occurrence', 'tmv-event-manager');?>"
-			></button>
-			
-		</div>
-
-		<!---- START/END DATE ---->
-		<div class="tmv-flex-row">
-
-			<!-- Start Date -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_occurrence_admin___INDEX___date_start"
-					class="tmv-admin-label"
-				>
-					<?php esc_html_e('Start Date*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					type="date"
-					id="tmv_occurrence_admin___INDEX___date_start"
-					name="tmv_occurrences_admin[__INDEX__][date_start]"
-					class="tmv-admin-input"
-				>
-				
-			</div>
-
-			<!-- End Date -->
-			<div
-				class="tmv-flex-col tmv-hidden"
-				data-tmv-occurrence-end-date-block
-			>
-
-				<!-- Label -->
-				<label
-					for="tmv_occurrence_admin___INDEX___date_end"
-					class="tmv-admin-label"
-				>
-					<?php esc_html_e('End Date*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					type="date"
-					id="tmv_occurrence_admin___INDEX___date_end"
-					name="tmv_occurrences_admin[__INDEX__][date_end]"
-					class="tmv-admin-input"
-				>
-				
-			</div>
-			
-		</div>
-
-		<!---- START/END TIME ---->
-		<div
-			class="tmv-flex-row tmv-hidden"
-			data-tmv-occurrence-time-block
-		>
-
-			<!-- Start Time -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_occurrence_admin___INDEX___time_start"
-					class="tmv-admin-label"
-				>
-					<?php esc_html_e('Start Time*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					type="time"
-					id="tmv_occurrence_admin___INDEX___time_start"
-					name="tmv_occurrences_admin[__INDEX__][time_start]"
-					class="tmv-admin-input"
-				>
-				
-			</div>
-
-			<!-- End Time -->
-			<div class="tmv-flex-col">
-
-				<!-- Label -->
-				<label
-					for="tmv_occurrence_admin___INDEX___time_end"
-					class="tmv-admin-label"
-				>
-					<?php esc_html_e('End Time*', 'tmv-event-manager');?>
-				</label>
-
-				<!-- Input box -->
-				<input
-					type="time"
-					id="tmv_occurrence_admin___INDEX___time_end"
-					name="tmv_occurrences_admin[__INDEX__][time_end]"
-					class="tmv-admin-input"
-				>
-				
-			</div>
-			
-		</div>
-
-		<!-- Occurrence options -->
-		<fieldset class="tmv-admin-options">
-
-			<!-- Multi-day option -->
-			<label class="tmv-admin-option">
-				<input
-					type="checkbox"
-					name="tmv_occurrences_admin[__INDEX__][is_multi_day]"
-					value="1"
-				>
-				<span><?php esc_html_e('Multi-day occurrence', 'tmv-event-manager');?></span>
-			</label>
-
-			<!-- Time option -->
-			<label class="tmv-admin-option">
-				<input
-					type="checkbox"
-					name="tmv_occurrences_admin[__INDEX__][has_time]"
-					value="1"
-				>
-				<span><?php esc_html_e('Specify time', 'tmv-event-manager');?></span>
-			</label>
-			
-		</fieldset>
-		
-	</div>
+<!---- TEMPLATE: SPEAKER BLOCK ---->
+<template id="tmv-admin-speaker-template">
+	<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('speaker','__INDEX__',
+		[
+			'first_name'         => '',
+			'last_name'          => '',
+			'affiliation'        => '',
+			'email'              => '',
+			'website'            => '',
+			'presence_date_start' => '',
+			'presence_date_end'   => '',
+		]
+	);?>
 </template>
 
-	
+<!------ TEMPLATE: OCCURRENCE BLOCK ------>
+<template id="tmv-admin-occurrence-template">
+	<?php TMV_EM_Admin_Event_Editor::render_single_occurrence_fields('__INDEX__');?>
+</template>
+
+<!---- TEMPLATE: ORGANIZER BLOCK ---->
+<template id="tmv-admin-organizer-template">
+	<?php TMV_EM_Admin_Event_Editor::render_single_person_fields('organizer','__INDEX__',
+		[
+			'first_name'         => '',
+			'last_name'          => '',
+			'affiliation'        => '',
+			'email'              => '',
+		]
+	);?>
+</template>
+
+
 <!------ SCRIPT: VENUE CONFIGURATION DATA ------>
 <script
 	type="application/json"
