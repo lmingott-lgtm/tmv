@@ -74,21 +74,6 @@ final class TMV_EM_Public_Templates {
 		return file_exists($plugin_template) ? $plugin_template : $template;
 	}
 
-	/* Render one or more plugin templates into a string */
-	private static function render_templates(array $template_files): string {
-		ob_start();
-
-		foreach (array_unique($template_files) as $template_file) {
-			$template_path = TMV_EM_PATH . 'templates/' . $template_file;
-
-			if (file_exists($template_path)) {
-				include $template_path;
-			}
-		}
-
-		return (string) ob_get_clean();
-	}
-
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
 		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
