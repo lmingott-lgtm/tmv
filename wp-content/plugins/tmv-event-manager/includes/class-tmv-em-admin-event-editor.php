@@ -575,15 +575,7 @@ final class TMV_EM_Admin_Event_Editor {
 		/* Only inconsistent values block the save: empty required fields are reported by
 		   prevent_incomplete_publication_before_save(), which saves the event as a draft */
 		if (!empty($venue_validation['errors'])) {
-			$error_message = implode(' ', array_map('strval', $venue_validation['errors']));
-		
-			wp_die(
-				esc_html($error_message !== '' ? $error_message : __('Please enter valid venue information.', 'tmv-event-manager')),
-				esc_html__('Event not saved', 'tmv-event-manager'),
-				[
-					'back_link' => true,
-				]
-			);
+			self::die_with_validation_error(implode(' ', array_map('strval', $venue_validation['errors'])));
 		}
 
 		$occurrence_result = self::get_submitted_occurrences();
@@ -594,11 +586,7 @@ final class TMV_EM_Admin_Event_Editor {
 		/* NOTE: Only inconsistent occurrence values block the save. Empty required fields are collected in
 		   'missing' and reported by prevent_incomplete_publication_before_save(), which saves a draft */
 		if ($occurrence_errors !== []) {
-			wp_die(esc_html(implode(' ', $occurrence_errors)), esc_html__('Event not saved', 'tmv-event-manager'),
-				[
-					'back_link' => true,
-				]
-			);
+			self::die_with_validation_error(implode(' ', $occurrence_errors));
 		}
 
 		$validation_error = $occurrences === [] ? '' : self::get_admin_relationship_validation_error($post_id, $occurrences);
@@ -607,15 +595,18 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
+		self::die_with_validation_error($validation_error);
+	}
+
+	/* Stop the save and report an inconsistent-data error to the editor */
+	private static function die_with_validation_error(string $message): void {
 		wp_die(
-			esc_html($validation_error),
+			esc_html($message !== '' ? $message : __('Please enter valid event information.', 'tmv-event-manager')),
 			esc_html__('Event not saved', 'tmv-event-manager'),
 			[
 				'back_link' => true,
 			]
 		);
-
-		return $data;
 	}
 
 	/* Validate submitted admin event relationships and their dates */
