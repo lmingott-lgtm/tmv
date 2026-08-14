@@ -102,8 +102,8 @@ $name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 			<input
 				type="text"
 				id="tmv_<?php echo esc_attr($type);?>_<?php echo esc_attr($index);?>_affiliation"
-				name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index); ?>][affiliation]"
-				value="<?php echo esc_attr($person['affiliation'] ?? ''); ?>"
+				name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][affiliation]"
+				value="<?php echo esc_attr($person['affiliation'] ?? '');?>"
 				class="tmv-admin-input"
 			>
 			
@@ -210,6 +210,6 @@ $name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 			
 		</div>
 	
-	<?php endif; ?>
+	<?php endif;?>
 
 </div>
