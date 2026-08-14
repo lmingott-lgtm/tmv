@@ -300,7 +300,7 @@ final class TMV_EM_REST_API {
 
 		/* NOTE: Contained events are never top-level calendar entries, so a filter matching one of them
 		   must surface its published container instead, as the archive already does */
-		$has_filters = !empty(self::build_tax_query($request));
+		$has_filters = self::build_tax_query($request) !== [];
 
 		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
 		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
@@ -443,17 +443,6 @@ final class TMV_EM_REST_API {
 		return self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
 	}
 
-	/* Check whether the archive request contains taxonomy filters */
-	private static function archive_has_filters(WP_REST_Request $request): bool {
-		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter) {
-			if (!empty(self::get_slug_list_parameter($request, $parameter))) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	/* Return published event IDs matching the archive taxonomy filters */
 	private static function get_archive_filter_match_ids(WP_REST_Request $request): array {
 		$tax_query = self::build_tax_query($request);
@@ -517,7 +506,7 @@ final class TMV_EM_REST_API {
 			return new WP_REST_Response($cached_response, 200);
 		}
 	
-		$has_filters = self::archive_has_filters($request);
+		$has_filters = self::build_tax_query($request) !== [];
 
 		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
 		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
