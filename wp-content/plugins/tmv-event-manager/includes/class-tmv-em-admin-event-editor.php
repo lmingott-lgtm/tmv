@@ -323,6 +323,17 @@ final class TMV_EM_Admin_Event_Editor {
 		require $template_path;
 	}
 
+	/* Render the fields of one occurrence inside the Event Details meta box */
+	public static function render_single_occurrence_fields(int|string $index, array $occurrence = []): void {
+		$template_path = TMV_EM_PATH . 'templates/admin-event-occurrence-fields.php';
+
+		if (!file_exists($template_path)) {
+			return;
+		}
+
+		require $template_path;
+	}
+
 	/* Save all taxonomy and meta-box values submitted from the admin editor */
 	/* NOTE: This method runs on save_post and internally triggers wp_update_post(),
 	   which fires save_post again; the guard below prevents the nested execution */
