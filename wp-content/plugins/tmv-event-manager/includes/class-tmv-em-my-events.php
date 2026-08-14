@@ -328,7 +328,7 @@ final class TMV_EM_My_Events {
 	}
 
 	/* Return a readable front-end editorial flag label for the event owner */
-	public static function get_frontend_editorial_flag_label(int $event_id): string {
+	private static function get_frontend_editorial_flag_label(int $event_id): string {
 		$flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 	
 		if ($flag === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
