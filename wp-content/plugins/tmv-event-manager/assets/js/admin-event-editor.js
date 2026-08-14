@@ -22,9 +22,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 		containerId: 'tmv-admin-occurrences-container',
 		blockSelector: '.tmv-admin-input-block',
-		singleErrorMessage: tmvAdminEventEditorL10n.singleRelationshipError,
-		containerErrorMessage: tmvAdminEventEditorL10n.containerRelationshipError,
-		overlapErrorMessage: tmvAdminEventEditorL10n.occurrenceOverlapError
+		singleErrorMessage: tmvEventUIL10n.singleRelationshipError,
+		containerErrorMessage: tmvEventUIL10n.containerRelationshipError,
+		overlapErrorMessage: tmvEventUIL10n.occurrenceOverlapError
 	});
 	
 	/* -------- EVENT RELATIONSHIPS -------- */
@@ -96,8 +96,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		hiddenClass: 'tmv-hidden',
 
 		labels: {
-			selectBuilding: tmvAdminEventEditorL10n.selectBuilding,
-			selectRoom: tmvAdminEventEditorL10n.selectRoom
+			selectBuilding: .selectBuilding,
+			selectRoom: .selectRoom
 		}
 	});
 	
