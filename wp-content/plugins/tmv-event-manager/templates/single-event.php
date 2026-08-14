@@ -1,10 +1,8 @@
 <?php
+
 if (!defined('ABSPATH')) {
 	exit;
 }
-
-require_once TMV_EM_PATH . 'templates/icons.php';
-require_once TMV_EM_PATH . 'templates/person-links.php';
 ?>
 
 <!-- ==============================
