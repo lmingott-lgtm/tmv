@@ -754,8 +754,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function toggleFormatDependentFields() {
 			const format = getSelectedFormatSlug();
 
-			const showVenue  = format === 'in-person' || format === 'hybrid';
-			const showOnline = format === 'online' || format === 'hybrid';
+			const showVenue  = (tmvEventUIL10n.formatsWithVenue || []).includes(format);
+			const showOnline = (tmvEventUIL10n.formatsWithOnline || []).includes(format);
 
 			setVisible(venueFields, showVenue);
 			setVisible(onlineFields, showOnline);
