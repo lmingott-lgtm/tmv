@@ -524,19 +524,28 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Save repeatable Speaker and Organizer groups */
 	private static function save_people_groups(int $post_id): void {
-		$raw_speakers = isset($_POST['tmv_speakers_admin']) && is_array($_POST['tmv_speakers_admin'])
-			? wp_unslash($_POST['tmv_speakers_admin'])
-			: [];
-	
-		$raw_organizers = isset($_POST['tmv_organizers_admin']) && is_array($_POST['tmv_organizers_admin'])
-			? wp_unslash($_POST['tmv_organizers_admin'])
-			: [];
-	
-		$speakers = TMV_EM_Event_Data::sanitize_people_group($raw_speakers, true);
-		$organizers = TMV_EM_Event_Data::sanitize_people_group($raw_organizers, false);
-	
-		update_post_meta($post_id, TMV_EM_Event_Types::META_SPEAKERS, is_array($speakers) ? $speakers : []);
-		update_post_meta($post_id, TMV_EM_Event_Types::META_ORGANIZERS, is_array($organizers) ? $organizers : []);
+		update_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_SPEAKERS,
+			TMV_EM_Event_Data::sanitize_people_group(self::get_submitted_people('tmv_speakers_admin'), true)
+		);
+
+		update_post_meta(
+			$post_id,
+			TMV_EM_Event_Types::META_ORGANIZERS,
+			TMV_EM_Event_Data::sanitize_people_group(self::get_submitted_people('tmv_organizers_admin'), false)
+		);
+	}
+
+	/* Return one submitted people group as a raw array */
+	/* NOTE: Shared with the publication check, so that validation and saving always read the same
+	   POST field in the same way */
+	private static function get_submitted_people(string $field_name): array {
+		if (!isset($_POST[$field_name]) || !is_array($_POST[$field_name])) {
+			return [];
+		}
+
+		return (array) wp_unslash($_POST[$field_name]);
 	}
 
 	/* Prevent saving an event with incompatible relationship dates */
@@ -747,8 +756,25 @@ final class TMV_EM_Admin_Event_Editor {
 		if (!empty($venue_validation['errors']) || !empty($venue_validation['missing'])) {
 			$missing[] = __('Venue name', 'tmv-event-manager');
 		}
+
+		if (!TMV_EM_Event_Data::validate_people_group(self::get_submitted_people('tmv_speakers_admin'), true)) {
+			$missing[] = __('Speaker names', 'tmv-event-manager');
+		}
+
+		if (!TMV_EM_Event_Data::validate_people_group(self::get_submitted_people('tmv_organizers_admin'), false)) {
+			$missing[] = __('Organizer names', 'tmv-event-manager');
+		}
 	
 		return array_values(array_unique($missing));
+	}
+
+	/* Return one submitted people group as a raw array */
+	private static function get_submitted_people(string $field_name): array {
+		if (!isset($_POST[$field_name]) || !is_array($_POST[$field_name])) {
+			return [];
+		}
+
+		return (array) wp_unslash($_POST[$field_name]);
 	}
 
 	/* Show an admin notice when publication was blocked because required fields are missing */
