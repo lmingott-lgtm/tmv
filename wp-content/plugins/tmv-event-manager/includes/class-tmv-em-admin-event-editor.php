@@ -331,13 +331,13 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Render the fields of one occurrence inside the Event Details meta box */
 	public static function render_single_occurrence_fields(int|string $index, array $occurrence = []): void {
-		$template_path = TMV_EM_PATH . 'templates/admin-event-occurrence-fields.php';
+		require_once TMV_EM_PATH . 'templates/occurrence-fields.php';
 
-		if (!file_exists($template_path)) {
-			return;
-		}
-
-		require $template_path;
+		tmv_em_render_occurrence_fields([
+			'context'    => 'admin',
+			'index'      => $index,
+			'occurrence' => $occurrence,
+		]);
 	}
 
 	/* Save all taxonomy and meta-box values submitted from the admin editor */
