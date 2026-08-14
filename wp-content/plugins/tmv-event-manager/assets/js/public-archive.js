@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	const archive = document.querySelector('.tmv-archive');
 
-	if (!archive || typeof TMVEventArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
+	if (!archive || typeof tmvPublicArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
 		return;
 	}
 
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		let dateText = formatDateRange(range.firstDate, range.lastDate);
 
 		if (dateText && range.count > 1) {
-			dateText += ` · ${range.count} ${TMVEventArchive.labels.occurrences}`;
+			dateText += ` · ${range.count} ${tmvPublicArchive.labels.occurrences}`;
 		}
 
 		setText(element.querySelector('[data-tmv-archive-event-dates]'), dateText);
@@ -190,8 +190,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (safeUrl) {
 				linkElement.href = safeUrl;
 
-				linkElement.setAttribute('aria-label', `${TMVEventArchive.labels.view}: ${title}`);
-				linkElement.setAttribute('data-tooltip', TMVEventArchive.labels.view);
+				linkElement.setAttribute('aria-label', `${tmvPublicArchive.labels.view}: ${title}`);
+				linkElement.setAttribute('data-tooltip', tmvPublicArchive.labels.view);
 			} else {
 				linkElement.hidden = true;
 			}
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		list.replaceChildren();
 
 		if (!events.length) {
-			status.textContent = TMVEventArchive.labels.empty;
+			status.textContent = tmvPublicArchive.labels.empty;
 
 			return;
 		}
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 				setText(
 					groupElement.querySelector('[data-tmv-archive-year]'),
-					year !== null ? String(year) : TMVEventArchive.labels.undated
+					year !== null ? String(year) : tmvPublicArchive.labels.undated
 				);
 
 				currentYear			= year;
@@ -259,8 +259,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		nextButton.hidden = currentPage >= totalPages;
 	
 		pageInfo.textContent =
-			`${TMVEventArchive.labels.page} ${currentPage} `
-			+ `${TMVEventArchive.labels.of} ${totalPages}`;
+			`${tmvPublicArchive.labels.page} ${currentPage} `
+			+ `${tmvPublicArchive.labels.of} ${totalPages}`;
 	}
 
 	/* -------- REQUEST PARAMETERS -------- */
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 
 		parameters.set('page', currentPage);
-		parameters.set('per_page', TMVEventArchive.perPage || 10);
+		parameters.set('per_page', tmvPublicArchive.perPage || 10);
 
 		return parameters;
 	}
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			});
 		}
 
-		status.textContent = TMVEventArchive.labels.loading;
+		status.textContent = tmvPublicArchive.labels.loading;
 
 		list.replaceChildren();
 
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		nextButton.hidden		= true;
 
 		try {
-			const response = await fetch(`${TMVEventArchive.endpoint}?${getParameters()}`);
+			const response = await fetch(`${tmvPublicArchive.endpoint}?${getParameters()}`);
 
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}`);
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		} catch (error) {
 			console.error('TMV archive request failed:', error);
 
-			status.textContent = TMVEventArchive.labels.error;
+			status.textContent = tmvPublicArchive.labels.error;
 			pagination.hidden = true;
 		}
 	}
