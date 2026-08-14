@@ -7,8 +7,6 @@ if (!defined('ABSPATH')) {
 /* Expected variables */
 $groups = isset($groups) && is_array($groups) ? $groups : [];
 $empty_message = isset($empty_message) ? (string) $empty_message : '';
-
-require_once TMV_EM_PATH . 'templates/icons.php';
 ?>
 
 <?php if (empty($groups)) :?>
