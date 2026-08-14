@@ -642,7 +642,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 					<!-- Options -->
 					<div class="tmv-options">
-						<?php foreach ($institutions as $institution) : ?>
+						<?php foreach ($institutions as $institution) :?>
 							<label class="tmv-option">
 								<input
 									type="checkbox"
@@ -651,9 +651,9 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 									data-slug="<?php echo esc_attr($institution->slug);?>"
 									<?php checked(in_array((string) $institution->term_id, array_map('strval', $old_institution_values), true));?>
 								>
-								<?php echo esc_html($institution->name); ?>
+								<?php echo esc_html($institution->name);?>
 							</label>
-						<?php endforeach; ?>
+						<?php endforeach;?>
 					</div>
 					
 				</fieldset>
@@ -866,7 +866,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			</legend>
 
 			<!-- Radio buttons -->
-			<?php foreach ($formats as $format) : ?>
+			<?php foreach ($formats as $format) :?>
 				<label class="tmv-option">
 					<input
 						type="radio"
@@ -875,7 +875,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 						value="<?php echo esc_attr($format->term_id);?>"
 						data-slug="<?php echo esc_attr($format->slug);?>"
 						required
-						<?php checked((string) ($old_values['tmv_format'] ?? ''), (string) $format->term_id); ?>
+						<?php checked((string) ($old_values['tmv_format'] ?? ''), (string) $format->term_id);?>
 					>
 					<?php echo esc_html($format->name);?>
 				</label>
@@ -1077,7 +1077,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								name="tmv_venue_notes"
 								rows="4"
 								maxlength="3000"
-							><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? ''); ?></textarea>
+							><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? '');?></textarea>
 							
 							<!-- Character counter -->
 							<p
@@ -1260,7 +1260,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 
 				<!-- Options -->
 				<div class="tmv-options">
-					<?php foreach ($research_areas as $research_area) : ?>
+					<?php foreach ($research_areas as $research_area) :?>
 						<label class="tmv-option">
 							<input
 								type="checkbox"
@@ -1269,9 +1269,9 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 								data-slug="<?php echo esc_attr($research_area->slug);?>"
 								<?php checked(in_array((string) $research_area->term_id, array_map('strval', $old_research_area_values), true));?>
 							>
-							<?php echo esc_html($research_area->name); ?>
+							<?php echo esc_html($research_area->name);?>
 						</label>
-					<?php endforeach; ?>
+					<?php endforeach;?>
 				</div>
 				
 			</fieldset>
