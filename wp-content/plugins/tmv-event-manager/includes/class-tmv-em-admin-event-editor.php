@@ -768,15 +768,6 @@ final class TMV_EM_Admin_Event_Editor {
 		return array_values(array_unique($missing));
 	}
 
-	/* Return one submitted people group as a raw array */
-	private static function get_submitted_people(string $field_name): array {
-		if (!isset($_POST[$field_name]) || !is_array($_POST[$field_name])) {
-			return [];
-		}
-
-		return (array) wp_unslash($_POST[$field_name]);
-	}
-
 	/* Show an admin notice when publication was blocked because required fields are missing */
 	public static function show_publish_validation_notice(): void {
 		$transient_key = 'tmv_publish_validation_notice_' . get_current_user_id();
