@@ -48,8 +48,8 @@ final class TMV_EM_Event_Types {
 	const FLAG_CRITICAL_UPDATE		= 'critical_update';
 	const FLAG_RESTORED				= 'restored';
 
-	private const FORMATS_WITH_VENUE = ['in-person', 'hybrid'];
-	private const FORMATS_WITH_ONLINE = ['online', 'hybrid'];
+	public const FORMATS_WITH_VENUE = ['in-person', 'hybrid'];
+	public const FORMATS_WITH_ONLINE = ['online', 'hybrid'];
 
 	/* Check whether one Format slug requires venue information */
 	public static function format_has_venue(string $format_slug): bool {
