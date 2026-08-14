@@ -61,7 +61,7 @@ final class TMV_EM_My_Events {
 		TMV_EM_Plugin::enqueue_style('tmv-em-my-events', 'assets/css/my-events.css', ['tmv-em-shared']);
 	}
 
-/* Return the current user's events grouped by container */
+	/* Return the current user's events grouped by container */
 	private static function get_grouped_user_events(): array {
 		$groups = [
 			'active'  => [],
