@@ -136,9 +136,7 @@ final class TMV_EM_Public_Templates {
 
 		TMV_EM_Plugin::enqueue_script('tmv-public-archive', 'assets/js/public-archive.js', ['tmv-em-event-ui-shared',]);
 	
-		wp_localize_script(
-			'tmv-public-archive',
-			'TMVEventArchive',
+		wp_localize_script('tmv-public-archive', 'tmvPublicArchive',
 			[
 				'endpoint' => rest_url('v1/archive'),
 				'perPage'  => 20,
