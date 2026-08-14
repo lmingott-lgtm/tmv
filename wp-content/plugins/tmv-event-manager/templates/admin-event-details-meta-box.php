@@ -283,7 +283,7 @@ if (!defined('ABSPATH')) {
 					</fieldset>
 					
 				</div>
-			<?php endforeach; ?>
+			<?php endforeach;?>
 		</div>
 		
 	</fieldset>
