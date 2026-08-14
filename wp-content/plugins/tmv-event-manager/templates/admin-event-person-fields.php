@@ -54,7 +54,6 @@ $name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 				name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][first_name]"
 				value="<?php echo esc_attr($person['first_name'] ?? '');?>"
 				class="tmv-admin-input"
-				required
 			>
 			
 		</div>
@@ -77,7 +76,6 @@ $name_prefix	= $is_speaker ? 'tmv_speakers_admin' : 'tmv_organizers_admin';
 				name="<?php echo esc_attr($name_prefix);?>[<?php echo esc_attr($index);?>][last_name]"
 				value="<?php echo esc_attr($person['last_name'] ?? '');?>"
 				class="tmv-admin-input"
-				required
 			>
 			
 		</div>
