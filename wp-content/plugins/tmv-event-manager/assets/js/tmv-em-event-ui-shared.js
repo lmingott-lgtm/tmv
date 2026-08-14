@@ -1395,7 +1395,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	api.initOccurrenceGroup = function (config) {
 		return api.initRepeatableGroup(Object.assign({}, config, {
 			minItems: 1,
-			maxItems: Number(config.maxItems) || 50,
+			maxItems: Number(config.maxItems) || Number(tmvEventUIL10n.maxOccurrences) || 0,
 			changeEventName: 'tmv:occurrences-changed',
 
 			initialiseBlock: createOccurrenceBlockInitialiser({
