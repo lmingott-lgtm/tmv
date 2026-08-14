@@ -301,40 +301,9 @@ final class TMV_EM_Admin_Event_Editor {
 
 	/* Prepare all event meta values needed by the Event Details template */
 	private static function get_event_details_template_data(int $post_id): array {
-		$speakers = TMV_EM_Event_Data::get_people($post_id, TMV_EM_Event_Types::META_SPEAKERS);
-		$organizers = TMV_EM_Event_Data::get_people($post_id, TMV_EM_Event_Types::META_ORGANIZERS);
-
-		$venue_name = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME, true);
-
-		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($venue_name);
-
-		$venue_select_value = $venue_is_other ? 'other' : $venue_name;
-		$venue_custom_name = $venue_is_other ? $venue_name : '';
-
 		return [
-			'details' => [
-				'abstract'			=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ABSTRACT, true),
-				'contact_email'		=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true),
-				'notes'				=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_NOTES, true),
-
+			'details' => TMV_EM_Event_Data::get_editable_fields($post_id) + [
 				'institution_terms' => TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION),
-			
-				'occurrences' => TMV_EM_Event_Datetime::get_occurrences_for_form($post_id),
-	
-				'speakers'   => $speakers,
-				'organizers' => $organizers,
-				
-				'venue_name'        => $venue_select_value,
-				'venue_is_other'    => $venue_is_other,
-				'venue_custom_name' => $venue_custom_name,
-				'venue_building'   	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING, true),
-				'venue_room'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM, true),
-				'venue_address'    	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS, true),
-				'venue_notes'       => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES, true),
-				
-				'online_platform'  	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM, true),
-				'online_url'       	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL, true),
-				'online_notes'     	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES, true),
 			],
 		];
 	}
