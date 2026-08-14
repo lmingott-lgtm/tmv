@@ -73,11 +73,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- FILTERS -------- */
 
+	/* The public taxonomy filters, in the order they appear in the filter form */
+	/* NOTE: Field name and URL parameter are intentionally identical, so a filter needs no per-page
+	   configuration; keep this list aligned with TAXONOMY_FILTER_PARAMETERS in TMV_EM_REST_API */
+	const FILTER_FIELDS = ['institution', 'format', 'research_area', 'event_type'];
+
 	/* Return the active taxonomy filter values of a filter form */
 	api.getFilterParameters = function (form) {
 		const parameters = {};
 
-		['institution', 'format', 'research_area', 'event_type'].forEach(function (field) {
+		FILTER_FIELDS.forEach(function (field) {
 			parameters[field] = api.getSelectedValues(form, field);
 		});
 
@@ -92,7 +97,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return null;
 		}
 	
-		const filters = Array.isArray(config.filters) ? config.filters : [];
+		const filters = Array.isArray(config.filters)
+			? config.filters
+			: FILTER_FIELDS.map(function (field) {
+				return {field: field, parameter: field};
+			});
 	
 		/* Return the URL values assigned to one parameter */
 		function getParameterValues(parameter) {
