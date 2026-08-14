@@ -160,6 +160,7 @@
 .tmv-form-autocomplete .tmv-autocomplete-results,
 .tmv-form-autocomplete .tmv-autocomplete-selected {
 	display: flex;
+	flex-wrap: wrap;
 	gap: var(--tmv-space-s);
 	margin: var(--tmv-space-m) 0;
 }
