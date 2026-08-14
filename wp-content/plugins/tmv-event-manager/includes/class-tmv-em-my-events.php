@@ -49,19 +49,12 @@ final class TMV_EM_My_Events {
 				. '</div>';
 		}
 
-		ob_start();
-
-		$template_path = TMV_EM_PATH . 'templates/my-events.php';
-
-		if (file_exists($template_path)) {
-			require $template_path;
-		} else {
-			echo '<p>' . esc_html__('My Events template not found.', 'tmv-event-manager') . '</p>';
-		}
-
-		wp_reset_postdata();
-
-		return ob_get_clean();
+		return TMV_EM_Plugin::render_template('my-events.php', compact(
+			'notice',
+			'active_events',
+			'past_events',
+			'trashed_events'
+		));
 	}
 
 	/* Enqueue CSS */
