@@ -140,4 +140,25 @@ final class TMV_EM_Plugin {
 			auth_redirect();
 		}
 	}
+
+	/* Render one plugin template into a string, with its variables in scope */
+	/* NOTE: extract() is used deliberately and only with an explicit, caller-built array: templates
+	   read plain variable names, and EXTR_SKIP prevents any collision with local scope */
+	public static function render_template(string $template_file, array $variables = []): string {
+		$template_path = TMV_EM_PATH . 'templates/' . $template_file;
+
+		if (!file_exists($template_path)) {
+			return '<div class="tmv-notice tmv-notice--error">'
+				. esc_html__('Template not found.', 'tmv-event-manager')
+				. '</div>';
+		}
+
+		extract($variables, EXTR_SKIP);
+
+		ob_start();
+
+		include $template_path;
+
+		return (string) ob_get_clean();
+	}
 }
