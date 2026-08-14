@@ -31,7 +31,7 @@ final class TMV_EM_Admin_Columns {
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
 	}
 
-/* Enqueue shared CSS style on the event list screen */
+	/* Enqueue shared CSS style on the event list screen */
 	public static function enqueue_admin_assets(string $hook_suffix): void {
 		if ($hook_suffix !== 'edit.php') {
 			return;
@@ -60,7 +60,7 @@ final class TMV_EM_Admin_Columns {
 		];
 	}
 
-/* Render the content of each custom admin column */
+	/* Render the content of each custom admin column */
 	public static function render_admin_columns(string $column, int $post_id): void {
 		echo match ($column) {
 			'tmv_status'               => self::get_status_column($post_id),
@@ -189,7 +189,7 @@ final class TMV_EM_Admin_Columns {
 		self::apply_admin_filters($query);
 	}
 
-/* Modify the admin query when a sortable custom column is selected */
+	/* Modify the admin query when a sortable custom column is selected */
 	private static function apply_admin_sorting(\WP_Query $query): void {
 		if ($query->get('orderby') !== 'tmv_datetime') {
 			return;
