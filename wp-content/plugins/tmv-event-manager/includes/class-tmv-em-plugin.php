@@ -86,8 +86,8 @@ final class TMV_EM_Plugin {
 				/* Limits */
 				'maxOccurrences'				=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
 				'maxPeople'						=> TMV_EM_Event_Data::MAX_PEOPLE,
-				'formatsWithVenue'				=> TMV_EM_Event_Types::get_formats_with_venue(),
-				'formatsWithOnline'				=> TMV_EM_Event_Types::get_formats_with_online(),
+				'formatsWithVenue'				=> TMV_EM_Event_Types::FORMATS_WITH_VENUE,
+				'formatsWithOnline'				=> TMV_EM_Event_Types::FORMATS_WITH_ONLINE,
 
 				/* Occurrence validation */
 				'singleDayLastMinuteError'		=> __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
