@@ -35,7 +35,7 @@ if (!defined('ABSPATH')) {
 		<input
 			type="text"
 			id="tmv_container_event_search_admin"
-			class="widefat tmv-autocomplete-input"
+			class="widefat"
 			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
 			role="combobox"
@@ -90,7 +90,7 @@ if (!defined('ABSPATH')) {
 		<input
 			type="text"
 			id="tmv_contained_events_search_admin"
-			class="widefat tmv-autocomplete-input"
+			class="widefat"
 			placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
 			autocomplete="off"
 			role="combobox"
