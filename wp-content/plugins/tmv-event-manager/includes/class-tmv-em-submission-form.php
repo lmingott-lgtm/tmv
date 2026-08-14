@@ -320,7 +320,7 @@ final class TMV_EM_Submission_Form {
 		$data['venue'] = $venue_validation['values'];
 
 		/* Online participation */
-		$has_venue_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
+		$has_online_fields = TMV_EM_Event_Types::format_has_online($data['format_slug']);
 
 		$raw_online_url = isset($_POST['tmv_online_url']) ? trim((string) wp_unslash($_POST['tmv_online_url'])) : '';
 		$online_url = TMV_EM_Event_Types::sanitize_public_url($raw_online_url);
