@@ -221,7 +221,7 @@ final class TMV_EM_Admin_Columns {
 	
 		wp_dropdown_users([
 			'name'              => 'tmv_author',
-			'show_option_all'   => 'All authors',
+			'show_option_all'   => __('All authors'),
 			'selected'          => $selected_author,
 			'capability'        => 'edit_posts',
 			'orderby'           => 'display_name',
@@ -229,10 +229,10 @@ final class TMV_EM_Admin_Columns {
 		]);
 
 		$status_options = [
-			''        => 'All statuses',
-			'draft'   => 'Draft',
-			'pending' => 'Pending Review',
-			'publish' => 'Published',
+			''        => __('All statuses'),
+			'draft'   => __('Draft'),
+			'pending' => __('Pending Review'),
+			'publish' => __('Published'),
 		];
 		echo '<select name="tmv_status" id="tmv_status">';
 		foreach ($status_options as $value => $label) {
@@ -245,27 +245,49 @@ final class TMV_EM_Admin_Columns {
 		}
 		echo '</select>';
 	
-		wp_dropdown_categories([
-			'show_option_all' => 'All institutions',
-			'taxonomy'        => TMV_EM_Event_Types::TAX_INSTITUTION,
-			'name'            => 'tmv_institution',
-			'orderby'         => 'name',
-			'selected'        => $selected_institution,
-			'hierarchical'    => false,
-			'value_field'     => 'slug',
-			'hide_empty'      => false,
-		]);
+		self::render_taxonomy_filter(
+			TMV_EM_Event_Types::TAX_INSTITUTION,
+			'tmv_institution',
+			$selected_institution,
+			__('All institutions', 'tmv-event-manager')
+		);
 
-		wp_dropdown_categories([
-			'show_option_all' => 'All event types',
-			'taxonomy'        => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-			'name'            => 'tmv_event_type',
-			'orderby'         => 'name',
-			'selected'        => $selected_event_type,
-			'hierarchical'    => false,
-			'value_field'     => 'slug',
-			'hide_empty'      => false,
-		]);
+		self::render_taxonomy_filter(
+			TMV_EM_Event_Types::TAX_EVENT_TYPE,
+			'tmv_event_type',
+			$selected_event_type,
+			__('All event types', 'tmv-event-manager')
+		);
+	}
+
+	/* Render one slug-based taxonomy filter dropdown */
+	/* NOTE: wp_dropdown_categories() compares its "selected" argument with the term ID even when
+	   value_field is set to "slug", so the selected option would never be marked */
+	private static function render_taxonomy_filter(string $taxonomy, string $name, string $selected_slug, string $all_label): void {
+		$terms = TMV_EM_Event_Types::get_taxonomy_terms($taxonomy);
+
+		if ($terms === []) {
+			return;
+		}
+
+		printf('<select name="%1$s" id="%1$s">', esc_attr($name));
+
+		printf(
+			'<option value=""%s>%s</option>',
+			selected($selected_slug, '', false),
+			esc_html($all_label)
+		);
+
+		foreach ($terms as $term) {
+			printf(
+				'<option value="%s"%s>%s</option>',
+				esc_attr($term->slug),
+				selected($selected_slug, $term->slug, false),
+				esc_html($term->name)
+			);
+		}
+
+		echo '</select>';
 	}
 
 	/* Apply the selected admin filters to the event query */
