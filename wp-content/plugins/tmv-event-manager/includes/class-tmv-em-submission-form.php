@@ -143,46 +143,51 @@ final class TMV_EM_Submission_Form {
 		);
 	}
 
+	/* Return the event ID being edited on the current submission-form page, or 0 */
+	/* NOTE: Shared by the title filters: both need the same guard, and both run on hooks that fire
+	   for every post title, so the check must be cheap and must never touch the loop */
+	private static function get_current_page_edit_event_id(): int {
+		if (!is_singular()) {
+			return 0;
+		}
+
+		$post = get_post(get_queried_object_id());
+
+		if (!$post instanceof WP_Post || !has_shortcode((string) $post->post_content, self::SHORTCODE)) {
+			return 0;
+		}
+
+		$edit_event_id = self::get_edit_event_id_from_request();
+
+		if ($edit_event_id <= 0 || !self::current_user_can_edit_frontend_event($edit_event_id)) {
+			return 0;
+		}
+
+		return $edit_event_id;
+	}
+
 	/* Replace the page title when the form is used to edit an existing event */
+	/* NOTE: the_title() fires for every post title on the page, so the queried-object check below
+	   is what prevents the replacement from leaking into menus, widgets, and related-post lists */
 	public static function filter_page_title(mixed $title, mixed $post = 0): string {
 		$title = is_string($title) ? $title : '';
 
 		$post_id = $post instanceof WP_Post ? (int) $post->ID : (int) $post;
 
-		if ($post_id <= 0 || !is_singular() || $post_id !== get_queried_object_id()) {
+		if ($post_id <= 0 || $post_id !== get_queried_object_id()) {
 			return $title;
 		}
 
-		$post = get_post($post_id);
-
-		if (!$post instanceof WP_Post || !has_shortcode((string) $post->post_content, self::SHORTCODE)) {
-			return $title;
-		}
-
-		$edit_event_id = self::get_edit_event_id_from_request();
-
-		if ($edit_event_id <= 0 || !self::current_user_can_edit_frontend_event($edit_event_id)) {
-			return $title;
-		}
-
-		return __('Update Event', 'tmv-event-manager');
+		return self::get_current_page_edit_event_id() > 0
+			? __('Update Event', 'tmv-event-manager')
+			: $title;
 	}
 
 	/* Replace the browser title when the form is used to edit an existing event */
 	public static function filter_document_title(array $title_parts): array {
-		$post = get_post();
-
-		if (!$post instanceof WP_Post || !has_shortcode((string) $post->post_content, self::SHORTCODE)) {
-			return $title_parts;
+		if (self::get_current_page_edit_event_id() > 0) {
+			$title_parts['title'] = __('Update Event', 'tmv-event-manager');
 		}
-
-		$edit_event_id = self::get_edit_event_id_from_request();
-
-		if ($edit_event_id <= 0 || !self::current_user_can_edit_frontend_event($edit_event_id)) {
-			return $title_parts;
-		}
-
-		$title_parts['title'] = __('Update Event', 'tmv-event-manager');
 
 		return $title_parts;
 	}
