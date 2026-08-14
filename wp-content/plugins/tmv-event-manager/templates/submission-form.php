@@ -715,19 +715,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			class="tmv-form-field tmv-hidden"
 		>
 
-			<!-- Label -->
-			<label
-				for="tmv_container_event_search"
-				class="tmv-heading-large"
-			>
-				<?php esc_html_e('Container Event', 'tmv-event-manager');?>
-			</label>
-
-			<!-- Explanation -->
-			<div class="tmv-explanation tmv-text-small">
-				<?php esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
-			</div>
-
 			<!-- Autocomplete block -->
 			<?php tmv_em_render_autocomplete_field([
 				'context'          => 'form',
@@ -748,16 +735,6 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			class="tmv-form-field tmv-hidden"
 		>
 			<fieldset>
-
-				<!-- Label -->
-				<legend class="tmv-heading-large">
-					<?php esc_html_e('Contained Events', 'tmv-event-manager');?>
-				</legend>
-
-				<!-- Explanation -->
-				<div class="tmv-explanation tmv-text-small">
-					<?php esc_html_e('Start typing and select one or more compatible single events.', 'tmv-event-manager');?>
-				</div>
 
 				<!-- Autocomplete block -->
 				<?php tmv_em_render_autocomplete_field([
