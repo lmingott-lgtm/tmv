@@ -934,15 +934,6 @@ final class TMV_EM_Submission_Form {
 		TMV_EM_Plugin::enqueue_shared_event_ui_script();
 	
 		TMV_EM_Plugin::enqueue_script('tmv-em-submission-form', 'assets/js/submission-form.js', ['tmv-em-event-ui-shared']);
-
-		wp_localize_script('tmv-em-submission-form', 'tmvSubmissionFormL10n',
-			array_merge(
-				TMV_EM_Plugin::get_shared_event_form_labels(),
-				[
-					'institutionRequired' => __('Please select at least one organizing institution.', 'tmv-event-manager'),
-				]
-			)
-		);
 	}
 
 	/* Validate taxonomy terms */
