@@ -465,7 +465,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 <div class="tmv-form-wrapper">
 
 	<!------ INTRODUCTION ------>
-	<?php if (empty($is_edit_mode)) :?>
+	<?php if (!$is_edit_mode) :?>
 		<p><?php echo wp_kses_post(__(
 			'Fill in the following <strong>event submission</strong> form to submit new events to be uploaded to the TMV public pages.',
 			'tmv-event-manager'
@@ -531,11 +531,14 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			name="tmv_public_event_form_submitted"
 			value="1"
 		>
-		
+
+		<!---- FORM CONTEXT ---->
+
+		<!-- Event being updated, or 0 when submitting a new event -->
 		<input
 			type="hidden"
 			name="tmv_event_id"
-			value="<?php echo esc_attr($edit_event_id ?? 0);?>"
+			value="<?php echo esc_attr($edit_event_id);?>"
 		>
 
 		<!---- EVENT TITLE ---->
@@ -1331,7 +1334,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			<input
 				type="submit"
 				class="tmv-button tmv-button--large"
-				value="<?php echo esc_attr(!empty($is_edit_mode) ? __('Update Event', 'tmv-event-manager') : __('Submit Event', 'tmv-event-manager'));?>"
+				value="<?php echo esc_attr($is_edit_mode ? __('Update Event', 'tmv-event-manager') : __('Submit Event', 'tmv-event-manager'));?>"
 			>
 		</div>
 		
