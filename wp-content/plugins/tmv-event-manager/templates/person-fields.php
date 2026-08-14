@@ -15,10 +15,8 @@ function tmv_em_render_person_fields(array $config): void {
 	$index		= $config['index'] ?? 0;
 	$person		= is_array($config['person'] ?? null) ? $config['person'] : [];
 
-	$is_speaker			= $type === 'speaker';
 	$index_attribute	= esc_attr((string) $index);
 
-	/* Presentation depends on the editing context */
 	$styles = [
 		'form' => [
 			'block'			=> 'tmv-form-input-block',
@@ -31,7 +29,7 @@ function tmv_em_render_person_fields(array $config): void {
 		],
 
 		'admin' => [
-			'block'			=> 'tmv-admin-input-block tmv-admin-' . $type . '-block',
+			'block'			=> 'tmv-admin-input-block',
 			'header'		=> 'tmv-admin-header',
 			'heading_tag'	=> 'p',
 			'heading'		=> 'tmv-admin-heading',
@@ -41,10 +39,9 @@ function tmv_em_render_person_fields(array $config): void {
 		],
 	][$context];
 
-	/* NOTE: Only the public form marks fields as required. Reviewers must be able to save an
-	   incomplete draft; completeness is enforced server-side before publication instead */
 	$mark_required = $context === 'form';
-
+	$is_speaker	= $type === 'speaker';
+	
 	$heading_label = $is_speaker
 		? __('Speaker', 'tmv-event-manager')
 		: __('Organizer', 'tmv-event-manager');
@@ -55,7 +52,6 @@ function tmv_em_render_person_fields(array $config): void {
 
 	$name_prefix = ($is_speaker ? 'tmv_speakers' : 'tmv_organizers') . ($context === 'admin' ? '_admin' : '');
 
-	/* Field rows, in rendering order */
 	$rows = [
 		[
 			['key' => 'first_name', 'type' => 'text', 'label' => __('First Name*', 'tmv-event-manager'), 'required' => true],
