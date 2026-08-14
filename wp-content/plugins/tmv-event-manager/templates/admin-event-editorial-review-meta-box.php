@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
 		</p>
 		
 	</div>
-<?php endif; ?>
+<?php endif;?>
 
 <!------ NOTES TO CONTRIBUTOR + CORRECTION REQUEST ------>
 <div class="tmv-admin-block">
