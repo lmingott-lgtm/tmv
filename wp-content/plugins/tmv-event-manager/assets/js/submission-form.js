@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 		containerId: 'tmv-occurrences-container',
 		blockSelector: '.tmv-form-input-block',
-		singleErrorMessage: tmvSubmissionFormL10n.singleRelationshipError,
-		containerErrorMessage: tmvSubmissionFormL10n.containerRelationshipError,
-		overlapErrorMessage: tmvSubmissionFormL10n.occurrenceOverlapError
+		singleErrorMessage: tmvEventUIL10n.singleRelationshipError,
+		containerErrorMessage: tmvEventUIL10n.containerRelationshipError,
+		overlapErrorMessage: tmvEventUIL10n.occurrenceOverlapError
 	});
 
 	TMVEventUI.initEventRelationshipFields({
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			return input.checked;
 		});
 
-		institutionInputs[0].setCustomValidity(hasInstitution ? '' : tmvSubmissionFormL10n.institutionRequired);
+		institutionInputs[0].setCustomValidity(hasInstitution ? '' : tmvEventUIL10n.institutionRequired);
 	}
 
 	institutionInputs.forEach(function (input) {
@@ -159,8 +159,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		hiddenClass: 'tmv-hidden',
 
 		labels: {
-			selectBuilding: tmvSubmissionFormL10n.selectBuilding,
-			selectRoom: tmvSubmissionFormL10n.selectRoom
+			selectBuilding: tmvEventUIL10n.selectBuilding,
+			selectRoom: tmvEventUIL10n.selectRoom
 		}
 	});
 	
