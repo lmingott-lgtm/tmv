@@ -70,7 +70,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 
 					<!-- Checkboxes -->
 					<div class="tmv-wrapper tmv-wrapper--small tmv-options">
-						<?php foreach ($formats as $format) : ?>
+						<?php foreach ($formats as $format) :?>
 							<label class="tmv-option">
 								<input
 									type="checkbox"
@@ -134,7 +134,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 								<input
 									type="checkbox"
 									name="event_type[]"
-									value="<?php echo esc_attr($event_type->slug); ?>"
+									value="<?php echo esc_attr($event_type->slug);?>"
 								>
 								<span>
 									<?php echo esc_html($event_type->name);?>
