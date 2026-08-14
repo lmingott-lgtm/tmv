@@ -963,7 +963,7 @@ if (!is_array($old_research_area_values)) {
 <template id="tmv-occurrence-template">
 	<?php tmv_em_render_occurrence_fields([
 		'context'    => 'form',
-		'index'      => __INDEX__
+		'index'      => '__INDEX__'
 	]);?>
 </template>
 
