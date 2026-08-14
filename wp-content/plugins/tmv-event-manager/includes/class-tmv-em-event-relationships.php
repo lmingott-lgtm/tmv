@@ -395,6 +395,8 @@ final class TMV_EM_Event_Relationships {
 		}
 	
 		if (!TMV_EM_Event_Datetime::occurrences_fit_container($single_occurrences, $container_event_id)) {
+			do_action('tmv_em_container_association_rejected', $single_event_id, $container_event_id, 'occurrences_do_not_fit');
+
 			return false;
 		}
 
@@ -480,8 +482,9 @@ final class TMV_EM_Event_Relationships {
 	}
 
 	/* Synchronize all single events associated with one container */
-	public static function synchronize_contained_events(int $container_event_id, array $selected_single_event_ids) : void {
-		$selected_single_event_ids = array_values(array_unique(array_filter(array_map('absint',$selected_single_event_ids))));
+	/* NOTE: Returns the IDs that could not be associated, so that the caller can report them */
+	public static function synchronize_contained_events(int $container_event_id, array $selected_single_event_ids): array {
+		$selected_single_event_ids = array_values(array_unique(array_filter(array_map('absint', $selected_single_event_ids))));
 		$current_single_event_ids = self::get_contained_event_ids($container_event_id);
 
 		foreach ($current_single_event_ids as $single_event_id) {
@@ -490,9 +493,15 @@ final class TMV_EM_Event_Relationships {
 			}
 		}
 
+		$rejected_event_ids = [];
+
 		foreach ($selected_single_event_ids as $single_event_id) {
-			self::set_container_event($single_event_id, $container_event_id);
+			if (!self::set_container_event($single_event_id, $container_event_id)) {
+				$rejected_event_ids[] = $single_event_id;
+			}
 		}
+
+		return $rejected_event_ids;
 	}
 
 	/* Remove every single event associated with one container */
