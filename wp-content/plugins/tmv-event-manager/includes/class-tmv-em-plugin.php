@@ -87,6 +87,8 @@ final class TMV_EM_Plugin {
 				'characters'				=> __('characters', 'tmv-event-manager'),
 				'maxOccurrences'			=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
 				'maxPeople'					=> TMV_EM_Event_Data::MAX_PEOPLE,
+				'formatsWithVenue'			=> TMV_EM_Event_Types::FORMATS_WITH_VENUE,
+				'formatsWithOnline'			=> TMV_EM_Event_Types::FORMATS_WITH_ONLINE,
 			]
 		);
 	}
