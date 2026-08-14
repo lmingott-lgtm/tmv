@@ -582,20 +582,6 @@ final class TMV_EM_Event_Datetime {
 		return self::sanitize_occurrences($first) === self::sanitize_occurrences($second);
 	}
 
-	/* Check whether one occurrence fits at least one container occurrence */
-	public static function occurrence_fits_occurrences(array $occurrence, array $container_occurrences): bool {
-		$start = (string) ($occurrence['start'] ?? '');
-		$end = (string) ($occurrence['end'] ?? '');
-	
-		foreach ($container_occurrences as $container_occurrence) {
-			if (self::range_contains((string) ($container_occurrence['start'] ?? ''), (string) ($container_occurrence['end'] ?? ''), $start, $end)) {
-				return true;
-			}
-		}
-	
-		return false;
-	}
-	
 	/* Check whether every occurrence fits at least one of the given container occurrences */
 	public static function occurrences_fit_occurrence_set(array $single_occurrences, array $container_occurrences): bool {
 		if (empty($single_occurrences) || empty($container_occurrences)) {
@@ -603,7 +589,20 @@ final class TMV_EM_Event_Datetime {
 		}
 
 		foreach ($single_occurrences as $single_occurrence) {
-			if (!self::occurrence_fits_occurrences($single_occurrence, $container_occurrences)) {
+			$start = (string) ($single_occurrence['start'] ?? '');
+			$end = (string) ($single_occurrence['end'] ?? '');
+
+			$fits = false;
+
+			foreach ($container_occurrences as $container_occurrence) {
+				if (self::range_contains((string) ($container_occurrence['start'] ?? ''), (string) ($container_occurrence['end'] ?? ''), $start, $end)) {
+					$fits = true;
+
+					break;
+				}
+			}
+
+			if (!$fits) {
 				return false;
 			}
 		}
