@@ -17,16 +17,6 @@ require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 	class="tmv-hidden"
 >
 
-	<!---- LABEL ---->
-	<p class="tmv-admin-label">
-		<?php esc_html_e('Container event', 'tmv-event-manager');?>
-	</p>
-
-	<!---- EXPLANATION ---->
-	<p class="tmv-admin-explanation">
-		<?php esc_html_e('Start typing and select one compatible container event.', 'tmv-event-manager');?>
-	</p>
-
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<?php tmv_em_render_autocomplete_field([
 		'context'          => 'admin',
@@ -46,16 +36,6 @@ require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 	id="tmv-admin-container-event-relationship"
 	class="tmv-hidden"
 >
-
-	<!---- LABEL ---->
-	<p class="tmv-admin-label">
-		<?php esc_html_e('Contained events', 'tmv-event-manager');?>
-	</p>
-
-	<!---- EXPLANATION ---->
-	<p class="tmv-admin-explanation">
-		<?php esc_html_e('Start typing and select one or more compatible contained events.', 'tmv-event-manager');?>
-	</p>
 
 	<!---- AUTOCOMPLETE BLOCK ---->
 	<?php tmv_em_render_autocomplete_field([
