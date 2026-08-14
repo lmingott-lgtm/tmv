@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 
 require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 require_once TMV_EM_PATH . 'templates/person-fields.php';
+require_once TMV_EM_PATH . 'templates/occurrence-fields.php';
 ?>
 
 <!-- ===================================
