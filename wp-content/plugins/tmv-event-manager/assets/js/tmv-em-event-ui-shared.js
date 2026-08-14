@@ -15,7 +15,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	api.escapeHtml = function (value) {
 		return String(value ?? '')
 			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
+			.replace(/</g, '&lt;')p
 			.replace(/>/g, '&gt;')
 			.replace(/"/g, '&quot;')
 			.replace(/'/g, '&#039;');
@@ -1049,6 +1049,57 @@ window.TMVEventUI = window.TMVEventUI || {};
 				allDay: Boolean(event.allDay)
 			}
 		];
+	};
+
+	/* -------- SHARED DOM UTILITIES -------- */
+
+	/* Clone a template: its first root element, or its whole content for multi-root templates */
+	api.cloneTemplate = function (templateId, wholeContent = false) {
+		const template = document.getElementById(templateId);
+
+		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
+			return null;
+		}
+
+		return wholeContent
+			? template.content.cloneNode(true)
+			: template.content.firstElementChild.cloneNode(true);
+	};
+
+	/* Set one element's text and visibility */
+	api.setText = function (element, value) {
+		if (!element) {
+			return;
+		}
+
+		const text = String(value || '');
+
+		element.textContent = text;
+		element.hidden = !text;
+	};
+
+	/* Return the last date actually covered by one occurrence */
+	/* NOTE: FullCalendar treats the all-day end date as exclusive, so the last visible day is the
+	   previous one; the start date is returned when the end is missing or precedes it */
+	api.getOccurrenceLastDate = function (occurrence) {
+		if (!occurrence || typeof occurrence !== 'object') {
+			return null;
+		}
+
+		const startDate = api.getEventDate(occurrence.start);
+		const endDate = api.getEventDate(occurrence.end);
+
+		if (!endDate) {
+			return startDate;
+		}
+
+		const lastDate = new Date(endDate);
+
+		if (occurrence.allDay) {
+			lastDate.setDate(lastDate.getDate() - 1);
+		}
+
+		return (startDate && lastDate < startDate) ? startDate : lastDate;
 	};
 
 	/* -------- REPEATABLE FORM GROUPS -------- */
