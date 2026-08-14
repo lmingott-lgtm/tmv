@@ -641,4 +641,69 @@ final class TMV_EM_Event_Datetime {
 	
 		return $incompatible_events;
 	}
+
+	/* Expand contained events into one entry per calendar day covered by each occurrence */
+	/* NOTE: This is the single source of truth for the day-by-day expansion. The REST layer exposes
+	   its output so that the front-end renders it instead of recomputing it */
+	public static function group_contained_events_by_date(array $contained_events): array {
+		$grouped = [];
+
+		foreach ($contained_events as $contained_event) {
+			$occurrences = is_array($contained_event['occurrences'] ?? null) ? $contained_event['occurrences'] : [];
+
+			foreach ($occurrences as $occurrence) {
+				$start_raw = (string) ($occurrence['start'] ?? '');
+
+				if ($start_raw === '') {
+					continue;
+				}
+
+				$first_date_key = self::utc_to_local($start_raw, 'Y-m-d');
+
+				if ($first_date_key === '') {
+					continue;
+				}
+
+				$end_raw = (string) ($occurrence['end'] ?? '');
+				$last_date_key = $end_raw !== '' ? self::utc_to_local($end_raw, 'Y-m-d') : $first_date_key;
+
+				if ($last_date_key === '' || $last_date_key < $first_date_key) {
+					$last_date_key = $first_date_key;
+				}
+
+				$current_date = DateTimeImmutable::createFromFormat('!Y-m-d', $first_date_key);
+				$last_date = DateTimeImmutable::createFromFormat('!Y-m-d', $last_date_key);
+
+				if (!$current_date instanceof DateTimeImmutable || !$last_date instanceof DateTimeImmutable) {
+					continue;
+				}
+
+				while ($current_date <= $last_date) {
+					$date_key = $current_date->format('Y-m-d');
+
+					$grouped[$date_key][] = [
+						'event'        => $contained_event,
+						'occurrence'   => $occurrence,
+						'is_first_day' => $date_key === $first_date_key,
+						'is_last_day'  => $date_key === $last_date_key,
+						'sort_key'     => $date_key === $first_date_key ? $start_raw : $date_key . ' 00:00:00',
+					];
+
+					$current_date = $current_date->modify('+1 day');
+				}
+			}
+		}
+
+		foreach ($grouped as $date_key => $date_events) {
+			usort($date_events, static function (array $first, array $second): int {
+				return strcmp((string) $first['sort_key'], (string) $second['sort_key']);
+			});
+
+			$grouped[$date_key] = $date_events;
+		}
+
+		ksort($grouped);
+
+		return $grouped;
+	}
 }
