@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	TMVEventUI.initSpeakerPresenceDateRules({
 		containerId: 'tmv-admin-speakers-container',
-		blockSelector: '.tmv-admin-input-block',
+		blockSelector: '.tmv-admin-input-block'
 	});
 
 	TMVEventUI.initRepeatableGroup({
