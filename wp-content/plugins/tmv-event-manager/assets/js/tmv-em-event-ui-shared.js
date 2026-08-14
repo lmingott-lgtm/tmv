@@ -15,7 +15,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 	api.escapeHtml = function (value) {
 		return String(value ?? '')
 			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')p
+			.replace(/</g, '&lt;')
 			.replace(/>/g, '&gt;')
 			.replace(/"/g, '&quot;')
 			.replace(/'/g, '&#039;');
