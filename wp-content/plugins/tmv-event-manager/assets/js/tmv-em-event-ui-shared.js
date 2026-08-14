@@ -1112,7 +1112,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- REPEATABLE FORM GROUPS -------- */
 
-	/* Reindex the fields, ids and labels of a set of repeatable blocks */
+	/* Renumber the field names, IDs and labels of a set of repeatable blocks after add or remove */
+	/* NOTE: Both replacements are deliberately non-global and match the FIRST index segment only:
+	   "tmv_speakers_admin[0][first_name]" and "tmv_occurrence_admin_0_date_start" each contain
+	   exactly one, so the first match is always the block index.
+	   This holds only because no ID prefix contains a digit between two underscores. An ID such as
+	   "tmv_venue_2_room_0_name" would rewrite "_2_" and leave the real index untouched, silently
+	   giving two blocks the same ID and pointing every label[for] at the wrong field.
+	   Before introducing a new repeatable block, check its IDs against this constraint. */
 	function renumberRepeatableBlocks(blocks) {
 		Array.from(blocks).forEach(function (block, index) {
 			block.querySelectorAll('[name]').forEach(function (field) {
