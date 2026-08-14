@@ -51,8 +51,8 @@ final class TMV_EM_Admin_Columns {
 		return [
 			'cb'                       	=> $columns['cb'] ?? '',
 			'title'                    	=> $columns['title'] ?? 'Title',
-			'author'                   	=> $columns['author'] ?? 'Author',
-			'tmv_status'				=> __('Status', 'tmv-event-manager'),
+			'author'                    => $columns['author'] ?? 'Author',
+			'tmv_status'                => __('Status', 'tmv-event-manager'),
 			'tmv_submission_timestamp' 	=> __('Submitted on', 'tmv-event-manager'),
 			'tmv_datetime'       		=> __('Date and Time', 'tmv-event-manager'),
 			'tmv_institutions'         	=> __('Institutions', 'tmv-event-manager'),
