@@ -17,11 +17,11 @@ final class TMV_EM_Notifications {
 	/* Register notification hooks */
 	public static function init(): void {
 		add_action('transition_post_status', [__CLASS__, 'handle_status_transition'], 10, 3);
-		add_action('tmv_em_event_submitted', [__CLASS__, 'notify_new_event_submitted'], 10, 1);
-		add_action('tmv_em_critical_update', [__CLASS__, 'notify_critical_update'], 10, 1);
-		add_action('tmv_em_event_restored_from_frontend', [__CLASS__, 'notify_restored_event'], 10, 1);
 		add_action('tmv_em_event_needs_correction', [__CLASS__, 'notify_event_needs_correction'], 10, 2);
-		add_action('tmv_em_correction_submitted', [__CLASS__, 'notify_correction_submitted'], 10, 1);
+
+		foreach (array_keys(self::get_reviewer_notification_messages()) as $hook) {
+			add_action($hook, [__CLASS__, 'notify_reviewers_for_hook'], 10, 1);
+		}
 	}
 
 	/* Handle native WordPress post status transitions for TMV events */
@@ -83,47 +83,53 @@ final class TMV_EM_Notifications {
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::get_author_display_name($post),
-			self::format_notes_to_reviewer($post->ID),
+			self::format_note_block(
+				__('Notes to Reviewer', 'tmv-event-manager'),
+				(string) get_post_meta($post->ID, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true)
+			),
 			admin_url('post.php?post=' . $post->ID . '&action=edit')
 		);
 
 		self::send_email($emails, $subject, $message);
 	}
 
-	/* Notify all Reviewers when a new event is submitted from the front-end form */
-	public static function notify_new_event_submitted(int $event_id): void {
-		self::notify_reviewers(
-			$event_id,
-			__('New event submitted', 'tmv-event-manager'),
-			__('A new event has been submitted and is awaiting review.', 'tmv-event-manager')
-		);
+	/* Map every Reviewer-facing editorial hook to its subject label and introduction */
+	private static function get_reviewer_notification_messages(): array {
+		return [
+			'tmv_em_event_submitted' => [
+				__('New event submitted', 'tmv-event-manager'),
+				__('A new event has been submitted and is awaiting review.', 'tmv-event-manager'),
+			],
+
+			'tmv_em_critical_update' => [
+				__('Critical event update', 'tmv-event-manager'),
+				__('A published event has been critically modified by its owner and now requires renewed review.', 'tmv-event-manager'),
+			],
+
+			'tmv_em_event_restored_from_frontend' => [
+				__('Restored event requires review', 'tmv-event-manager'),
+				__('A previously trashed event has been restored from the front-end interface.', 'tmv-event-manager'),
+			],
+
+			'tmv_em_correction_submitted' => [
+				__('Correction submitted', 'tmv-event-manager'),
+				__('A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.', 'tmv-event-manager'),
+			],
+		];
 	}
 
-	/* Notify all Reviewers when a published event is returned to pending because of critical contributor modifications */
-	public static function notify_critical_update(int $event_id): void {
-		self::notify_reviewers(
-			$event_id,
-			__('Critical event update', 'tmv-event-manager'),
-			__('A published event has been critically modified by its owner and now requires renewed review.', 'tmv-event-manager')
-		);
-	}
+	/* Notify all Reviewers using the message registered for the hook currently firing */
+	public static function notify_reviewers_for_hook(int $event_id): void {
+		$messages = self::get_reviewer_notification_messages();
+		$hook = (string) current_action();
 
-	/* Notify all Reviewers when a trashed event is restored from the front-end */
-	public static function notify_restored_event(int $event_id): void {
-		self::notify_reviewers(
-			$event_id,
-			__('Restored event requires review', 'tmv-event-manager'),
-			__('A previously trashed event has been restored from the front-end interface.', 'tmv-event-manager')
-		);
-	}
+		if (!isset($messages[$hook])) {
+			return;
+		}
 
-	/* Notify all Reviewers when a Contributor updates an event after corrections were requested */
-	public static function notify_correction_submitted(int $event_id): void {
-		self::notify_reviewers(
-			$event_id,
-			__('Correction submitted', 'tmv-event-manager'),
-			__('A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.', 'tmv-event-manager')
-		);
+		[$subject_label, $introduction] = $messages[$hook];
+
+		self::notify_reviewers($event_id, $subject_label, $introduction);
 	}
 
 	/* Notify the event owner when corrections are requested by a Reviewer */
@@ -145,7 +151,7 @@ final class TMV_EM_Notifications {
 			),
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($post->post_status),
-			self::format_review_note($review_note),
+			self::format_note_block(__('Reviewer note', 'tmv-event-manager'), $review_note),
 			home_url(TMV_EM_My_Events::PAGE_URL)
 		);
 
@@ -289,27 +295,16 @@ final class TMV_EM_Notifications {
 		return wp_strip_all_tags($title);
 	}
 
-	/* Format an optional review note for plain-text emails */
-	private static function format_review_note(string $review_note): string {
-		$review_note = trim(wp_strip_all_tags($review_note));
+	/* Format an optional labelled note block for plain-text emails */
+	private static function format_note_block(string $label, string $note): string {
+		$note = trim(wp_strip_all_tags($note));
 
-		if ($review_note === '') {
+		if ($note === '') {
 			return '';
 		}
 
-		return sprintf(__("Reviewer note:\n%s\n\n", 'tmv-event-manager'), $review_note);
-	}
-
-	/* Format an optional note for reviewers for plain-text emails */
-	private static function format_notes_to_reviewer(int $event_id): string {
-		$notes = (string) get_post_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true);
-		$notes = trim(wp_strip_all_tags($notes));
-	
-		if ($notes === '') {
-			return '';
-		}
-	
-		return sprintf(__("Notes to Reviewer:\n%s\n\n", 'tmv-event-manager'), $notes);
+		/* translators: 1: note label, 2: note text */
+		return sprintf(__("%1\$s:\n%2\$s\n\n", 'tmv-event-manager'), $label, $note);
 	}
 
 	/* Send a plain-text email */
