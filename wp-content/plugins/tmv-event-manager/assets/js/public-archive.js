@@ -55,52 +55,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Clone the first root element of one template */
-	function cloneTemplate(templateId) {
-		const template = document.getElementById(templateId);
-
-		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
-			return null;
-		}
-
-		return template.content.firstElementChild.cloneNode(true);
-	}
-
-	/* Set one element's text and visibility */
-	function setText(element, value) {
-		if (!element) {
-			return;
-		}
-
-		const text = String(value || '');
-
-		element.textContent = text;
-		element.hidden = !text;
-	}
+	/* Local aliases for the shared DOM utilities */
+	const cloneTemplate = TMVEventUI.cloneTemplate;
+	const setText = TMVEventUI.setText;
 
 	/* -------- DATE UTILITIES -------- */
 
 	const dayFormatter		= new Intl.DateTimeFormat('en-GB', {day: '2-digit'});
 	const dayMonthFormatter	= new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'long'});
-
-	/* Return the last visible date of one occurrence */
-	function getOccurrenceEndDate(occurrence) {
-		const startDate	= TMVEventUI.getEventDate(occurrence.start);
-		const endDate	= TMVEventUI.getEventDate(occurrence.end);
-
-		if (!endDate) {
-			return startDate;
-		}
-
-		const lastDate = new Date(endDate);
-
-		/* All-day end dates are exclusive, so the last visible day is the previous one */
-		if (occurrence.allDay) {
-			lastDate.setDate(lastDate.getDate() - 1);
-		}
-
-		return (startDate && lastDate < startDate) ? startDate : lastDate;
-	}
 
 	/* Return the first date, the last date and the number of occurrences of one event */
 	function getEventRange(event) {
@@ -116,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
 				return;
 			}
 
-			const endDate = getOccurrenceEndDate(occurrence) || startDate;
+			const endDate = TMVEventUI.getOccurrenceLastDate(occurrence) || startDate;
 
 			if (!firstDate || startDate < firstDate) {
 				firstDate = startDate;
