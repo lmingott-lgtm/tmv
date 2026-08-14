@@ -71,4 +71,9 @@ require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 
 
 <!-- SCRIPT: Relationship autocomplete configuration -->
-<?php echo wp_json_encode(TMV_EM_Event_Relationships::get_autocomplete_config((int) $post->ID));?>
+<script
+	type="application/json"
+	id="tmv-admin-relationship-autocomplete-config"
+>
+	<?php echo wp_json_encode(TMV_EM_Event_Relationships::get_autocomplete_config((int) $post->ID));?>
+</script>
