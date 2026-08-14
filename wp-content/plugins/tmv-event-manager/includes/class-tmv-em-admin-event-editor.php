@@ -316,30 +316,6 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Render the fields of one speaker or organizer inside the Event Details meta box */
-	/* NOTE: Delegates to the shared person template, which serves the public form as well */
-	public static function render_single_person_fields(string $type, int|string $index, array $person = []): void {
-		require_once TMV_EM_PATH . 'templates/person-fields.php';
-
-		tmv_em_render_person_fields([
-			'context' => 'admin',
-			'type'    => $type,
-			'index'   => $index,
-			'person'  => $person,
-		]);
-	}
-
-	/* Render the fields of one occurrence inside the Event Details meta box */
-	public static function render_single_occurrence_fields(int|string $index, array $occurrence = []): void {
-		require_once TMV_EM_PATH . 'templates/occurrence-fields.php';
-
-		tmv_em_render_occurrence_fields([
-			'context'    => 'admin',
-			'index'      => $index,
-			'occurrence' => $occurrence,
-		]);
-	}
-
 	/* Save all taxonomy and meta-box values submitted from the admin editor */
 	/* NOTE: This method runs on save_post and internally triggers wp_update_post(),
 	   which fires save_post again; the guard below prevents the nested execution */
