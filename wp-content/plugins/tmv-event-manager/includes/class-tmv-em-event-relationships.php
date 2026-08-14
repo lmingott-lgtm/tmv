@@ -97,8 +97,7 @@ final class TMV_EM_Event_Relationships {
 	}
 
 	/* Return the single-event types allowed inside one container type */
-	public static function get_allowed_single_types_for_container(string $container_type_slug
-	): array {
+	public static function get_allowed_single_types_for_container(string $container_type_slug): array {
 		$container_type_slug = sanitize_title($container_type_slug);
 
 		return self::EVENT_TYPE_ASSOCIATIONS[$container_type_slug] ?? [];
@@ -121,7 +120,7 @@ final class TMV_EM_Event_Relationships {
 
 	/* Check whether a single/container Event Type combination is allowed */
 	public static function is_valid_event_type_association(string $single_type_slug, string $container_type_slug): bool {
-		return in_array(sanitize_title($single_type_slug), self::get_allowed_single_types_for_container( $container_type_slug), true);
+		return in_array(sanitize_title($single_type_slug), self::get_allowed_single_types_for_container($container_type_slug), true);
 	}
 
 	/* Return the Event Type term assigned to one event */
@@ -556,7 +555,7 @@ final class TMV_EM_Event_Relationships {
 	public static function get_event_references(array $event_ids): array {
 		$event_references = [];
 	
-		foreach (array_unique(array_map('absint', $event_ids))as $event_id) {
+		foreach (array_unique(array_map('absint', $event_ids)) as $event_id) {
 			if ($event_id <= 0) {
 				continue;
 			}
