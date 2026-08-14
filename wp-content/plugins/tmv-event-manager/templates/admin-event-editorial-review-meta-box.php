@@ -93,27 +93,47 @@ if (!defined('ABSPATH')) {
 	<?php endif;?>
 
 	<!---- LAST REVIEW NOTE ---->
-	<?php if (!empty($details['review_note_by']) || !empty($details['review_note_at'])) : ?>
+	<?php
+	$review_note_author = (string) ($details['review_note_by'] ?? '');
+	$review_note_timestamp = (string) ($details['review_note_at'] ?? '');
+
+	$review_note_date = '';
+
+	if ($review_note_timestamp !== '') {
+		$review_note_date = wp_date(
+			get_option('date_format') . ' ' . get_option('time_format'),
+			(int) strtotime($review_note_timestamp)
+		);
+	}
+
+	$review_note_summary = '';
+
+	if ($review_note_author !== '' && $review_note_date !== '') {
+		/* translators: 1: reviewer name, 2: date and time of the review note */
+		$review_note_summary = sprintf(__('by %1$s on %2$s', 'tmv-event-manager'), $review_note_author, $review_note_date);
+
+	} elseif ($review_note_author !== '') {
+		/* translators: %s: reviewer name */
+		$review_note_summary = sprintf(__('by %s', 'tmv-event-manager'), $review_note_author);
+
+	} elseif ($review_note_date !== '') {
+		/* translators: %s: date and time of the review note */
+		$review_note_summary = sprintf(__('on %s', 'tmv-event-manager'), $review_note_date);
+	}
+	?>
+
+	<?php if ($review_note_summary !== '') :?>
 		<div>
 
-			<!-- Label --> 
+			<!-- Label -->
 			<span class="tmv-admin-label">
 				<?php esc_html_e('Last review note:', 'tmv-event-manager');?>
 			</span>
-	
-			<!-- Last review author -->
-			<?php if (!empty($details['review_note_by'])) :?>
-				<?php esc_html_e('by ', 'tmv-event-manager');?>
-				<?php echo esc_html($details['review_note_by']);?>
-			<?php endif;?>
-	
-			<!-- Last review timestamp -->
-			<?php if (!empty($details['review_note_at'])) :?>
-				<?php esc_html_e('on ', 'tmv-event-manager');?>
-				<?php echo esc_html($details['review_note_at']);?>
-			<?php endif; ?>
+
+			<!-- Author and timestamp -->
+			<span><?php echo esc_html($review_note_summary);?></span>
 
 		</div>
-	<?php endif; ?>
+	<?php endif;?>
 	
 </div>
