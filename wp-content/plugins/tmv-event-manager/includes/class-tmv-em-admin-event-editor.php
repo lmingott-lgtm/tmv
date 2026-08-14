@@ -293,7 +293,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'notes_to_reviewer'	=> (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
 				'review_note'		=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
 				'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
-				'review_note_by'	=> self::get_review_note_author_label($post_id),
+				'review_note_by'	=> TMV_EM_Event_Data::get_user_display_name((int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true)),
 				'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
 			],
 		];
@@ -873,22 +873,5 @@ final class TMV_EM_Admin_Event_Editor {
 		echo '<div class="notice notice-error is-dismissible">';
 		echo '<p>' . esc_html__('Please add a review note before requesting corrections from the contributor.', 'tmv-event-manager') . '</p>';
 		echo '</div>';
-	}
-
-	/* Return the label of the Reviewer who last saved the review note. */
-	private static function get_review_note_author_label(int $post_id): string {
-		$user_id = (int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true);
-
-		if ($user_id <= 0) {
-			return '';
-		}
-
-		$user = get_userdata($user_id);
-
-		if (!$user) {
-			return '';
-		}
-
-		return $user->display_name ?: $user->user_login;
 	}
 }
