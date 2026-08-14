@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 		class="tmv-modal-content"
 		role="dialog"
 		aria-modal="true"
-		aria-label="<?php esc_attr_e('Event details', 'tmv-event-manager'); ?>"
+		aria-label="<?php esc_attr_e('Event details', 'tmv-event-manager');?>"
 		tabindex="-1"
 	>
 
@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) {
 			id="tmv-event-modal-close"
 			class="tmv-modal-close"
 			type="button"
-			aria-label="<?php esc_attr_e('Close', 'tmv-event-manager'); ?>"
+			aria-label="<?php esc_attr_e('Close', 'tmv-event-manager');?>"
 		>
 			&times;
 		</button>
@@ -109,7 +109,7 @@ if (!defined('ABSPATH')) {
 			data-tmv-event-speakers-section
 			hidden
 		>
-			<h3><?php esc_html_e('Speakers', 'tmv-event-manager'); ?></h3>
+			<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
 			<div
 				class="tmv-modal-people"
 				data-tmv-event-speakers
@@ -136,7 +136,7 @@ if (!defined('ABSPATH')) {
 			data-tmv-contained-events-section
 			hidden
 		>
-			<h3><?php esc_html_e('Events in this occurrence', 'tmv-event-manager'); ?></h3>
+			<h3><?php esc_html_e('Events in this occurrence', 'tmv-event-manager');?></h3>
 			<div
 				class="tmv-wrapper tmv-wrapper--small"
 				data-tmv-contained-events
@@ -153,7 +153,7 @@ if (!defined('ABSPATH')) {
 				class="tmv-button"
 				data-tmv-event-link
 			>
-				<?php esc_html_e('Go to event page', 'tmv-event-manager'); ?>
+				<?php esc_html_e('Go to event page', 'tmv-event-manager');?>
 			</a>
 		</div>
 		
