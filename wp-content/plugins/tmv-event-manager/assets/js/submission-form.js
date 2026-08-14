@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		templateId: 'tmv-speaker-template',
 		blockSelector: '.tmv-form-input-block',
 		removeSelector: '.tmv-button--remove',
-		maxItems: 5,
+		maxItems: tmvEventUIL10n.maxPeople,
 		insertPosition: 'beforeend'
 	});
 
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		templateId: 'tmv-organizer-template',
 		blockSelector: '.tmv-form-input-block',
 		removeSelector: '.tmv-button--remove',
-		maxItems: 5,
+		maxItems: tmvEventUIL10n.maxPeople,
 		insertPosition: 'beforeend'
 	});
 	
