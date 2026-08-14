@@ -528,50 +528,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 			invalidFields.add(field);
 		}
 	
-		/* Return the best start-boundary field */
-		function getStartFieldName(occurrence) {
-			if (occurrence.hasTime && fieldIsVisible(occurrence.fields.startTime)) {
-				return 'startTime';
-			}
-	
-			return 'startDate';
-		}
-	
-		/* Return the best end-boundary field */
-		function getEndFieldName(occurrence) {
-			if (occurrence.hasTime && fieldIsVisible(occurrence.fields.endTime)) {
-				return 'endTime';
-			}
-	
-			if (fieldIsVisible(occurrence.fields.endDate)) {
-				return 'endDate';
-			}
-	
-			return 'startDate';
-		}
-	
-		/* Return the field corresponding to a containment violation */
-		function getViolationField(occurrence, latestAllowedEnd) {
-			return occurrence.end > latestAllowedEnd
-				? getEndFieldName(occurrence)
-				: getStartFieldName(occurrence);
-		}
-	
 		/* Apply container errors to the relevant current occurrence */
 		function applyContainedOccurrenceError(containedOccurrence, orderedOccurrences) {
-			const lastOccurrence = orderedOccurrences[orderedOccurrences.length - 1];
-
-			if (containedOccurrence.end > lastOccurrence.end) {
-				setOccurrenceError(lastOccurrence, containerErrorMessage, getEndFieldName(lastOccurrence));
-
-				return;
-			}
-
 			const target = orderedOccurrences.find(function (occurrence) {
 				return occurrence.start > containedOccurrence.start;
-			}) || orderedOccurrences[0];
+			}) || orderedOccurrences[orderedOccurrences.length - 1];
 
-			setOccurrenceError(target, containerErrorMessage, getStartFieldName(target));
+			setOccurrenceError(target, containerErrorMessage, 'startDate');
 		}
 
 		/* Report occurrences of the same event that overlap each other */
@@ -624,7 +587,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 						return;
 					}
 
-					setOccurrenceError(occurrence, singleErrorMessage, getViolationField(occurrence, latestAllowedEnd));
+					/* NOTE: The message always lands on the start date. Which boundary "really"
+					   violates the container is ambiguous whenever the occurrence sits outside it
+					   entirely, and the message text states the rule in full anyway */
+					setOccurrenceError(occurrence, singleErrorMessage, 'startDate');
 				});
 
 				return;
