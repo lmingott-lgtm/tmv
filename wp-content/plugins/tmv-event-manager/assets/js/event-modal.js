@@ -87,18 +87,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Clone a template: its first root element, or its whole content for multi-root templates */
-	function cloneTemplate(templateId, wholeContent = false) {
-		const template = document.getElementById(templateId);
-
-		if (!(template instanceof HTMLTemplateElement) || !template.content.firstElementChild) {
-			return null;
-		}
-
-		return wholeContent
-			? template.content.cloneNode(true)
-			: template.content.firstElementChild.cloneNode(true);
-	}
+	/* Local aliases for the shared DOM utilities */
+	const cloneTemplate = TMVEventUI.cloneTemplate;
+	const setText = TMVEventUI.setText;
 
 	/* Return one descendant matching a selector */
 	function getElement(container, selector) {
@@ -107,18 +98,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		return container.querySelector(selector);
-	}
-
-	/* Set one element's text and visibility */
-	function setText(element, value) {
-		if (!element) {
-			return;
-		}
-
-		const normalizedValue = String(value || '');
-
-		element.textContent = normalizedValue;
-		element.hidden = !normalizedValue;
 	}
 
 	/* Show or hide one element */
@@ -299,22 +278,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* Return the local date key of the last day covered by one occurrence */
 	function getOccurrenceLastDateKey(occurrence, startObject) {
-		const startDateKey = getLocalDateKey(startObject);
-		const endObject = TMVEventUI.getEventDate(occurrence.end);
-
-		if (!endObject) {
-			return startDateKey;
-		}
-
-		const lastDate = new Date(endObject);
-
-		if (occurrence.allDay) {
-			lastDate.setDate(lastDate.getDate() - 1);
-		}
-
-		const lastDateKey = getLocalDateKey(lastDate);
-
-		return (!lastDateKey || lastDateKey < startDateKey) ? startDateKey : lastDateKey;
+		return getLocalDateKey(TMVEventUI.getOccurrenceLastDate(occurrence)) || getLocalDateKey(startObject);
 	}
 
 	/* Group contained-event occurrences by local date, with one entry per day covered */
