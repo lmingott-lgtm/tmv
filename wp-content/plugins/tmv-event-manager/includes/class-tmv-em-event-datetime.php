@@ -118,7 +118,7 @@ final class TMV_EM_Event_Datetime {
 		return self::utc_to_local($input, 'Y-m-d\TH:i');
 	}
 
-/* Convert separate local date and time fields to a UTC MySQL datetime */
+	/* Convert separate local date and time fields to a UTC MySQL datetime */
 	public static function local_parts_to_utc_mysql(string $date, string $time): string {
 		$date = trim($date);
 
