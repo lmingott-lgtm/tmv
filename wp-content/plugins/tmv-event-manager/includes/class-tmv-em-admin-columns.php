@@ -181,7 +181,7 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		if (($query->get('post_type') ?? '') !== TMV_EM_Event_Types::CPT) {
+		if (!in_array(TMV_EM_Event_Types::CPT, (array) $query->get('post_type'), true)) {
 			return;
 		}
 
