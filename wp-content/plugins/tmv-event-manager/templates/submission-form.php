@@ -2,6 +2,8 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+
+require_once TMV_EM_PATH . 'templates/autocomplete-field.php';
 ?>
 
 <!-- ===================================
@@ -724,40 +726,15 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			</div>
 
 			<!-- Autocomplete block -->
-			<div
-				id="tmv-container-event-autocomplete"
-				class="tmv-form-autocomplete"
-			>
-
-				<!-- Autocomplete input box -->
-				<input
-					type="text"
-					id="tmv_container_event_search"
-					class="tmv-form-input tmv-form-input--full"
-					placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
-					autocomplete="off"
-					aria-autocomplete="list"
-					aria-controls="tmv-container-event-results"
-					aria-expanded="false"
-				>
-
-				<!-- Autocomplete results -->
-				<div
-					id="tmv-container-event-results"
-					class="tmv-autocomplete-results tmv-hidden"
-					role="listbox"
-				></div>
-
-				<!-- Autocomplete selected events -->
-				<div
-					id="tmv-container-event-selected"
-					class="tmv-autocomplete-selected"
-				></div>
-
-				<!-- Autocomplete hidden inputs -->
-				<div id="tmv-container-event-hidden-inputs"></div>
-				
-			</div>
+			<?php tmv_em_render_autocomplete_field([
+				'root_id'          => 'tmv-container-event-autocomplete',
+				'root_class'       => 'tmv-form-autocomplete',
+				'input_id'         => 'tmv_container_event_search',
+				'input_class'      => 'tmv-form-input tmv-form-input--full',
+				'results_id'       => 'tmv-container-event-results',
+				'selected_id'      => 'tmv-container-event-selected',
+				'hidden_inputs_id' => 'tmv-container-event-hidden-inputs',
+			]);?>
 			
 		</div>
 
@@ -779,40 +756,15 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 				</div>
 
 				<!-- Autocomplete block -->
-				<div
-					id="tmv-contained-events-autocomplete"
-					class="tmv-form-autocomplete"
-				>
-
-					<!-- Autocomplete input box -->
-					<input
-						type="text"
-						id="tmv_contained_events_search"
-						class="tmv-form-input tmv-form-input--full"
-						placeholder="<?php esc_attr_e('Start typing an event title', 'tmv-event-manager');?>"
-						autocomplete="off"
-						aria-autocomplete="list"
-						aria-controls="tmv-contained-events-results"
-						aria-expanded="false"
-					>
-
-					<!-- Autocomplete results -->
-					<div
-						id="tmv-contained-events-results"
-						class="tmv-autocomplete-results tmv-hidden"
-						role="listbox"
-					></div>
-
-					<!-- Autocomplete selected events -->
-					<div
-						id="tmv-contained-events-selected"
-						class="tmv-autocomplete-selected"
-					></div>
-
-					<!-- Autocomplete hidden inputs -->
-					<div id="tmv-contained-events-hidden-inputs"></div>
-					
-				</div>
+				<?php tmv_em_render_autocomplete_field([
+					'root_id'          => 'tmv-contained-events-autocomplete',
+					'root_class'       => 'tmv-form-autocomplete',
+					'input_id'         => 'tmv_contained_events_search',
+					'input_class'      => 'tmv-form-input tmv-form-input--full',
+					'results_id'       => 'tmv-contained-events-results',
+					'selected_id'      => 'tmv-contained-events-selected',
+					'hidden_inputs_id' => 'tmv-contained-events-hidden-inputs',
+				]);?>
 				
 			</fieldset>
 		</div>
@@ -822,8 +774,7 @@ $render_occurrence_fields = static function (string|int $index, array $occurrenc
 			id="tmv-occurrences-fieldset"
 			class="tmv-form-field"
 		>
-
-
+			
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
 
