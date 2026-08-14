@@ -14,12 +14,24 @@ final class TMV_EM_Notifications {
 	/* Event whose next status change is already covered by a dedicated notification */
 	private static int $suppressed_status_change_event_id = 0;
 
+	/* Editorial hooks that trigger a notification to all Reviewers */
+	/* NOTE: Hook names only, deliberately kept apart from their messages: init() runs at plugin load,
+	   long before the "init" action, and calling __() that early triggers a _doing_it_wrong notice
+	   and registers the text domain before it is available.
+	   Every hook listed here needs a matching entry in get_reviewer_notification_messages(). */
+	private const REVIEWER_NOTIFICATION_HOOKS = [
+		'tmv_em_event_submitted',
+		'tmv_em_critical_update',
+		'tmv_em_event_restored_from_frontend',
+		'tmv_em_correction_submitted',
+	];
+
 	/* Register notification hooks */
 	public static function init(): void {
 		add_action('transition_post_status', [__CLASS__, 'handle_status_transition'], 10, 3);
 		add_action('tmv_em_event_needs_correction', [__CLASS__, 'notify_event_needs_correction'], 10, 2);
 
-		foreach (array_keys(self::get_reviewer_notification_messages()) as $hook) {
+		foreach (self::REVIEWER_NOTIFICATION_HOOKS as $hook) {
 			add_action($hook, [__CLASS__, 'notify_reviewers_for_hook'], 10, 1);
 		}
 	}
