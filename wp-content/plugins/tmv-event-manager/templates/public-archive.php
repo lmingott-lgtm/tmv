@@ -32,7 +32,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 			<nav
 				id="tmv-archive-pagination"
 				class="tmv-archive-pagination"
-				aria-label="<?php esc_attr_e('Event archive pagination', 'tmv-event-manager'); ?>"
+				aria-label="<?php esc_attr_e('Event archive pagination', 'tmv-event-manager');?>"
 				hidden
 			>
 				<!-- PREVIOUS Button -->
@@ -40,7 +40,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 					type="button"
 					id="tmv-archive-previous"
 					class="tmv-button tmv-button--small tmv-button--pagination"
-					aria-label="<?php esc_attr_e('Previous page', 'tmv-event-manager'); ?>"
+					aria-label="<?php esc_attr_e('Previous page', 'tmv-event-manager');?>"
 				>
 					<span aria-hidden="true">&#9664;&#xfe0e;</span>
 				</button>
@@ -53,7 +53,7 @@ require_once TMV_EM_PATH . 'templates/event-filters.php';?>
 					type="button"
 					id="tmv-archive-next"
 					class="tmv-button tmv-button--small tmv-button--pagination"
-					aria-label="<?php esc_attr_e('Next page', 'tmv-event-manager'); ?>"
+					aria-label="<?php esc_attr_e('Next page', 'tmv-event-manager');?>"
 				>
 					<span aria-hidden="true">&#9654;&#xfe0e;</span>
 				</button>
