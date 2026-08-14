@@ -76,19 +76,11 @@ if (!defined('ABSPATH')) {
 <div class="tmv-admin-block">
 
 	<!------ CURRENT EDITORIAL STATUS ------>
+	<!-- NOTE: This block appears only for "needs correction". Every other flag — and the absence of
+	 any flag — means the event is waiting for a Reviewer, so the block must stay hidden -->
 	<?php if (($details['editorial_flag'] ?? '') === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) :?>
-		<div>
-
-			<!-- Label --> 
-			<span class="tmv-admin-label">
-				<?php esc_html_e('Current editorial status:', 'tmv-event-manager');?>
-			</span>
-	
-			<!-- NEEDS CORRECTION badge -->
-			<span class="tmv-badge tmv-badge--small tmv-badge--admin">
-				<?php echo esc_html(TMV_EM_Event_Types::get_editorial_flag_labels()[TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION]);?>
-			</span>
-			
+		<div class="notice notice-info inline">
+			<p><?php esc_html_e('This event has already been reviewed: corrections were requested and it is waiting for the Contributor to respond.', 'tmv-event-manager');?></p>
 		</div>
 	<?php endif;?>
 
