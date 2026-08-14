@@ -316,19 +316,17 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Render one Speaker or Organizer field block */
-	public static function render_single_person_fields(string $type, int|string $index, array $person): void {
-		$template_path = TMV_EM_PATH . 'templates/admin-event-person-fields.php';
-	
-		if (!is_readable($template_path)) {
-			return;
-		}
-	
-		$type = $type === 'speaker' ? 'speaker' : 'organizer';
-		$label = $type === 'speaker' ? __('Speaker', 'tmv-event-manager') : __('Organizer', 'tmv-event-manager');
-		$remove_label = $type === 'speaker' ? __('Remove speaker', 'tmv-event-manager')	: __('Remove organizer', 'tmv-event-manager');
-	
-		require $template_path;
+	/* Render the fields of one speaker or organizer inside the Event Details meta box */
+	/* NOTE: Delegates to the shared person template, which serves the public form as well */
+	public static function render_single_person_fields(string $type, int|string $index, array $person = []): void {
+		require_once TMV_EM_PATH . 'templates/person-fields.php';
+
+		tmv_em_render_person_fields([
+			'context' => 'admin',
+			'type'    => $type,
+			'index'   => $index,
+			'person'  => $person,
+		]);
 	}
 
 	/* Render the fields of one occurrence inside the Event Details meta box */
