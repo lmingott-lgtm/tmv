@@ -49,7 +49,7 @@ final class TMV_EM_Submission_Form {
 		add_action('init', [__CLASS__, 'handle_form_submission']);
 		
 		add_filter('the_title', [__CLASS__, 'filter_page_title'], 10, 2);
-		add_filter('single_post_title', [__CLASS__, 'filter_page_title'], 10, 2);
+		add_filter('document_title_parts', [__CLASS__, 'filter_document_title'], 10, 1);
 	}
 
 	/* Render Event Submission Form through shortcode */
@@ -166,6 +166,25 @@ final class TMV_EM_Submission_Form {
 		}
 
 		return __('Update Event', 'tmv-event-manager');
+	}
+
+	/* Replace the browser title when the form is used to edit an existing event */
+	public static function filter_document_title(array $title_parts): array {
+		$post = get_post();
+
+		if (!$post instanceof WP_Post || !has_shortcode((string) $post->post_content, self::SHORTCODE)) {
+			return $title_parts;
+		}
+
+		$edit_event_id = self::get_edit_event_id_from_request();
+
+		if ($edit_event_id <= 0 || !self::current_user_can_edit_frontend_event($edit_event_id)) {
+			return $title_parts;
+		}
+
+		$title_parts['title'] = __('Update Event', 'tmv-event-manager');
+
+		return $title_parts;
 	}
 
 	/* Return the notice text matching a form status */
