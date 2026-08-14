@@ -154,17 +154,6 @@ final class TMV_EM_Event_Relationships {
 		return absint(get_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
 	}
 
-	/* Return the container event associated with one single event */
-	public static function get_container_event(int $event_id): array {
-		$container_event_id = self::get_container_event_id($event_id);
-
-		if ($container_event_id <= 0 || !self::events_can_be_associated($event_id, $container_event_id)) {
-			return [];
-		}
-
-		return self::get_event_reference($container_event_id);
-	}
-
 	/* Return the IDs of all single events assigned to one container */
 	public static function get_contained_event_ids(int $container_event_id): array {
 		if (isset(self::$contained_event_ids_cache[$container_event_id])) {
