@@ -124,7 +124,7 @@ final class TMV_EM_Event_Relationships {
 		return in_array(sanitize_title($single_type_slug), self::get_allowed_single_types_for_container( $container_type_slug), true);
 	}
 
-/* Return the Event Type term assigned to one event */
+	/* Return the Event Type term assigned to one event */
 	public static function get_event_type_term(int $event_id): ?WP_Term {
 		$terms = get_the_terms($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE);
 
