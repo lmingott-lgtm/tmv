@@ -387,7 +387,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const element = cloneTemplate(containedTemplateId);
+		const element = cloneTemplate('tmv-contained-event-template');
 
 		if (!element) {
 			return null;
