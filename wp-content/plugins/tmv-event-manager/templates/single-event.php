@@ -88,7 +88,7 @@ if (have_posts()) :
 						aria-label="<?php echo esc_attr__('Edit event', 'tmv-event-manager');?>"
 						data-tooltip="<?php echo esc_attr__('Edit', 'tmv-event-manager');?>"
 					>
-						<?php tmv_em_render_edit_icon(20);?>
+						<?php tmv_em_render_icon_edit(20);?>
 					</a>
 				<?php endif;?>
 		
