@@ -52,11 +52,11 @@ final class TMV_EM_Admin_Columns {
 			'cb'                       	=> $columns['cb'] ?? '',
 			'title'                    	=> $columns['title'] ?? 'Title',
 			'author'                   	=> $columns['author'] ?? 'Author',
-			'tmv_status'				=> 'Status',
-			'tmv_submission_timestamp' 	=> 'Submitted on',
-			'tmv_datetime'       		=> 'Date and Time',
-			'tmv_institutions'         	=> 'Institutions',
-			'tmv_event_types'         	=> 'Event Type',
+			'tmv_status'				=> __('Status', 'tmv-event-manager'),
+			'tmv_submission_timestamp' 	=> __('Submitted on', 'tmv-event-manager'),
+			'tmv_datetime'       		=> __('Date and Time', 'tmv-event-manager'),
+			'tmv_institutions'         	=> __('Institutions', 'tmv-event-manager'),
+			'tmv_event_types'         	=> __('Event Type', 'tmv-event-manager'),
 		];
 	}
 
@@ -225,7 +225,7 @@ final class TMV_EM_Admin_Columns {
 	
 		wp_dropdown_users([
 			'name'              => 'tmv_author',
-			'show_option_all'   => __('All authors'),
+			'show_option_all'   => __('All authors', 'tmv-event-manager'),
 			'selected'          => $selected_author,
 			'capability'        => 'edit_posts',
 			'orderby'           => 'display_name',
@@ -233,10 +233,10 @@ final class TMV_EM_Admin_Columns {
 		]);
 
 		$status_options = [
-			''        => __('All statuses'),
-			'draft'   => __('Draft'),
-			'pending' => __('Pending Review'),
-			'publish' => __('Published'),
+			''        => __('All statuses', 'tmv-event-manager'),
+			'draft'   => __('Draft', 'tmv-event-manager'),
+			'pending' => __('Pending Review', 'tmv-event-manager'),
+			'publish' => __('Published', 'tmv-event-manager'),
 		];
 		echo '<select name="tmv_status" id="tmv_status">';
 		foreach ($status_options as $value => $label) {
