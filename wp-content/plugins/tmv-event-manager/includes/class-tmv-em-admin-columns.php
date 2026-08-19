@@ -64,7 +64,7 @@ final class TMV_EM_Admin_Columns {
 	public static function render_admin_columns(string $column, int $post_id): void {
 		echo match ($column) {
 			'tmv_status'               => self::get_status_column($post_id),
-			'tmv_submission_timestamp' => self::get_submission_column($post_id),
+			'tmv_submission_timestamp' => esc_html(get_the_date(get_option('date_format') . ' ' . get_option('time_format'), $post_id)),
 			'tmv_datetime'             => self::get_datetime_column($post_id),
 			'tmv_institutions'         => self::get_institutions_column($post_id),
 			'tmv_event_types'          => self::get_event_types_column($post_id),
@@ -92,13 +92,6 @@ final class TMV_EM_Admin_Columns {
 		}
 
 		return $output;
-	}
-
-	/* Return the submission timestamp of one event */
-	private static function get_submission_column(int $post_id): string {
-		$post = get_post($post_id);
-
-		return $post instanceof WP_Post ? esc_html(get_the_date('Y-m-d H:i', $post)) : '—';
 	}
 
 	/* Return all occurrences of one event */
@@ -195,21 +188,10 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		$order = strtoupper((string) $query->get('order')) === 'DESC' ? 'DESC' : 'ASC';
-
-		$query->set('meta_query', [
-			'relation' => 'OR',
-			'tmv_datetime_start' => [
-				'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-				'compare' => 'EXISTS',
-			],
-			[
-				'key'     => TMV_EM_Event_Types::META_DATETIME_START,
-				'compare' => 'NOT EXISTS',
-			],
-		]);
-
-		$query->set('orderby', ['tmv_datetime_start' => $order]);
+		$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_START);
+		$query->set('meta_type', 'DATETIME');
+		$query->set('orderby', 'meta_value');
+		$query->set('order', strtoupper((string) $query->get('order')) === 'DESC' ? 'DESC' : 'ASC');
 	}
 
 	/* Render custom filter dropdowns above the admin list table */
