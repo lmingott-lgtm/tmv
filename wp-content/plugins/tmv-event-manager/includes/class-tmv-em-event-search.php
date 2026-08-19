@@ -16,10 +16,23 @@ final class TMV_EM_Event_Search {
 	private const NO_MATCH = PHP_INT_MAX;
 
 	/* Fuzzy matching is only attempted from this search length on */
-	private const MIN_FUZZY_SEARCH_LENGTH = 3;
+	private const MIN_FUZZY_LENGTH = 3;
 
 	/* Maximum number of typos still considered a match */
 	private const MAX_FUZZY_DISTANCE = 2;
+
+	/* Strings longer than this are never fuzzy-matched */
+	private const MAX_FUZZY_LENGTH = 255;
+
+	/* Score tiers: lower is better */
+	/* NOTE: The gap between tiers must stay wider than any title length, otherwise a long
+	   substring match could score better than a short prefix match and the tiers would blur */
+	private const SCORE_EXACT     = -100000;
+	private const SCORE_PREFIX    = -80000;
+	private const SCORE_SUBSTRING = -60000;
+
+	/* Weight applied to each typo when scoring a fuzzy match */
+	private const SCORE_FUZZY_PER_EDIT = 100;
 
 	/* Normalize text before fuzzy comparison */
 	public static function normalize_text(string $value): string {
@@ -32,53 +45,28 @@ final class TMV_EM_Event_Search {
 		return trim((string) $value);
 	}
 
-	/* Calculate the Levenshtein distance between two UTF-8 strings */
-	private static function multibyte_levenshtein(string $first, string $second): int {
+	/* Calculate the edit distance between two normalized strings */
+	/* NOTE: normalize_text() has already stripped Latin accents, so the input is ASCII for every
+	   title the TMV will realistically hold, and the native function is exact there.
+	   On non-Latin scripts (Greek, Cyrillic) it counts bytes rather than characters, which inflates
+	   the distance and therefore rejects a few near-matches that a character-wise count would have
+	   accepted. That is the safe direction to fail: fuzzy matching is the last scoring tier and only
+	   ever adds results, so a stricter count costs a suggestion, never a wrong one. */
+	private static function edit_distance(string $first, string $second): int {
 		if ($first === $second) {
 			return 0;
 		}
 
-		if ($first === '') {
-			return mb_strlen($second);
+		if ($first === '' || $second === '') {
+			return mb_strlen($first === '' ? $second : $first);
 		}
 
-		if ($second === '') {
-			return mb_strlen($first);
+		/* Long titles are not worth the quadratic cost of an edit distance */
+		if (strlen($first) > self::MAX_FUZZY_LENGTH || strlen($second) > self::MAX_FUZZY_LENGTH) {
+			return self::MAX_FUZZY_DISTANCE + 1;
 		}
 
-		if (strlen($first) === mb_strlen($first)
-			&& strlen($second) === mb_strlen($second)
-			&& strlen($first) < 256
-			&& strlen($second) < 256
-		) {
-			return levenshtein($first, $second);
-		}
-
-		$first_characters  = mb_str_split($first);
-		$second_characters = mb_str_split($second);
-
-		if (count($first_characters) > count($second_characters)) {
-			[$first_characters, $second_characters] = [$second_characters, $first_characters];
-		}
-	
-		$first_length  = count($first_characters);
-		$second_length = count($second_characters);
-	
-		$previous_row = range(0, $first_length);
-	
-		for ($second_index = 1; $second_index <= $second_length; $second_index++) {
-			$current_row = [$second_index];
-	
-			for ($first_index = 1; $first_index <= $first_length; $first_index++) {
-				$substitution_cost = $first_characters[$first_index - 1] === $second_characters[$second_index - 1] ? 0 : 1;
-	
-				$current_row[$first_index] = min($current_row[$first_index - 1] + 1, $previous_row[$first_index] + 1, $previous_row[$first_index - 1] + $substitution_cost);
-			}
-	
-			$previous_row = $current_row;
-		}
-	
-		return $previous_row[$first_length];
+		return levenshtein($first, $second);
 	}
 
 	/* Return the closest Levenshtein distance between a normalized title and a normalized search */
@@ -95,7 +83,7 @@ final class TMV_EM_Event_Search {
 				continue;
 			}
 
-			$distance = self::multibyte_levenshtein($comparison_target, $normalized_search);
+			$distance = self::edit_distance($comparison_target, $normalized_search);
 
 			if ($distance < $closest_distance) {
 				$closest_distance = $distance;
@@ -117,20 +105,20 @@ final class TMV_EM_Event_Search {
 		}
 
 		if ($normalized_title === $normalized_search) {
-			return -100000;
+			return self::SCORE_EXACT;
 		}
 
 		if (str_starts_with($normalized_title, $normalized_search)) {
-			return -80000 + mb_strlen($normalized_title);
+			return self::SCORE_PREFIX + mb_strlen($normalized_title);
 		}
 
 		$substring_position = mb_strpos($normalized_title, $normalized_search);
 
 		if ($substring_position !== false) {
-			return -60000 + (int) $substring_position + mb_strlen($normalized_title);
+			return self::SCORE_SUBSTRING + (int) $substring_position + mb_strlen($normalized_title);
 		}
 
-		if (mb_strlen($normalized_search) < self::MIN_FUZZY_SEARCH_LENGTH) {
+		if (mb_strlen($normalized_search) < self::MIN_FUZZY_LENGTH) {
 			return self::NO_MATCH;
 		}
 
@@ -140,7 +128,7 @@ final class TMV_EM_Event_Search {
 			return self::NO_MATCH;
 		}
 
-		return ($closest_distance * 100) + mb_strlen($normalized_title);
+		return ($closest_distance * self::SCORE_FUZZY_PER_EDIT) + mb_strlen($normalized_title);
 	}
 
 	/* Sort and filter event candidates by fuzzy title relevance */
@@ -162,10 +150,12 @@ final class TMV_EM_Event_Search {
 			$scored_candidates[] = [$match_score, $normalized_title, $candidate];
 		}
 
+		/* NOTE: Score first, normalized title as tie-breaker, so that equally scored candidates
+		   always come back in a stable and predictable order */
 		usort(
 			$scored_candidates,
 			static function (array $first, array $second): int {
-				return [$first[0], $first[1]] <=> [$second[0], $second[1]];
+				return ($first[0] <=> $second[0]) ?: strcmp($first[1], $second[1]);
 			}
 		);
 
