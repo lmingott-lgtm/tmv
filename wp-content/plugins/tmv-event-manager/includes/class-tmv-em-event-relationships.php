@@ -356,7 +356,7 @@ final class TMV_EM_Event_Relationships {
 	}
 
 	/* Clear the cached container/contained relationships */
-	private static function clear_relationship_cache(): void {
+	public static function clear_relationship_cache(): void {
 		self::$contained_event_ids_cache = [];
 	}
 
