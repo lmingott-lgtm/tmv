@@ -17,6 +17,8 @@ final class TMV_EM_Event_Datetime {
 
 	private const MYSQL_FORMAT = 'Y-m-d H:i:s';
 	private const LOCAL_INPUT_FORMAT = 'Y-m-d\TH:i';
+	private const DISPLAY_DATE_FORMAT = 'd/m/Y';
+	private const FORM_DATE_FORMAT = 'Y-m-d';
 	
 	private static array $occurrence_cache = [];
 
@@ -41,15 +43,9 @@ final class TMV_EM_Event_Datetime {
 		return $datetime;
 	}
 
-	/* Return the shared UTC timezone instance */
+	/* Return the UTC timezone used for every stored datetime */
 	private static function utc_timezone(): DateTimeZone {
-		static $timezone = null;
-
-		if ($timezone === null) {
-			$timezone = new DateTimeZone('UTC');
-		}
-
-		return $timezone;
+		return new DateTimeZone('UTC');
 	}
 
 	/* Convert an exact local form datetime to a UTC MySQL datetime */
@@ -114,8 +110,11 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Convert UTC storage format to a datetime-local input value */
+	/* NOTE: This exact format is the contract with parseLocalDateTime() in the shared JavaScript
+	   module, which reads the occurrences of related events. Writing it inline at the call sites
+	   would let a typo disable the relationship date validation without any error */
 	public static function utc_to_datetime_local(string $input): string {
-		return self::utc_to_local($input, 'Y-m-d\TH:i');
+		return self::utc_to_local($input, self::LOCAL_INPUT_FORMAT);
 	}
 
 	/* Convert separate local date and time fields to a UTC MySQL datetime */
@@ -136,6 +135,9 @@ final class TMV_EM_Event_Datetime {
 	}
 
 	/* Split a UTC datetime into localized date and time strings */
+	/* NOTE: The two date formats are not interchangeable. DISPLAY_DATE_FORMAT is the European
+	   editorial convention for public pages; FORM_DATE_FORMAT is what <input type="date"> requires,
+	   and changing it would silently stop the date fields from being prefilled */
 	private static function split_local_datetime(string $input, string $date_format): array {
 		$datetime = self::to_local_datetime($input);
 
@@ -151,12 +153,12 @@ final class TMV_EM_Event_Datetime {
 
 	/* Return date and time formatted for public display */
 	public static function for_display(string $input): array {
-		return self::split_local_datetime($input, 'd/m/Y');
+		return self::split_local_datetime($input, self::DISPLAY_DATE_FORMAT);
 	}
 
-	/* Return date and time formatted for submission form display */
+	/* Return date and time formatted for date input fields */
 	public static function for_form(string $input): array {
-		return self::split_local_datetime($input, 'Y-m-d');
+		return self::split_local_datetime($input, self::FORM_DATE_FORMAT);
 	}
 
 	/* Get separate date parts */
@@ -171,12 +173,15 @@ final class TMV_EM_Event_Datetime {
 			'day'   => $datetime->format('d'),
 			'month' => $datetime->format('m'),
 			'year'  => $datetime->format('Y'),
-			'full'  => $datetime->format('d/m/Y'),
+			'full'  => $datetime->format(self::DISPLAY_DATE_FORMAT),
 		];
 	}
 
-	/* Determine whether the event is all-day */
-	public static function is_all_day(string $start, string $end = ''): bool {
+	/* Determine whether the occurrence carries a real timetable */
+	/* NOTE: A date-only occurrence is stored with the 00:00 / 23:59 sentinel times. Per the TMV
+	   specification this means "no precise timetable has been provided yet", NOT that the event
+	   occupies the whole day: the "all day" wording belongs to FullCalendar, not to the data layer */
+	public static function has_time(string $start, string $end = ''): bool {
 		if (trim($start) === '') {
 			return false;
 		}
@@ -184,7 +189,10 @@ final class TMV_EM_Event_Datetime {
 		$start_time = self::utc_to_local($start, 'H:i:s');
 		$end_time   = trim($end) !== '' ? self::utc_to_local($end, 'H:i:s') : '';
 
-		return $start_time === '00:00:00' && in_array($end_time, ['23:59:00', '23:59:59', ''], true);
+		$is_date_only = $start_time === '00:00:00'
+			&& in_array($end_time, ['23:59:00', '23:59:59', ''], true);
+
+		return !$is_date_only;
 	}
 
 	/* Determine whether the event spans multiple calendar days */
@@ -193,11 +201,6 @@ final class TMV_EM_Event_Datetime {
 		$end_date   = self::utc_to_local($end, 'Y-m-d');
 
 		return $start_date !== '' && $end_date !== '' && $start_date !== $end_date;
-	}
-
-	/* Determine whether times should be displayed */
-	public static function has_time(string $start, string $end = ''): bool {
-		return trim($start) !== '' && !self::is_all_day($start, $end);
 	}
 
 	/* Format the event start for FullCalendar */
