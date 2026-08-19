@@ -67,6 +67,9 @@ final class TMV_EM_Event_Relationships {
 	/* Cache the container/contained lookups for the duration of the request */
 	private static array $contained_event_ids_cache = [];
 
+	/* Rows read from the database before ranking narrows them down to the requested limit */
+	private const MAX_CANDIDATE_QUERY_RESULTS = 100;
+
 	/* Return all configured single-event type slugs */
 	public static function get_single_event_type_slugs(): array {
 		static $single_event_types = null;
@@ -145,12 +148,18 @@ final class TMV_EM_Event_Relationships {
 
 	/* Check whether one event is a container event */
 	public static function event_is_container(int $event_id): bool {
-		return self::is_container_event_type(self::get_event_type_slug($event_id));
+		return $event_id > 0 && self::is_container_event_type(self::get_event_type_slug($event_id));
 	}
 
-	/* Return the container event ID assigned to one single event */
+	/* Return the container event ID assigned to one single event, if it still exists */
 	public static function get_container_event_id(int $single_event_id): int {
-		return absint(get_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
+		$container_event_id = absint(get_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
+
+		if ($container_event_id <= 0 || get_post_type($container_event_id) !== TMV_EM_Event_Types::CPT) {
+			return 0;
+		}
+
+		return $container_event_id;
 	}
 
 	/* Return the IDs of all single events assigned to one container */
@@ -188,27 +197,32 @@ final class TMV_EM_Event_Relationships {
 
 	/* Return the IDs of all published contained events, in chronological order */
 	public static function get_published_contained_event_ids(int $container_event_id): array {
+		$contained_event_ids = self::get_contained_event_ids($container_event_id);
+
+		if ($contained_event_ids === []) {
+			return [];
+		}
+
+		_prime_post_caches($contained_event_ids);
+
 		$sort_keys = [];
 
-		foreach (self::get_contained_event_ids($container_event_id) as $contained_event_id) {
+		foreach ($contained_event_ids as $contained_event_id) {
 			if (get_post_status($contained_event_id) !== 'publish') {
 				continue;
 			}
 
 			$occurrences = TMV_EM_Event_Datetime::get_event_occurrences($contained_event_id);
+			$start = (string) ($occurrences[0]['start'] ?? '');
 
 			$sort_keys[$contained_event_id] = [
-				(string) ($occurrences[0]['start'] ?? ''),
+				$start === '' ? 1 : 0,
+				$start,
 				mb_strtolower(get_the_title($contained_event_id)),
 			];
 		}
 
-		uasort(
-			$sort_keys,
-			static function (array $first, array $second): int {
-				return $first <=> $second;
-			}
-		);
+		asort($sort_keys);
 
 		return array_keys($sort_keys);
 	}
@@ -233,15 +247,29 @@ final class TMV_EM_Event_Relationships {
 			return [];
 		}
 
-		$common_query_args = [
-			'post_type'      		 => TMV_EM_Event_Types::CPT,
-			'posts_per_page' 		 => 100,
-			'fields'         		 => 'ids',
-			'post__not_in'   		 => $current_event_id > 0 ? [$current_event_id] : [],
-			'no_found_rows'  		 => true,
+		/* NOTE: One query instead of two. The condition is "published, or mine in a non-public
+		   status", which WP_Query expresses natively: post_status accepts a list, and the author
+		   restriction is applied only to the non-public statuses through the meta of the request.
+		   Ordering by title makes the 100-row cap predictable: without it WordPress falls back to
+		   publication date, and older containers would silently drop out of reach */
+		$post_statuses = ['publish'];
+
+		if ($user_id > 0) {
+			$post_statuses = array_merge($post_statuses, self::OWN_NON_PUBLIC_STATUSES);
+		}
+
+		$event_ids = get_posts([
+			'post_type'              => TMV_EM_Event_Types::CPT,
+			'post_status'            => $post_statuses,
+			'posts_per_page'         => self::MAX_CANDIDATE_QUERY_RESULTS,
+			'fields'                 => 'ids',
+			'post__not_in'           => $current_event_id > 0 ? [$current_event_id] : [],
+			'orderby'                => 'title',
+			'order'                  => 'ASC',
+			'no_found_rows'          => true,
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,
-			'tax_query'      		 => [
+			'tax_query'              => [
 				[
 					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 					'field'    => 'slug',
@@ -249,22 +277,15 @@ final class TMV_EM_Event_Relationships {
 					'operator' => 'IN',
 				],
 			],
-		];
+		]);
 
-		$published_event_ids = get_posts(array_merge($common_query_args, ['post_status' => 'publish',]));
+		$event_ids = array_map('absint', $event_ids);
 
-		$own_non_public_event_ids = [];
-
-		if ($user_id > 0) {
-			$own_non_public_event_ids = get_posts(array_merge($common_query_args,
-				[
-			 		'post_status' => self::OWN_NON_PUBLIC_STATUSES,
-					'author'      => $user_id,
-				]
-			));
+		if ($event_ids === []) {
+			return [];
 		}
 
-		$event_ids = array_values(array_unique(array_merge($published_event_ids, $own_non_public_event_ids)));
+		_prime_post_caches($event_ids);
 
 		if ($event_ids === []) {
 			return [];
@@ -275,7 +296,11 @@ final class TMV_EM_Event_Relationships {
 		$ranked_candidates = [];
 
 		foreach ($event_ids as $event_id) {
-			$event_id = absint($event_id);
+			$post = get_post($event_id);
+
+			if (!$post instanceof WP_Post || !self::event_is_selectable_by_user($post, $user_id)) {
+				continue;
+			}
 
 			if ($role === 'contained' && !self::contained_candidate_is_available($event_id, $current_event_id)) {
 				continue;
@@ -412,39 +437,35 @@ final class TMV_EM_Event_Relationships {
 			return;
 		}
 	
+		self::release_incompatible_relationships($event_id, $event_type_slug);
+
 		if (self::is_single_event_type($event_type_slug)) {
-			self::remove_all_contained_events($event_id);
-	
 			if ($container_event_id > 0) {
 				self::set_container_event($event_id, $container_event_id, true);
 			} else {
 				self::remove_container_event($event_id);
 			}
-	
+
 			return;
 		}
-	
+
 		if (self::is_container_event_type($event_type_slug)) {
-			self::remove_container_event($event_id);
-	
 			self::synchronize_contained_events($event_id, $contained_event_ids);
-	
-			return;
 		}
-	
-		self::clear_all_relationships($event_id);
 	}
 
-	/* Release both the container and the contained events of one event */
-	private static function clear_all_relationships(int $event_id): void {
-		self::remove_container_event($event_id);
-		self::remove_all_contained_events($event_id);
+	/* Release every relationship one Event Type cannot hold */
+	private static function release_incompatible_relationships(int $event_id, string $event_type_slug): void {
+		if (!self::is_container_event_type($event_type_slug)) {
+			self::remove_all_contained_events($event_id);
+		}
+
+		if (!self::is_single_event_type($event_type_slug)) {
+			self::remove_container_event($event_id);
+		}
 	}
 
 	/* Release the relationships that no longer match the stored Event Type of one event */
-	/* NOTE: This runs when the Event Relationships meta box was not submitted: the selections it carries
-	   are unavailable, but relationships made incompatible by an Event Type change must be released
-	   in any case, or the contained events would silently keep pointing at a former container */
 	public static function prune_incompatible_relationships(int $event_id): void {
 		$event_id = absint($event_id);
 
@@ -452,21 +473,7 @@ final class TMV_EM_Event_Relationships {
 			return;
 		}
 
-		$event_type_slug = self::get_event_type_slug($event_id);
-
-		if (self::is_single_event_type($event_type_slug)) {
-			self::remove_all_contained_events($event_id);
-
-			return;
-		}
-
-		if (self::is_container_event_type($event_type_slug)) {
-			self::remove_container_event($event_id);
-
-			return;
-		}
-
-		self::clear_all_relationships($event_id);
+		self::release_incompatible_relationships($event_id, self::get_event_type_slug($event_id));
 	}
 
 	/* Synchronize all single events associated with one container */
