@@ -61,6 +61,58 @@ final class TMV_EM_Event_Types {
 		return in_array($format_slug, self::FORMATS_WITH_ONLINE, true);
 	}
 
+	/* Build the standard admin labels of one taxonomy from its singular and plural names */
+	private static function build_taxonomy_labels(string $singular, string $plural): array {
+		return [
+			'name'          => $plural,
+			'menu_name'     => $plural,
+			'singular_name' => $singular,
+			/* translators: %s: plural taxonomy name */
+			'search_items'  => sprintf(__('Search %s', 'tmv-event-manager'), $plural),
+			/* translators: %s: plural taxonomy name */
+			'all_items'     => sprintf(__('All %s', 'tmv-event-manager'), $plural),
+			/* translators: %s: plural taxonomy name */
+			'edit_item'     => sprintf(__('Edit %s', 'tmv-event-manager'), $plural),
+			/* translators: %s: singular taxonomy name */
+			'update_item'   => sprintf(__('Update %s', 'tmv-event-manager'), $singular),
+			/* translators: %s: singular taxonomy name */
+			'add_new_item'  => sprintf(__('Add New %s', 'tmv-event-manager'), $singular),
+			/* translators: %s: singular taxonomy name */
+			'new_item_name' => sprintf(__('New %s Name', 'tmv-event-manager'), $singular),
+		];
+	}
+
+	/* Return the four event taxonomies with the settings that differ between them */
+	/* NOTE: Every other setting is identical by design and lives in register(): keeping the shared
+	   part in one place is what prevents the four registrations from drifting apart over time */
+	private static function get_taxonomy_definitions(): array {
+		return [
+			self::TAX_EVENT_TYPE => [
+				'slug'     => 'event-type',
+				'singular' => __('Event Type', 'tmv-event-manager'),
+				'plural'   => __('Event Types', 'tmv-event-manager'),
+			],
+
+			self::TAX_INSTITUTION => [
+				'slug'     => 'institution',
+				'singular' => __('Institution', 'tmv-event-manager'),
+				'plural'   => __('Institutions', 'tmv-event-manager'),
+			],
+
+			self::TAX_FORMAT => [
+				'slug'     => 'format',
+				'singular' => __('Format', 'tmv-event-manager'),
+				'plural'   => __('Formats', 'tmv-event-manager'),
+			],
+
+			self::TAX_RESEARCH_AREA => [
+				'slug'     => 'research-area',
+				'singular' => __('Research Area', 'tmv-event-manager'),
+				'plural'   => __('Research Areas', 'tmv-event-manager'),
+			],
+		];
+	}
+
 	/* CPT and taxonomy registration */
 	public static function register(): void {
 		register_post_type(self::CPT, [
@@ -96,104 +148,24 @@ final class TMV_EM_Event_Types {
 			'supports'     		 => ['title'],
 		]);
 
-		register_taxonomy(self::TAX_EVENT_TYPE, [self::CPT], [
-			'labels' => [
-				'name'              => __('Event Types', 'tmv-event-manager'),
-				'singular_name'     => __('Event Type', 'tmv-event-manager'),
-				'search_items'      => __('Search Event Types', 'tmv-event-manager'),
-				'all_items'         => __('All Event Types', 'tmv-event-manager'),
-				'edit_item'         => __('Edit Event Types', 'tmv-event-manager'),
-				'update_item'       => __('Update Event Type', 'tmv-event-manager'),
-				'add_new_item'      => __('Add New Event Type', 'tmv-event-manager'),
-				'new_item_name'     => __('New Event Type Name', 'tmv-event-manager'),
-				'menu_name'         => __('Event Types', 'tmv-event-manager'),
-			],
-			'rewrite' => [
-				'slug' => 'event-type',
-			],
-			'public'           		=> true,
-			'show_in_rest'      	=> true,
-			'show_admin_column' 	=> false,
-			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> false,
-			'meta_box_cb'       	=> false,
-		]);
+		foreach (self::get_taxonomy_definitions() as $taxonomy => $definition) {
+			register_taxonomy($taxonomy, [self::CPT], [
+				'labels'  => self::build_taxonomy_labels($definition['singular'], $definition['plural']),
 
-		register_taxonomy(self::TAX_INSTITUTION, [self::CPT], [
-			'labels' => [
-				'name'              => __('Institutions', 'tmv-event-manager'),
-				'singular_name'     => __('Institution', 'tmv-event-manager'),
-				'search_items'      => __('Search Institutions', 'tmv-event-manager'),
-				'all_items'         => __('All Institutions', 'tmv-event-manager'),
-				'edit_item'         => __('Edit Institutions', 'tmv-event-manager'),
-				'update_item'       => __('Update Institution', 'tmv-event-manager'),
-				'add_new_item'      => __('Add New Institution', 'tmv-event-manager'),
-				'new_item_name'     => __('New Institution Name', 'tmv-event-manager'),
-				'menu_name'         => __('Institutions', 'tmv-event-manager'),
-			],
-			'rewrite' => [
-				'slug' => 'institution',
-			],
-			'public'            	=> true,
-			'show_in_rest'      	=> true,
-			'show_admin_column' 	=> false,
-			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> false,
-			'meta_box_cb'       	=> false,
-		]);
+				'rewrite' => [
+					'slug' => $definition['slug'],
+				],
+
+				'public'             => true,
+				'show_in_rest'       => true,
+				'show_admin_column'  => false,
+				'show_in_quick_edit' => false,
+				'hierarchical'       => false,
+				'meta_box_cb'        => false,
+			]);
+		}
 		
-		register_taxonomy(self::TAX_FORMAT, [self::CPT], [
-			'labels' => [
-				'name'              => __('Formats', 'tmv-event-manager'),
-				'singular_name'     => __('Format', 'tmv-event-manager'),
-				'search_items'      => __('Search Formats', 'tmv-event-manager'),
-				'all_items'         => __('All Formats', 'tmv-event-manager'),
-				'edit_item'         => __('Edit Formats', 'tmv-event-manager'),
-				'update_item'       => __('Update Format', 'tmv-event-manager'),
-				'add_new_item'      => __('Add New Format', 'tmv-event-manager'),
-				'new_item_name'     => __('New Format Name', 'tmv-event-manager'),
-				'menu_name'         => __('Formats', 'tmv-event-manager'),
-			],
-			'rewrite' => [
-				'slug' => 'format',
-			],
-			'public'            	=> true,
-			'show_in_rest'      	=> true,
-			'show_admin_column' 	=> false,
-			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> false,
-			'meta_box_cb'       	=> false,
-		]);
-
-		register_taxonomy(self::TAX_RESEARCH_AREA, [self::CPT], [
-			'labels' => [
-				'name'              => __('Research Areas', 'tmv-event-manager'),
-				'singular_name'     => __('Research Area', 'tmv-event-manager'),
-				'search_items'      => __('Search Research Areas', 'tmv-event-manager'),
-				'all_items'         => __('All Research Areas', 'tmv-event-manager'),
-				'edit_item'         => __('Edit Research Areas', 'tmv-event-manager'),
-				'update_item'       => __('Update Research Area', 'tmv-event-manager'),
-				'add_new_item'      => __('Add New Research Area', 'tmv-event-manager'),
-				'new_item_name'     => __('New Research Area Name', 'tmv-event-manager'),
-				'menu_name'         => __('Research Areas', 'tmv-event-manager'),
-			],
-			'rewrite' => [
-				'slug' => 'research-area',
-			],
-			'public'            	=> true,
-			'show_in_rest'      	=> true,
-			'show_admin_column' 	=> false,
-			'show_in_quick_edit'	=> false,
-			'hierarchical'      	=> false,
-			'meta_box_cb' 			=> false,
-		]);
-
-		add_action(
-			'save_post_' . self::CPT,
-			[__CLASS__, 'sanitize_event_slug_on_save'],
-			20,
-			3
-		);
+		add_action('save_post_' . self::CPT, [__CLASS__, 'force_event_slug'], 20, 1);
 	}
 
 	/* Meta fields registration */
@@ -341,35 +313,52 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Insert missing default taxonomy terms without modifying existing ones */
+	/* NOTE: Existing terms are read once and compared in memory: doing it per term meant two
+	   database lookups each, roughly forty for a full run.
+	   The name check exists so that a term an Administrator already created by hand is never
+	   duplicated under a different slug */
 	private static function ensure_named_slug_terms(string $taxonomy, array $terms): void {
+		$existing_terms = get_terms([
+			'taxonomy'   => $taxonomy,
+			'hide_empty' => false,
+		]);
+
+		if (is_wp_error($existing_terms)) {
+			return;
+		}
+
+		$existing_slugs = [];
+		$existing_names = [];
+
+		foreach ($existing_terms as $existing_term) {
+			$existing_slugs[$existing_term->slug] = true;
+			$existing_names[mb_strtolower($existing_term->name)] = true;
+		}
+
 		foreach ($terms as $term) {
 			$name = isset($term['name']) ? trim((string) $term['name']) : '';
 			$slug = isset($term['slug']) ? sanitize_title((string) $term['slug']) : '';
-	
-			if ($name === '' || $slug === '') {
+
+			if ($name === ''
+				|| $slug === ''
+				|| isset($existing_slugs[$slug])
+				|| isset($existing_names[mb_strtolower($name)])
+			) {
 				continue;
 			}
-	
-			$term_by_slug = get_term_by('slug', $slug, $taxonomy);
-	
-			if ($term_by_slug instanceof WP_Term) {
+
+			$inserted_term = wp_insert_term($name, $taxonomy, [
+				'slug' => $slug,
+			]);
+
+			if (is_wp_error($inserted_term)) {
 				continue;
 			}
-	
-			$term_by_name = get_term_by('name', $name, $taxonomy);
-	
-			if ($term_by_name instanceof WP_Term) {
-				continue;
-			}
-	
-			wp_insert_term($name, $taxonomy,
-				[
-					'slug' => $slug,
-				]
-			);
+
+			$existing_slugs[$slug] = true;
+			$existing_names[mb_strtolower($name)] = true;
 		}
 	}
-
 	/* Get building and room data for each venue */
 	/* NOTE: Venue slugs must match the corresponding Institution taxonomy slugs */
 	public static function get_venue_data(): array {
@@ -444,28 +433,24 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Get the public display label for a venue value */
+	/* NOTE: Custom venues are stored as their own name, so an unknown slug is returned unchanged:
+	   that is the correct label for them, not a missing-data case */
 	public static function get_venue_label(string $venue_name, bool $short = false): string {
 		$venue_name = trim($venue_name);
-	
+
 		if ($venue_name === '') {
 			return '';
 		}
-	
-		$venue_data = self::get_venue_data();
-	
-		if (!isset($venue_data[$venue_name]) || !is_array($venue_data[$venue_name])) {
+
+		$venue = self::get_venue_data()[$venue_name] ?? [];
+
+		if (!is_array($venue)) {
 			return $venue_name;
 		}
-	
-		if ($short && !empty($venue_data[$venue_name]['short_label'])) {
-			return $venue_data[$venue_name]['short_label'];
-		}
-	
-		if (!empty($venue_data[$venue_name]['label'])) {
-			return $venue_data[$venue_name]['label'];
-		}
-	
-		return $venue_name;
+
+		$short_label = $short ? (string) ($venue['short_label'] ?? '') : '';
+
+		return $short_label ?: (string) ($venue['label'] ?? '') ?: $venue_name;
 	}
 
 	/* Check whether a stored venue name matches one of the known institutional venue slugs */
@@ -533,8 +518,8 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Validate venue fields already sanitized by get_posted_venue_fields() */
-	/* NOTE: 'missing' reports empty required fields, which only prevent publication;
-	   'errors' reports inconsistent values, which must prevent saving altogether */
+	/* NOTE: Single exit point: the returned shape (values, errors, missing) is a contract with the
+	   submission form and the admin editor, and building it in three places invited drift */
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
 		$values = [
 			'venue_name'     => '',
@@ -544,48 +529,37 @@ final class TMV_EM_Event_Types {
 			'venue_notes'    => '',
 		];
 
-		if (!$has_venue_fields) {
-			return [
-				'values'  => $values,
-				'errors'  => [],
-				'missing' => [],
-			];
-		}
-
-		foreach (array_keys($values) as $key) {
-			$values[$key] = (string) ($venue_fields[$key] ?? '');
-		}
-
 		$errors = [];
 		$missing = [];
 
-		if ($values['venue_name'] === '') {
-			$missing['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
-		}
-
-		if ($values['venue_name'] === 'other') {
-			$venue_custom_name = (string) ($venue_fields['venue_custom_name'] ?? '');
-
-			if ($venue_custom_name === '') {
-				$missing['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
+		if ($has_venue_fields) {
+			foreach (array_keys($values) as $key) {
+				$values[$key] = (string) ($venue_fields[$key] ?? '');
 			}
 
-			$values['venue_name'] = $venue_custom_name;
-			$values['venue_building'] = '';
-			$values['venue_room'] = '';
+			if ($values['venue_name'] === '') {
+				$missing['tmv_venue_name'] = __('Please select a venue.', 'tmv-event-manager');
 
-			return [
-				'values'  => $values,
-				'errors'  => $errors,
-				'missing' => $missing,
-			];
+			} elseif ($values['venue_name'] === 'other') {
+				/* Custom venue: building and room do not apply, address and notes do */
+				$venue_custom_name = (string) ($venue_fields['venue_custom_name'] ?? '');
+
+				if ($venue_custom_name === '') {
+					$missing['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
+				}
+
+				$values['venue_name'] = $venue_custom_name;
+				$values['venue_building'] = '';
+				$values['venue_room'] = '';
+
+			} else {
+				/* Known venue: address and notes do not apply */
+				$errors += self::validate_known_venue($values['venue_name'], $values['venue_building'], $values['venue_room']);
+
+				$values['venue_address'] = '';
+				$values['venue_notes'] = '';
+			}
 		}
-
-		/* Known venue: address and notes do not apply */
-		$errors += self::validate_known_venue($values['venue_name'], $values['venue_building'], $values['venue_room']);
-
-		$values['venue_address'] = '';
-		$values['venue_notes'] = '';
 
 		return [
 			'values'  => $values,
@@ -602,8 +576,8 @@ final class TMV_EM_Event_Types {
 			return '';
 		}
 
-		if (!in_array(wp_parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
-			return '';
+		if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local') {
+			return $url;
 		}
 
 		return wp_http_validate_url($url) ? $url : '';
@@ -615,7 +589,7 @@ final class TMV_EM_Event_Types {
 	public static function force_event_slug(int $post_id): void {
 		global $wpdb;
 
-		if ($post_id <= 0) {
+		if ($post_id <= 0 || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || wp_is_post_revision($post_id)) {
 			return;
 		}
 
@@ -644,23 +618,6 @@ final class TMV_EM_Event_Types {
 		}
 
 		clean_post_cache($post_id);
-	}
-	
-	/* Keep event slugs clean whenever an event post is saved */
-	public static function sanitize_event_slug_on_save(int $post_id, WP_Post $post, bool $update): void {
-		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-			return;
-		}
-	
-		if (wp_is_post_revision($post_id)) {
-			return;
-		}
-	
-		if ($post->post_type !== self::CPT) {
-			return;
-		}
-	
-		self::force_event_slug($post_id);
 	}
 
 	/* Return the readable label of a post status */
