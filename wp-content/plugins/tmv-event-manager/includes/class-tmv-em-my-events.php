@@ -350,6 +350,9 @@ final class TMV_EM_My_Events {
 		}
 
 		update_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_RESTORED);
+
+		TMV_EM_Event_Data::invalidate_event($event_id);
+		
 		do_action('tmv_em_event_restored_from_frontend', (int) $event_id);
 	}
 
