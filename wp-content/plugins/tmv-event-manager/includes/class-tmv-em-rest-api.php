@@ -15,6 +15,12 @@ final class TMV_EM_REST_API {
 	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
 	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
 
+	/* Upper bound on the IDs collected to narrow a filtered query */
+	private const MAX_FILTER_MATCH_IDS = 2000;
+
+	/* Upper bound on the events returned in one calendar window */
+	private const MAX_CALENDAR_EVENTS = 1000;
+
 	/* Days before and after today covered by the public calendar; older events go to the archive */
 	private const CALENDAR_PAST_DAYS = 180;
 	private const CALENDAR_FUTURE_DAYS = 365;
@@ -47,6 +53,17 @@ final class TMV_EM_REST_API {
 				'endpoint'   => $endpoint,
 				'parameters' => $parameters,
 		]));
+	}
+
+	/* Return the active taxonomy filters, for use as cache key components */
+	private static function get_filter_cache_parameters(WP_REST_Request $request): array {
+		$parameters = [];
+
+		foreach (array_keys(self::TAXONOMY_FILTER_PARAMETERS) as $parameter) {
+			$parameters[$parameter] = self::get_slug_list_parameter($request, $parameter);
+		}
+
+		return $parameters;
 	}
 
 	/* Register hooks */
@@ -252,12 +269,7 @@ final class TMV_EM_REST_API {
 		$cache_parameters = [
 			'start'         => $range['start'],
 			'end'           => $range['end'],
-			
-			'event_type'    => self::get_slug_list_parameter($request, 'event_type'),
-			'institution'   => self::get_slug_list_parameter($request, 'institution'),
-			'format'        => self::get_slug_list_parameter($request, 'format'),
-			'research_area' => self::get_slug_list_parameter($request, 'research_area'),
-		];
+		] + self::get_filter_cache_parameters($request);
 		
 		$cache_key = self::get_cache_key('events', $cache_parameters);
 		$cached_response = get_transient($cache_key);
@@ -269,7 +281,7 @@ final class TMV_EM_REST_API {
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
-			'posts_per_page' => -1,
+			'posts_per_page' => self::MAX_CALENDAR_EVENTS,
 			'no_found_rows'  => true,
 	
 			'orderby' => [
@@ -300,14 +312,9 @@ final class TMV_EM_REST_API {
 			],
 		];
 
-		/* NOTE: Contained events are never top-level calendar entries, so a filter matching one of them
-		   must surface its published container instead, as the archive already does */
-		$has_filters = self::build_tax_query($request) !== [];
+		$filtered_ids = self::resolve_filtered_event_ids($request);
 
-		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
-		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
-
-		if ($has_filters) {
+		if ($filtered_ids['has_filters']) {
 			if ($display_match_ids === []) {
 				$response_data = [
 					'event_data'  => [],
@@ -366,17 +373,26 @@ final class TMV_EM_REST_API {
 		return rest_ensure_response($response_data);
 	}
 
-	/* Return contained events overlapping one container occurrence */
-	private static function prepare_public_contained_events_for_occurrence(int $container_event_id, string $container_start, string $container_end): array {
+	/* Load the published contained events of one container, ready to be filtered per occurrence */
+	private static function load_published_contained_events(int $container_event_id): array {
 		$contained_events = [];
 
 		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
 			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
 
-			if ($contained_event === []) {
-				continue;
+			if ($contained_event !== []) {
+				$contained_events[] = $contained_event;
 			}
+		}
 
+		return $contained_events;
+	}
+
+	/* Return the contained events overlapping one container occurrence */
+	private static function filter_contained_events_for_occurrence(array $contained_events, string $container_start, string $container_end): array {
+		$matching_events = [];
+
+		foreach ($contained_events as $contained_event) {
 			$matching_occurrences = [];
 
 			foreach ($contained_event['occurrences'] as $contained_occurrence) {
@@ -390,19 +406,19 @@ final class TMV_EM_REST_API {
 				}
 			}
 
-			if ($matching_occurrences === []) {
-				continue;
+			if ($matching_occurrences !== []) {
+				$matching_events[] = self::serialize_contained_event($contained_event, $matching_occurrences);
 			}
-
-			$contained_events[] = self::serialize_contained_event($contained_event, $matching_occurrences);
 		}
 
-		return $contained_events;
+		return $matching_events;
 	}
 	
 	/* Return the calendar occurrences of one event */
 	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
 		$is_container = TMV_EM_Event_Relationships::event_is_container($event_id);
+
+		$contained_events = $is_container ? self::load_published_contained_events($event_id) : [];
 
 		$calendar_occurrences = [];
 
@@ -423,14 +439,16 @@ final class TMV_EM_REST_API {
 				'start'				=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
 				'end'				=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
 				'allDay'			=> $all_day,
-
-				'contained_events'	=> $is_container
-					? self::prepare_public_contained_events_for_occurrence($event_id, $start, $end)
-					: [],
+				'contained_events'	=> $contained_events === [] ? [] : self::filter_contained_events_for_occurrence($contained_events, $start, $end),
 			];
 		}
 
 		return $calendar_occurrences;
+	}
+
+	/* Return the moment separating the calendar from the archive */
+	private static function get_calendar_archive_boundary(): string {
+		return self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
 	}
 
 	/* Return a calendar range boundary as a UTC MySQL datetime */
@@ -438,11 +456,6 @@ final class TMV_EM_REST_API {
 		$boundary = (new DateTimeImmutable('today', wp_timezone()))->modify($day_offset . ' days');
 
 		return TMV_EM_Event_Datetime::local_to_utc_mysql($boundary->format('Y-m-d\TH:i'));
-	}
-
-	/* Return the archive cutoff as a UTC MySQL datetime */
-	private static function get_archive_cutoff(): string {
-		return self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
 	}
 
 	/* Return published event IDs matching the archive taxonomy filters */
@@ -456,13 +469,34 @@ final class TMV_EM_REST_API {
 		$event_ids = get_posts([
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
-			'posts_per_page' => -1,
+			'posts_per_page' => self::MAX_FILTER_MATCH_IDS,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
+			'orderby'        => 'ID',
+			'order'          => 'DESC',
 			'tax_query'      => $tax_query,
 		]);
 
 		return array_map('absint', $event_ids);
+	}
+
+	/* Resolve the active filters into the event IDs the public views may display */
+	private static function resolve_filtered_event_ids(WP_REST_Request $request): array {
+		if (self::build_tax_query($request) === []) {
+			return [
+				'has_filters' => false,
+				'direct'      => [],
+				'display'     => [],
+			];
+		}
+
+		$direct_match_ids = self::get_archive_filter_match_ids($request);
+
+		return [
+			'has_filters' => true,
+			'direct'      => $direct_match_ids,
+			'display'     => self::get_archive_display_match_ids($direct_match_ids),
+		];
 	}
 
 	/* Return visible archive IDs matching directly or through one of their contained events */
@@ -494,11 +528,7 @@ final class TMV_EM_REST_API {
 		$cache_parameters = [
 			'page'     => $page,
 			'per_page' => $per_page,
-			'event_type'	=> self::get_slug_list_parameter($request, 'event_type'),
-			'institution'	=> self::get_slug_list_parameter($request, 'institution'),
-			'format'		=> self::get_slug_list_parameter($request, 'format'),
-			'research_area' => self::get_slug_list_parameter($request, 'research_area'),
-		];
+		] + self::get_filter_cache_parameters($request);
 		
 		$cache_key = self::get_cache_key('archive', $cache_parameters);
 		
@@ -508,18 +538,15 @@ final class TMV_EM_REST_API {
 			return new WP_REST_Response($cached_response, 200);
 		}
 	
-		$has_filters = self::build_tax_query($request) !== [];
-
-		$direct_filter_match_ids = $has_filters ? self::get_archive_filter_match_ids($request) : [];
-		$display_match_ids = $has_filters ? self::get_archive_display_match_ids($direct_filter_match_ids) : [];
+		$filtered_ids = self::resolve_filtered_event_ids($request);
 
 		$events = [];
 		$total = 0;
 		$total_pages = 0;
 
 		/* An active filter matching nothing yields an empty page without querying */
-		if (!$has_filters || $display_match_ids !== []) {
-			$cutoff = self::get_archive_cutoff();
+		if (!$filtered_ids['has_filters'] || $filtered_ids['display'] !== []) {
+			$cutoff = self::get_calendar_archive_boundary();
 
 			/* Archived events ended before the cutoff and are not contained in another event */
 			$query_args = [
@@ -558,8 +585,8 @@ final class TMV_EM_REST_API {
 				],
 			];
 
-			if ($has_filters) {
-				$query_args['post__in'] = $display_match_ids;
+			if ($filtered_ids['has_filters']) {
+				$query_args['post__in'] = $filtered_ids['display'];
 			}
 
 			$query = new WP_Query($query_args);
@@ -568,8 +595,8 @@ final class TMV_EM_REST_API {
 				$event_id = (int) $event_id;
 
 				/* A container matched only through its contained events shows just those events */
-				$allowed_contained_event_ids = ($has_filters && !in_array($event_id, $direct_filter_match_ids, true))
-					? $direct_filter_match_ids
+				$allowed_contained_event_ids = ($filtered_ids['has_filters'] && !in_array($event_id, $filtered_ids['direct'], true))
+					? $filtered_ids['direct']
 					: [];
 
 				$data = self::prepare_event_data($event_id, $allowed_contained_event_ids);
@@ -725,7 +752,7 @@ final class TMV_EM_REST_API {
 
 	/* Resolve the requested range and enforce calendar limits */
 	private static function get_requested_range(WP_REST_Request $request): array {
-		$minimum_start = self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
+		$minimum_start = self::get_calendar_archive_boundary();
 		$maximum_end = self::get_range_boundary(self::CALENDAR_FUTURE_DAYS);
 
 		$requested_start = $request->get_param('start');
