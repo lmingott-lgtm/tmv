@@ -277,6 +277,17 @@ final class TMV_EM_Event_Data {
 		self::$event_cache = [];
 	}
 
+	/* Clear every per-request cache holding data about one event */
+	/* NOTE: Single entry point, called from the save routines. The three caches hold overlapping
+	   data — normalized event, occurrences, relationships — so clearing only one of them would let
+	   a routine that saves and then re-reads the event within the same request get stale values */
+	public static function invalidate_event(int $event_id): void {
+		self::clear_cache($event_id);
+
+		TMV_EM_Event_Datetime::clear_occurrence_cache($event_id);
+		TMV_EM_Event_Relationships::clear_relationship_cache();
+	}
+
 	/* Return the readable display name of one user */
 	public static function get_user_display_name(int $user_id): string {
 		$user = $user_id > 0 ? get_userdata($user_id) : null;
