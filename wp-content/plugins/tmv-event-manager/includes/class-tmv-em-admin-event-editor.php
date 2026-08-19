@@ -371,6 +371,9 @@ final class TMV_EM_Admin_Event_Editor {
 
 			TMV_EM_REST_API::invalidate_public_cache();
 		}
+		
+		/* NOTE: Every cached value about this event is now stale */
+		TMV_EM_Event_Data::invalidate_event($post_id);
 	}
 
 	/* Save the non-hierarchical taxonomies rendered in the side meta box */
