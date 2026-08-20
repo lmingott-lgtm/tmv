@@ -16,6 +16,9 @@ final class TMV_EM_My_Events {
 	const ACTION_QUERY_VAR = 'tmv_my_events_action';
 	const STATUS_QUERY_VAR = 'tmv_my_events_status';
 
+	/* Upper bound on the events listed on the My Events page */
+	private const MAX_LISTED_EVENTS = 500;
+
 	/* Register all the necessary hooks */
 	public static function init(): void {
 		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
@@ -88,7 +91,8 @@ final class TMV_EM_My_Events {
 				'trash',
 			],
 			'author'         => get_current_user_id(),
-			'posts_per_page' => -1,
+			'posts_per_page' => self::MAX_LISTED_EVENTS,
+			'no_found_rows'  => true,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		]);
@@ -100,6 +104,7 @@ final class TMV_EM_My_Events {
 		$owned_posts = [];
 		$container_event_ids = [];
 		$contained_by_container = [];
+		$external_container_ids = [];
 
 		foreach ($owned_events as $owned_event) {
 			$owned_posts[$owned_event->ID] = $owned_event;
@@ -107,9 +112,19 @@ final class TMV_EM_My_Events {
 			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($owned_event->ID);
 			$container_event_ids[$owned_event->ID] = $container_event_id;
 
-			if ($container_event_id > 0) {
-				$contained_by_container[$container_event_id][] = $owned_event->ID;
+			if ($container_event_id <= 0) {
+				continue;
 			}
+
+			$contained_by_container[$container_event_id][] = $owned_event->ID;
+
+			if (!isset($owned_posts[$container_event_id])) {
+				$external_container_ids[$container_event_id] = true;
+			}
+		}
+
+		if ($external_container_ids !== []) {
+			_prime_post_caches(array_keys($external_container_ids));
 		}
 
 		$processed_event_ids = [];
@@ -296,7 +311,7 @@ final class TMV_EM_My_Events {
 		}
 
 		if ($action === 'trash') {
-			self::trash_event($event_id);
+			wp_trash_post($event_id);
 		}
 
 		if ($action === 'restore') {
@@ -317,17 +332,6 @@ final class TMV_EM_My_Events {
 			&& $post->post_type === TMV_EM_Event_Types::CPT
 			&& (int) $post->post_author === get_current_user_id()
 		);
-	}
-
-	/* Move an event to trash */
-	private static function trash_event(int $event_id): void {
-		$post = get_post($event_id);
-
-		if (!$post || $post->post_status === 'trash') {
-			return;
-		}
-
-		wp_trash_post($event_id);
 	}
 
 	/* Restore a trashed event from My Events and flag it for editorial attention */
