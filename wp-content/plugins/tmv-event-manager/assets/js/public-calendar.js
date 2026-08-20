@@ -42,16 +42,11 @@ document.addEventListener('DOMContentLoaded', function() {
 	});
 	
 	/* -------- RESPONSIVE VIEW MANAGEMENT -------- */
-    
+	
 	/* When no view is specified:
 	   - desktop/tablet: Month View
 	   - mobile: List View */
-
-	function getResponsiveDefaultView() {
-		return mobileMediaQuery.matches ? 'listMonth' : 'dayGridMonth';
-	}
-	
-	const initialView = viewMap[requestedView] || getResponsiveDefaultView();
+	const initialView = viewMap[requestedView] || (mobileMediaQuery.matches ? 'listMonth' : 'dayGridMonth');
 
 	let isAutomaticView = !viewMap[requestedView];
 
@@ -126,75 +121,73 @@ document.addEventListener('DOMContentLoaded', function() {
 	/* Show or hide Month View events according to the mobile layout */
 	function updateMonthEventVisibility() {
 		const shouldHideEvents = isMobileMonthView(calendar.view.type);
-		const eventHarnesses = calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-event-harness');
-		
-		eventHarnesses.forEach(function(harness) {
+
+		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-event-harness').forEach(function(harness) {
 			harness.hidden = shouldHideEvents;
 		});
 	}
 
+	/* Create one day dot for a set of events */
+	function createMonthEventDot(dateValue, date, eventCount) {
+		const dotButton = document.createElement('button');
+
+		dotButton.type = 'button';
+		dotButton.className = 'tmv-mobile-month-event-dot';
+		dotButton.dataset.date = dateValue;
+
+		const formattedDate = date.toLocaleDateString('en-GB', {
+			day: '2-digit',
+			month: 'long',
+			year: 'numeric'
+		});
+
+		dotButton.setAttribute(
+			'aria-label',
+			eventCount === 1
+				? `${tmvPublicCalendar.labels.openEvent} ${formattedDate}`
+				: `${tmvPublicCalendar.labels.openEvents} ${formattedDate}: ${eventCount}`
+		);
+
+		return dotButton;
+	}
+
 	/* Add one event dot to every occupied day in mobile Month View */
+	/* NOTE: Every dot is removed and rebuilt on each pass. FullCalendar rerenders the whole grid on
+	   navigation, so tracking which dots survive would cost more than recreating them */
 	function updateMobileMonthDots() {
-		const currentView = calendar.view;
-		
-		if (!currentView) {
+		if (!calendar.view) {
 			return;
 		}
-		
+
 		updateMonthEventVisibility();
 
 		calendarEl.querySelectorAll('.tmv-mobile-month-event-dot').forEach(function(dot) {
 			dot.remove();
 		});
-		
-		if (!isMobileMonthView(currentView.type)) {
+
+		if (!isMobileMonthView(calendar.view.type)) {
 			return;
 		}
-		
-		const events = calendar.getEvents();
-		const dayCells = calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]');
 
-		dayCells.forEach(function(dayCell) {		
+		const events = calendar.getEvents();
+
+		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]').forEach(function(dayCell) {
 			const dateValue = dayCell.dataset.date;
-			
-			if (!dateValue) {
+			const eventsContainer = dayCell.querySelector('.fc-daygrid-day-events');
+
+			if (!dateValue || !eventsContainer) {
 				return;
 			}
-		
+
 			/* Adding T00:00:00 prevents YYYY-MM-DD from being interpreted as UTC in some browsers */
 			const date = new Date(`${dateValue}T00:00:00`);
 			const dayEvents = filterEventsForDay(events, date);
-			
-			if (!dayEvents.length) {
-				return;
+
+			if (dayEvents.length) {
+				eventsContainer.appendChild(createMonthEventDot(dateValue, date, dayEvents.length));
 			}
-		
-			const eventsContainer = dayCell.querySelector('.fc-daygrid-day-events');
-	
-			if (!eventsContainer) {
-				return;
-			}
-	
-			const dotButton = document.createElement('button');
-			
-			dotButton.type = 'button';
-			dotButton.className = 'tmv-mobile-month-event-dot';
-			dotButton.dataset.date = dateValue;
-	
-			const formattedDate = date.toLocaleDateString('en-GB', {
-				day: '2-digit',
-				month: 'long',
-				year: 'numeric'
-			});
-		
-			dotButton.setAttribute(
-				'aria-label',
-				dayEvents.length === 1 ? `${tmvPublicCalendar.labels.openEvent} ${formattedDate}` : `${tmvPublicCalendar.labels.openEvents} ${formattedDate}: ${dayEvents.length}`);
-			
-			eventsContainer.appendChild(dotButton);
 		});
 	}
-
 	let mobileMonthDotsScheduled = false;
 
 	/* Schedule mobile Month View indicator rendering */
@@ -233,17 +226,16 @@ document.addEventListener('DOMContentLoaded', function() {
 			return;
 		}
 
+		const hideEventBox = isMobileMonthView(info.view.type);
 		const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
 
 		if (dayGridHarness) {
-			dayGridHarness.hidden = isMobileMonthView(info.view.type);
+			dayGridHarness.hidden = hideEventBox;
 		}
 
-		if (!isMobileMonthView(info.view.type)) {
-			return;
+		if (hideEventBox) {
+			scheduleMobileMonthDots();
 		}
-
-		scheduleMobileMonthDots();
 	}
     
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
@@ -278,8 +270,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		},
 		
 		dayHeaderContent: function(arg) {
-			const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
-
 			function createHeaderSpan(text, className) {
 				const span = document.createElement('span');
 
@@ -291,6 +281,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 				return span;
 			}
+
+			const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
 
 			if (arg.view.type === 'dayGridMonth') {
 				const narrowWeekday = arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'});
