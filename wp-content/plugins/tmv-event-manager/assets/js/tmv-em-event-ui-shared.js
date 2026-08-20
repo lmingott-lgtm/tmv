@@ -359,11 +359,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return timestamp;
 		}
 	
-		/* Return whether one occurrence field is currently visible */
-		function fieldIsVisible(field) {
-			return Boolean(field && !field.disabled && field.offsetParent !== null);
-		}
-	
 		/* Return the complete range represented by one occurrence block */
 		function getBlockRange(block) {
 			const startDate = block.querySelector('input[name$="[date_start]"]');
@@ -464,16 +459,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 		/* Check whether one range fully contains another */
 		function rangeContains(containerRange, childRange) {
-			return Boolean(
-				containerRange
-				&& childRange
-				&& Number.isFinite(containerRange.start)
-				&& Number.isFinite(containerRange.end)
-				&& Number.isFinite(childRange.start)
-				&& Number.isFinite(childRange.end)
+			return Boolean(containerRange && childRange)
 				&& childRange.start >= containerRange.start
-				&& childRange.end <= containerRange.end
-			);
+				&& childRange.end <= containerRange.end;
 		}
 	
 		/* Check whether an occurrence fits at least one allowed range */
@@ -562,7 +550,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				});
 
 				if (overlaps) {
-					setOccurrenceError(occurrence, overlapErrorMessage, getStartFieldName(occurrence));
+					setOccurrenceError(occurrence, overlapErrorMessage, 'startDate');
 				}
 			});
 		}
@@ -629,14 +617,31 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		}
 	
+		let validationScheduled = false;
+
+		/* Schedule validation */
+		function scheduleValidation() {
+			if (validationScheduled) {
+				return;
+			}
+
+			validationScheduled = true;
+
+			window.requestAnimationFrame(function () {
+				validationScheduled = false;
+
+				updateRestrictions();
+			});
+		}
+
 		/* Initialize listeners that refresh occurrence restrictions */
 		function initializeFieldListeners() {
 			container.addEventListener('input', function (event) {
 				if (event.target.matches('input[type="date"], input[type="time"]')) {
-					updateRestrictions();
+					scheduleValidation();
 				}
 			});
-	
+
 			container.addEventListener('change', function (event) {
 				if (event.target.matches(
 						[
@@ -646,10 +651,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 						].join(', ')
 					)
 				) {
-					updateRestrictions();
+					scheduleValidation();
 				}
 			});
-	
+
 			container.addEventListener('tmv:occurrences-changed', updateRestrictions);
 		}
 	
@@ -808,11 +813,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return selected.getAttribute('data-slug') || selected.value || '';
 		}
 
+		/* Remember the value stored on a select */
+		function rememberSelection(select, value) {
+			if (select) {
+				select.dataset.currentValue = value || '';
+			}
+		}
+
 		/* Return the value stored on a select before the last page load */
 		function getStoredValue(select) {
 			return select ? (select.dataset.currentValue || '') : '';
 		}
-
+		
 		/* Reset a select field and restore its placeholder option */
 		function resetSelect(select, placeholder) {
 			if (!select) {
@@ -853,15 +865,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function populateRooms(venue, building, restoreStoredValue) {
 			resetSelect(roomSelect, labels.selectRoom);
 
-			if (!roomSelect
-				|| !venueData[venue]
-				|| !venueData[venue].buildings
-				|| !venueData[venue].buildings[building]
-			) {
+			const rooms = venueData[venue]?.buildings?.[building];
+
+			if (!roomSelect || !Array.isArray(rooms)) {
 				return;
 			}
 
-			fillSelect(roomSelect, venueData[venue].buildings[building], restoreStoredValue ? getStoredValue(roomSelect) : '');
+			fillSelect(roomSelect, rooms, restoreStoredValue ? getStoredValue(roomSelect) : '');
 		}
 
 		/* Populate the building options for the selected venue */
@@ -869,11 +879,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 			resetSelect(buildingSelect, labels.selectBuilding);
 			resetSelect(roomSelect, labels.selectRoom);
 
-			if (!buildingSelect || !venueData[venue] || !venueData[venue].buildings) {
+			const buildings = venueData[venue]?.buildings;
+
+			if (!buildingSelect || !buildings) {
 				return;
 			}
 
-			fillSelect(buildingSelect, Object.keys(venueData[venue].buildings), restoreStoredValue ? getStoredValue(buildingSelect) : '');
+			fillSelect(buildingSelect, Object.keys(buildings), restoreStoredValue ? getStoredValue(buildingSelect) : '');
 
 			if (restoreStoredValue && buildingSelect.value) {
 				populateRooms(venue, buildingSelect.value, true);
@@ -940,24 +952,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 		venueSelect.addEventListener('change', function () {
 			venueManuallyChanged = true;
 
-			if (buildingSelect) {
-				buildingSelect.dataset.currentValue = '';
-			}
-
-			if (roomSelect) {
-				roomSelect.dataset.currentValue = '';
-			}
+			rememberSelection(buildingSelect, '');
+			rememberSelection(roomSelect, '');
 
 			updateVenueFields(false);
 		});
 
 		if (buildingSelect) {
 			buildingSelect.addEventListener('change', function () {
-				buildingSelect.dataset.currentValue = buildingSelect.value;
-
-				if (roomSelect) {
-					roomSelect.dataset.currentValue = '';
-				}
+				rememberSelection(buildingSelect, buildingSelect.value);
+				rememberSelection(roomSelect, '');
 
 				populateRooms(venueSelect.value, buildingSelect.value, false);
 			});
@@ -965,7 +969,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		if (roomSelect) {
 			roomSelect.addEventListener('change', function () {
-				roomSelect.dataset.currentValue = roomSelect.value;
+				rememberSelection(roomSelect, roomSelect.value);
 			});
 		}
 
@@ -1719,18 +1723,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 		
-			if (event.key === 'Home' && visibleItems.length) {
-				event.preventDefault();
-				setActiveResult(0);
-				return;
-			}
-		
-			if (event.key === 'End' && visibleItems.length) {
-				event.preventDefault();
-				setActiveResult(visibleItems.length - 1);
-				return;
-			}
-		
 			if (event.key === 'Enter') {
 				event.preventDefault();
 		
@@ -1743,7 +1735,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 		
-			if (event.key === 'Escape' || event.key === 'Esc') {
+			if (event.key === 'Escape') {
 				event.preventDefault();
 				event.stopPropagation();
 
