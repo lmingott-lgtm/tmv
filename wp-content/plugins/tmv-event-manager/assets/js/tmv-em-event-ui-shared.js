@@ -820,9 +820,17 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
-		/* Return the value stored on a select before the last page load */
-		function getStoredValue(select) {
-			return select ? (select.dataset.currentValue || '') : '';
+		/* Read or write the selection remembered on one select */
+		function storedSelection(select, value) {
+			if (!select) {
+				return '';
+			}
+
+			if (value !== undefined) {
+				select.dataset.currentValue = value;
+			}
+
+			return select.dataset.currentValue || '';
 		}
 		
 		/* Reset a select field and restore its placeholder option */
@@ -871,7 +879,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			fillSelect(roomSelect, rooms, restoreStoredValue ? getStoredValue(roomSelect) : '');
+			fillSelect(roomSelect, venueData[venue].buildings[building], restoreStoredValue ? storedSelection(roomSelect) : '');
 		}
 
 		/* Populate the building options for the selected venue */
@@ -885,7 +893,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			fillSelect(buildingSelect, Object.keys(buildings), restoreStoredValue ? getStoredValue(buildingSelect) : '');
+			fillSelect(buildingSelect, Object.keys(venueData[venue].buildings), restoreStoredValue ? storedSelection(buildingSelect) : '');
 
 			if (restoreStoredValue && buildingSelect.value) {
 				populateRooms(venue, buildingSelect.value, true);
@@ -952,16 +960,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 		venueSelect.addEventListener('change', function () {
 			venueManuallyChanged = true;
 
-			rememberSelection(buildingSelect, '');
-			rememberSelection(roomSelect, '');
+			storedSelection(buildingSelect, '');
+			storedSelection(roomSelect, '');
 
 			updateVenueFields(false);
 		});
 
 		if (buildingSelect) {
 			buildingSelect.addEventListener('change', function () {
-				rememberSelection(buildingSelect, buildingSelect.value);
-				rememberSelection(roomSelect, '');
+				storedSelection(buildingSelect, buildingSelect.value);
+				storedSelection(roomSelect, '');
 
 				populateRooms(venueSelect.value, buildingSelect.value, false);
 			});
@@ -969,7 +977,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		if (roomSelect) {
 			roomSelect.addEventListener('change', function () {
-				rememberSelection(roomSelect, roomSelect.value);
+				storedSelection(roomSelect, roomSelect.value);
 			});
 		}
 
