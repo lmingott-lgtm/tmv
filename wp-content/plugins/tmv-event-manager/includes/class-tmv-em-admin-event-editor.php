@@ -829,14 +829,12 @@ final class TMV_EM_Admin_Event_Editor {
 
 		/* The Contributor already receives a dedicated "Corrections requested" notification */
 		if ($post && $post->post_status !== 'pending') {
-			TMV_EM_Notifications::suppress_status_change_notification($post_id);
-
-			wp_update_post([
-				'ID'          => $post_id,
-				'post_status' => 'pending',
-			]);
-
-			TMV_EM_Notifications::restore_status_change_notification();
+			TMV_EM_Notifications::without_status_change_notification($post_id, static function () use ($post_id) {
+				wp_update_post([
+					'ID'          => $post_id,
+					'post_status' => 'pending',
+				]);
+			});
 		}
 
 		do_action('tmv_em_event_needs_correction', $post_id, $review_note);
