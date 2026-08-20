@@ -91,15 +91,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 	const cloneTemplate = TMVEventUI.cloneTemplate;
 	const setText = TMVEventUI.setText;
 
-	/* Return one descendant matching a selector */
-	function getElement(container, selector) {
-		if (!container) {
-			return null;
-		}
-
-		return container.querySelector(selector);
-	}
-
 	/* Show or hide one element */
 	function setVisible(element, visible) {
 		if (!element) {
@@ -170,18 +161,18 @@ window.TMVEventModal = window.TMVEventModal || {};
 			displayEndDate.setDate(displayEndDate.getDate() - 1);
 		}
 
-		setText(getElement(element, '[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject));
+		setText(element?.querySelector('[data-tmv-occurrence-start-date]'), TMVEventUI.formatDateOnly(startDateObject));
 
 		/* Render the end date only when the occurrence spans more than one day */
 		if (displayEndDate && getLocalDateKey(startDateObject) !== getLocalDateKey(displayEndDate)) {
-			const dateToLabel = getElement(element, '[data-tmv-label-date-to]');
+			const dateToLabel = element?.querySelector('[data-tmv-label-date-to]');
 
 			if (dateToLabel) {
 				dateToLabel.textContent = ` ${labels.to} `;
 			}
 
-			setText(getElement(element, '[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate));
-			setVisible(getElement(element, '[data-tmv-occurrence-end-date-group]'), true);
+			setText(element?.querySelector('[data-tmv-occurrence-end-date]'), TMVEventUI.formatDateOnly(displayEndDate));
+			setVisible(element?.querySelector('[data-tmv-occurrence-end-date-group]'), true);
 		}
 
 		if (allDay) {
@@ -195,14 +186,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return element;
 		}
 
-		const fromLabel = getElement(element, '[data-tmv-label-from]');
+		const fromLabel = element?.querySelector('[data-tmv-label-from]');
 
 		if (fromLabel) {
 			fromLabel.textContent = `${labels.from} `;
 		}
 
-		setText(getElement(element, '[data-tmv-occurrence-start-time]'), startTime);
-		setVisible(getElement(element, '[data-tmv-occurrence-time-group]'), true);
+		setText(element?.querySelector('[data-tmv-occurrence-start-time]'), startTime);
+		setVisible(element?.querySelector('[data-tmv-occurrence-time-group]'), true);
 
 		/* Render the optional end time */
 		const endTime = endDateObject ? TMVEventUI.formatTimeOnly(endDateObject) : '';
@@ -211,14 +202,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return element;
 		}
 
-		const timeToLabel = getElement(element, '[data-tmv-label-time-to]');
+		const timeToLabel = element?.querySelector('[data-tmv-label-time-to]');
 
 		if (timeToLabel) {
 			timeToLabel.textContent = ` ${labels.to} `;
 		}
 
-		setText(getElement(element, '[data-tmv-occurrence-end-time]'), endTime);
-		setVisible(getElement(element, '[data-tmv-occurrence-end-time-group]'), true);
+		setText(element?.querySelector('[data-tmv-occurrence-end-time]'), endTime);
+		setVisible(element?.querySelector('[data-tmv-occurrence-end-time-group]'), true);
 
 		return element;
 	}
@@ -243,9 +234,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const nameElement = getElement(element, '[data-tmv-speaker-name]');
-		const lineBreakElement = getElement(element, '[data-tmv-speaker-line-break]');
-		const affiliationElement = getElement(element, '[data-tmv-speaker-affiliation]');
+		const nameElement = element?.querySelector('[data-tmv-speaker-name]');
+		const lineBreakElement = element?.querySelector('[data-tmv-speaker-line-break]');
+		const affiliationElement = element?.querySelector('[data-tmv-speaker-affiliation]');
 
 		setText(nameElement, name);
 
@@ -282,7 +273,12 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	/* Group contained-event occurrences by local date, with one entry per day covered */
-	/* NOTE: Mirrors the day-by-day expansion in templates/single-event.php: keep both in sync */
+	/* NOTE: This mirrors TMV_EM_Event_Datetime::group_contained_events_by_date() in PHP, which is
+	   the source of truth for the same rules on single event pages. Any change to the grouping,
+	   the ordering or the first/last-day flags must be applied to both.
+	   The duplication is deliberate for now: removing it means having the REST layer return the
+	   contained events already grouped, which changes the calendar payload and therefore the cache
+	   key. That is a separate step, to be done on its own and verified on its own. */
 	function groupContainedEventsByDate(containedEvents) {
 		const groups = {};
 
@@ -367,14 +363,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const format		= TMVEventUI.getTermNames(containedEvent.format);
 		const venue			= TMVEventUI.getVenueText(containedEvent.venue);
 
-		const timeElement		= getElement(element, '[data-tmv-contained-time]');
-		const titleElement		= getElement(element, '[data-tmv-contained-title]');
-		const typeElement		= getElement(element, '[data-tmv-contained-type]');
-		const locationElement	= getElement(element, '[data-tmv-contained-location]');
-		const formatElement		= getElement(element, '[data-tmv-contained-format]');
-		const venueElement		= getElement(element, '[data-tmv-contained-venue]');
-		const actionElement		= getElement(element, '[data-tmv-contained-action]');
-		const linkElement		= getElement(element, '[data-tmv-contained-link]');
+		const timeElement		= element?.querySelector('[data-tmv-contained-time]');
+		const titleElement		= element?.querySelector('[data-tmv-contained-title]');
+		const typeElement		= element?.querySelector('[data-tmv-contained-type]');
+		const locationElement	= element?.querySelector('[data-tmv-contained-location]');
+		const formatElement		= element?.querySelector('[data-tmv-contained-format]');
+		const venueElement		= element?.querySelector('[data-tmv-contained-venue]');
+		const actionElement		= element?.querySelector('[data-tmv-contained-action]');
+		const linkElement		= element?.querySelector('[data-tmv-contained-link]');
 
 		setText(titleElement, containedEvent.title);
 
@@ -430,8 +426,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].sortObject);
 		
-		const titleElement  = getElement(element, '[data-tmv-contained-day-title]');
-		const eventsElement = getElement(element,'[data-tmv-contained-day-events]');
+		const titleElement  = element?.querySelector('[data-tmv-contained-day-title]');
+		const eventsElement = element?.querySelector('[data-tmv-contained-day-events]');
 
 		setText(titleElement, dateLabel);
 
@@ -484,21 +480,21 @@ window.TMVEventModal = window.TMVEventModal || {};
 	/* Render the format badge and the venue text into one section */
 	function renderFormatAndVenue(element, prefix, format, venue) {
 		if (format) {
-			setText(getElement(element, `[data-tmv-${prefix}-format]`), `${format} ${labels.event}`);
+			setText(element?.querySelector(`[data-tmv-${prefix}-format]`), `${format} ${labels.event}`);
 		}
 
 		if (venue) {
-			setText(getElement(element, `[data-tmv-${prefix}-venue]`), venue);
+			setText(element?.querySelector(`[data-tmv-${prefix}-venue]`), venue);
 		}
 
-		setVisible(getElement(element, `[data-tmv-${prefix}-format-section]`), Boolean(format || venue));
+		setVisible(element?.querySelector(`[data-tmv-${prefix}-format-section]`), Boolean(format || venue));
 	}
 
 	/* Render the link to the event page into one section */
 	function renderEventAction(element, prefix, url, showAction) {
-		const hasAction = showAction !== false && setLink(getElement(element, `[data-tmv-${prefix}-link]`), url);
+		const hasAction = showAction !== false && setLink(element?.querySelector(`[data-tmv-${prefix}-link]`), url);
 
-		setVisible(getElement(element, `[data-tmv-${prefix}-actions]`), hasAction);
+		setVisible(element?.querySelector(`[data-tmv-${prefix}-actions]`), hasAction);
 	}
 
 	/* -------- COMPLETE EVENT RENDERING -------- */
@@ -517,13 +513,13 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const data = getEventDisplayData(event);
 
-		setText(getElement(element, '[data-tmv-event-title]'), data.title);
-		setText(getElement(element, '[data-tmv-event-type]'), data.eventTypes);
+		setText(element?.querySelector('[data-tmv-event-title]'), data.title);
+		setText(element?.querySelector('[data-tmv-event-type]'), data.eventTypes);
 
 		/* Render occurrences */
 		renderCollection(
-			getElement(element, '[data-tmv-event-datetime]'),
-			getElement(element, '[data-tmv-event-datetime-section]'),
+			element?.querySelector('[data-tmv-event-datetime]'),
+			element?.querySelector('[data-tmv-event-datetime-section]'),
 			TMVEventUI.getEventOccurrences(event),
 			function (occurrence) {
 				return createOccurrenceElement(occurrence);
@@ -534,16 +530,16 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		/* Render speakers */
 		renderCollection(
-			getElement(element, '[data-tmv-event-speakers]'),
-			getElement(element, '[data-tmv-event-speakers-section]'),
+			element?.querySelector('[data-tmv-event-speakers]'),
+			element?.querySelector('[data-tmv-event-speakers-section]'),
 			data.props.speakers,
 			createSpeakerElement
 		);
 
 		/* Render research areas */
 		renderCollection(
-			getElement(element, '[data-tmv-event-areas]'),
-			getElement(element, '[data-tmv-event-areas-section]'),
+			element?.querySelector('[data-tmv-event-areas]'),
+			element?.querySelector('[data-tmv-event-areas-section]'),
 			data.props.research_areas,
 			createAreaElement
 		);
@@ -553,8 +549,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const containedGroups = groupContainedEventsByDate(Array.isArray(relationships.contained_events) ? relationships.contained_events : []);
 
 		renderCollection(
-			getElement(element, '[data-tmv-contained-events]'),
-			getElement(element, '[data-tmv-contained-events-section]'),
+			element?.querySelector('[data-tmv-contained-events]'),
+			element?.querySelector('[data-tmv-contained-events-section]'),
 			Object.keys(containedGroups).sort(),
 			function (dateKey) {
 				return createContainedDayElement(containedGroups[dateKey]);
@@ -590,9 +586,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 			}
 		}
 
-		setText(getElement(element, '[data-tmv-day-event-time]'), timeLabel);
-		setText(getElement(element, '[data-tmv-day-event-title]'), data.title);
-		setText(getElement(element, '[data-tmv-day-event-type]'), data.eventTypes);
+		setText(element?.querySelector('[data-tmv-day-event-time]'), timeLabel);
+		setText(element?.querySelector('[data-tmv-day-event-title]'), data.title);
+		setText(element?.querySelector('[data-tmv-day-event-type]'), data.eventTypes);
 
 		renderFormatAndVenue(element, 'day-event', data.format, data.venue);
 		renderEventAction(element, 'day-event', data.url, true);
@@ -612,8 +608,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const titleElement  = getElement(element, '[data-tmv-day-title]');
-		const eventsElement = getElement(element, '[data-tmv-day-events]');
+		const titleElement  = element?.querySelector('[data-tmv-day-title]');
+		const eventsElement = element?.querySelector('[data-tmv-day-events]');
 
 		setText(titleElement, TMVEventUI.formatDateOnly(date));
 
@@ -768,7 +764,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 	/* -------- PUBLIC API -------- */
 
 	api.init = init;
-	api.getEventElement = getEventElement;
 	api.openEvent = openEvent;
 	api.openDay = openDay;
 	api.close = close;
