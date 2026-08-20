@@ -460,15 +460,16 @@ final class TMV_EM_Submission_Form {
 
 			if ($requires_review) {
 				$post_data['post_status'] = 'pending';
-
-				TMV_EM_Notifications::suppress_status_change_notification($edit_event_id);
 			}
 
-			$post_id = wp_update_post($post_data, true);
-
-			if ($requires_review) {
-				TMV_EM_Notifications::restore_status_change_notification();
-			}
+			/* NOTE: A critical update sends its own notification, so the generic status change one
+			   is suppressed for the duration of the update only */
+			$post_id = $requires_review
+				? TMV_EM_Notifications::without_status_change_notification($edit_event_id, static function () use ($post_data) {
+						return wp_update_post($post_data, true);
+					}
+				)
+				: wp_update_post($post_data, true);
 
 		} else {
 			$post_id = wp_insert_post([
