@@ -11,16 +11,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 	
 	/* -------- GENERAL UTILITIES -------- */
 
-	/* Escape HTML text safely */
-	api.escapeHtml = function (value) {
-		return String(value ?? '')
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#039;');
-	};	
-
 	/* Accept only HTTP and HTTPS URLs */
 	api.getSafeUrl = function (value) {
 		if (!value) {
