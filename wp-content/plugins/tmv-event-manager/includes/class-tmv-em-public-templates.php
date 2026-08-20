@@ -74,7 +74,9 @@ final class TMV_EM_Public_Templates {
 		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
 
 		self::enqueue_shared_public_assets();
-		self::enqueue_event_modal_assets();
+
+		TMV_EM_Plugin::enqueue_style('tmv-event-modal', 'assets/css/event-modal.css', ['tmv-em-shared']);
+		TMV_EM_Plugin::enqueue_script('tmv-event-modal', 'assets/js/event-modal.js', ['tmv-em-event-ui-shared']);
 
 		TMV_EM_Plugin::enqueue_style('tmv-public-calendar', 'assets/css/public-calendar.css', ['tmv-em-shared']);
 
@@ -153,13 +155,6 @@ final class TMV_EM_Public_Templates {
 		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
 
 		TMV_EM_Plugin::enqueue_shared_event_ui_script();
-	}
-
-	/* Enqueue the event modal assets */
-	private static function enqueue_event_modal_assets(): void {
-		TMV_EM_Plugin::enqueue_style('tmv-event-modal', 'assets/css/event-modal.css', ['tmv-em-shared']);
-
-		TMV_EM_Plugin::enqueue_script('tmv-event-modal', 'assets/js/event-modal.js', ['tmv-em-event-ui-shared']);
 	}
 
 	/* Return the published container event associated with a single event */
