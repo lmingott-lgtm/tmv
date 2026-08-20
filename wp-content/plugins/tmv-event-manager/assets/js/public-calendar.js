@@ -280,27 +280,39 @@ document.addEventListener('DOMContentLoaded', function() {
 		dayHeaderContent: function(arg) {
 			const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
 
+			function createHeaderSpan(text, className) {
+				const span = document.createElement('span');
+
+				span.textContent = text;
+
+				if (className) {
+					span.className = className;
+				}
+
+				return span;
+			}
+
 			if (arg.view.type === 'dayGridMonth') {
 				const narrowWeekday = arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'});
 
 				return {
-					html: `
-						<span class="tmv-weekday-short">${TMVEventUI.escapeHtml(weekday)}</span>
-						<span class="tmv-weekday-narrow">${TMVEventUI.escapeHtml(narrowWeekday)}</span>
-						`
+					domNodes: [
+						createHeaderSpan(weekday, 'tmv-weekday-short'),
+						createHeaderSpan(narrowWeekday, 'tmv-weekday-narrow')
+					]
 				};
 			}
-		
+
 			const date = arg.date.toLocaleDateString('en-GB', {
 				day: '2-digit',
 				month: '2-digit'
 			});
-		
+
 			return {
-				html: `
-					<span>${TMVEventUI.escapeHtml(weekday)}</span>
-					<span>${TMVEventUI.escapeHtml(date)}</span>
-					`
+				domNodes: [
+					createHeaderSpan(weekday),
+					createHeaderSpan(date)
+				]
 			};
 		},
 
