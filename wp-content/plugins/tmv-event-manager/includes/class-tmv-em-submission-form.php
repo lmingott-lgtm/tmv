@@ -78,46 +78,12 @@ final class TMV_EM_Submission_Form {
 		$status = '';
 		$old_values = $is_edit_mode ? self::get_event_values_for_form($edit_event_id) : [];
 
-		$correction_warning = [];
-
-		if ($is_edit_mode) {
-			$editorial_flag = (string) get_post_meta($edit_event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
-			$review_note = trim((string) get_post_meta($edit_event_id, TMV_EM_Admin_Event_Editor::META_REVIEW_NOTE, true));
-		
-			if ($editorial_flag === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION && $review_note !== '') {
-				$correction_warning = [
-					'review_note' => $review_note,
-				];
-			}
-		}
+		$correction_warning = $is_edit_mode ? self::get_correction_warning($edit_event_id) : [];
 	
-		if (isset($_GET['tmv_form_status'])) {
-			$status = sanitize_key(wp_unslash($_GET['tmv_form_status']));
+		[$status, $message, $submitted_values] = self::get_form_notice();
 
-			$notice_types = [
-				'success'                     => 'success',
-				'updated'                     => 'success',
-				'updated_pending_review'      => 'warning',
-				'missing_field'               => 'error',
-				'relationship_datetime_error' => 'error',
-				'error'                       => 'error',
-			];
-
-			if (isset($notice_types[$status])) {
-				$submitted_values = $notice_types[$status] === 'error' ? self::get_old_values() : [];
-
-				$message = sprintf(
-					'<div class="tmv-notice tmv-notice--%s">%s</div>',
-					esc_attr($notice_types[$status]),
-					esc_html(self::get_status_message($status, $submitted_values))
-				);
-
-				if ($notice_types[$status] === 'error') {
-					$old_values = $submitted_values;
-				}
-
-				self::delete_old_values();
-			}
+		if ($submitted_values !== []) {
+			$old_values = $submitted_values;
 		}
 	
 		return TMV_EM_Plugin::render_template('submission-form.php', compact(
@@ -209,29 +175,88 @@ final class TMV_EM_Submission_Form {
 				return __('Please check that all required fields are completed correctly.', 'tmv-event-manager');
 
 			case 'relationship_datetime_error':
-				return self::get_relationship_datetime_message($submitted_values['tmv_incompatible_events'] ?? []);
+				return self::get_relationship_datetime_message(
+					$submitted_values['tmv_incompatible_events'] ?? [],
+					($submitted_values['tmv_incompatible_role'] ?? '') === 'container'
+				);
+
+			case 'invalid_url':
+				return __('Please check the e-mail address and the videoconference link: one of them is not in a valid format.', 'tmv-event-manager');
 		}
 
 		return __('There was an error while submitting the event.', 'tmv-event-manager');
 	}
 
+	/* Return the status key, the notice markup and the values to repopulate the form with */
+	private static function get_form_notice(): array {
+		if (!isset($_GET['tmv_form_status'])) {
+			return ['', '', []];
+		}
+
+		$status = sanitize_key(wp_unslash($_GET['tmv_form_status']));
+
+		$notice_types = [
+			'success'                     => 'success',
+			'updated'                     => 'success',
+			'updated_pending_review'      => 'warning',
+			'missing_field'               => 'error',
+			'invalid_url'                 => 'error',
+			'relationship_datetime_error' => 'error',
+			'error'                       => 'error',
+		];
+
+		if (!isset($notice_types[$status])) {
+			return ['', '', []];
+		}
+
+		$notice_type = $notice_types[$status];
+		$submitted_values = $notice_type === 'error' ? self::get_old_values() : [];
+
+		self::delete_old_values();
+
+		$message = sprintf(
+			'<div class="tmv-notice tmv-notice--%s">%s</div>',
+			esc_attr($notice_type),
+			esc_html(self::get_status_message($status, $submitted_values))
+		);
+
+		return [$status, $message, $submitted_values];
+	}
+
+	/* Return the Reviewer note to show when the event is awaiting corrections */
+	private static function get_correction_warning(int $event_id): array {
+		$editorial_flag = (string) get_post_meta($event_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
+
+		if ($editorial_flag !== TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
+			return [];
+		}
+
+		$review_note = trim((string) get_post_meta($event_id, TMV_EM_Admin_Event_Editor::META_REVIEW_NOTE, true));
+
+		return $review_note === '' ? [] : ['review_note' => $review_note];
+	}
+
 	/* Return the notice text listing the events incompatible with the submitted occurrences */
-	private static function get_relationship_datetime_message(array $event_titles): string {
-		if (count($event_titles) === 1) {
-			return sprintf(
-				__('The selected dates and times are incompatible with the associated event: %s. Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager'),
-				$event_titles[0]
-			);
+	private static function get_relationship_datetime_message(array $event_titles, bool $is_container = false): string {
+		if ($event_titles === []) {
+			return __('The selected dates and times are incompatible with one or more associated events. Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager');
 		}
 
-		if ($event_titles !== []) {
+		$titles = implode(', ', $event_titles);
+
+		if ($is_container) {
 			return sprintf(
+				/* translators: %s: comma-separated list of contained event titles */
 				__('The selected dates and times are incompatible with the following contained events: %s. Modify the container occurrences or remove the incompatible events.', 'tmv-event-manager'),
-				implode(', ', $event_titles)
+				$titles
 			);
 		}
 
-		return __('The selected dates and times are incompatible with one or more associated events. Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager');
+		return sprintf(
+			/* translators: %s: title of the container event */
+			__('The selected dates and times are incompatible with the associated event: %s. Modify the occurrences or remove the incompatible relationships.', 'tmv-event-manager'),
+			$titles
+		);
 	}
 
 	/* Collect and store data submitted through the form */
@@ -285,12 +310,12 @@ final class TMV_EM_Submission_Form {
 			'notes_to_reviewer' => isset($_POST['tmv_notes_to_reviewer']) ? sanitize_textarea_field(wp_unslash($_POST['tmv_notes_to_reviewer'])) : '',
 		];
 
-		/* Contact e-mail */
+		/* Contact E-mail */
 		$raw_contact_email = isset($_POST['tmv_contact_email']) ? trim((string) wp_unslash($_POST['tmv_contact_email'])) : '';
 		$data['contact_email'] = sanitize_email($raw_contact_email);
 
 		if ($raw_contact_email !== '' && $data['contact_email'] === '') {
-			self::redirect_with_status('error', true);
+			self::redirect_with_status('invalid_url', true);
 		}
 
 		/* Occurrences */
@@ -304,10 +329,10 @@ final class TMV_EM_Submission_Form {
 		$data['occurrences'] = $occurrence_result['occurrences'];
 
 		/* Taxonomies and relationships */
-		$data['event_type_id'] = self::get_posted_single_term_id('tmv_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
-		$data['institution_ids'] = self::get_posted_term_ids('tmv_institutions', TMV_EM_Event_Types::TAX_INSTITUTION);
+		$data['event_type_id']     = self::get_posted_single_term_id('tmv_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
+		$data['institution_ids']   = self::get_posted_term_ids('tmv_institutions', TMV_EM_Event_Types::TAX_INSTITUTION);
 		$data['research_area_ids'] = self::get_posted_term_ids('tmv_research_areas', TMV_EM_Event_Types::TAX_RESEARCH_AREA);
-		$data['format_id'] = self::get_posted_single_term_id('tmv_format', TMV_EM_Event_Types::TAX_FORMAT);
+		$data['format_id']         = self::get_posted_single_term_id('tmv_format', TMV_EM_Event_Types::TAX_FORMAT);
 
 		$data['container_event_id'] = isset($_POST['tmv_container_event_id']) && !is_array($_POST['tmv_container_event_id'])
 			? absint(wp_unslash($_POST['tmv_container_event_id']))
@@ -318,15 +343,11 @@ final class TMV_EM_Submission_Form {
 			: [];
 
 		/* Format slug */
-		$data['format_slug'] = '';
+		$format_term = $data['format_id'] > 0
+			? get_term($data['format_id'], TMV_EM_Event_Types::TAX_FORMAT)
+			: null;
 
-		if ($data['format_id'] > 0) {
-			$format_term = get_term($data['format_id'], TMV_EM_Event_Types::TAX_FORMAT);
-
-			if ($format_term instanceof WP_Term) {
-				$data['format_slug'] = $format_term->slug;
-			}
-		}
+		$data['format_slug'] = $format_term instanceof WP_Term ? $format_term->slug : '';
 
 		/* Venue */
 		$has_venue_fields = TMV_EM_Event_Types::format_has_venue($data['format_slug']);
@@ -351,7 +372,7 @@ final class TMV_EM_Submission_Form {
 		$online_url = TMV_EM_Event_Types::sanitize_public_url($raw_online_url);
 
 		if ($has_online_fields && $raw_online_url !== '' && $online_url === '') {
-			self::redirect_with_status('error', true);
+			self::redirect_with_status('invalid_url', true);
 		}
 
 		$data['online'] = $has_online_fields
@@ -371,7 +392,7 @@ final class TMV_EM_Submission_Form {
 		$raw_organizers = isset($_POST['tmv_organizers']) && is_array($_POST['tmv_organizers']) ? wp_unslash($_POST['tmv_organizers']) : [];
 
 		if (!TMV_EM_Event_Data::validate_people_group($raw_speakers, true)
-			|| !TMV_EM_Event_Data::validate_people_group($raw_organizers)
+			|| !TMV_EM_Event_Data::validate_people_group($raw_organizers, false)
 		) {
 			self::redirect_with_status('missing_field', true);
 		}
@@ -400,6 +421,27 @@ final class TMV_EM_Submission_Form {
 		$data['event_type_slug'] = $event_type_term->slug;
 
 		return $data;
+	}
+
+	/* Return the status key of the first validation failure, or an empty string when data is valid */
+	private static function get_submission_validation_error(array $data): string {
+		if ($data['title'] === '' || $data['institution_ids'] === [] || $data['format_id'] <= 0) {
+			return 'missing_field';
+		}
+
+		if ($data['event_type_id'] <= 0) {
+			return 'missing_field';
+		}
+
+		if (!TMV_EM_Event_Data::validate_people_group($data['speakers'] ?? [], true)) {
+			return 'missing_field';
+		}
+
+		if (!TMV_EM_Event_Data::validate_people_group($data['organizers'] ?? [], false)) {
+			return 'missing_field';
+		}
+
+		return '';
 	}
 
 	/* Validate the submitted event relationships and their temporal compatibility */
@@ -544,17 +586,7 @@ final class TMV_EM_Submission_Form {
 
 	/* Retrieve the event ID from the edit URL */
 	private static function get_edit_event_id_from_request(): int {
-		if (empty($_GET['tmv_event_id'])) {
-			return 0;
-		}
-	
-		$event_id = absint(wp_unslash($_GET['tmv_event_id']));
-	
-		if ($event_id <= 0) {
-			return 0;
-		}
-	
-		return $event_id;
+		return isset($_GET['tmv_event_id']) ? absint(wp_unslash($_GET['tmv_event_id'])) : 0;
 	}
 	
 	/* Check whether the current user can edit the selected event from the front end */
@@ -635,13 +667,6 @@ final class TMV_EM_Submission_Form {
 		$term_ids = self::get_post_term_ids($event_id, $taxonomy);
 	
 		return $term_ids[0] ?? '';
-	}
-	
-	/* Return array post meta safely */
-	private static function get_array_post_meta(int $event_id, string $meta_key): array {
-		$value = get_post_meta($event_id, $meta_key, true);
-	
-		return is_array($value) ? $value : [];
 	}
 
 	/* Check whether a published event edited by its Contributor needs renewed review */
@@ -793,7 +818,7 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Store sanitized submitted form values temporarily for repopulation after validation errors */
-	private static function store_old_values(array $incompatible_event_titles = []): void {
+	private static function store_old_values(array $incompatible_event_titles = [], bool $is_container_event = false): void {
 		if (!is_user_logged_in()) {
 			return;
 		}
@@ -819,24 +844,7 @@ final class TMV_EM_Submission_Form {
 		}
 
 		if (isset($_POST['tmv_occurrences']) && is_array($_POST['tmv_occurrences'])) {
-			$old_occurrences = [];
-		
-			foreach (wp_unslash($_POST['tmv_occurrences']) as $raw_occurrence) {
-				if (!is_array($raw_occurrence)) {
-					continue;
-				}
-		
-				$old_occurrences[] = [
-					'date_start'	=> sanitize_text_field((string) ($raw_occurrence['date_start'] ?? '')),
-					'date_end'		=> sanitize_text_field((string) ($raw_occurrence['date_end'] ?? '')),
-					'time_start'	=> sanitize_text_field((string) ($raw_occurrence['time_start'] ?? '')),
-					'time_end'		=> sanitize_text_field((string) ($raw_occurrence['time_end']?? '')),
-					'is_multi_day'	=> !empty($raw_occurrence['is_multi_day']) ? '1' : '',
-					'has_time'		=> !empty($raw_occurrence['has_time']) ? '1': '',
-				];
-			}
-		
-			$old_values['tmv_occurrences'] = $old_occurrences;
+			$old_values['tmv_occurrences'] = self::sanitize_submitted_occurrence_rows(wp_unslash($_POST['tmv_occurrences']));
 		}
 	
 		if (isset($_POST['tmv_speakers']) && is_array($_POST['tmv_speakers'])) {
@@ -849,9 +857,36 @@ final class TMV_EM_Submission_Form {
 
 		if ($incompatible_event_titles !== []) {
 			$old_values['tmv_incompatible_events'] = array_values(array_filter(array_map('sanitize_text_field', $incompatible_event_titles)));
+			$old_values['tmv_incompatible_role'] = $is_container_event ? 'container' : 'single';
 		}
 	
 		set_transient(self::get_old_values_transient_key(), $old_values, 10 * MINUTE_IN_SECONDS);
+	}
+
+	/* Sanitize submitted occurrence rows for redisplay after a validation error */
+	private static function sanitize_submitted_occurrence_rows(array $raw_occurrences): array {
+		$empty_row = TMV_EM_Event_Datetime::get_empty_occurrence_row();
+		$checkbox_fields = ['is_multi_day', 'has_time'];
+
+		$occurrence_rows = [];
+
+		foreach ($raw_occurrences as $raw_occurrence) {
+			if (!is_array($raw_occurrence)) {
+				continue;
+			}
+
+			$occurrence_row = [];
+
+			foreach (array_keys($empty_row) as $field) {
+				$occurrence_row[$field] = in_array($field, $checkbox_fields, true)
+					? (!empty($raw_occurrence[$field]) ? '1' : '')
+					: sanitize_text_field((string) ($raw_occurrence[$field] ?? ''));
+			}
+
+			$occurrence_rows[] = $occurrence_row;
+		}
+
+		return $occurrence_rows;
 	}
 	
 	/* Retrieve temporarily stored form values for the current user */
