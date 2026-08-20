@@ -74,8 +74,6 @@ final class TMV_EM_Submission_Form {
 		$formats		= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_FORMAT);
 		$research_areas	= TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_RESEARCH_AREA);
 	
-		$message = '';
-		$status = '';
 		$old_values = $is_edit_mode ? self::get_event_values_for_form($edit_event_id) : [];
 
 		$correction_warning = $is_edit_mode ? self::get_correction_warning($edit_event_id) : [];
@@ -423,27 +421,6 @@ final class TMV_EM_Submission_Form {
 		return $data;
 	}
 
-	/* Return the status key of the first validation failure, or an empty string when data is valid */
-	private static function get_submission_validation_error(array $data): string {
-		if ($data['title'] === '' || $data['institution_ids'] === [] || $data['format_id'] <= 0) {
-			return 'missing_field';
-		}
-
-		if ($data['event_type_id'] <= 0) {
-			return 'missing_field';
-		}
-
-		if (!TMV_EM_Event_Data::validate_people_group($data['speakers'] ?? [], true)) {
-			return 'missing_field';
-		}
-
-		if (!TMV_EM_Event_Data::validate_people_group($data['organizers'] ?? [], false)) {
-			return 'missing_field';
-		}
-
-		return '';
-	}
-
 	/* Validate the submitted event relationships and their temporal compatibility */
 	private static function validate_submitted_relationships(array $data, int $edit_event_id): void {
 		$is_single_event = TMV_EM_Event_Relationships::is_single_event_type($data['event_type_slug']);
@@ -471,7 +448,7 @@ final class TMV_EM_Submission_Form {
 			$incompatible_contained_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($data['occurrences'], $data['contained_event_ids']);
 
 			if ($incompatible_contained_events !== []) {
-				self::redirect_with_status('relationship_datetime_error', true, wp_list_pluck($incompatible_contained_events, 'title'));
+				self::redirect_with_status('relationship_datetime_error', true, wp_list_pluck($incompatible_contained_events, 'title'), true);
 			}
 		}
 	}
@@ -934,9 +911,9 @@ final class TMV_EM_Submission_Form {
 	}
 
 	/* Redirect after submit */
-	private static function redirect_with_status(string $status, bool $preserve_values = false, array $incompatible_event_titles = []): void {
-		if ($preserve_values && in_array($status, ['missing_field', 'error', 'relationship_datetime_error'], true)) {
-			self::store_old_values($incompatible_event_titles);
+	private static function redirect_with_status(string $status, bool $preserve_values = false, array $incompatible_event_titles = [], bool $is_container_event = false): void {
+		if ($preserve_values && in_array($status, ['missing_field', 'error', 'invalid_url', 'relationship_datetime_error'], true)) {
+			self::store_old_values($incompatible_event_titles, $is_container_event);
 		}
 	
 		$redirect_url = isset($_POST['_wp_http_referer']) ? wp_unslash($_POST['_wp_http_referer']) : '';
