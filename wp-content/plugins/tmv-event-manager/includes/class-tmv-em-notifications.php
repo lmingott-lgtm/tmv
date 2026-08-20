@@ -11,8 +11,8 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Notifications {
 
-	/* Event whose next status change is already covered by a dedicated notification */
-	private static int $suppressed_status_change_event_id = 0;
+	/* Events whose next status change is already covered by a dedicated notification */
+	private static array $suppressed_status_change_event_ids = [];
 
 	/* Editorial hooks that trigger a notification to all Reviewers */
 	/* NOTE: Hook names only, deliberately kept apart from their messages: init() runs at plugin load,
@@ -42,7 +42,7 @@ final class TMV_EM_Notifications {
 			|| $new_status === $old_status
 			|| wp_is_post_revision($post->ID)
 			|| wp_is_post_autosave($post->ID)
-			|| (int) $post->ID === self::$suppressed_status_change_event_id
+			|| isset(self::$suppressed_status_change_event_ids[(int) $post->ID])
 			|| ($old_status === 'new' && $new_status === 'pending')
 			|| self::is_owner_action($post)
 		) {
@@ -227,14 +227,21 @@ final class TMV_EM_Notifications {
 		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
 	}
 
-	/* Mark one event whose next status change already triggers its own dedicated notification */
-	public static function suppress_status_change_notification(int $event_id): void {
-		self::$suppressed_status_change_event_id = absint($event_id);
-	}
+	/* Run one status change without sending the generic status change notification */
+	public static function without_status_change_notification(int $event_id, callable $callback): mixed {
+		$event_id = absint($event_id);
 
-	/* Restore the standard status change notifications */
-	public static function restore_status_change_notification(): void {
-		self::$suppressed_status_change_event_id = 0;
+		if ($event_id <= 0) {
+			return $callback();
+		}
+
+		self::$suppressed_status_change_event_ids[$event_id] = true;
+
+		try {
+			return $callback();
+		} finally {
+			unset(self::$suppressed_status_change_event_ids[$event_id]);
+		}
 	}
 
 	/* Check whether the given post is a TMV event */
