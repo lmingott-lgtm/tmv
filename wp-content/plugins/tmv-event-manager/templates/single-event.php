@@ -66,7 +66,7 @@ if (have_posts()) :
 		<main class="tmv-se-wrapper">
 
 			<!------ EDITORIAL PREVIEW NOTICE ------>
-			<?php if (TMV_EM_Public_Templates::event_is_preview_only((int) $event['id'])) :?>
+			<?php if (!TMV_EM_Event_Types::event_is_publicly_accessible($event_id)) :?>
 				<div class="tmv-notice tmv-notice--warning">
 					<?php esc_html_e('Preview: this event is not publicly visible.', 'tmv-event-manager');?>
 				</div>
