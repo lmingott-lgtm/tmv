@@ -110,7 +110,7 @@ if (!is_array($old_research_area_values)) {
 			));?></p>
 			
 			<!-- Note text -->
-			<div class="tmv-notice__note">
+			<div class="tmv-notice-note">
 				<?php echo wp_kses_post(wpautop($correction_warning['review_note']));?>
 			</div>
 		</div>
