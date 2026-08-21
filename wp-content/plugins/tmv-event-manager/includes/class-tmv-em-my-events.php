@@ -21,13 +21,13 @@ final class TMV_EM_My_Events {
 
 	/* Register all the necessary hooks */
 	public static function init(): void {
-	    add_action('init', [__CLASS__, 'register_shortcode']);
-	    add_action('template_redirect', [__CLASS__, 'handle_action'], 10);
+		add_action('init', [__CLASS__, 'register_shortcode']);
+		add_action('template_redirect', [__CLASS__, 'handle_action'], 10);
 	}
 	
 	/* Register the My Events shortcode */
 	public static function register_shortcode(): void {
-	    add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
+		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 	}
 
 	/* Render My Events through shortcode */
