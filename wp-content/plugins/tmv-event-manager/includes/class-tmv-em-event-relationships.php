@@ -70,6 +70,25 @@ final class TMV_EM_Event_Relationships {
 	/* Rows read from the database before ranking narrows them down to the requested limit */
 	private const MAX_CANDIDATE_QUERY_RESULTS = 100;
 
+	/* Register the hooks owned by this class */
+	public static function init(): void {
+	    add_action('tmv_em_container_association_rejected', [__CLASS__, 'log_rejected_container_association'], 10, 3);
+	}
+	
+	/* Record a rejected container association in the debug log */
+	public static function log_rejected_container_association(int $single_event_id, int $container_event_id, string $reason): void {
+	    if (!defined('WP_DEBUG') || !WP_DEBUG) {
+	        return;
+	    }
+	
+	    error_log(sprintf(
+	        '[TMV EM] Container association rejected: event #%d into container #%d (%s)',
+	        $single_event_id,
+	        $container_event_id,
+	        $reason
+	    ));
+	}
+
 	/* Return all configured single-event type slugs */
 	public static function get_single_event_type_slugs(): array {
 		static $single_event_types = null;
