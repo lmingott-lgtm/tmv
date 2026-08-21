@@ -450,7 +450,7 @@ final class TMV_EM_Event_Types {
 
 		$short_label = $short ? (string) ($venue['short_label'] ?? '') : '';
 
-		return $short_label ?: (string) ($venue['label'] ?? '') ?: $venue_name;
+		return ($short_label ?: (string) ($venue['label'] ?? '')) ?: $venue_name;
 	}
 
 	/* Check whether a stored venue name matches one of the known institutional venue slugs */
