@@ -58,7 +58,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'context'       => 'side',
 				'priority'      => 'core',
 				'template'      => 'admin-event-taxonomies-meta-box.php',
-				'data_callback' => 'get_taxonomies_template_data',
+				'data_callback' => null,
 				'nonce_action'  => 'tmv_save_admin_event_meta',
 				'nonce_name'    => 'tmv_admin_event_meta_nonce',
 			],
@@ -154,8 +154,12 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		extract(call_user_func([__CLASS__, $config['data_callback']], (int) $post->ID), EXTR_SKIP);
-
+		$data_callback = $config['data_callback'] ?? null;
+		
+		if ($data_callback !== null) {
+		    extract(call_user_func([__CLASS__, $data_callback], (int) $post->ID), EXTR_SKIP);
+		}
+		
 		require $template_path;
 	}
 	
