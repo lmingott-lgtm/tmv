@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 	<div class="tmv-archive-layout">
 
 		<!------ MAIN (EVENT LIST & PAGINATION) ------>
-		<div class="tmv-archive-main">
+		<div>
 
 			<!---- ARCHIVE STATUS ---->
 			<p
@@ -137,5 +137,5 @@ if (!defined('ABSPATH')) {
 
 <!------ CONTAINED EVENT (ARCHIVE) ------>
 <template id="tmv-archive-contained-template">
-	<li data-tmv-archive-contained-title></li>
+	<li></li>
 </template>
