@@ -44,19 +44,20 @@ final class TMV_EM_Plugin {
 	/* Register all necessary hooks */
 	public static function init(): void {
 		self::load_template_functions();
-		
+	
 		add_action('init', [TMV_EM_Event_Types::class, 'register']);
 		add_action('init', [TMV_EM_Event_Types::class, 'register_event_meta']);
-		add_action('init', [TMV_EM_Public_Templates::class, 'register_shortcodes']);
 		add_action('template_redirect', [__CLASS__, 'enforce_protected_page_access'], 5);
-
+	
+		TMV_EM_Event_Types::init();
+		TMV_EM_Event_Relationships::init();
 		TMV_EM_Auth::init();
 		TMV_EM_Submission_Form::init();
 		TMV_EM_Admin_Columns::init();
 		TMV_EM_Admin_Event_Editor::init();
 		TMV_EM_My_Events::init();
 		TMV_EM_Notifications::init();
-		TMV_EM_Public_Templates::register();
+		TMV_EM_Public_Templates::init();
 		TMV_EM_REST_API::init();
 	}
 
