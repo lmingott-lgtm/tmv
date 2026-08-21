@@ -871,6 +871,7 @@ final class TMV_EM_Submission_Form {
 			return [];
 		}
 		$old_values = get_transient(self::get_old_values_transient_key());
+		
 		return is_array($old_values) ? $old_values : [];
 	}
 
@@ -879,6 +880,7 @@ final class TMV_EM_Submission_Form {
 		if (!is_user_logged_in()) {
 			return;
 		}
+		
 		delete_transient(self::get_old_values_transient_key());
 	}
 
