@@ -129,11 +129,6 @@
 	background-color: var(--tmv-color-soft-1);
 }
 
-.tmv-button--pagination:disabled {
-	background-color: var(--tmv-color-gray);
-	cursor: default;
-}
-
 /* PREVIOUS button */
 #tmv-archive-previous span {
 	transform: translateX(-1px);
