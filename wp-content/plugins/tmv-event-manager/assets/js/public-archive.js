@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 
 		parameters.set('page', currentPage);
-		parameters.set('per_page', tmvPublicArchive.perPage || 10);
+		parameters.set('per_page', tmvPublicArchive.perPage || 20);
 
 		return parameters;
 	}
