@@ -215,9 +215,7 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!---- SPEAKERS ---->
-		<fieldset
-			id="tmv-speakers-fieldset"
-			class="tmv-form-field">
+		<fieldset class="tmv-form-field">
 
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
@@ -369,10 +367,7 @@ if (!is_array($old_research_area_values)) {
 		</div>
 
 		<!---- OCCURRENCES ---->
-		<fieldset
-			id="tmv-occurrences-fieldset"
-			class="tmv-form-field"
-		>
+		<fieldset class="tmv-form-field">
 			
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
@@ -771,9 +766,7 @@ if (!is_array($old_research_area_values)) {
 		</fieldset>
 
 		<!---- ORGANIZERS ---->
-		<fieldset
-			id="tmv-organizers-fieldset"
-			class="tmv-form-field">
+		<fieldset class="tmv-form-field">
 
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
