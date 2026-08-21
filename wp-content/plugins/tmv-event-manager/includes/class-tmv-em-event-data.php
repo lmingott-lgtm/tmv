@@ -45,14 +45,12 @@ final class TMV_EM_Event_Data {
 		$format_terms = self::get_terms($event_id, TMV_EM_Event_Types::TAX_FORMAT);
 		$format_slugs = wp_list_pluck($format_terms, 'slug');
 
-		$abstract = self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
-
 		self::$event_cache[$event_id] = [
 			'id'             => $event_id,
 			'title'          => get_the_title($event_id),
 			'url'            => get_permalink($event_id),
 
-			'abstract'       => $abstract,
+			'abstract'       => self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
 			'notes'          => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
 			'contact_email'  => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
 
