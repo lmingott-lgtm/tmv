@@ -556,7 +556,7 @@ final class TMV_EM_Submission_Form {
 
 		self::maybe_mark_correction_submitted_after_contributor_update($post_id);
 
-		TMV_EM_Event_Data::invalidate_event($event_id);
+		TMV_EM_Event_Data::invalidate_event($post_id);
 
 		self::redirect_with_status('updated');
 	}
