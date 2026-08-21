@@ -50,8 +50,8 @@ final class TMV_EM_Admin_Columns {
 	public static function add_admin_columns(array $columns): array {
 		return [
 			'cb'                       	=> $columns['cb'] ?? '',
-			'title'                    	=> $columns['title'] ?? 'Title',
-			'author'                    => $columns['author'] ?? 'Author',
+			'title'                    	=> $columns['title'] ?? __('Title', 'tmv-event-manager'),
+			'author'                    => $columns['author'] ?? __('Author', 'tmv-event-manager'),
 			'tmv_status'                => __('Status', 'tmv-event-manager'),
 			'tmv_submission_timestamp' 	=> __('Submitted on', 'tmv-event-manager'),
 			'tmv_datetime'       		=> __('Date and Time', 'tmv-event-manager'),
