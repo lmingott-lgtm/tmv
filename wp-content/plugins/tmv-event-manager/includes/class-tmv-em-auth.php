@@ -97,8 +97,8 @@ final class TMV_EM_Auth {
 	}
 
 	/* Hide the admin bar for front-end submitters */
-	public static function hide_admin_bar_for_frontend_submitters($show_admin_bar): bool {
-		return self::current_user_is_frontend_submitter() ? false : (bool) $show_admin_bar;
+	public static function hide_admin_bar_for_frontend_submitters(bool $show_admin_bar): bool {
+		return self::current_user_is_frontend_submitter() ? false : $show_admin_bar;
 	}
 
 	/* Prevent front-end submitters from accessing wp-admin */
