@@ -92,7 +92,6 @@ final class TMV_EM_Submission_Form {
 			'formats',
 			'research_areas',
 			'message',
-			'status',
 			'old_values',
 			'correction_warning'
 		));
