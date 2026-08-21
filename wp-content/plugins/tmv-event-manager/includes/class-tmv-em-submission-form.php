@@ -44,12 +44,16 @@ final class TMV_EM_Submission_Form {
 
 	/* Register hooks */
 	public static function init(): void {
-		add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
-		
-		add_action('init', [__CLASS__, 'handle_form_submission']);
-		
-		add_filter('the_title', [__CLASS__, 'filter_page_title'], 10, 2);
-		add_filter('document_title_parts', [__CLASS__, 'filter_document_title'], 10, 1);
+	    add_action('init', [__CLASS__, 'register_shortcode']);
+	    add_action('init', [__CLASS__, 'handle_form_submission']);
+	
+	    add_filter('the_title', [__CLASS__, 'filter_page_title'], 10, 2);
+	    add_filter('document_title_parts', [__CLASS__, 'filter_document_title'], 10, 1);
+	}
+	
+	/* Register the submission form shortcode */
+	public static function register_shortcode(): void {
+	    add_shortcode(self::SHORTCODE, [__CLASS__, 'render_shortcode']);
 	}
 
 	/* Render Event Submission Form through shortcode */
