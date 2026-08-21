@@ -76,10 +76,7 @@ if (!defined('ABSPATH')) {
 	<!------ OCCURRENCES ------>
 	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];?>
 
-	<fieldset
-		id="tmv-occurrences-fieldset"
-		class="tmv-admin-section"
-	>
+	<fieldset class="tmv-admin-section">
 
 		<!---- HEADER (HEADING + EXPLANATION + REMOVE BUTTON) ---->
 		<div class="tmv-admin-header">
