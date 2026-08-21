@@ -212,7 +212,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'input'         => $config['input'],
 				'name'          => $config['name'],
 				'multiple'      => $config['multiple'],
-				'terms'         => is_wp_error($terms) ? [] : $terms,
+				'terms'         => $terms,
 				'current_terms' => $current_terms,
 			];
 		}
