@@ -12,16 +12,21 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Public_Templates {
 
+	const SHORTCODE_CALENDAR = 'tmv_public_calendar';
+	const SHORTCODE_ARCHIVE  = 'tmv_event_archive';
+
 	/* Register hooks */
-	public static function register(): void {
+	public static function init(): void {
+		add_action('init', [__CLASS__, 'register_shortcodes']);
+	
 		add_filter('single_template', [__CLASS__, 'load_single_event_template']);
 		add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue_assets']);
 	}
 
 	/* Register shortcodes */
 	public static function register_shortcodes(): void {
-		add_shortcode('tmv_public_calendar', [__CLASS__, 'render_events_calendar']);
-		add_shortcode('tmv_event_archive', [__CLASS__, 'render_event_archive']);
+		add_shortcode(self::SHORTCODE_CALENDAR, [__CLASS__, 'render_events_calendar']);
+		add_shortcode(self::SHORTCODE_ARCHIVE, [__CLASS__, 'render_event_archive']);
 	}
 
 	/* Return the ID of the single event page the current visitor is allowed to see */
