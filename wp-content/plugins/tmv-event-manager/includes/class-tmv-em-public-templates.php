@@ -15,6 +15,9 @@ final class TMV_EM_Public_Templates {
 	const SHORTCODE_CALENDAR = 'tmv_public_calendar';
 	const SHORTCODE_ARCHIVE  = 'tmv_event_archive';
 
+	/* Asset bundles already enqueued during this request */
+	private static array $enqueued_asset_bundles = [];
+
 	/* Register hooks */
 	public static function init(): void {
 		add_action('init', [__CLASS__, 'register_shortcodes']);
@@ -76,9 +79,75 @@ final class TMV_EM_Public_Templates {
 
 	/* Render the public calendar shortcode */
 	public static function render_events_calendar(): string {
-		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
-
 		self::enqueue_shared_public_assets();
+
+		return TMV_EM_Plugin::render_template('public-calendar.php') . TMV_EM_Plugin::render_template('event-modal.php');
+	}
+
+	/* Render the public event archive */
+	public static function render_event_archive(): string {
+		self::enqueue_shared_public_assets();
+
+		return TMV_EM_Plugin::render_template('public-archive.php');
+	}
+
+	/* Return whether one asset bundle has already been enqueued, and mark it as enqueued */
+	private static function asset_bundle_is_enqueued(string $bundle): bool {
+		if (isset(self::$enqueued_asset_bundles[$bundle])) {
+			return true;
+		}
+		
+		self::$enqueued_asset_bundles[$bundle] = true;
+		
+		return false;
+	}
+	
+	/* Load styles and Dashicons on accessible single event pages */
+	public static function enqueue_assets(): void {
+		if (self::get_viewable_single_event_id() > 0) {
+			wp_enqueue_style('dashicons');
+	
+			TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+			TMV_EM_Plugin::enqueue_style('tmv-em-single-event', 'assets/css/single-event.css', ['tmv-em-shared']);
+
+			return;
+		}
+		
+		if (!is_singular()) {
+			return;
+		}
+
+		$post = get_post();
+		
+		if (!$post instanceof WP_Post) {
+			return;
+		}
+		
+		$content = (string) $post->post_content;
+		
+		if (has_shortcode($content, self::SHORTCODE_CALENDAR)) {
+			self::enqueue_calendar_assets();
+		}
+		
+		if (has_shortcode($content, self::SHORTCODE_ARCHIVE)) {
+			self::enqueue_archive_assets();
+		}
+	}
+
+	/* Enqueue the assets shared by the public calendar and archive pages */
+	private static function enqueue_shared_public_assets(): void {
+		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
+
+		TMV_EM_Plugin::enqueue_shared_event_ui_script();
+	}
+
+	/* Enqueue the assets for the public calendar only */
+	public static function enqueue_calendar_assets(): string {
+		if (self::asset_bundle_is_enqueued('calendar')) {
+			return;
+		}
+		
+		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
 
 		TMV_EM_Plugin::enqueue_style('tmv-event-modal', 'assets/css/event-modal.css', ['tmv-em-shared']);
 		TMV_EM_Plugin::enqueue_script('tmv-event-modal', 'assets/js/event-modal.js', ['tmv-em-event-ui-shared']);
@@ -111,13 +180,13 @@ final class TMV_EM_Public_Templates {
 				],
 			]
 		);
-
-		return TMV_EM_Plugin::render_template('public-calendar.php') . TMV_EM_Plugin::render_template('event-modal.php');
 	}
 
-	/* Render the public event archive */
-	public static function render_event_archive(): string {
-		self::enqueue_shared_public_assets();
+	/* Enqueue the assets for the public archive only */
+	public static function enqueue_archive_assets(): string {
+		if (self::asset_bundle_is_enqueued('archive')) {
+			return;
+		}
 
 		TMV_EM_Plugin::enqueue_style('tmv-public-archive', 'assets/css/public-archive.css', ['tmv-em-shared']);
 
@@ -139,27 +208,6 @@ final class TMV_EM_Public_Templates {
 				],
 			]
 		);
-
-		return TMV_EM_Plugin::render_template('public-archive.php');
-	}
-	
-	/* Load styles and Dashicons on accessible single event pages */
-	public static function enqueue_assets(): void {
-		if (self::get_viewable_single_event_id() <= 0) {
-			return;
-		}
-
-		wp_enqueue_style('dashicons');
-
-		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
-		TMV_EM_Plugin::enqueue_style('tmv-em-single-event', 'assets/css/single-event.css', ['tmv-em-shared']);
-	}
-
-	/* Enqueue the assets shared by the public calendar and archive pages */
-	private static function enqueue_shared_public_assets(): void {
-		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
-
-		TMV_EM_Plugin::enqueue_shared_event_ui_script();
 	}
 
 	/* Return the published container event associated with a single event */
