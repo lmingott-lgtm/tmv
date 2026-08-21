@@ -6,18 +6,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 	
-	/* -------- DATE AND TIME -------- */
-
-	TMVEventUI.initOccurrenceGroup({
-		containerId: 'tmv-admin-occurrences-container',
-		addButtonId: 'tmv-admin-add-occurrence',
-		templateId: 'tmv-admin-occurrence-template',
-		blockSelector: '.tmv-admin-input-block',
-		removeSelector: '.tmv-admin-button--remove',
-		hiddenClass: 'tmv-hidden',
-		maxItems: tmvEventUIL10n.maxOccurrences,
-		requireFields: false
-	});
+	/* -------- EVENT RELATIONSHIPS -------- */
 
 	const relationshipDateTimeRestrictions = TMVEventUI.initMultipleOccurrenceRelationshipRestrictions({
 		containerId: 'tmv-admin-occurrences-container',
@@ -26,8 +15,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		containerErrorMessage: tmvEventUIL10n.containerRelationshipError,
 		overlapErrorMessage: tmvEventUIL10n.occurrenceOverlapError
 	});
-	
-	/* -------- EVENT RELATIONSHIPS -------- */
 
 	TMVEventUI.initEventRelationshipFields({
 		eventTypeSelector: 'input[name="tmv_tax_event_type"]',
@@ -68,6 +55,19 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 
+	/* -------- DATE AND TIME -------- */
+
+	TMVEventUI.initOccurrenceGroup({
+		containerId: 'tmv-admin-occurrences-container',
+		addButtonId: 'tmv-admin-add-occurrence',
+		templateId: 'tmv-admin-occurrence-template',
+		blockSelector: '.tmv-admin-input-block',
+		removeSelector: '.tmv-admin-button--remove',
+		hiddenClass: 'tmv-hidden',
+		maxItems: tmvEventUIL10n.maxOccurrences,
+		requireFields: false
+	});
+
 	if (relationshipDateTimeRestrictions) {
 		relationshipDateTimeRestrictions.update();
 	}
@@ -79,27 +79,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		venueFieldsId: 'tmv-admin-venue-fields',
 		onlineFieldsId: 'tmv-admin-online-fields',
 		hiddenClass: 'tmv-hidden'
-	});
-	
-	/* -------- VENUE -------- */
-
-	TMVEventUI.initVenueFields({
-		institutionSelector: 'input[name="tmv_tax_institutions[]"]',
-		venueSelectId: 'tmv_venue_name_admin',
-		knownFieldsId: 'tmv-admin-known-venue-fields',
-		otherFieldsId: 'tmv-admin-other-venue-fields',
-		buildingSelectId: 'tmv_venue_building_admin',
-		roomSelectId: 'tmv_venue_room_admin',
-		customVenueNameId: 'tmv_venue_custom_name_admin',
-		venueFieldsId: 'tmv-admin-venue-fields',
-		venueDataElementId: 'tmv_admin_venue_data',
-		hiddenClass: 'tmv-hidden',
-		requireFields: false,
-
-		labels: {
-			selectBuilding: tmvEventUIL10n.selectBuilding,
-			selectRoom: tmvEventUIL10n.selectRoom
-		}
 	});
 	
 	/* -------- SPEAKERS AND ORGANIZERS -------- */
@@ -127,6 +106,27 @@ document.addEventListener('DOMContentLoaded', function () {
 		removeSelector: '.tmv-admin-button--remove',
 		maxItems: tmvEventUIL10n.maxPeople,
 		insertPosition: 'beforeend'
+	});
+
+	/* -------- VENUE -------- */
+
+	TMVEventUI.initVenueFields({
+		institutionSelector: 'input[name="tmv_tax_institutions[]"]',
+		venueSelectId: 'tmv_venue_name_admin',
+		knownFieldsId: 'tmv-admin-known-venue-fields',
+		otherFieldsId: 'tmv-admin-other-venue-fields',
+		buildingSelectId: 'tmv_venue_building_admin',
+		roomSelectId: 'tmv_venue_room_admin',
+		customVenueNameId: 'tmv_venue_custom_name_admin',
+		venueFieldsId: 'tmv-admin-venue-fields',
+		venueDataElementId: 'tmv_admin_venue_data',
+		hiddenClass: 'tmv-hidden',
+		requireFields: false,
+
+		labels: {
+			selectBuilding: tmvEventUIL10n.selectBuilding,
+			selectRoom: tmvEventUIL10n.selectRoom
+		}
 	});
 
 	/* -------- PLACEHOLDERS -------- */
