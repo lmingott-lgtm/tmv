@@ -282,7 +282,7 @@ final class TMV_EM_Submission_Form {
 		}
 
 		if (!empty($_POST['tmv_honeypot'])) {
-			wp_die(__('Spam detected', 'tmv-event-manager'));
+			wp_die(esc_html__('Spam detected', 'tmv-event-manager'));
 		}
 
 		if (!is_user_logged_in() || !current_user_can('edit_posts')) {
@@ -917,7 +917,7 @@ final class TMV_EM_Submission_Form {
 			self::store_old_values($incompatible_event_titles, $is_container_event);
 		}
 	
-		$redirect_url = isset($_POST['_wp_http_referer']) ? wp_unslash($_POST['_wp_http_referer']) : '';
+		$redirect_url = isset($_POST['_wp_http_referer']) ? esc_url_raw(wp_unslash($_POST['_wp_http_referer'])) : '';
 	
 		if (!$redirect_url) {
 			$redirect_url = wp_get_referer();
