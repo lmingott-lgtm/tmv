@@ -426,16 +426,18 @@ final class TMV_EM_Event_Relationships {
 			return false;
 		}
 
+		$updated = update_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, $container_event_id);
+
 		self::clear_relationship_cache();
 	
-		return false !== update_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, $container_event_id);
+		return false !== $updated;
 	}
 	
 	/* Remove the container association from one single event */
 	public static function remove_container_event(int $single_event_id): void {
-		self::clear_relationship_cache();
-		
 		delete_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID); 
+		
+		self::clear_relationship_cache();
 	}
 
 	/* Save all relationships submitted for one event */
