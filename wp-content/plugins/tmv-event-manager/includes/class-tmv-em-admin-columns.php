@@ -201,8 +201,8 @@ final class TMV_EM_Admin_Columns {
 		}
 	
 		$selected_author = isset($_GET['tmv_author']) ? absint(wp_unslash($_GET['tmv_author'])) : 0;
-		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_text_field(wp_unslash($_GET['tmv_institution'])) : '';
-		$selected_event_type = isset($_GET['tmv_event_type']) ? sanitize_text_field(wp_unslash($_GET['tmv_event_type'])) : '';
+		$selected_institution = isset($_GET['tmv_institution']) ? sanitize_title(wp_unslash($_GET['tmv_institution'])) : '';
+		$selected_event_type = isset($_GET['tmv_event_type']) ? sanitize_title(wp_unslash($_GET['tmv_event_type'])) : '';
 		$selected_status = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
 	
 		wp_dropdown_users([
