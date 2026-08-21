@@ -672,7 +672,7 @@ input[type="submit"]:hover {
 }
 
 /* Notice notes */
-.tmv-notice__note {
+.tmv-notice-note {
 	font-style: italic;
 	font-weight: var(--tmv-font-weight-m);
 }
