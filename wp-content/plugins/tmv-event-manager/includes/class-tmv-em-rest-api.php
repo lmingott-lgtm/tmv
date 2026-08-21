@@ -282,6 +282,7 @@ final class TMV_EM_REST_API {
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => self::MAX_CALENDAR_EVENTS,
+			'fields'         => 'ids',
 			'no_found_rows'  => true,
 	
 			'orderby' => [
@@ -330,12 +331,16 @@ final class TMV_EM_REST_API {
 		}
 		
 		$query = new WP_Query($query_args);
-	
+
+		if ($query->posts !== []) {
+			_prime_post_caches($query->posts);
+		}
+		
 		$event_data = [];
 		$occurrences = [];
-	
-		foreach ($query->posts as $post) {
-			$event_id = (int) $post->ID;
+		
+		foreach ($query->posts as $event_id) {
+			$event_id = (int) $event_id;
 		
 			$data = self::prepare_event_data($event_id, [], false);
 		
@@ -590,6 +595,10 @@ final class TMV_EM_REST_API {
 			}
 
 			$query = new WP_Query($query_args);
+
+			if ($query->posts !== []) {
+				_prime_post_caches($query->posts);
+			}
 
 			foreach ($query->posts as $event_id) {
 				$event_id = (int) $event_id;
