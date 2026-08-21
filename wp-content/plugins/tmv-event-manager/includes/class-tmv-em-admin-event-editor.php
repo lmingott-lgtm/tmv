@@ -319,12 +319,6 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		/* NOTE: The Taxonomies nonce doubles as the request-level gate: its presence proves that the
-		   request comes from the custom editor form and not from a programmatic wp_update_post() */
-		if (!self::meta_box_was_submitted('taxonomies')) {
-			return;
-		}
-
 		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
 			return;
 		}
