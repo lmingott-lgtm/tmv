@@ -142,7 +142,7 @@ final class TMV_EM_Public_Templates {
 	}
 
 	/* Enqueue the assets for the public calendar only */
-	public static function enqueue_calendar_assets(): string {
+	public static function enqueue_calendar_assets(): void {
 		if (self::asset_bundle_is_enqueued('calendar')) {
 			return;
 		}
@@ -183,7 +183,7 @@ final class TMV_EM_Public_Templates {
 	}
 
 	/* Enqueue the assets for the public archive only */
-	public static function enqueue_archive_assets(): string {
+	public static function enqueue_archive_assets(): void {
 		if (self::asset_bundle_is_enqueued('archive')) {
 			return;
 		}
