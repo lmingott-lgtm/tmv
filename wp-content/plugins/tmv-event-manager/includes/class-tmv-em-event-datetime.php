@@ -558,25 +558,23 @@ final class TMV_EM_Event_Datetime {
 
 	/* Save occurrences and synchronize legacy datetime meta */
 	public static function save_event_occurrences(int $event_id, array $occurrences): void {
-		TMV_EM_Event_Data::invalidate_event($event_id);
-
 		$occurrences = self::sanitize_occurrences($occurrences);
-	
+		
 		if (empty($occurrences)) {
 			delete_post_meta($event_id, TMV_EM_Event_Types::META_OCCURRENCES);
 			delete_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START);
 			delete_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END);
-	
-			return;
+		} else {
+			update_post_meta($event_id, TMV_EM_Event_Types::META_OCCURRENCES, $occurrences);
+			
+			$first_occurrence = $occurrences[0];
+			$last_occurrence = $occurrences[count($occurrences) - 1];
+			
+			update_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, $first_occurrence['start']);
+			update_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, $last_occurrence['end']);
 		}
-	
-		update_post_meta($event_id, TMV_EM_Event_Types::META_OCCURRENCES, $occurrences);
-	
-		$first_occurrence = $occurrences[0];
-		$last_occurrence = $occurrences[count($occurrences) - 1];
-	
-		update_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_START, $first_occurrence['start']);
-		update_post_meta($event_id, TMV_EM_Event_Types::META_DATETIME_END, $last_occurrence['end']);
+		
+		TMV_EM_Event_Data::invalidate_event($event_id);
 	}
 
 	/* Compare two occurrence collections after normalization */
