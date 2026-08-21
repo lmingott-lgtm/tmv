@@ -50,7 +50,7 @@ final class TMV_EM_Event_Data {
 			'title'          => get_the_title($event_id),
 			'url'            => get_permalink($event_id),
 
-			'abstract'       => self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT);
+			'abstract'       => self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT),
 			'notes'          => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
 			'contact_email'  => sanitize_email(self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL)),
 
