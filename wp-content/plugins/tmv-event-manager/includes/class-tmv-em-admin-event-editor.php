@@ -211,7 +211,6 @@ final class TMV_EM_Admin_Event_Editor {
 				'label'         => $config['label'],
 				'input'         => $config['input'],
 				'name'          => $config['name'],
-				'multiple'      => $config['multiple'],
 				'terms'         => $terms,
 				'current_terms' => $current_terms,
 			];
