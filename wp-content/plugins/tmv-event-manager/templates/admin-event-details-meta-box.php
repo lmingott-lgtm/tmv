@@ -74,12 +74,7 @@ if (!defined('ABSPATH')) {
 	</section>
 
 	<!------ OCCURRENCES ------>
-	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];
-
-	if (empty($occurrences)) {
-		$occurrences = [TMV_EM_Event_Datetime::get_empty_occurrence_row()];
-	}
-	?>
+	<?php $occurrences = (isset($details['occurrences']) && is_array($details['occurrences'])) ? $details['occurrences'] : [];?>
 
 	<fieldset
 		id="tmv-occurrences-fieldset"
