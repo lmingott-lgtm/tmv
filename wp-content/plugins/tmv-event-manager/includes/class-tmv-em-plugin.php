@@ -105,7 +105,15 @@ final class TMV_EM_Plugin {
 	/* NOTE: Single localization object: the shared module is the only consumer of all of these, and
 	   splitting them across per-page objects gave no benefit while doubling the naming conventions */
 	public static function enqueue_shared_event_ui_script(): void {
+		static $is_localized = false;
+		
 		self::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
+		
+		if ($is_localized) {
+			return;
+		}
+		
+		$is_localized = true;
 
 		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
 			[
