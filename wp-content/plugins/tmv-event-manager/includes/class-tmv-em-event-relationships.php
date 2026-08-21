@@ -287,12 +287,6 @@ final class TMV_EM_Event_Relationships {
 
 		_prime_post_caches($event_ids);
 
-		if ($event_ids === []) {
-			return [];
-		}
-
-		_prime_post_caches($event_ids);
-
 		$ranked_candidates = [];
 
 		foreach ($event_ids as $event_id) {
