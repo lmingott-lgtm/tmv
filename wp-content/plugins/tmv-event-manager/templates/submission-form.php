@@ -968,11 +968,18 @@ if (!is_array($old_research_area_values)) {
 
 
 <!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
+<script>
+<?php
+$autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id));
+
+$autocomplete_config['selected_container_items'] = $selected_container_event !== [] ? [$selected_container_event] : [];
+$autocomplete_config['selected_contained_items'] = $selected_contained_events;
+?>
 <script
 	type="application/json"
 	id="tmv-relationship-autocomplete-config"
 >
-	<?php echo wp_json_encode(TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id)));?>
+	<?php echo wp_json_encode($autocomplete_config);?>
 </script>
 
 <!------ SCRIPT: VENUE DATA ------>
