@@ -37,7 +37,7 @@ final class TMV_EM_Auth {
 	];
 
 	/* wp-admin endpoint front-end submitters may always reach */
-	private const ALLOWED_ADMIN_SCRIPT = 'admin-post.php';
+	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php'];
 
 	/* Register all hooks needed for this class */
 	public static function init(): void {
@@ -122,7 +122,7 @@ final class TMV_EM_Auth {
 	private static function current_admin_request_is_allowed(): bool {
 		$script_path = (string) wp_parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
 
-		return in_array(basename($script_path), self::ALLOWED_ADMIN_SCRIPT, true);
+		return in_array(basename($script_path), self::ALLOWED_ADMIN_SCRIPTS, true);
 	}
 
 	/* Update Reviewer role capabilities only when the stored role version changes */
