@@ -125,7 +125,6 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!-- Button -->
-		<!-- Button -->
 		<div>
 			<a
 				class="tmv-button tmv-button--small tmv-button--view"
