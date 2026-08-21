@@ -69,7 +69,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'context'       => 'side',
 				'priority'      => 'core',
 				'template'      => 'admin-event-relationships-meta-box.php',
-				'data_callback' => 'get_relationship_template_data',
+				'data_callback' => [],
 				'nonce_action'  => 'tmv_save_admin_event_relationships',
 				'nonce_name'    => 'tmv_admin_event_relationships_nonce',
 			],
@@ -219,16 +219,6 @@ final class TMV_EM_Admin_Event_Editor {
 
 		return [
 			'taxonomies' => $taxonomies,
-		];
-	}
-
-	/* Prepare the relationship data needed by the Event Relationships template */
-	private static function get_relationship_template_data(int $post_id): array {
-		return [
-			'relationship_data' => [
-				'current_container_event_id'  => absint(get_post_meta($post_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true)),
-				'current_contained_event_ids' => TMV_EM_Event_Relationships::get_contained_event_ids($post_id),
-			],
 		];
 	}
 
