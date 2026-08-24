@@ -48,9 +48,25 @@ final class TMV_EM_Public_Templates {
 			return $event_id;
 		}
 
-		$is_authorized_preview = is_user_logged_in() && current_user_can('edit_post', $event_id);
+		return self::current_user_can_preview_event($event_id) ? $event_id : 0;
+	}
 
-		return $is_authorized_preview ? $event_id : 0;
+	/* Check whether the current user may preview one event that is not publicly accessible */
+	private static function current_user_can_preview_event(int $event_id): bool {
+		if (!is_user_logged_in()) {
+			return false;
+		}
+
+		$post = get_post($event_id);
+
+		if ($post instanceof WP_Post
+			&& (int) $post->post_author === get_current_user_id()
+			&& current_user_can('edit_posts')
+		) {
+			return true;
+		}
+
+		return current_user_can('edit_post', $event_id);
 	}
 
 	/* Load the custom single-event template */
