@@ -968,7 +968,6 @@ if (!is_array($old_research_area_values)) {
 
 
 <!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
-<script>
 <?php
 $autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id));
 
