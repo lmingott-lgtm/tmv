@@ -74,6 +74,21 @@ final class TMV_EM_Event_Data {
 		return self::$event_cache[$event_id];
 	}
 
+	/* Return the normalized data of every published event contained in one container */
+	public static function get_published_contained_events(int $container_event_id): array {
+		$contained_events = [];
+
+		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
+			$contained_event = self::get((int) $contained_event_id);
+
+			if ($contained_event !== []) {
+				$contained_events[] = $contained_event;
+			}
+		}
+
+		return $contained_events;
+	}
+
 	/* Return a scalar meta value as a trimmed string */
 	public static function get_meta(int $post_id, string $key): string {
 		$value = get_post_meta($post_id, $key, true);
