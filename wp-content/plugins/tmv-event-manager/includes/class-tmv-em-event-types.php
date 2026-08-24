@@ -145,7 +145,7 @@ final class TMV_EM_Event_Types {
 			'publicly_queryable' => true,
 			'show_ui'			 => true,
 			'show_in_menu'		 => true,
-			'supports'     		 => ['title'],
+			'supports'     		 => ['title', 'author'],
 		]);
 
 		foreach (self::get_taxonomy_definitions() as $taxonomy => $definition) {
