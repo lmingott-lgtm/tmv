@@ -597,6 +597,24 @@ final class TMV_EM_Event_Relationships {
 		return $event_references;
 	}
 
+	/* Return the reference data of the published container event of one single event */
+	public static function get_public_container_reference(int $single_event_id): array {
+		$container_event_id = self::get_container_event_id($single_event_id);
+
+		if ($container_event_id <= 0
+			|| get_post_status($container_event_id) !== 'publish'
+			|| !self::events_can_be_associated($single_event_id, $container_event_id)
+		) {
+			return [];
+		}
+
+		return [
+			'id'    => $container_event_id,
+			'title' => get_the_title($container_event_id),
+			'url'   => get_permalink($container_event_id),
+		];
+	}
+
 	/* Return the configuration consumed by the relationship autocomplete JavaScript */
 	/* NOTE: Shared by the submission form and the admin meta box: the endpoint, the nonce and the
 	   shape of the selected items must stay identical on both sides */
