@@ -774,7 +774,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const otherVenueFields = document.getElementById(config.otherFieldsId);
 
 		if (!venueSelect || !knownVenueFields || !otherVenueFields) {
-			return null;
+			return;
 		}
 
 		const institutionInputs = document.querySelectorAll(config.institutionSelector);
