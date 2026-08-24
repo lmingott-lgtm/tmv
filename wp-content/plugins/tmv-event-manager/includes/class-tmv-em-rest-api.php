@@ -378,21 +378,6 @@ final class TMV_EM_REST_API {
 		return rest_ensure_response($response_data);
 	}
 
-	/* Load the published contained events of one container, ready to be filtered per occurrence */
-	private static function load_published_contained_events(int $container_event_id): array {
-		$contained_events = [];
-
-		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
-			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
-
-			if ($contained_event !== []) {
-				$contained_events[] = $contained_event;
-			}
-		}
-
-		return $contained_events;
-	}
-
 	/* Return the contained events overlapping one container occurrence */
 	private static function filter_contained_events_for_occurrence(array $contained_events, string $container_start, string $container_end): array {
 		$matching_events = [];
@@ -423,8 +408,8 @@ final class TMV_EM_REST_API {
 	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
 		$is_container = TMV_EM_Event_Relationships::event_is_container($event_id);
 
-		$contained_events = $is_container ? self::load_published_contained_events($event_id) : [];
-
+		$contained_events = $is_container ? TMV_EM_Event_Data::get_published_contained_events($event_id) : [];
+		
 		$calendar_occurrences = [];
 
 		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence_index => $occurrence) {
@@ -678,14 +663,8 @@ final class TMV_EM_REST_API {
 	private static function prepare_public_contained_events(int $container_event_id, array $allowed_contained_event_ids = []): array {
 		$contained_events = [];
 
-		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
-			if ($allowed_contained_event_ids !== [] && !in_array($contained_event_id, $allowed_contained_event_ids, true)) {
-				continue;
-			}
-
-			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
-
-			if ($contained_event === []) {
+		foreach (TMV_EM_Event_Data::get_published_contained_events($container_event_id) as $contained_event) {
+			if ($allowed_contained_event_ids !== [] && !in_array((int) $contained_event['id'], $allowed_contained_event_ids, true)) {
 				continue;
 			}
 
