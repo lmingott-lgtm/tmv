@@ -87,53 +87,37 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return null;
 		}
 	
-		const filters = Array.isArray(config.filters)
-			? config.filters
-			: FILTER_FIELDS.map(function (field) {
-				return {field: field, parameter: field};
-			});
-	
 		/* Return the URL values assigned to one parameter */
 		function getParameterValues(parameter) {
 			const url = new URL(window.location.href);
-	
+
 			return (url.searchParams.get(parameter) || '').split(',').map(function (value) {
 				return value.trim();
 			}).filter(Boolean);
 		}
-	
+
 		/* Restore checkbox selections from the current URL */
 		function restore() {
-			filters.forEach(function (filter) {
-				if (!filter.field || !filter.parameter) {
-					return;
-				}
-	
-				const values = getParameterValues(
-					filter.parameter
-				);
-	
-				form.querySelectorAll(`input[name="${filter.field}[]"]`).forEach(function (input) {
+			FILTER_FIELDS.forEach(function (field) {
+				const values = getParameterValues(field);
+
+				form.querySelectorAll(`input[name="${field}[]"]`).forEach(function (input) {
 					input.checked = values.includes(input.value);
 				});
 			});
 		}
-	
+
 		/* Synchronize the current filter values with the URL */
 		function update(extraParameters = {}) {
 			const url = new URL(window.location.href);
-	
-			filters.forEach(function (filter) {
-				if (!filter.field || !filter.parameter) {
-					return;
-				}
-	
-				const value = api.getSelectedValues(form, filter.field);
-	
+
+			FILTER_FIELDS.forEach(function (field) {
+				const value = api.getSelectedValues(form, field);
+
 				if (value) {
-					url.searchParams.set(filter.parameter, value);
+					url.searchParams.set(field, value);
 				} else {
-					url.searchParams.delete(filter.parameter);
+					url.searchParams.delete(field);
 				}
 			});
 	
