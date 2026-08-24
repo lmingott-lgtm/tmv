@@ -28,9 +28,9 @@ if (have_posts()) :
 		$is_single_event = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
 		$is_container_event = TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
 
-		$container_event = $is_single_event ? TMV_EM_Public_Templates::get_public_container_event((int) $event['id']) : [];
-		$contained_events = $is_container_event ? TMV_EM_Public_Templates::get_public_contained_events( (int) $event['id']) : [];
-
+		$container_event = $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
+		$contained_events = $is_container_event ? TMV_EM_Event_Data::get_published_contained_events((int) $event['id']) : [];
+		
 		$contained_events_by_date = TMV_EM_Event_Datetime::group_contained_events_by_date($contained_events);
 
 		$institutions      = wp_list_pluck($event['institutions'], 'name');
