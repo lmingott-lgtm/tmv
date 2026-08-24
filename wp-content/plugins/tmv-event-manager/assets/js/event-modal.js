@@ -87,9 +87,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Local aliases for the shared DOM utilities */
-	const cloneTemplate = TMVEventUI.cloneTemplate;
-	const setText = TMVEventUI.setText;
+	/* Local wrappers for the shared DOM utilities */
+	function cloneTemplate(templateId, wholeContent) {
+		return TMVEventUI.cloneTemplate(templateId, wholeContent);
+	}
+
+	function setText(element, value) {
+		TMVEventUI.setText(element, value);
+	}
 
 	/* Show or hide one element */
 	function setVisible(element, visible) {
