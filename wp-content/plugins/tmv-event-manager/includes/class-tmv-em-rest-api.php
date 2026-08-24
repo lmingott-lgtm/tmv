@@ -678,7 +678,7 @@ final class TMV_EM_REST_API {
 	private static function serialize_occurrences(array $occurrences): array {
 		$serialized_occurrences = [];
 	
-		foreach ($occurrences as $occurrence_index => $occurrence) {
+		foreach ($occurrences as $occurrence) {
 			if (!is_array($occurrence)) {
 				continue;
 			}
