@@ -73,6 +73,7 @@ final class TMV_EM_Event_Relationships {
 	/* Register the hooks owned by this class */
 	public static function init(): void {
 	    add_action('tmv_em_container_association_rejected', [__CLASS__, 'log_rejected_container_association'], 10, 3);
+		add_action('before_delete_post', [__CLASS__, 'release_relationships_before_deletion'], 10, 1);
 	}
 	
 	/* Record a rejected container association in the debug log */
@@ -512,6 +513,17 @@ final class TMV_EM_Event_Relationships {
 		foreach (self::get_contained_event_ids($container_event_id) as $single_event_id) {
 			self::remove_container_event($single_event_id);
 		}
+	}
+
+	/* Release the contained events of an event that is about to be permanently deleted */
+	public static function release_relationships_before_deletion(int $post_id): void {
+		$post_id = absint($post_id);
+
+		if ($post_id <= 0 || get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
+			return;
+		}
+
+		self::remove_all_contained_events($post_id);
 	}
 
 	/* Check whether an event is selectable by the current front-end user */
