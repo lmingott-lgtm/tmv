@@ -93,7 +93,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 	}
 
 	function setText(element, value) {
-		TMVEventUI.setText(element, value);
+		return TMVEventUI.setText(element, value);
 	}
 
 	/* Show or hide one element */
