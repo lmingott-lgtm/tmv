@@ -136,8 +136,8 @@ if (have_posts()) :
 							$occurrence_time_start = $occurrence_start['time'] ?? '';
 							$occurrence_time_end   = $occurrence_end['time'] ?? '';
 					
-							$occurrence_is_multi_day = TMV_EM_Event_Datetime::is_multi_day($occurrence_start_raw, $occurrence_end_raw);
-							$occurrence_has_time = TMV_EM_Event_Datetime::has_time($occurrence_start_raw, $occurrence_end_raw);
+							$occurrence_is_multi_day = !empty($event_occurrence['is_multi_day']);
+							$occurrence_has_time = !empty($event_occurrence['has_time']);
 							?>
 
 							<!-- Single occurrence -->
@@ -438,8 +438,8 @@ if (have_posts()) :
 								$contained_time_start = $contained_start['time'] ?? '';
 								$contained_time_end = $contained_end['time'] ?? '';
 
-								$contained_has_time = TMV_EM_Event_Datetime::has_time($contained_start_raw, $contained_end_raw);
-
+								$contained_has_time = !empty($contained_occurrence['has_time']);
+							
 								$is_first_day = !empty($contained_event_item['is_first_day']);
 								$is_last_day  = !empty($contained_event_item['is_last_day']);
 
