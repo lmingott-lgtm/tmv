@@ -72,11 +72,11 @@ final class TMV_EM_REST_API {
 		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache'], 99);
 		add_action('trashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('untrashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
-		add_action('deleted_post', [__CLASS__, 'maybe_invalidate_public_cache']);
+		add_action('before_delete_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('set_object_terms', [__CLASS__, 'maybe_invalidate_taxonomy_cache'], 10, 6);
 	}
 
-	/* Invalidate the public REST cache when an event is trashed, restored, or permanently deleted */
+	/* Invalidate the public REST cache when an event is trashed, restored, or about to be deleted */
 	public static function maybe_invalidate_public_cache(int $post_id): void {
 		if (get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
 			return;
