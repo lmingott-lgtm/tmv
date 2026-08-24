@@ -206,8 +206,12 @@ Status: %s
 
 View the event here:
 %s",
-			'tmv-event-manager'
+				'tmv-event-manager'
 			),
+			self::get_event_title($post),
+			TMV_EM_Event_Types::get_status_label($post->post_status),
+			(string) get_permalink($post)
+		);
 
 		self::notify_event_owner($post, __('Event published', 'tmv-event-manager'), $message);
 	}
