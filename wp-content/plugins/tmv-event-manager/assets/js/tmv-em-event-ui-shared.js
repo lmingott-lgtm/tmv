@@ -228,7 +228,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const date = new Date(normalizedValue);
 	
 		return Number.isNaN(date.getTime()) ? null : date;
-	};
+	}
 
 	/* Format a date using the public TMV format */
 	api.formatDateOnly = function (date, showWeekday = true) {
@@ -694,7 +694,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		select.classList.toggle('tmv-placeholder', !select.value && document.activeElement !== select);
-	};
+	}
 
 	/* Initialize placeholder styling listeners for one select field */
 	api.initSelectPlaceholder = function (select) {
