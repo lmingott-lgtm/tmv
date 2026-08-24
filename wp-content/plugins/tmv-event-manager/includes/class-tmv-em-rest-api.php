@@ -316,18 +316,18 @@ final class TMV_EM_REST_API {
 		$filtered_ids = self::resolve_filtered_event_ids($request);
 
 		if ($filtered_ids['has_filters']) {
-		    if ($filtered_ids['display'] === []) {
-		        $response_data = [
-		            'event_data'  => [],
-		            'occurrences' => [],
-		        ];
-		
-		        set_transient($cache_key, $response_data, self::CACHE_DURATION);
-		
-		        return rest_ensure_response($response_data);
-		    }
-		
-		    $query_args['post__in'] = $filtered_ids['display'];
+			if ($filtered_ids['display'] === []) {
+				$response_data = [
+					'event_data'  => [],
+					'occurrences' => [],
+					];
+	
+				set_transient($cache_key, $response_data, self::CACHE_DURATION);
+	
+				return rest_ensure_response($response_data);
+			}
+			
+			$query_args['post__in'] = $filtered_ids['display'];
 		}
 		
 		$query = new WP_Query($query_args);
