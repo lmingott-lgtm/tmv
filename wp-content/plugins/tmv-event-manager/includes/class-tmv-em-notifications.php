@@ -82,13 +82,16 @@ final class TMV_EM_Notifications {
 		$subject = sprintf(__('[TMV] %1$s: %2$s', 'tmv-event-manager'), $subject_label, self::get_event_title($post));
 
 		$message = sprintf(
+			/* translators: 1: introduction, 2: event title, 3: current status, 4: owner name, 5: optional note block, 6: admin editor URL */
 			__(
-				"%s\n\n"
-				. "Event: %s\n"
-				. "Current status: %s\n"
-				. "Owner: %s\n\n"
-				. "%s"
-				. "Review the event here:\n%s",
+"%s
+
+Event: %s
+Current status: %s
+Owner: %s
+
+%sReview the event here:
+%s",
 				'tmv-event-manager'
 			),
 			$introduction,
@@ -153,12 +156,15 @@ final class TMV_EM_Notifications {
 		}
 
 		$message = sprintf(
+			/* translators: 1: event title, 2: current status, 3: optional reviewer note block, 4: My Events URL */
 			__(
-				"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.\n\n"
-				. "Event: %s\n"
-				. "Current status: %s\n\n"
-				. "%s"
-				. "Edit your event here:\n%s",
+"The editorial review of your event has not been completed successfully yet. The event remains in Pending Review and requires corrections before it can be published.
+
+Event: %s
+Current status: %s
+
+%sEdit your event here:
+%s",
 				'tmv-event-manager'
 			),
 			self::get_event_title($post),
@@ -191,17 +197,17 @@ final class TMV_EM_Notifications {
 	/* Notify the event owner when the event is published */
 	private static function notify_event_published(WP_Post $post): void {
 		$message = sprintf(
+			/* translators: 1: event title, 2: current status, 3: public event URL */
 			__(
-				"Your event has been published on Trieste Math Village.\n\n"
-				. "Event: %s\n"
-				. "Status: %s\n\n"
-				. "View the event here:\n%s",
-				'tmv-event-manager'
+"Your event has been published on Trieste Math Village.
+
+Event: %s
+Status: %s
+
+View the event here:
+%s",
+			'tmv-event-manager'
 			),
-			self::get_event_title($post),
-			TMV_EM_Event_Types::get_status_label($post->post_status),
-			get_permalink($post)
-		);
 
 		self::notify_event_owner($post, __('Event published', 'tmv-event-manager'), $message);
 	}
@@ -209,14 +215,19 @@ final class TMV_EM_Notifications {
 	/* Notify the event owner when an event is manually moved away from its current status by a Reviewer */
 	private static function notify_publication_status_changed(WP_Post $post, string $old_status, string $new_status): void {
 		$message = sprintf(
+			/* translators: 1: event title, 2: previous status, 3: new status, 4: My Events URL */
 			__(
-				"The publication status of your event has changed.\n\n"
-				. "Event: %s\n"
-				. "Previous status: %s\n"
-				. "New status: %s\n\n"
-				. "This usually reflects an editorial or administrative action.\n\n"
-				. "Review your events here:\n%s",
-				'tmv-event-manager'
+"The publication status of your event has changed.
+
+Event: %s
+Previous status: %s
+New status: %s
+
+This usually reflects an editorial or administrative action.
+
+Review your events here:
+%s",
+			'tmv-event-manager'
 			),
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($old_status),
