@@ -167,9 +167,9 @@ final class TMV_EM_Event_Types {
 	}
 
 	/* Register the hooks owned by this class */
-    public static function init(): void {
-        add_action('save_post_' . self::CPT, [__CLASS__, 'force_event_slug'], 20, 1);
-    }
+	public static function init(): void {
+		add_action('save_post_' . self::CPT, [__CLASS__, 'force_event_slug'], 20, 1);
+	}
 
 	/* Meta fields registration */
 	public static function register_event_meta(): void {
