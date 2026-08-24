@@ -36,9 +36,13 @@ final class TMV_EM_Admin_Event_Editor {
 	- saving submitted taxonomy/meta values */
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
+		
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
+		
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
+		add_action('admin_notices', [__CLASS__, 'show_occurrences_not_saved_notice']);
+		
 		add_action('transition_post_status', [__CLASS__, 'clear_editorial_flags_on_final_status'], 10, 3);
 
 		add_filter('wp_insert_post_data', [__CLASS__, 'validate_admin_submission_before_save'], 15, 2);
@@ -452,9 +456,12 @@ final class TMV_EM_Admin_Event_Editor {
 
 		/* Event occurrences */
 		$occurrence_result = self::get_submitted_occurrences();
-		
-		if ($occurrence_result['errors'] === [] && $occurrence_result['occurrences'] !== []) {
+
+		if ($occurrence_result['occurrences'] !== []) {
 			TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrence_result['occurrences']);
+
+		} elseif ($occurrence_result['missing'] !== []) {
+			set_transient('tmv_occurrences_not_saved_notice_' . get_current_user_id(), array_map('strval', $occurrence_result['missing']), 60);
 		}
 
 		/* Venue fields */
@@ -750,6 +757,24 @@ final class TMV_EM_Admin_Event_Editor {
 		printf(
 			'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
 			esc_html__('Please enter a review note before requesting corrections.', 'tmv-event-manager')
+		);
+	}
+
+	/* Show an admin notice when the submitted occurrences could not be saved */
+	public static function show_occurrences_not_saved_notice(): void {
+		$missing = self::consume_notice_transient('tmv_occurrences_not_saved_notice');
+
+		if (!is_array($missing) || $missing === []) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning is-dismissible"><p>%s</p></div>',
+			esc_html(sprintf(
+				/* translators: %s: comma-separated list of incomplete occurrence messages */
+				__('The dates and times were not saved and the previous ones were kept: %s', 'tmv-event-manager'),
+				implode(' ', $missing)
+			))
 		);
 	}
 
