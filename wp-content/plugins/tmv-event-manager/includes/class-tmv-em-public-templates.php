@@ -245,19 +245,4 @@ final class TMV_EM_Public_Templates {
 			'url'   => get_permalink($container_event_id),
 		];
 	}
-
-	/* Return published contained events ordered by starting datetime */
-	public static function get_public_contained_events(int $event_id): array {
-		$contained_events = [];
-
-		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($event_id) as $contained_event_id) {
-			$contained_event = TMV_EM_Event_Data::get($contained_event_id);
-
-			if ($contained_event !== []) {
-				$contained_events[] = $contained_event;
-			}
-		}
-
-		return $contained_events;
-	}
 }
