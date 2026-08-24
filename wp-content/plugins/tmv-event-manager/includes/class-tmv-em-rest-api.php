@@ -347,6 +347,10 @@ final class TMV_EM_REST_API {
 			if (empty($data)) {
 				continue;
 			}
+
+			$allowed_contained_event_ids = ($filtered_ids['has_filters'] && !in_array($event_id, $filtered_ids['direct'], true))
+				? $filtered_ids['direct']
+				: [];
 		
 			$event_data[$event_id] = [
 				'id'             => $data['id'],
@@ -361,8 +365,8 @@ final class TMV_EM_REST_API {
 				'venue'	         => $data['venue'],
 			];
 		
-			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range);
-		
+			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range, $allowed_contained_event_ids);
+			
 			foreach ($calendar_occurrences as $occurrence) {
 				$occurrences[] = $occurrence;
 			}
@@ -405,11 +409,20 @@ final class TMV_EM_REST_API {
 	}
 	
 	/* Return the calendar occurrences of one event */
-	private static function prepare_calendar_occurrences(int $event_id, array $range): array {
+	private static function prepare_calendar_occurrences(int $event_id, array $range, array $allowed_contained_event_ids = []): array {
 		$is_container = TMV_EM_Event_Relationships::event_is_container($event_id);
 
 		$contained_events = $is_container ? TMV_EM_Event_Data::get_published_contained_events($event_id) : [];
-		
+
+		if ($contained_events !== [] && $allowed_contained_event_ids !== []) {
+			$contained_events = array_values(array_filter(
+				$contained_events,
+				static function (array $contained_event) use ($allowed_contained_event_ids): bool {
+					return in_array((int) $contained_event['id'], $allowed_contained_event_ids, true);
+				}
+			));
+		}
+
 		$calendar_occurrences = [];
 
 		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence_index => $occurrence) {
