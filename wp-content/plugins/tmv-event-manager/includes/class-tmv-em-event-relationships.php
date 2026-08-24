@@ -72,22 +72,22 @@ final class TMV_EM_Event_Relationships {
 
 	/* Register the hooks owned by this class */
 	public static function init(): void {
-	    add_action('tmv_em_container_association_rejected', [__CLASS__, 'log_rejected_container_association'], 10, 3);
+		add_action('tmv_em_container_association_rejected', [__CLASS__, 'log_rejected_container_association'], 10, 3);
 		add_action('before_delete_post', [__CLASS__, 'release_relationships_before_deletion'], 10, 1);
 	}
 	
 	/* Record a rejected container association in the debug log */
 	public static function log_rejected_container_association(int $single_event_id, int $container_event_id, string $reason): void {
-	    if (!defined('WP_DEBUG') || !WP_DEBUG) {
-	        return;
-	    }
+		if (!defined('WP_DEBUG') || !WP_DEBUG) {
+			return;
+		}
 	
-	    error_log(sprintf(
-	        '[TMV EM] Container association rejected: event #%d into container #%d (%s)',
-	        $single_event_id,
-	        $container_event_id,
-	        $reason
-	    ));
+		error_log(sprintf(
+			'[TMV EM] Container association rejected: event #%d into container #%d (%s)',
+			$single_event_id,
+			$container_event_id,
+			$reason
+		));
 	}
 
 	/* Return all configured single-event type slugs */
