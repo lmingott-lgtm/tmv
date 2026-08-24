@@ -202,6 +202,8 @@ final class TMV_EM_Event_Data {
 			return true;
 		}
 
+		$filled_people = 0;
+
 		foreach ($people as $person) {
 			if (!is_array($person)) {
 				return false;
@@ -209,6 +211,12 @@ final class TMV_EM_Event_Data {
 
 			if (self::is_empty_person($person, $is_speaker)) {
 				continue;
+			}
+
+			$filled_people++;
+
+			if ($filled_people > self::MAX_PEOPLE) {
+				return false;
 			}
 
 			if (self::get_array_value($person, 'first_name') === ''
