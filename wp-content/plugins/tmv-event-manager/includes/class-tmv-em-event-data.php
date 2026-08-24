@@ -280,14 +280,8 @@ final class TMV_EM_Event_Data {
 	}
 
 	/* Clear the cached normalized data of one event, or of every event */
-	public static function clear_cache(int $event_id = 0): void {
-		if ($event_id > 0) {
-			unset(self::$event_cache[$event_id]);
-
-			return;
-		}
-
-		self::$event_cache = [];
+	private static function clear_cache(int $event_id): void {
+		unset(self::$event_cache[$event_id]);
 	}
 
 	/* Clear every per-request cache holding data about one event */
