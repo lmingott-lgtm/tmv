@@ -696,7 +696,6 @@ final class TMV_EM_REST_API {
 			$all_day = !$has_time;
 			
 			$serialized_occurrences[] = [
-				'index'        => (int) $occurrence_index,
 				'start'        => TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
 				'end'          => TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
 				'is_multi_day' => $is_multi_day,
