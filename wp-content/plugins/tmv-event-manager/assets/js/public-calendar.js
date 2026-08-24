@@ -5,7 +5,7 @@
 =============================================================================== */
 
 document.addEventListener('DOMContentLoaded', function() {
-    
+	
 	/* -------- INITIALIZATION -------- */
 
 	const calendarEl	= document.getElementById('tmv-calendar');
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 	}
-    
+	
 	/* -------- MOBILE MONTH VIEW -------- */
 
 	/* Check whether the current view is the mobile Month View */
@@ -237,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			scheduleMobileMonthDots();
 		}
 	}
-    
+	
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
 
 	/* Create FullCalendar */
