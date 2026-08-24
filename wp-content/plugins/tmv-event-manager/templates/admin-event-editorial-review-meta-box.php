@@ -94,7 +94,7 @@ if (!defined('ABSPATH')) {
 	if ($review_note_timestamp !== '') {
 		$review_note_date = wp_date(
 			get_option('date_format') . ' ' . get_option('time_format'),
-			(int) strtotime($review_note_timestamp)
+			(int) strtotime(get_gmt_from_date($review_note_timestamp))
 		);
 	}
 
