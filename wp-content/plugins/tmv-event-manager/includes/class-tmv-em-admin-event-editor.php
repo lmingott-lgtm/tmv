@@ -157,7 +157,7 @@ final class TMV_EM_Admin_Event_Editor {
 		$data_callback = $config['data_callback'] ?? null;
 		
 		if ($data_callback !== null) {
-		    extract(call_user_func([__CLASS__, $data_callback], (int) $post->ID), EXTR_SKIP);
+			extract(call_user_func([__CLASS__, $data_callback], (int) $post->ID), EXTR_SKIP);
 		}
 		
 		require $template_path;
