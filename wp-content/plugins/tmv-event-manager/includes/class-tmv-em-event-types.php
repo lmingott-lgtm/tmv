@@ -11,57 +11,61 @@ if (!defined('ABSPATH')) {
 ========================================================================================= */
 
 final class TMV_EM_Event_Types {
-	const CPT = 'tmv_event';
 
-	const TAX_EVENT_TYPE	= 'tmv_event_type';
-	const TAX_INSTITUTION	= 'tmv_institution';
-	const TAX_FORMAT		= 'tmv_format';
-	const TAX_RESEARCH_AREA	= 'tmv_research_area';
+	const CPT = 'tmv_event'; /* Name of the custom post type holding every TMV event */
 
-	const META_ABSTRACT			= 'tmv_abstract';
-	const META_CONTACT_EMAIL	= 'tmv_contact_email';
-	const META_NOTES			= 'tmv_notes';
-	
-	const META_SPEAKERS		= 'tmv_speakers';
-	const META_ORGANIZERS	= 'tmv_organizers';
-	
-	const META_DATETIME_START	= 'tmv_datetime_start';
-	const META_DATETIME_END		= 'tmv_datetime_end';
-	const META_OCCURRENCES		= 'tmv_occurrences';
+	const TAX_EVENT_TYPE    = 'tmv_event_type';    /* Taxonomy: one single or container type per event */
+	const TAX_INSTITUTION   = 'tmv_institution';   /* Taxonomy: one or more organizing institutions */
+	const TAX_FORMAT        = 'tmv_format';        /* Taxonomy: in person, hybrid, or online */
+	const TAX_RESEARCH_AREA = 'tmv_research_area'; /* Taxonomy: none, one, or more research areas */
 
-	const META_VENUE_NAME		= 'tmv_venue_name';
-	const META_VENUE_BUILDING	= 'tmv_venue_building';
-	const META_VENUE_ROOM		= 'tmv_venue_room';
-	const META_VENUE_ADDRESS	= 'tmv_venue_address';
-	const META_VENUE_NOTES		= 'tmv_venue_notes';
+	const META_ABSTRACT      = 'tmv_abstract';      /* Public description of the event */
+	const META_CONTACT_EMAIL = 'tmv_contact_email'; /* Public contact address of the event */
+	const META_NOTES         = 'tmv_notes';         /* General public notes about the event */
 
-	const META_ONLINE_PLATFORM	= 'tmv_online_platform';
-	const META_ONLINE_URL		= 'tmv_online_url';
-	const META_ONLINE_NOTES		= 'tmv_online_notes';
+	const META_SPEAKERS   = 'tmv_speakers';   /* Repeatable group of speaker records */
+	const META_ORGANIZERS = 'tmv_organizers'; /* Repeatable group of organizer records */
 
-	const META_CONTAINER_EVENT_ID = 'tmv_container_event_id';
+	const META_DATETIME_START = 'tmv_datetime_start'; /* Start of the first occurrence, in UTC, used for sorting and querying */
+	const META_DATETIME_END   = 'tmv_datetime_end';   /* End of the last occurrence, in UTC, used for sorting and querying */
+	const META_OCCURRENCES    = 'tmv_occurrences';    /* Complete schedule of the event, as a list of occurrences */
 
-	const META_EDITORIAL_FLAG = '_tmv_editorial_flag';
+	const META_VENUE_NAME     = 'tmv_venue_name';     /* Institutional venue slug, or the free text name of a custom venue */
+	const META_VENUE_BUILDING = 'tmv_venue_building'; /* Building, for institutional venues only */
+	const META_VENUE_ROOM     = 'tmv_venue_room';     /* Room, for institutional venues only */
+	const META_VENUE_ADDRESS  = 'tmv_venue_address';  /* Address, for custom venues only */
+	const META_VENUE_NOTES    = 'tmv_venue_notes';    /* Additional venue notes, for custom venues only */
 
-	const FLAG_NEEDS_CORRECTION		= 'needs_correction';
-	const FLAG_CORRECTION_SUBMITTED	= 'correction_submitted';
-	const FLAG_CRITICAL_UPDATE		= 'critical_update';
-	const FLAG_RESTORED				= 'restored';
+	const META_ONLINE_PLATFORM = 'tmv_online_platform'; /* Videoconference platform */
+	const META_ONLINE_URL      = 'tmv_online_url';      /* Videoconference access link */
+	const META_ONLINE_NOTES    = 'tmv_online_notes';    /* Videoconference access notes */
 
-	public const FORMATS_WITH_VENUE = ['in-person', 'hybrid'];
-	public const FORMATS_WITH_ONLINE = ['online', 'hybrid'];
+	const META_CONTAINER_EVENT_ID = 'tmv_container_event_id'; /* ID of the container event, stored on the single event only */
 
-	/* Check whether one Format slug requires venue information */
+	const META_EDITORIAL_FLAG = '_tmv_editorial_flag'; /* Internal editorial flag: the leading underscore keeps it out of the native custom fields box */
+
+	const FLAG_NEEDS_CORRECTION     = 'needs_correction';     /* A Reviewer has requested corrections */
+	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted'; /* The owner has resubmitted the event after corrections */
+	const FLAG_CRITICAL_UPDATE      = 'critical_update';      /* A published event was critically modified and returned to review */
+	const FLAG_RESTORED             = 'restored';             /* A trashed event was restored from the front end */
+
+	public const FORMATS_WITH_VENUE  = ['in-person', 'hybrid']; /* Formats that require venue information */
+	public const FORMATS_WITH_ONLINE = ['online', 'hybrid'];    /* Formats that require videoconference information */
+
+
+	/* CHECK WHETHER ONE FORMAT SLUG REQUIRES VENUE INFORMATION */
 	public static function format_has_venue(string $format_slug): bool {
 		return in_array($format_slug, self::FORMATS_WITH_VENUE, true);
 	}
 
-	/* Check whether one Format slug requires videoconference information */
+
+	/* CHECK WHETHER ONE FORMAT SLUG REQUIRES VIDEOCONFERENCE INFORMATION */
 	public static function format_has_online(string $format_slug): bool {
 		return in_array($format_slug, self::FORMATS_WITH_ONLINE, true);
 	}
 
-	/* Build the standard admin labels of one taxonomy from its singular and plural names */
+
+	/* BUILD THE STANDARD ADMIN LABELS OF ONE TAXONOMY FROM ITS SINGULAR AND PLURAL NAMES */
 	private static function build_taxonomy_labels(string $singular, string $plural): array {
 		return [
 			'name'          => $plural,
@@ -82,7 +86,8 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Return the four event taxonomies with the settings that differ between them */
+
+	/* RETURN THE FOUR EVENT TAXONOMIES WITH THE SETTINGS THAT DIFFER BETWEEN THEM */
 	/* NOTE: Every other setting is identical by design and lives in register(): keeping the shared
 	   part in one place is what prevents the four registrations from drifting apart over time */
 	private static function get_taxonomy_definitions(): array {
@@ -113,12 +118,13 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* CPT and taxonomy registration */
+
+	/* REGISTER THE EVENT CUSTOM POST TYPE AND ITS FOUR CONTROLLED TAXONOMIES */
 	public static function register(): void {
 		register_post_type(self::CPT, [
 			'labels' => [
-				'name'          		=> __('Events', 'tmv-event-manager'),
-				'singular_name' 		=> __('Event', 'tmv-event-manager'),
+				'name'                  => __('Events', 'tmv-event-manager'),
+				'singular_name'         => __('Event', 'tmv-event-manager'),
 				'menu_name'             => __('Events', 'tmv-event-manager'),
 				'name_admin_bar'        => __('Event', 'tmv-event-manager'),
 				'add_new'               => __('Add Event', 'tmv-event-manager'),
@@ -135,19 +141,23 @@ final class TMV_EM_Event_Types {
 				'insert_into_item'      => __('Insert into event', 'tmv-event-manager'),
 				'uploaded_to_this_item' => __('Uploaded to this event', 'tmv-event-manager'),
 			],
+
+			/* Public URLs look like /events/event-123/ */
 			'rewrite' => [
-				'slug' => 'events',
+				'slug'       => 'events',
 				'with_front' => false,
 			],
-			'has_archive'		 => false,
-			'menu_icon'    		 => 'dashicons-calendar-alt',
-			'public'			 => true,
+
+			'has_archive'        => false, /* The archive is the dedicated TMV page, not the native one */
+			'menu_icon'          => 'dashicons-calendar-alt',
+			'public'             => true,
 			'publicly_queryable' => true,
-			'show_ui'			 => true,
-			'show_in_menu'		 => true,
-			'supports'     		 => ['title', 'author'],
+			'show_ui'            => true,
+			'show_in_menu'       => true,
+			'supports'           => ['title', 'author'], /* Everything else is handled by the custom meta boxes */
 		]);
 
+		/* The four taxonomies share every setting except slug and labels */
 		foreach (self::get_taxonomy_definitions() as $taxonomy => $definition) {
 			register_taxonomy($taxonomy, [self::CPT], [
 				'labels'  => self::build_taxonomy_labels($definition['singular'], $definition['plural']),
@@ -158,25 +168,28 @@ final class TMV_EM_Event_Types {
 
 				'public'             => true,
 				'show_in_rest'       => true,
-				'show_admin_column'  => false,
+				'show_admin_column'  => false, /* The event list uses its own custom columns */
 				'show_in_quick_edit' => false,
 				'hierarchical'       => false,
-				'meta_box_cb'        => false,
+				'meta_box_cb'        => false, /* Assignments are made through the custom meta boxes */
 			]);
 		}
 	}
 
-	/* Register the hooks owned by this class */
+
+	/* REGISTER THE HOOKS OWNED BY THIS CLASS */
 	public static function init(): void {
 		add_action('save_post_' . self::CPT, [__CLASS__, 'force_event_slug'], 20, 1);
 	}
 
-	/* Meta fields registration */
+
+	/* REGISTER EVERY EVENT META FIELD WITH ITS TYPE, ITS SANITIZER, AND ITS DEFAULT VALUE */
 	public static function register_event_meta(): void {
 		self::register_protected_meta(self::META_ABSTRACT, 'string', 'sanitize_textarea_field', '');
 		self::register_protected_meta(self::META_CONTACT_EMAIL, 'string', 'sanitize_email', '');
 		self::register_protected_meta(self::META_NOTES, 'string', 'sanitize_textarea_field', '');
 
+		/* People groups are sanitized record by record, speakers carrying more fields than organizers */
 		self::register_protected_meta(self::META_SPEAKERS, 'array',
 			static function ($value): array {
 				return TMV_EM_Event_Data::sanitize_people_group($value, true);
@@ -208,13 +221,14 @@ final class TMV_EM_Event_Types {
 		self::register_protected_meta(self::META_CONTAINER_EVENT_ID, 'integer', 'absint', 0);
 	}
 
-	/* Generalize meta field registration */
+
+	/* REGISTER ONE META FIELD THAT IS NEVER EXPOSED THROUGH THE NATIVE REST API */
 	private static function register_protected_meta(string $meta_key, string $type, callable $sanitize_callback, mixed $default): void {
 		register_post_meta(self::CPT, $meta_key,
 			[
 				'type'              => $type,
 				'single'            => true,
-				'show_in_rest'      => false,
+				'show_in_rest'      => false, /* Public data are served by the custom TMV endpoints only */
 				'sanitize_callback' => $sanitize_callback,
 				'auth_callback'     => static function (): bool {
 					return current_user_can('edit_posts');
@@ -224,7 +238,8 @@ final class TMV_EM_Event_Types {
 		);
 	}
 
-	/* Check whether an event can be viewed on the public front end */
+
+	/* CHECK WHETHER AN EVENT CAN BE VIEWED ON THE PUBLIC FRONT END */
 	public static function event_is_publicly_accessible(int $event_id): bool {
 		$post = get_post($event_id);
 
@@ -234,26 +249,29 @@ final class TMV_EM_Event_Types {
 
 		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 
+		/* A standalone published event is always accessible */
 		if ($container_event_id <= 0) {
 			return true;
 		}
 
-		return get_post_status($container_event_id) === 'publish';
+		return get_post_status($container_event_id) === 'publish'; /* A contained event follows its container */
 	}
 
-	/* Return every term of one taxonomy, ordered by name */
+
+	/* RETURN EVERY TERM OF ONE TAXONOMY, ORDERED BY NAME */
 	public static function get_taxonomy_terms(string $taxonomy): array {
 		$terms = get_terms([
 			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
+			'hide_empty' => false, /* Terms with no event yet must still be selectable */
 			'orderby'    => 'name',
 			'order'      => 'ASC',
 		]);
 
 		return is_wp_error($terms) ? [] : $terms;
 	}
-	
-	/* Return all public filter taxonomy terms, already normalized */
+
+
+	/* RETURN ALL PUBLIC FILTER TAXONOMY TERMS, ALREADY NORMALIZED */
 	public static function get_filter_terms(): array {
 		$taxonomies = [
 			'institutions'   => self::TAX_INSTITUTION,
@@ -271,23 +289,26 @@ final class TMV_EM_Event_Types {
 		return $filter_terms;
 	}
 
-	/* Assign default terms to taxonomies */
+
+	/* ASSIGN THE DEFAULT TERMS OF THE FOUR CONTROLLED VOCABULARIES, ON PLUGIN ACTIVATION */
 	public static function ensure_default_terms(): void {
+		/* Single-event and container-event types, as defined by the compatibility matrix */
 		$event_types = [
-			['name' => 'Colloquium', 'slug' => 'colloquium'],
-			['name' => 'Conference', 'slug' => 'conference'],
-			['name' => 'Course', 'slug' => 'course'],
-			['name' => 'Exam', 'slug' => 'exam'],
-			['name' => 'Lecture', 'slug' => 'lecture'],
-			['name' => 'School', 'slug' => 'school'],
-			['name' => 'Seminar', 'slug' => 'seminar'],
+			['name' => 'Colloquium',     'slug' => 'colloquium'],
+			['name' => 'Conference',     'slug' => 'conference'],
+			['name' => 'Course',         'slug' => 'course'],
+			['name' => 'Exam',           'slug' => 'exam'],
+			['name' => 'Lecture',        'slug' => 'lecture'],
+			['name' => 'School',         'slug' => 'school'],
+			['name' => 'Seminar',        'slug' => 'seminar'],
 			['name' => 'Seminar Series', 'slug' => 'seminar-series'],
-			['name' => 'Symposium', 'slug' => 'symposium'],
-			['name' => 'Talk Session', 'slug' => 'talk-session'],
-			['name' => 'Tutorial', 'slug' => 'tutorial'],
-			['name' => 'Workshop', 'slug' => 'workshop'],
+			['name' => 'Symposium',      'slug' => 'symposium'],
+			['name' => 'Talk Session',   'slug' => 'talk-session'],
+			['name' => 'Tutorial',       'slug' => 'tutorial'],
+			['name' => 'Workshop',       'slug' => 'workshop'],
 		];
-		
+
+		/* Institutions are derived from the venue data, so the two lists can never diverge */
 		$institutions = [];
 
 		foreach (self::get_venue_data() as $venue_slug => $venue) {
@@ -296,17 +317,17 @@ final class TMV_EM_Event_Types {
 				'slug' => $venue_slug,
 			];
 		}
-		
+
 		$formats = [
-			['name' => 'In person',	'slug' => 'in-person'],
-			['name' => 'Hybrid', 'slug' => 'hybrid'],
-			['name' => 'Online', 'slug' => 'online'],
+			['name' => 'In person', 'slug' => 'in-person'],
+			['name' => 'Hybrid',    'slug' => 'hybrid'],
+			['name' => 'Online',    'slug' => 'online'],
 		];
-		
+
 		$research_areas = [
-			['name' => 'Geometry and Mathematical Physics',	'slug' => 'geometry'],
-			['name' => 'Mathematical Analysis',	'slug' => 'analysis'],
-			['name' => 'Modelling and Applications', 'slug' => 'modelling'],
+			['name' => 'Geometry and Mathematical Physics', 'slug' => 'geometry'],
+			['name' => 'Mathematical Analysis',             'slug' => 'analysis'],
+			['name' => 'Modelling and Applications',        'slug' => 'modelling'],
 		];
 
 		self::ensure_named_slug_terms(self::TAX_EVENT_TYPE, $event_types);
@@ -315,7 +336,8 @@ final class TMV_EM_Event_Types {
 		self::ensure_named_slug_terms(self::TAX_RESEARCH_AREA, $research_areas);
 	}
 
-	/* Insert missing default taxonomy terms without modifying existing ones */
+
+	/* INSERT MISSING DEFAULT TAXONOMY TERMS WITHOUT MODIFYING EXISTING ONES */
 	/* NOTE: Existing terms are read once and compared in memory: doing it per term meant two
 	   database lookups each, roughly forty for a full run.
 	   The name check exists so that a term an Administrator already created by hand is never
@@ -333,8 +355,9 @@ final class TMV_EM_Event_Types {
 		$existing_slugs = [];
 		$existing_names = [];
 
+		/* Index what is already there, by slug and by lowercase name */
 		foreach ($existing_terms as $existing_term) {
-			$existing_slugs[$existing_term->slug] = true;
+			$existing_slugs[$existing_term->slug]               = true;
 			$existing_names[mb_strtolower($existing_term->name)] = true;
 		}
 
@@ -342,6 +365,7 @@ final class TMV_EM_Event_Types {
 			$name = isset($term['name']) ? trim((string) $term['name']) : '';
 			$slug = isset($term['slug']) ? sanitize_title((string) $term['slug']) : '';
 
+			/* Skip incomplete definitions and terms the site already holds */
 			if ($name === ''
 				|| $slug === ''
 				|| isset($existing_slugs[$slug])
@@ -358,14 +382,17 @@ final class TMV_EM_Event_Types {
 				continue;
 			}
 
-			$existing_slugs[$slug] = true;
+			/* Keep the index up to date, so a duplicate inside the same list is caught too */
+			$existing_slugs[$slug]                = true;
 			$existing_names[mb_strtolower($name)] = true;
 		}
 	}
-	/* Get building and room data for each venue */
+
+
+	/* RETURN THE BUILDING AND ROOM DATA OF EACH INSTITUTIONAL VENUE */
 	/* NOTE: Venue slugs must match the corresponding Institution taxonomy slugs */
 	public static function get_venue_data(): array {
-		static $venue_data = null;
+		static $venue_data = null; /* Built once per request */
 
 		if ($venue_data !== null) {
 			return $venue_data;
@@ -373,9 +400,9 @@ final class TMV_EM_Event_Types {
 
 		$venue_data = [
 			'sissa' => [
-				'label' => 'SISSA – International School for Advanced Studies',
+				'label'       => 'SISSA – International School for Advanced Studies',
 				'short_label' => 'SISSA',
-				'buildings' => [
+				'buildings'   => [
 					'Main Building – A' => [
 						'003',
 						'004',
@@ -390,11 +417,11 @@ final class TMV_EM_Event_Types {
 					],
 				],
 			],
-	
+
 			'ictp' => [
-				'label' => 'ICTP – International Centre for Theoretical Physics',
+				'label'       => 'ICTP – International Centre for Theoretical Physics',
 				'short_label' => 'ICTP',
-				'buildings' => [
+				'buildings'   => [
 					'Leonardo Building' => [
 						'Budinich Lecture Hall',
 						'Euler Lecture Hall',
@@ -404,7 +431,7 @@ final class TMV_EM_Event_Types {
 						'Luigi Stasi Seminar Room',
 						'Oppenheimer Meeting Room',
 					],
-	
+
 					'Adriatico Guesthouse' => [
 						'Giambiagi Lecture Hall',
 						'Kastler Lecture Hall',
@@ -412,15 +439,15 @@ final class TMV_EM_Event_Types {
 					],
 				],
 			],
-	
+
 			'units' => [
-				'label' => 'University of Trieste',
+				'label'       => 'University of Trieste',
 				'short_label' => 'University of Trieste',
-				'buildings' => [
+				'buildings'   => [
 					'H2' => [
 						'2A',
 					],
-	
+
 					'H3' => [
 						'0B',
 						'1C',
@@ -435,7 +462,8 @@ final class TMV_EM_Event_Types {
 		return $venue_data;
 	}
 
-	/* Get the public display label for a venue value */
+
+	/* RETURN THE PUBLIC DISPLAY LABEL OF A VENUE VALUE, IN ITS SHORT OR EXTENDED FORM */
 	/* NOTE: Custom venues are stored as their own name, so an unknown slug is returned unchanged:
 	   that is the correct label for them, not a missing-data case */
 	public static function get_venue_label(string $venue_name, bool $short = false): string {
@@ -453,28 +481,32 @@ final class TMV_EM_Event_Types {
 
 		$short_label = $short ? (string) ($venue['short_label'] ?? '') : '';
 
-		return ($short_label ?: (string) ($venue['label'] ?? '')) ?: $venue_name;
+		return ($short_label ?: (string) ($venue['label'] ?? '')) ?: $venue_name; /* Short label, then extended one, then the raw value */
 	}
 
-	/* Check whether a stored venue name matches one of the known institutional venue slugs */
+
+	/* CHECK WHETHER A STORED VENUE NAME MATCHES ONE OF THE KNOWN INSTITUTIONAL VENUE SLUGS */
 	public static function is_known_venue_slug(string $venue_name): bool {
 		return array_key_exists($venue_name, self::get_venue_data());
 	}
 
-	/* Check whether a stored venue name is a custom venue rather than an institutional one */
+
+	/* CHECK WHETHER A STORED VENUE NAME IS A CUSTOM VENUE RATHER THAN AN INSTITUTIONAL ONE */
 	public static function venue_is_custom(string $venue_name): bool {
 		return $venue_name !== '' && !self::is_known_venue_slug($venue_name);
 	}
 
-	/* Read and sanitize the venue fields submitted through a form */
+
+	/* READ AND SANITIZE THE VENUE FIELDS SUBMITTED THROUGH A FORM */
 	public static function get_posted_venue_fields(string $suffix = ''): array {
+		/* The suffix lets the admin editor and the submission form use distinct field names */
 		$text_field = static function (string $name) use ($suffix): string {
 			$key = $name . $suffix;
 
 			return isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
 		};
 
-		$notes_key = 'tmv_venue_notes' . $suffix;
+		$notes_key = 'tmv_venue_notes' . $suffix; /* Notes are a textarea, and need their own sanitizer */
 
 		return [
 			'venue_name'        => $text_field('tmv_venue_name'),
@@ -486,7 +518,8 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Validate the building and room of a known institutional venue */
+
+	/* VALIDATE THE BUILDING AND ROOM OF A KNOWN INSTITUTIONAL VENUE */
 	private static function validate_known_venue(string $venue_name, string $venue_building, string $venue_room): array {
 		if ($venue_name === '') {
 			return [];
@@ -501,16 +534,18 @@ final class TMV_EM_Event_Types {
 		}
 
 		$buildings = $venue_data[$venue_name]['buildings'] ?? [];
-		$errors = [];
+		$errors    = [];
 
 		if ($venue_building !== '' && !isset($buildings[$venue_building])) {
 			$errors['tmv_venue_building'] = __('The selected building is not valid for this venue.', 'tmv-event-manager');
 		}
 
+		/* Both building and room are optional: nothing more to check without a room */
 		if ($venue_room === '') {
 			return $errors;
 		}
 
+		/* A room only makes sense inside a building, and must belong to that building */
 		if ($venue_building === '') {
 			$errors['tmv_venue_room'] = __('Please select a building before selecting a room.', 'tmv-event-manager');
 		} elseif (isset($buildings[$venue_building]) && !in_array($venue_room, $buildings[$venue_building], true)) {
@@ -520,7 +555,8 @@ final class TMV_EM_Event_Types {
 		return $errors;
 	}
 
-	/* Validate venue fields already sanitized by get_posted_venue_fields() */
+
+	/* VALIDATE VENUE FIELDS ALREADY SANITIZED BY GET_POSTED_VENUE_FIELDS() */
 	/* NOTE: Single exit point: the returned shape (values, errors, missing) is a contract with the
 	   submission form and the admin editor, and building it in three places invited drift */
 	public static function validate_venue_fields(array $venue_fields, bool $has_venue_fields): array {
@@ -532,9 +568,10 @@ final class TMV_EM_Event_Types {
 			'venue_notes'    => '',
 		];
 
-		$errors = [];
+		$errors  = [];
 		$missing = [];
 
+		/* An online event carries no venue at all, and the empty values above are the correct answer */
 		if ($has_venue_fields) {
 			foreach (array_keys($values) as $key) {
 				$values[$key] = (string) ($venue_fields[$key] ?? '');
@@ -551,16 +588,16 @@ final class TMV_EM_Event_Types {
 					$missing['tmv_venue_custom_name'] = __('Please specify the venue name.', 'tmv-event-manager');
 				}
 
-				$values['venue_name'] = $venue_custom_name;
+				$values['venue_name']     = $venue_custom_name;
 				$values['venue_building'] = '';
-				$values['venue_room'] = '';
+				$values['venue_room']     = '';
 
 			} else {
 				/* Known venue: address and notes do not apply */
 				$errors += self::validate_known_venue($values['venue_name'], $values['venue_building'], $values['venue_room']);
 
 				$values['venue_address'] = '';
-				$values['venue_notes'] = '';
+				$values['venue_notes']   = '';
 			}
 		}
 
@@ -571,14 +608,16 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Sanitize public HTTP/HTTPS URLs */
+
+	/* SANITIZE PUBLIC HTTP/HTTPS URLS */
 	public static function sanitize_public_url(string $url): string {
-		$url = esc_url_raw(trim($url), ['http', 'https']);
+		$url = esc_url_raw(trim($url), ['http', 'https']); /* Only these two schemes are accepted */
 
 		if ($url === '') {
 			return '';
 		}
 
+		/* Local development hosts would never pass the reachability check below */
 		if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local') {
 			return $url;
 		}
@@ -586,7 +625,8 @@ final class TMV_EM_Event_Types {
 		return wp_http_validate_url($url) ? $url : '';
 	}
 
-	/* Force the canonical ID-based event slug after the event has already been saved */
+
+	/* FORCE THE CANONICAL ID-BASED EVENT SLUG AFTER THE EVENT HAS ALREADY BEEN SAVED */
 	/* NOTE: The slug can only be built once the post ID exists, and this method also runs
 	   inside save_post: wp_update_post() would recurse, so the row is updated directly */
 	public static function force_event_slug(int $post_id): void {
@@ -604,6 +644,7 @@ final class TMV_EM_Event_Types {
 
 		$slug = 'event-' . $post_id;
 
+		/* Nothing to write when the slug is already the canonical one */
 		if ($post->post_name === $slug) {
 			return;
 		}
@@ -620,10 +661,11 @@ final class TMV_EM_Event_Types {
 			return;
 		}
 
-		clean_post_cache($post_id);
+		clean_post_cache($post_id); /* The direct write bypassed WordPress, so its cache is now stale */
 	}
 
-	/* Return the readable label of a post status */
+
+	/* RETURN THE READABLE LABEL OF A POST STATUS */
 	public static function get_status_label(string $status): string {
 		$status_labels = [
 			'publish' => __('Published', 'tmv-event-manager'),
@@ -635,7 +677,8 @@ final class TMV_EM_Event_Types {
 		return $status_labels[$status] ?? ucfirst($status);
 	}
 
-	/* Return all valid editorial flags with their editorial labels */
+
+	/* RETURN ALL VALID EDITORIAL FLAGS WITH THEIR EDITORIAL LABELS */
 	public static function get_editorial_flag_labels(): array {
 		return [
 			self::FLAG_NEEDS_CORRECTION     => __('Needs correction', 'tmv-event-manager'),
@@ -645,7 +688,8 @@ final class TMV_EM_Event_Types {
 		];
 	}
 
-	/* Check whether an editorial flag value is valid */
+
+	/* CHECK WHETHER AN EDITORIAL FLAG VALUE IS VALID */
 	public static function is_valid_editorial_flag(string $flag): bool {
 		return array_key_exists($flag, self::get_editorial_flag_labels());
 	}
