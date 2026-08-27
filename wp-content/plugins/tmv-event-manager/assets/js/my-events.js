@@ -11,10 +11,12 @@ document.addEventListener('DOMContentLoaded', function () {
 	document.addEventListener('click', function (event) {
 		const deleteLink = event.target.closest('.tmv-me-action--delete');
 
+		/* Only the delete links are intercepted */
 		if (!deleteLink) {
 			return;
 		}
 
+		/* A refused confirmation cancels the navigation, leaving the event untouched */
 		if (!window.confirm(tmvMyEventsL10n.deleteConfirmation)) {
 			event.preventDefault();
 		}
