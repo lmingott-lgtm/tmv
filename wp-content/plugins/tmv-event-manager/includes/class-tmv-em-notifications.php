@@ -332,7 +332,7 @@ Review your events here:
 	}
 
 
-	/* GET THE EVENT AUTHOR'S DISPLAY NAME, WITH A READABLE FALLBACK */
+	/* GET THE DISPLAY NAME OF THE EVENT AUTHOR, WITH A READABLE FALLBACK */
 	private static function get_author_display_name(WP_Post $post): string {
 		$display_name = TMV_EM_Event_Data::get_user_display_name((int) $post->post_author);
 
