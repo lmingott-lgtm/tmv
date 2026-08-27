@@ -11,49 +11,51 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- INITIALIZATION -------- */
 
-	let modalElement = null;
-	let modalDialogElement = null;
-	let modalBodyElement = null;
-	let modalCloseElement = null;
-	let configElement = null;
+	let modalElement       = null; /* Overlay covering the page */
+	let modalDialogElement = null; /* Dialog box holding the content */
+	let modalBodyElement   = null; /* Area the rendered content is written into */
+	let modalCloseElement  = null; /* Close button */
+	let configElement      = null; /* Element carrying the labels printed by PHP */
 
-	let previouslyFocusedElement = null;
-	let initialized = false;
+	let previouslyFocusedElement = null; /* Element to give the focus back to on closing */
+	let initialized              = false;
 
 	/* Localized labels printed by the PHP template */
 	let labels = {
-		allDay: '',
-		from: '',
-		to: '',
-		until: '',
-		event: '',
+		allDay:       '',
+		from:         '',
+		to:           '',
+		until:        '',
+		event:        '',
 		eventDetails: ''
 	};
 
-	/* Initialize the modal elements and interactions */
+
+	/* INITIALIZE THE MODAL ELEMENTS AND INTERACTIONS */
 	function init() {
 		if (initialized) {
 			return true;
 		}
 
-		modalElement		= document.getElementById('tmv-event-modal');
-		modalDialogElement	= document.getElementById('tmv-event-modal-dialog');
-		modalBodyElement	= document.getElementById('tmv-event-modal-body');
-		modalCloseElement	= document.getElementById('tmv-event-modal-close');
-		
+		modalElement       = document.getElementById('tmv-event-modal');
+		modalDialogElement = document.getElementById('tmv-event-modal-dialog');
+		modalBodyElement   = document.getElementById('tmv-event-modal-body');
+		modalCloseElement  = document.getElementById('tmv-event-modal-close');
+
 		configElement = document.getElementById('tmv-event-modal-config');
 
+		/* Without the shared module or the three core elements the modal cannot work */
 		if (typeof TMVEventUI === 'undefined' || !modalElement || !modalDialogElement || !modalBodyElement) {
 			return false;
 		}
 
 		if (configElement) {
 			labels = {
-				allDay: configElement.dataset.allDay || '',
-				from: configElement.dataset.from || '',
-				to: configElement.dataset.to || '',
-				until: configElement.dataset.until || '',
-				event: configElement.dataset.event || '',
+				allDay:       configElement.dataset.allDay || '',
+				from:         configElement.dataset.from || '',
+				to:           configElement.dataset.to || '',
+				until:        configElement.dataset.until || '',
+				event:        configElement.dataset.event || '',
 				eventDetails: configElement.dataset.eventDetails || ''
 			};
 		}
@@ -76,8 +78,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 				close();
 				return;
 			}
-		
-			trapFocus(event);
+
+			trapFocus(event); /* Any other key may be Tab, which must stay inside the modal */
 		});
 
 		initialized = true;
@@ -87,16 +89,18 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- TEMPLATE UTILITIES -------- */
 
-	/* Local wrappers for the shared DOM utilities */
+	/* LOCAL WRAPPERS FOR THE SHARED DOM UTILITIES */
 	function cloneTemplate(templateId, wholeContent) {
 		return TMVEventUI.cloneTemplate(templateId, wholeContent);
 	}
+
 
 	function setText(element, value) {
 		return TMVEventUI.setText(element, value);
 	}
 
-	/* Show or hide one element */
+
+	/* SHOW OR HIDE ONE ELEMENT */
 	function setVisible(element, visible) {
 		if (!element) {
 			return;
@@ -105,7 +109,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		element.hidden = !visible;
 	}
 
-	/* Set a safe URL on one link */
+
+	/* SET A SAFE URL ON ONE LINK, AND REPORT WHETHER THE LINK IS USABLE */
 	function setLink(link, url) {
 		if (!link) {
 			return false;
@@ -113,6 +118,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const safeUrl = TMVEventUI.getSafeUrl(url);
 
+		/* An unusable URL leaves the link without a destination */
 		if (!safeUrl) {
 			link.removeAttribute('href');
 			return false;
@@ -123,22 +129,25 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return true;
 	}
 
-	/* Return a local YYYY-MM-DD key */
+
+	/* RETURN A LOCAL YYYY-MM-DD KEY */
+	/* NOTE: Built from the local date parts and not from toISOString(), which converts to UTC and
+	   would move an occurrence to the previous or the following day depending on the timezone */
 	function getLocalDateKey(date) {
 		if (!(date instanceof Date)) {
 			return '';
 		}
 
-		const year = date.getFullYear();
+		const year  = date.getFullYear();
 		const month = String(date.getMonth() + 1).padStart(2, '0');
-		const day = String(date.getDate()).padStart(2, '0');
+		const day   = String(date.getDate()).padStart(2, '0');
 
 		return `${year}-${month}-${day}`;
 	}
 
 	/* -------- EVENT OCCURRENCES -------- */
 
-	/* Render one event occurrence */
+	/* RENDER ONE EVENT OCCURRENCE */
 	function createOccurrenceElement(occurrence) {
 		if (!occurrence || typeof occurrence !== 'object') {
 			return null;
@@ -146,6 +155,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const startDateObject = TMVEventUI.getEventDate(occurrence.start);
 
+		/* An occurrence without a readable start date cannot be displayed */
 		if (!startDateObject) {
 			return null;
 		}
@@ -157,7 +167,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		const endDateObject = TMVEventUI.getEventDate(occurrence.end);
-		const allDay = Boolean(occurrence.allDay);
+		const allDay        = Boolean(occurrence.allDay);
 
 		/* FullCalendar treats the all-day end date as exclusive, so the last visible day is the previous one */
 		const displayEndDate = endDateObject ? new Date(endDateObject) : null;
@@ -180,6 +190,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setVisible(element?.querySelector('[data-tmv-occurrence-end-date-group]'), true);
 		}
 
+		/* A date-only occurrence stops here: it carries no timetable */
 		if (allDay) {
 			return element;
 		}
@@ -221,7 +232,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- SPEAKERS AND AREAS -------- */
 
-	/* Render one speaker */
+	/* RENDER ONE SPEAKER */
 	function createSpeakerElement(speaker) {
 		if (!speaker || typeof speaker !== 'object') {
 			return null;
@@ -229,6 +240,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const name = [speaker.first_name || '', speaker.last_name || ''].filter(Boolean).join(' ');
 
+		/* A speaker with no name is not displayed at all */
 		if (!name) {
 			return null;
 		}
@@ -239,12 +251,13 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return null;
 		}
 
-		const nameElement = element?.querySelector('[data-tmv-speaker-name]');
-		const lineBreakElement = element?.querySelector('[data-tmv-speaker-line-break]');
+		const nameElement        = element?.querySelector('[data-tmv-speaker-name]');
+		const lineBreakElement   = element?.querySelector('[data-tmv-speaker-line-break]');
 		const affiliationElement = element?.querySelector('[data-tmv-speaker-affiliation]');
 
 		setText(nameElement, name);
 
+		/* The line break only appears when there is an affiliation below the name */
 		if (speaker.affiliation) {
 			setText(affiliationElement, speaker.affiliation);
 			setVisible(lineBreakElement, true);
@@ -253,7 +266,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
-	/* Render one research-area badge */
+
+	/* RENDER ONE RESEARCH-AREA BADGE */
 	function createAreaElement(term) {
 		if (!term || typeof term !== 'object' || !term.name) {
 			return null;
@@ -272,12 +286,13 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- CONTAINED EVENTS -------- */
 
-	/* Return the local date key of the last day covered by one occurrence */
+	/* RETURN THE LOCAL DATE KEY OF THE LAST DAY COVERED BY ONE OCCURRENCE */
 	function getOccurrenceLastDateKey(occurrence, startObject) {
 		return getLocalDateKey(TMVEventUI.getOccurrenceLastDate(occurrence)) || getLocalDateKey(startObject);
 	}
 
-	/* Group contained-event occurrences by local date, with one entry per day covered */
+
+	/* GROUP CONTAINED-EVENT OCCURRENCES BY LOCAL DATE, WITH ONE ENTRY PER DAY COVERED */
 	/* NOTE: This mirrors TMV_EM_Event_Datetime::group_contained_events_by_date() in PHP, which is
 	   the source of truth for the same rules on single event pages. Any change to the grouping,
 	   the ordering or the first/last-day flags must be applied to both.
@@ -307,13 +322,15 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 				const lastDateKey = getOccurrenceLastDateKey(occurrence, startObject);
 
+				/* The cursor walks the occurrence one day at a time, starting at midnight */
 				const currentDate = new Date(startObject);
 				currentDate.setHours(0, 0, 0, 0);
 
-				let dateKey = firstDateKey;
+				let dateKey   = firstDateKey;
 				let dayNumber = 0;
 
 				/* One entry per day covered by the occurrence */
+				/* NOTE: The 366-day cap is a safety net: a corrupted end date would otherwise loop forever */
 				while (dateKey <= lastDateKey && dayNumber < 366) {
 					dayNumber++;
 
@@ -321,12 +338,13 @@ window.TMVEventModal = window.TMVEventModal || {};
 						groups[dateKey] = [];
 					}
 
+					/* The first day sorts by its real start time, the following ones by midnight */
 					groups[dateKey].push({
-						event: containedEvent,
+						event:      containedEvent,
 						occurrence: occurrence,
 						sortObject: dayNumber === 1 ? startObject : new Date(currentDate),
 						isFirstDay: dayNumber === 1,
-						isLastDay: dateKey === lastDateKey
+						isLastDay:  dateKey === lastDateKey
 					});
 
 					currentDate.setDate(currentDate.getDate() + 1);
@@ -338,15 +356,16 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return groups;
 	}
 
-	/* Render one contained event */
+
+	/* RENDER ONE CONTAINED EVENT */
 	function createContainedEventElement(dateEvent) {
 		if (!dateEvent || typeof dateEvent !== 'object') {
 			return null;
 		}
 
 		const containedEvent = dateEvent.event;
-		const occurrence = dateEvent.occurrence || {};
-		const startObject = TMVEventUI.getEventDate(occurrence.start);
+		const occurrence     = dateEvent.occurrence || {};
+		const startObject    = TMVEventUI.getEventDate(occurrence.start);
 
 		if (!containedEvent || !startObject || !containedEvent.title) {
 			return null;
@@ -364,23 +383,24 @@ window.TMVEventModal = window.TMVEventModal || {};
 		const startTime = hasTime ? TMVEventUI.formatTimeOnly(startObject) : '';
 		const endTime   = hasTime && endObject ? TMVEventUI.formatTimeOnly(endObject) : '';
 
-		const eventTypes	= TMVEventUI.getTermNames(containedEvent.event_types);
-		const format		= TMVEventUI.getTermNames(containedEvent.format);
-		const venue			= TMVEventUI.getVenueText(containedEvent.venue);
+		const eventTypes = TMVEventUI.getTermNames(containedEvent.event_types);
+		const format     = TMVEventUI.getTermNames(containedEvent.format);
+		const venue      = TMVEventUI.getVenueText(containedEvent.venue);
 
-		const timeElement		= element?.querySelector('[data-tmv-contained-time]');
-		const titleElement		= element?.querySelector('[data-tmv-contained-title]');
-		const typeElement		= element?.querySelector('[data-tmv-contained-type]');
-		const locationElement	= element?.querySelector('[data-tmv-contained-location]');
-		const formatElement		= element?.querySelector('[data-tmv-contained-format]');
-		const venueElement		= element?.querySelector('[data-tmv-contained-venue]');
-		const actionElement		= element?.querySelector('[data-tmv-contained-action]');
-		const linkElement		= element?.querySelector('[data-tmv-contained-link]');
+		const timeElement     = element?.querySelector('[data-tmv-contained-time]');
+		const titleElement    = element?.querySelector('[data-tmv-contained-title]');
+		const typeElement     = element?.querySelector('[data-tmv-contained-type]');
+		const locationElement = element?.querySelector('[data-tmv-contained-location]');
+		const formatElement   = element?.querySelector('[data-tmv-contained-format]');
+		const venueElement    = element?.querySelector('[data-tmv-contained-venue]');
+		const actionElement   = element?.querySelector('[data-tmv-contained-action]');
+		const linkElement     = element?.querySelector('[data-tmv-contained-link]');
 
 		setText(titleElement, containedEvent.title);
 
 		let timeText = '';
 
+		/* A day in the middle of a multi-day occurrence carries no time at all */
 		if (dateEvent.isFirstDay && dateEvent.isLastDay) {
 			timeText = startTime && endTime && endTime !== startTime ? `${startTime}–${endTime}` : startTime;
 		} else if (dateEvent.isFirstDay && startTime) {
@@ -404,7 +424,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			setText(venueElement, venue);
 		}
 
-		setVisible(locationElement, Boolean(format || venue));
+		setVisible(locationElement, Boolean(format || venue)); /* The location line needs at least one of the two */
 
 		const hasLink = setLink(linkElement, containedEvent.url);
 
@@ -413,12 +433,14 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
-	/* Render one contained-event day group */
+
+	/* RENDER ONE CONTAINED-EVENT DAY GROUP */
 	function createContainedDayElement(dateEvents) {
 		if (!Array.isArray(dateEvents) || !dateEvents.length) {
 			return null;
 		}
 
+		/* Chronological order inside the day */
 		dateEvents.sort(function (firstItem, secondItem) {
 			return (firstItem.sortObject.getTime() - secondItem.sortObject.getTime());
 		});
@@ -430,7 +452,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 
 		const dateLabel = TMVEventUI.formatDateOnly(dateEvents[0].sortObject);
-		
+
 		const titleElement  = element?.querySelector('[data-tmv-contained-day-title]');
 		const eventsElement = element?.querySelector('[data-tmv-contained-day-events]');
 
@@ -444,6 +466,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 			}
 		});
 
+		/* A group whose events could all not be rendered is discarded entirely */
 		if (!eventsElement || !eventsElement.children.length) {
 			return null;
 		}
@@ -453,26 +476,30 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- SHARED EVENT RENDERING -------- */
 
-	/* Return the display data shared by every event rendering */
+	/* RETURN THE DISPLAY DATA SHARED BY EVERY EVENT RENDERING */
+	/* NOTE: The same function serves both FullCalendar events, whose data live under extendedProps,
+	   and the plain event objects the single event page works with */
 	function getEventDisplayData(event) {
 		const props = event.extendedProps && typeof event.extendedProps === 'object' ? event.extendedProps : event;
 
 		return {
-			props: props,
-			title: event.title || props.title || '',
+			props:      props,
+			title:      event.title || props.title || '',
 			eventTypes: TMVEventUI.getTermNames(props.event_types),
-			format: TMVEventUI.getTermNames(props.format),
-			venue: TMVEventUI.getVenueText(props.venue),
-			url: event.url || props.url || props.link || ''
+			format:     TMVEventUI.getTermNames(props.format),
+			venue:      TMVEventUI.getVenueText(props.venue),
+			url:        event.url || props.url || props.link || ''
 		};
 	}
 
-	/* Fill one section with rendered items and show it only when it has content */
+
+	/* FILL ONE SECTION WITH RENDERED ITEMS AND SHOW IT ONLY WHEN IT HAS CONTENT */
 	function renderCollection(container, section, items, createItemElement) {
 		if (container && Array.isArray(items)) {
 			items.forEach(function (item) {
 				const itemElement = createItemElement(item);
 
+				/* Items that could not be rendered are simply skipped */
 				if (itemElement) {
 					container.appendChild(itemElement);
 				}
@@ -482,7 +509,10 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setVisible(section, Boolean(container && container.children.length));
 	}
 
-	/* Render the format badge and the venue text into one section */
+
+	/* RENDER THE FORMAT BADGE AND THE VENUE TEXT INTO ONE SECTION */
+	/* NOTE: The prefix selects the template being filled, so the same function serves the event
+	   summary and the mobile day summary, which use the same markup with different attribute names */
 	function renderFormatAndVenue(element, prefix, format, venue) {
 		if (format) {
 			setText(element?.querySelector(`[data-tmv-${prefix}-format]`), `${format} ${labels.event}`);
@@ -495,7 +525,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		setVisible(element?.querySelector(`[data-tmv-${prefix}-format-section]`), Boolean(format || venue));
 	}
 
-	/* Render the link to the event page into one section */
+
+	/* RENDER THE LINK TO THE EVENT PAGE INTO ONE SECTION */
 	function renderEventAction(element, prefix, url, showAction) {
 		const hasAction = showAction !== false && setLink(element?.querySelector(`[data-tmv-${prefix}-link]`), url);
 
@@ -504,7 +535,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- COMPLETE EVENT RENDERING -------- */
 
-	/* Return the rendered DOM element for a single event */
+	/* RETURN THE RENDERED DOM ELEMENT FOR A SINGLE EVENT */
 	function getEventElement(event, options = {}) {
 		if (typeof TMVEventUI === 'undefined' || !event || typeof event !== 'object') {
 			return null;
@@ -550,9 +581,10 @@ window.TMVEventModal = window.TMVEventModal || {};
 		);
 
 		/* Render contained events, grouped by day */
-		const relationships = data.props.event_relationships && typeof data.props.event_relationships === 'object' ? data.props.event_relationships : {};
+		const relationships   = data.props.event_relationships && typeof data.props.event_relationships === 'object' ? data.props.event_relationships : {};
 		const containedGroups = groupContainedEventsByDate(Array.isArray(relationships.contained_events) ? relationships.contained_events : []);
 
+		/* The keys are YYYY-MM-DD, so sorting them alphabetically sorts them chronologically */
 		renderCollection(
 			element?.querySelector('[data-tmv-contained-events]'),
 			element?.querySelector('[data-tmv-contained-events-section]'),
@@ -567,7 +599,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
-	/* Render one event inside the mobile day summary */
+
+	/* RENDER ONE EVENT INSIDE THE MOBILE DAY SUMMARY */
 	function createDayEventElement(event) {
 		if (!event || typeof event !== 'object') {
 			return null;
@@ -581,8 +614,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const data = getEventDisplayData(event);
 
-		let timeLabel = labels.allDay;
+		let timeLabel = labels.allDay; /* Default for date-only events */
 
+		/* A timed event shows its start, and its end when it has one */
 		if (!event.allDay && event.start) {
 			timeLabel = TMVEventUI.formatTimeOnly(event.start);
 
@@ -601,7 +635,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		return element;
 	}
 
-	/* Render all events occurring on one day */
+
+	/* RENDER ALL EVENTS OCCURRING ON ONE DAY */
 	function getDayElement(date, events) {
 		if (!(date instanceof Date) || !Array.isArray(events) || !events.length) {
 			return null;
@@ -626,20 +661,21 @@ window.TMVEventModal = window.TMVEventModal || {};
 			}
 		});
 
-		if (!eventsElement || !eventsElement.children.length
-		) {
+		/* A day whose events could all not be rendered opens no modal at all */
+		if (!eventsElement || !eventsElement.children.length) {
 			return null;
 		}
 
 		return element;
 	}
 
-	/* Return all currently focusable elements inside the modal */
+
+	/* RETURN ALL CURRENTLY FOCUSABLE ELEMENTS INSIDE THE MODAL */
 	function getFocusableElements() {
 		if (!modalDialogElement) {
 			return [];
 		}
-	
+
 		return Array.from(modalDialogElement.querySelectorAll(
 			[
 				'a[href]',
@@ -650,37 +686,43 @@ window.TMVEventModal = window.TMVEventModal || {};
 				'[tabindex]:not([tabindex="-1"])'
 			].join(', ')
 		)).filter(function (element) {
+			/* An element that is hidden or not laid out cannot receive the focus */
 			return (element instanceof HTMLElement && !element.hidden && element.offsetParent !== null);
 		});
 	}
-	
-	/* Keep keyboard focus inside the open modal */
+
+
+	/* KEEP KEYBOARD FOCUS INSIDE THE OPEN MODAL */
+	/* NOTE: Without this, Tab would walk out of the modal and into the page behind it, which is
+	   still visible: the dialog is an overlay, not a separate document */
 	function trapFocus(event) {
 		if (event.key !== 'Tab' || !modalElement || !modalElement.classList.contains('is-open')) {
 			return;
 		}
-	
+
 		const focusableElements = getFocusableElements();
-	
+
+		/* With nothing focusable inside, the focus stays on the dialog itself */
 		if (!focusableElements.length) {
 			event.preventDefault();
-	
+
 			if (modalDialogElement) {
 				modalDialogElement.focus();
 			}
-	
+
 			return;
 		}
-	
+
 		const firstElement = focusableElements[0];
-		const lastElement = focusableElements[focusableElements.length - 1];
-	
+		const lastElement  = focusableElements[focusableElements.length - 1];
+
+		/* Both ends of the list wrap around to the other one */
 		if (event.shiftKey && document.activeElement === firstElement) {
 			event.preventDefault();
 			lastElement.focus();
 			return;
 		}
-	
+
 		if (!event.shiftKey && document.activeElement === lastElement) {
 			event.preventDefault();
 			firstElement.focus();
@@ -689,7 +731,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- OPEN AND CLOSE -------- */
 
-	/* Insert DOM content and open the modal */
+	/* INSERT DOM CONTENT AND OPEN THE MODAL */
 	function openContent(content) {
 		if (!(content instanceof Node)) {
 			return;
@@ -703,6 +745,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const modalTitle = modalBodyElement.querySelector('h1, h2, h3, h4, h5, h6');
 
+		/* NOTE: Screen readers announce the dialog through its heading when there is one, and
+		   through the generic label otherwise: the two attributes must never be set together */
 		if (modalTitle) {
 			modalTitle.id = 'tmv-event-modal-title';
 			modalDialogElement.setAttribute('aria-labelledby', modalTitle.id);
@@ -717,8 +761,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 		modalElement.classList.add('is-open');
 		modalElement.setAttribute('aria-hidden', 'false');
 
-		document.body.classList.add('tmv-modal-open');
+		document.body.classList.add('tmv-modal-open'); /* Blocks the scrolling of the page behind */
 
+		/* The focus moves into the modal, on the close button when there is one */
 		if (modalCloseElement) {
 			modalCloseElement.focus();
 		} else if (modalDialogElement) {
@@ -726,7 +771,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		}
 	}
 
-	/* Close the modal and restore the previous focus */
+
+	/* CLOSE THE MODAL AND RESTORE THE PREVIOUS FOCUS */
 	function close() {
 		if (!modalElement) {
 			return;
@@ -737,6 +783,7 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		document.body.classList.remove('tmv-modal-open');
 
+		/* The element is only refocused when it is still in the page */
 		if (previouslyFocusedElement && document.contains(previouslyFocusedElement)) {
 			previouslyFocusedElement.focus();
 		}
@@ -744,7 +791,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		previouslyFocusedElement = null;
 	}
 
-	/* Open a single event in the modal */
+
+	/* OPEN A SINGLE EVENT IN THE MODAL */
 	function openEvent(event, options = {}) {
 		const eventElement = getEventElement(event, options);
 
@@ -755,7 +803,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 		openContent(eventElement);
 	}
 
-	/* Open all events occurring on one day */
+
+	/* OPEN ALL EVENTS OCCURRING ON ONE DAY */
 	function openDay(date, events) {
 		const dayElement = getDayElement(date, events);
 
@@ -768,9 +817,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* -------- PUBLIC API -------- */
 
-	api.init = init;
+	api.init      = init;
 	api.openEvent = openEvent;
-	api.openDay = openDay;
-	api.close = close;
+	api.openDay   = openDay;
+	api.close     = close;
 
 })(window.TMVEventModal);
