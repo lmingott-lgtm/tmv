@@ -1,4 +1,5 @@
 <?php
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -11,10 +12,9 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Auth {
 
-	/* Increment this version whenever the Reviewer capabilities change */
-	const REVIEWER_ROLE_VERSION = '1.0.0';
-	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';
-	const REDIRECT_URL = TMV_EM_Submission_Form::PAGE_URL;
+	const REVIEWER_ROLE_VERSION        = '1.0.0';                          /* Version of the Reviewer capability set: increment it whenever the capabilities below change */
+	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';   /* Option name storing the Reviewer role version currently applied to the site */
+	const REDIRECT_URL                 = TMV_EM_Submission_Form::PAGE_URL; /* Page front-end submitters are always redirected to */
 
 	/* Capabilities the plugin manages for the Reviewer role */
 	/* NOTE: true grants, false revokes. To withdraw a capability set it to false instead of deleting
@@ -36,30 +36,32 @@ final class TMV_EM_Auth {
 		'upload_files'           => true,
 	];
 
-	/* wp-admin endpoint front-end submitters may always reach */
-	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php'];
+	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; /* wp-admin endpoints front-end submitters may always reach */
 
-	/* Register all hooks needed for this class */
+
+	/* REGISTER EVERY HOOK NEEDED BY THE ROLE, REDIRECT, AND ACCESS LOGIC */
 	public static function init(): void {
-		add_filter('login_redirect', [__CLASS__, 'login_redirect'], 10, 3);
-		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_login_menu_item']);
+		add_filter('login_redirect', [__CLASS__, 'login_redirect'], 10, 3);                 /* Send each user to the landing page matching their capabilities */
+		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_login_menu_item']);           /* Turn the login menu entry into a logout entry when needed */
 		add_filter('show_admin_bar', [__CLASS__, 'hide_admin_bar_for_frontend_submitters']);
 		add_action('admin_init', [__CLASS__, 'block_frontend_submitters_from_admin']);
-		add_action('init', [__CLASS__, 'maybe_update_reviewer_role'], 20);
+		add_action('init', [__CLASS__, 'maybe_update_reviewer_role'], 20);                  /* Keep the stored role aligned with the capability set above */
 	}
 
-	/* Create the Reviewer role, or align its capabilities, and store the applied role version */
+
+	/* CREATE THE REVIEWER ROLE, OR ALIGN ITS CAPABILITIES, AND STORE THE APPLIED ROLE VERSION */
 	public static function install_reviewer_role(): void {
 		$role = get_role('reviewer');
 
+		/* Create the role from scratch when the site does not have it yet */
 		if (!$role instanceof WP_Role) {
 			add_role('reviewer', __('Reviewer', 'tmv-event-manager'), self::REVIEWER_CAPABILITIES);
-
 			update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION);
 
 			return;
 		}
 
+		/* Grant or revoke every managed capability on the role that already exists */
 		foreach (self::REVIEWER_CAPABILITIES as $capability => $granted) {
 			if ($granted) {
 				$role->add_cap($capability);
@@ -68,23 +70,27 @@ final class TMV_EM_Auth {
 			}
 		}
 
-		update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION);
+		update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION); /* Record the version just applied */
 	}
 
-	/* Users who can edit posts but cannot publish them are treated as front-end submitters */
+
+	/* TREAT AS FRONT-END SUBMITTERS THE USERS WHO CAN EDIT POSTS BUT CANNOT PUBLISH THEM */
 	private static function is_frontend_submitter(\WP_User $user): bool {
 		return $user->exists()
 			&& user_can($user, 'edit_posts')
 			&& !user_can($user, 'publish_posts');
 	}
 
-	/* Check whether the user browsing the site is a front-end submitter */
+
+	/* CHECK WHETHER THE USER BROWSING THE SITE IS A FRONT-END SUBMITTER */
 	private static function current_user_is_frontend_submitter(): bool {
 		return is_user_logged_in() && self::is_frontend_submitter(wp_get_current_user());
 	}
 
-	/* Redirect front-end submitters to submission form page */
+
+	/* REDIRECT FRONT-END SUBMITTERS TO THE SUBMISSION FORM PAGE RIGHT AFTER LOGIN */
 	public static function login_redirect(mixed $redirect_to, mixed $requested_redirect_to, mixed $user): string {
+		/* Leave the destination untouched when the login attempt did not produce a user */
 		if (!($user instanceof WP_User)) {
 			return $redirect_to;
 		}
@@ -93,15 +99,17 @@ final class TMV_EM_Auth {
 			return home_url(self::REDIRECT_URL);
 		}
 
-		return $redirect_to;
+		return $redirect_to; /* Administrators and Reviewers keep the default destination */
 	}
 
-	/* Hide the admin bar for front-end submitters */
+
+	/* HIDE THE ADMIN BAR FOR FRONT-END SUBMITTERS */
 	public static function hide_admin_bar_for_frontend_submitters(bool $show_admin_bar): bool {
 		return self::current_user_is_frontend_submitter() ? false : $show_admin_bar;
 	}
 
-	/* Prevent front-end submitters from accessing wp-admin */
+
+	/* PREVENT FRONT-END SUBMITTERS FROM REACHING THE WORDPRESS DASHBOARD */
 	/* NOTE: admin_init also runs for the service endpoints under /wp-admin/ that are not pages to
 	   look at. Redirecting those would silently break any form or background request that relies on
 	   them, so they are listed as always allowed */
@@ -118,14 +126,16 @@ final class TMV_EM_Auth {
 		exit;
 	}
 
-	/* Check whether the current wp-admin request targets an endpoint open to front-end submitters */
+
+	/* CHECK WHETHER THE CURRENT WP-ADMIN REQUEST TARGETS AN ENDPOINT OPEN TO FRONT-END SUBMITTERS */
 	private static function current_admin_request_is_allowed(): bool {
-		$script_path = (string) wp_parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
+		$script_path = (string) wp_parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH); /* Path of the script serving the request */
 
 		return in_array(basename($script_path), self::ALLOWED_ADMIN_SCRIPTS, true);
 	}
 
-	/* Update Reviewer role capabilities only when the stored role version changes */
+
+	/* UPDATE THE REVIEWER ROLE CAPABILITIES ONLY WHEN THE STORED ROLE VERSION IS OUT OF DATE */
 	public static function maybe_update_reviewer_role(): void {
 		if ((string) get_option(self::REVIEWER_ROLE_VERSION_OPTION, '') === self::REVIEWER_ROLE_VERSION) {
 			return;
@@ -134,23 +144,26 @@ final class TMV_EM_Auth {
 		self::install_reviewer_role();
 	}
 
-	/* Change the login menu item according to authentication status */
+
+	/* TURN THE LOGIN MENU ITEM INTO A LOGOUT ITEM ACCORDING TO THE AUTHENTICATION STATUS */
 	public static function filter_login_menu_item(array $items): array {
+		/* Pick label and destination matching the current authentication status */
 		if (is_user_logged_in()) {
 			$title = __('Logout', 'tmv-event-manager');
-			$url = wp_logout_url(home_url('/'));
+			$url   = wp_logout_url(home_url('/'));
 		} else {
 			$title = __('Login', 'tmv-event-manager');
-			$url = wp_login_url();
+			$url   = wp_login_url();
 		}
 
+		/* Rewrite every menu item explicitly marked as the TMV login entry */
 		foreach ($items as $item) {
 			if (!is_array($item->classes) || !in_array('tmv-login-menu-item', $item->classes, true)) {
 				continue;
 			}
 
 			$item->title = $title;
-			$item->url = $url;
+			$item->url   = $url;
 		}
 
 		return $items;
