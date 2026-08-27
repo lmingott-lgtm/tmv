@@ -5,32 +5,35 @@
 ====================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
-	
+
 	/* -------- INITIALIZATION -------- */
 
 	const archive = document.querySelector('.tmv-archive');
 
+	/* Nothing to do outside the archive page, or without the data and the shared module */
 	if (!archive || typeof tmvPublicArchive === 'undefined' || typeof TMVEventUI === 'undefined') {
 		return;
 	}
 
-	const form		= document.getElementById('tmv-archive-filters');
-	const status	= document.getElementById('tmv-archive-status');
-	const list		= document.getElementById('tmv-archive-list');
+	const form   = document.getElementById('tmv-archive-filters');
+	const status = document.getElementById('tmv-archive-status'); /* Loading, error, and empty-result messages */
+	const list   = document.getElementById('tmv-archive-list');
 
-	const pagination		= document.getElementById('tmv-archive-pagination');
-	const previousButton	= document.getElementById('tmv-archive-previous');
-	const nextButton		= document.getElementById('tmv-archive-next');
-	const pageInfo			= document.getElementById('tmv-archive-page-info');
+	const pagination     = document.getElementById('tmv-archive-pagination');
+	const previousButton = document.getElementById('tmv-archive-previous');
+	const nextButton     = document.getElementById('tmv-archive-next');
+	const pageInfo       = document.getElementById('tmv-archive-page-info');
 
+	/* A single missing element makes the whole interface unusable */
 	if (!form || !status || !list || !pagination || !previousButton || !nextButton || !pageInfo) {
 		return;
 	}
-	
-	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('tmv_page'), 10) || 1);
-	let totalPages = 1;
 
-	/* Initialize filter synchronization */
+	/* The page number is read back from the URL, so a shared link reopens the same page */
+	let currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('tmv_page'), 10) || 1);
+	let totalPages  = 1;
+
+	/* Keep the active filters reflected in the URL */
 	const urlSyncedFilters = TMVEventUI.initUrlSyncedFilters({
 		form: form
 	});
@@ -39,29 +42,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* Local aliases for the shared DOM utilities */
 	const cloneTemplate = TMVEventUI.cloneTemplate;
-	const setText = TMVEventUI.setText;
+	const setText       = TMVEventUI.setText;
 
 	/* -------- DATE UTILITIES -------- */
 
-	const dayFormatter		= new Intl.DateTimeFormat('en-GB', {day: '2-digit'});
-	const dayMonthFormatter	= new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'long'});
+	const dayFormatter      = new Intl.DateTimeFormat('en-GB', {day: '2-digit'});             /* 12 */
+	const dayMonthFormatter = new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'long'}); /* 12 March */
 
-	/* Return the first date, the last date and the number of occurrences of one event */
+
+	/* RETURN THE FIRST DATE, THE LAST DATE AND THE NUMBER OF OCCURRENCES OF ONE EVENT */
 	function getEventRange(event) {
 		const occurrences = TMVEventUI.getEventOccurrences(event);
 
-		let firstDate	= null;
-		let lastDate	= null;
+		let firstDate = null;
+		let lastDate  = null;
 
 		occurrences.forEach(function (occurrence) {
 			const startDate = TMVEventUI.getEventDate(occurrence.start);
 
+			/* An occurrence without a readable start date is ignored */
 			if (!startDate) {
 				return;
 			}
 
 			const endDate = TMVEventUI.getOccurrenceLastDate(occurrence) || startDate;
 
+			/* The overall range is the widest one across every occurrence */
 			if (!firstDate || startDate < firstDate) {
 				firstDate = startDate;
 			}
@@ -73,12 +79,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		return {
 			firstDate: firstDate,
-			lastDate: lastDate,
-			count: occurrences.length
+			lastDate:  lastDate,
+			count:     occurrences.length
 		};
 	}
 
-	/* Return one compact date range */
+
+	/* RETURN ONE COMPACT DATE RANGE, REPEATING ONLY THE PARTS THAT ACTUALLY CHANGE */
 	function formatDateRange(firstDate, lastDate) {
 		if (!firstDate) {
 			return '';
@@ -86,6 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		const firstText = TMVEventUI.formatDateOnly(firstDate, false);
 
+		/* One single day */
 		if (!lastDate || firstDate.toDateString() === lastDate.toDateString()) {
 			return firstText;
 		}
@@ -108,16 +116,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- EVENT RENDERING -------- */
 
-	/* Render the contained events of one event as a list of titles */
+	/* RENDER THE CONTAINED EVENTS OF ONE EVENT AS A LIST OF TITLES */
 	function renderContainedEvents(listElement, event) {
 		if (!listElement) {
 			return;
 		}
 
-		const relationships = event.event_relationships && typeof event.event_relationships === 'object' ? event.event_relationships : {};
+		const relationships   = event.event_relationships && typeof event.event_relationships === 'object' ? event.event_relationships : {};
 		const containedEvents = Array.isArray(relationships.contained_events) ? relationships.contained_events : [];
 
 		containedEvents.forEach(function (containedEvent) {
+			/* An entry with no title would produce an empty list item */
 			if (!containedEvent || typeof containedEvent !== 'object' || !containedEvent.title) {
 				return;
 			}
@@ -133,10 +142,11 @@ document.addEventListener('DOMContentLoaded', function () {
 			listElement.appendChild(itemElement);
 		});
 
-		listElement.hidden = !listElement.children.length;
+		listElement.hidden = !listElement.children.length; /* An empty list is not displayed at all */
 	}
 
-	/* Render one archive entry */
+
+	/* RENDER ONE ARCHIVE ENTRY */
 	/* NOTE: The archive endpoint returns plain event objects, so their fields are read directly;
 	   the calendar instead wraps the same data into FullCalendar events */
 	function createEventElement(event, range) {
@@ -154,6 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		/* Occurrence dates */
 		let dateText = formatDateRange(range.firstDate, range.lastDate);
 
+		/* A multi-occurrence event also states how many occurrences it has */
 		if (dateText && range.count > 1) {
 			dateText += ` · ${range.count} ${tmvPublicArchive.labels.occurrences}`;
 		}
@@ -169,6 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (linkElement) {
 			const safeUrl = TMVEventUI.getSafeUrl(event.url);
 
+			/* An unusable URL hides the link instead of producing a broken one */
 			if (safeUrl) {
 				linkElement.href = safeUrl;
 
@@ -182,7 +194,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		return element;
 	}
 
-	/* Render the current archive event page, grouped by year */
+
+	/* RENDER THE CURRENT ARCHIVE EVENT PAGE, GROUPED BY YEAR */
 	function renderEvents(events) {
 		list.replaceChildren();
 
@@ -194,11 +207,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		status.textContent = '';
 
-		let currentYear			= null;
-		let currentYearElement	= null;
+		let currentYear        = null;
+		let currentYearElement = null;
 
 		events.forEach(function (event) {
-			const range = getEventRange(event);
+			const range        = getEventRange(event);
 			const eventElement = createEventElement(event, range);
 
 			if (!eventElement) {
@@ -216,13 +229,14 @@ document.addEventListener('DOMContentLoaded', function () {
 					return;
 				}
 
+				/* Undated events are grouped under their own heading */
 				setText(
 					groupElement.querySelector('[data-tmv-archive-year]'),
 					year !== null ? String(year) : tmvPublicArchive.labels.undated
 				);
 
-				currentYear			= year;
-				currentYearElement	= groupElement.querySelector('[data-tmv-archive-events]');
+				currentYear        = year;
+				currentYearElement = groupElement.querySelector('[data-tmv-archive-events]');
 
 				list.appendChild(groupElement);
 			}
@@ -231,26 +245,27 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	/* Update the archive pagination controls */
+
+	/* UPDATE THE ARCHIVE PAGINATION CONTROLS */
 	function renderPagination(data) {
 		currentPage = Number(data.page || 1);
-		totalPages = Number(data.total_pages || 1);
-	
-		pagination.hidden = totalPages <= 1;
+		totalPages  = Number(data.total_pages || 1);
+
+		/* A single page needs no controls, and the arrows disappear at the two ends */
+		pagination.hidden     = totalPages <= 1;
 		previousButton.hidden = currentPage <= 1;
-		nextButton.hidden = currentPage >= totalPages;
-	
-		pageInfo.textContent =
-			`${tmvPublicArchive.labels.page} ${currentPage} `
-			+ `${tmvPublicArchive.labels.of} ${totalPages}`;
+		nextButton.hidden     = currentPage >= totalPages;
+
+		pageInfo.textContent = `${tmvPublicArchive.labels.page} ${currentPage} ` + `${tmvPublicArchive.labels.of} ${totalPages}`;
 	}
 
 	/* -------- REQUEST PARAMETERS -------- */
 
-	/* Return the REST request parameters for the current filters and page */
+	/* RETURN THE REST REQUEST PARAMETERS FOR THE CURRENT FILTERS AND PAGE */
 	function getParameters() {
 		const parameters = new URLSearchParams();
 
+		/* Only the filters actually set are sent */
 		Object.entries(TMVEventUI.getFilterParameters(form)).forEach(function ([parameter, value]) {
 			if (value) {
 				parameters.set(parameter, value);
@@ -265,21 +280,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	/* -------- DATA LOADING -------- */
 
-	/* Load and render the current archive page */
+	/* LOAD AND RENDER THE CURRENT ARCHIVE PAGE */
 	async function loadEvents() {
+		/* The first page is the default one, and leaves no parameter in the URL */
 		if (urlSyncedFilters) {
 			urlSyncedFilters.update({
 				tmv_page: currentPage > 1 ? currentPage : null
 			});
 		}
 
+		/* Reset the interface while the request is in flight */
 		status.textContent = tmvPublicArchive.labels.loading;
 
 		list.replaceChildren();
 
-		pagination.hidden		= true;
-		previousButton.hidden	= true;
-		nextButton.hidden		= true;
+		pagination.hidden     = true;
+		previousButton.hidden = true;
+		nextButton.hidden     = true;
 
 		try {
 			const response = await fetch(`${tmvPublicArchive.endpoint}?${getParameters()}`);
@@ -296,12 +313,13 @@ document.addEventListener('DOMContentLoaded', function () {
 			console.error('TMV archive request failed:', error);
 
 			status.textContent = tmvPublicArchive.labels.error;
-			pagination.hidden = true;
+			pagination.hidden  = true;
 		}
 	}
 
 	/* -------- USER INTERACTIONS -------- */
 
+	/* Any change of the filters restarts from the first page */
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
 
@@ -310,6 +328,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		loadEvents();
 	});
 
+	/* NOTE: The reload is deferred by one frame, so that the browser has already cleared the fields */
 	form.addEventListener('reset', function () {
 		window.requestAnimationFrame(function () {
 			currentPage = 1;
@@ -336,5 +355,5 @@ document.addEventListener('DOMContentLoaded', function () {
 		loadEvents();
 	});
 
-	loadEvents();
+	loadEvents(); /* First load when the page opens */
 });
