@@ -11,15 +11,14 @@ if (!defined('ABSPATH')) {
 =============================================================== */
 
 final class TMV_EM_Admin_Event_Editor {
-	
-	public const META_NOTES_TO_REVIEWER = '_tmv_notes_to_reviewer';
-	public const META_REVIEW_NOTE = '_tmv_review_note';
-	
-	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by';
-	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at';
 
-	/* Events currently being saved, to prevent nested save_post executions */
-	private static array $events_being_saved = [];
+	public const META_NOTES_TO_REVIEWER = '_tmv_notes_to_reviewer'; /* Note the Contributor addresses to the Reviewers */
+	public const META_REVIEW_NOTE       = '_tmv_review_note';       /* Note the Reviewer addresses to the Contributor */
+
+	private const META_REVIEW_NOTE_BY = '_tmv_review_note_by'; /* ID of the Reviewer who wrote the review note */
+	private const META_REVIEW_NOTE_AT = '_tmv_review_note_at'; /* Timestamp of the review note */
+
+	private static array $events_being_saved = []; /* Events currently being saved, to prevent nested save_post executions */
 
 	/* Parsed request data, computed once per request */
 	/* NOTE: $_POST cannot change while a request is being processed, so the occurrences and the venue
@@ -27,31 +26,31 @@ final class TMV_EM_Admin_Event_Editor {
 	private static ?array $submitted_occurrences = null;
 	private static ?array $submitted_venue_validation = null;
 
-	/* Nonce verification results, computed once per meta box */
-	private static array $verified_meta_boxes = [];
+	private static array $verified_meta_boxes = []; /* Nonce verification results, computed once per meta box */
 
-	/* Register admin hooks for:
-	- adding the custom meta boxes
-	- enqueueing admin CSS/JS assets
-	- saving submitted taxonomy/meta values */
+
+	/* REGISTER THE META BOXES, THE ADMIN ASSETS, THE VALIDATION FILTERS, AND THE SAVE ROUTINE */
 	public static function init(): void {
 		add_action('add_meta_boxes', [__CLASS__, 'add_meta_boxes']);
-		
+
 		add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_assets']);
-		
+
+		/* Deferred notices, each of them consumed once and then discarded */
 		add_action('admin_notices', [__CLASS__, 'show_publish_validation_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_review_note_required_notice']);
 		add_action('admin_notices', [__CLASS__, 'show_occurrences_not_saved_notice']);
-		
+
 		add_action('transition_post_status', [__CLASS__, 'clear_editorial_flags_on_final_status'], 10, 3);
 
+		/* Both filters run before the post row is written, so they can still alter or block it */
 		add_filter('wp_insert_post_data', [__CLASS__, 'validate_admin_submission_before_save'], 15, 2);
 		add_filter('wp_insert_post_data', [__CLASS__, 'prevent_incomplete_publication_before_save'], 20, 2);
 
 		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'save_admin_meta_boxes'], 10, 1);
 	}
 
-	/* Return the configuration of every custom meta box rendered in the event editor */
+
+	/* RETURN THE CONFIGURATION OF EVERY CUSTOM META BOX RENDERED IN THE EVENT EDITOR */
 	/* NOTE: Each meta box carries its own nonce so that a partial request can never overwrite the
 	   fields of a box that was not submitted */
 	private static function get_meta_box_configs(): array {
@@ -73,7 +72,7 @@ final class TMV_EM_Admin_Event_Editor {
 				'context'       => 'side',
 				'priority'      => 'core',
 				'template'      => 'admin-event-relationships-meta-box.php',
-				'data_callback' => null,
+				'data_callback' => null, /* The template reads its data from the autocomplete configuration */
 				'nonce_action'  => 'tmv_save_admin_event_relationships',
 				'nonce_name'    => 'tmv_admin_event_relationships_nonce',
 			],
@@ -102,8 +101,10 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Register the custom meta boxes used in the event editor */
+
+	/* REGISTER THE CUSTOM META BOXES USED IN THE EVENT EDITOR */
 	public static function add_meta_boxes(): void {
+		/* One shared renderer for every box, which identifies itself through its key */
 		foreach (self::get_meta_box_configs() as $box_key => $config) {
 			add_meta_box(
 				$config['id'],
@@ -118,27 +119,31 @@ final class TMV_EM_Admin_Event_Editor {
 			);
 		}
 	}
-	
-	/* Load the CSS/JS assets used by the custom admin editor UI */
+
+
+	/* LOAD THE CSS/JS ASSETS USED BY THE CUSTOM ADMIN EDITOR UI */
 	public static function enqueue_admin_assets(string $hook): void {
+		/* Only the two screens that edit a single post */
 		if (!in_array($hook, ['post.php', 'post-new.php'], true)) {
 			return;
 		}
 
 		$screen = get_current_screen();
+
 		if (!$screen || $screen->post_type !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
 
 		TMV_EM_Plugin::enqueue_style('tmv-em-shared', 'assets/css/tmv-em-shared.css');
 		TMV_EM_Plugin::enqueue_style('tmv-em-admin-event-editor', 'assets/css/admin-event-editor.css', ['tmv-em-shared']);
-		
-		TMV_EM_Plugin::enqueue_shared_event_ui_script();
-		
+
+		TMV_EM_Plugin::enqueue_shared_event_ui_script(); /* Occurrences, people, venue, and autocomplete modules */
+
 		TMV_EM_Plugin::enqueue_script('tmv-em-admin-event-editor', 'assets/js/admin-event-editor.js', ['tmv-em-event-ui-shared']);
 	}
 
-	/* Render one custom meta box: emit its nonce, prepare its data, load its template */
+
+	/* RENDER ONE CUSTOM META BOX: EMIT ITS NONCE, PREPARE ITS DATA, LOAD ITS TEMPLATE */
 	/* NOTE: extract() makes each data key available to the template as a local variable, the same way
 	   WordPress does in load_template() */
 	public static function render_meta_box(\WP_Post $post, array $box): void {
@@ -150,7 +155,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
-		wp_nonce_field($config['nonce_action'], $config['nonce_name']);
+		wp_nonce_field($config['nonce_action'], $config['nonce_name']); /* Identifies this box in the submitted request */
 
 		$template_path = TMV_EM_PATH . 'templates/' . $config['template'];
 
@@ -159,15 +164,16 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$data_callback = $config['data_callback'] ?? null;
-		
+
 		if ($data_callback !== null) {
 			extract(call_user_func([__CLASS__, $data_callback], (int) $post->ID), EXTR_SKIP);
 		}
-		
+
 		require $template_path;
 	}
-	
-	/* Return the configuration used both for rendering and saving the taxonomies shown in the editor */
+
+
+	/* RETURN THE CONFIGURATION USED BOTH FOR RENDERING AND SAVING THE TAXONOMIES SHOWN IN THE EDITOR */
 	private static function get_taxonomy_configs(): array {
 		$configs = [
 			TMV_EM_Event_Types::TAX_EVENT_TYPE => [
@@ -195,22 +201,25 @@ final class TMV_EM_Admin_Event_Editor {
 			],
 		];
 
+		/* Field name and input type follow from whether the taxonomy accepts several values */
 		foreach ($configs as $taxonomy => $config) {
-			$configs[$taxonomy]['name'] = $config['field'] . ($config['multiple'] ? '[]' : '');
+			$configs[$taxonomy]['name']  = $config['field'] . ($config['multiple'] ? '[]' : '');
 			$configs[$taxonomy]['input'] = $config['multiple'] ? 'checkbox' : 'radio';
 		}
 
 		return $configs;
 	}
 
-	/* Prepare the taxonomy terms needed by the Taxonomies template */
+
+	/* PREPARE THE TAXONOMY TERMS NEEDED BY THE TAXONOMIES TEMPLATE */
 	private static function get_taxonomies_template_data(int $post_id): array {
 		$taxonomy_configs = self::get_taxonomy_configs();
-		$taxonomies = [];
+		$taxonomies       = [];
 
 		foreach ($taxonomy_configs as $taxonomy => $config) {
-			$terms = TMV_EM_Event_Types::get_taxonomy_terms($taxonomy);
+			$terms = TMV_EM_Event_Types::get_taxonomy_terms($taxonomy); /* Every selectable term */
 
+			/* Terms currently assigned to this event */
 			$current_terms = wp_get_post_terms($post_id, $taxonomy, ['fields' => 'ids']);
 			$current_terms = is_wp_error($current_terms) ? [] : array_map('intval', $current_terms);
 
@@ -229,20 +238,23 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 	}
 
-	/* Save submitted event relationships */
+
+	/* SAVE THE EVENT RELATIONSHIPS SUBMITTED FROM THE RELATIONSHIPS META BOX */
 	private static function save_event_relationships(int $post_id): void {
-		$event_type_slug = self::get_submitted_term_slug('tmv_tax_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
-	
-		$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
+		$event_type_slug = self::get_submitted_term_slug('tmv_tax_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE); /* Decides which of the two fields applies */
+
+		$container_event_id  = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
 		$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
 			? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
 			: [];
-	
+
 		TMV_EM_Event_Relationships::save_event_relationships($post_id, $event_type_slug, $container_event_id, $contained_event_ids);
 	}
 
-	/* Return the slug of one taxonomy term submitted in the admin editor */
+
+	/* RETURN THE SLUG OF ONE TAXONOMY TERM SUBMITTED IN THE ADMIN EDITOR */
 	private static function get_submitted_term_slug(string $field_name, string $taxonomy): string {
+		/* Single-value fields only: an array here means the wrong field was read */
 		if (!isset($_POST[$field_name]) || is_array($_POST[$field_name])) {
 			return '';
 		}
@@ -255,10 +267,11 @@ final class TMV_EM_Admin_Event_Editor {
 
 		$term = get_term($term_id, $taxonomy);
 
-		return $term instanceof WP_Term && !is_wp_error($term) ? $term->slug : '';
+		return $term instanceof WP_Term && !is_wp_error($term) ? $term->slug : ''; /* The term must really exist in that taxonomy */
 	}
 
-	/* Return the occurrences submitted with the current request, parsed once */
+
+	/* RETURN THE OCCURRENCES SUBMITTED WITH THE CURRENT REQUEST, PARSED ONCE */
 	private static function get_submitted_occurrences(): array {
 		if (self::$submitted_occurrences !== null) {
 			return self::$submitted_occurrences;
@@ -273,12 +286,14 @@ final class TMV_EM_Admin_Event_Editor {
 		return self::$submitted_occurrences;
 	}
 
-	/* Return the venue fields submitted with the current request, validated once */
+
+	/* RETURN THE VENUE FIELDS SUBMITTED WITH THE CURRENT REQUEST, VALIDATED ONCE */
 	private static function get_submitted_venue_validation(): array {
 		if (self::$submitted_venue_validation !== null) {
 			return self::$submitted_venue_validation;
 		}
 
+		/* The submitted Format decides whether a venue is expected at all */
 		$has_venue_fields = TMV_EM_Event_Types::format_has_venue(
 			self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT));
 
@@ -288,20 +303,22 @@ final class TMV_EM_Admin_Event_Editor {
 		return self::$submitted_venue_validation;
 	}
 
-	/* Prepare the editorial values needed by the Editorial Review template */
+
+	/* PREPARE THE EDITORIAL VALUES NEEDED BY THE EDITORIAL REVIEW TEMPLATE */
 	private static function get_editorial_review_template_data(int $post_id): array {
 		return [
 			'details' => [
-				'notes_to_reviewer'	=> (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
-				'review_note'		=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
-				'editorial_flag'	=> (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
-				'review_note_by'	=> TMV_EM_Event_Data::get_user_display_name((int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true)),
-				'review_note_at'	=> (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+				'notes_to_reviewer' => (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
+				'review_note'       => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
+				'editorial_flag'    => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
+				'review_note_by'    => TMV_EM_Event_Data::get_user_display_name((int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true)),
+				'review_note_at'    => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
 			],
 		];
 	}
 
-	/* Prepare all event meta values needed by the Event Details template */
+
+	/* PREPARE ALL EVENT META VALUES NEEDED BY THE EVENT DETAILS TEMPLATE */
 	private static function get_event_details_template_data(int $post_id): array {
 		$details = TMV_EM_Event_Data::get_editable_fields($post_id);
 
@@ -313,12 +330,13 @@ final class TMV_EM_Admin_Event_Editor {
 
 		return [
 			'details' => $details + [
-				'institution_terms' => TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION),
+				'institution_terms' => TMV_EM_Event_Types::get_taxonomy_terms(TMV_EM_Event_Types::TAX_INSTITUTION), /* Feed the venue name dropdown */
 			],
 		];
 	}
 
-	/* Save all taxonomy and meta-box values submitted from the admin editor */
+
+	/* SAVE ALL TAXONOMY AND META-BOX VALUES SUBMITTED FROM THE ADMIN EDITOR */
 	/* NOTE: This method runs on save_post and internally triggers wp_update_post(),
 	   which fires save_post again; the guard below prevents the nested execution */
 	public static function save_admin_meta_boxes(int $post_id): void {
@@ -366,44 +384,50 @@ final class TMV_EM_Admin_Event_Editor {
 				self::save_editorial_review_action($post_id);
 			}
 		} finally {
+			/* Released even if one of the save routines throws, so the guard can never stay locked */
 			unset(self::$events_being_saved[$post_id]);
 
 			TMV_EM_REST_API::invalidate_public_cache();
 		}
-		
+
 		/* NOTE: Every cached value about this event is now stale */
 		TMV_EM_Event_Data::invalidate_event($post_id);
 	}
 
-	/* Save the non-hierarchical taxonomies rendered in the side meta box */
+
+	/* SAVE THE NON-HIERARCHICAL TAXONOMIES RENDERED IN THE SIDE META BOX */
 	private static function save_standard_taxonomies(int $post_id): void {
 		foreach (self::get_taxonomy_configs() as $taxonomy => $config) {
 			$field_name = $config['field'];
 
+			/* A field absent from the request leaves the current assignment untouched */
 			if (!isset($_POST[$field_name])) {
 				continue;
 			}
 
-			$raw_value = wp_unslash($_POST[$field_name]);
-			$submitted_ids = is_array($raw_value) ? $raw_value : [$raw_value];
+			$raw_value     = wp_unslash($_POST[$field_name]);
+			$submitted_ids = is_array($raw_value) ? $raw_value : [$raw_value]; /* Radio inputs submit a scalar, checkboxes an array */
 
 			$term_ids = self::filter_existing_term_ids($submitted_ids, $taxonomy);
 
+			/* Single-value taxonomies keep the first selection only */
 			if (!$config['multiple']) {
 				$term_ids = array_slice($term_ids, 0, 1);
 			}
 
-			wp_set_post_terms($post_id, $term_ids, $taxonomy, false);
+			wp_set_post_terms($post_id, $term_ids, $taxonomy, false); /* Replaces the previous assignment */
 		}
 	}
 
-	/* Return the submitted IDs that correspond to an existing term of one taxonomy */
+
+	/* RETURN THE SUBMITTED IDS THAT CORRESPOND TO AN EXISTING TERM OF ONE TAXONOMY */
 	private static function filter_existing_term_ids(array $submitted_ids, string $taxonomy): array {
 		$term_ids = [];
 
 		foreach ($submitted_ids as $submitted_id) {
 			$term_id = absint($submitted_id);
 
+			/* Invalid and repeated IDs are discarded */
 			if ($term_id <= 0 || in_array($term_id, $term_ids, true)) {
 				continue;
 			}
@@ -418,7 +442,8 @@ final class TMV_EM_Admin_Event_Editor {
 		return $term_ids;
 	}
 
-	/* Check whether one specific meta box was actually submitted with the request */
+
+	/* CHECK WHETHER ONE SPECIFIC META BOX WAS ACTUALLY SUBMITTED WITH THE REQUEST */
 	private static function meta_box_was_submitted(string $box_key): bool {
 		if (isset(self::$verified_meta_boxes[$box_key])) {
 			return self::$verified_meta_boxes[$box_key];
@@ -426,6 +451,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		$config = self::get_meta_box_configs()[$box_key] ?? null;
 
+		/* No nonce in the request means the box was not part of the submitted form */
 		if ($config === null || !isset($_POST[$config['nonce_name']])) {
 			return self::$verified_meta_boxes[$box_key] = false;
 		}
@@ -436,12 +462,14 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Save scalar meta fields from the Event Details meta box */
+
+	/* SAVE THE SCALAR META FIELDS OF THE EVENT DETAILS META BOX */
 	private static function save_meta_fields(int $post_id): void {
 		$format_slug = self::get_submitted_term_slug('tmv_tax_format', TMV_EM_Event_Types::TAX_FORMAT);
 
 		$has_online_fields = TMV_EM_Event_Types::format_has_online($format_slug);
-	
+
+		/* Plain text fields: submitted field name => meta key and sanitizer */
 		$meta_map = [
 			'tmv_abstract_admin'      => [TMV_EM_Event_Types::META_ABSTRACT, 'sanitize_textarea_field'],
 			'tmv_notes_admin'         => [TMV_EM_Event_Types::META_NOTES, 'sanitize_textarea_field'],
@@ -461,10 +489,11 @@ final class TMV_EM_Admin_Event_Editor {
 			TMV_EM_Event_Datetime::save_event_occurrences($post_id, $occurrence_result['occurrences']);
 
 		} elseif ($occurrence_result['missing'] !== []) {
+			/* Incomplete dates keep the stored ones, and the Reviewer is told about it */
 			set_transient('tmv_occurrences_not_saved_notice_' . get_current_user_id(), array_map('strval', $occurrence_result['missing']), 60);
 		}
 
-		/* Venue fields */
+		/* Venue fields, already validated and cleared of whatever does not apply to the venue type */
 		$venue_meta_keys = [
 			'venue_name'     => TMV_EM_Event_Types::META_VENUE_NAME,
 			'venue_building' => TMV_EM_Event_Types::META_VENUE_BUILDING,
@@ -487,7 +516,7 @@ final class TMV_EM_Admin_Event_Editor {
 		];
 
 		foreach ($online_map as $field_name => [$meta_key, $sanitize_callback]) {
-			$value = '';
+			$value = ''; /* A Format with no online part clears the stored values */
 
 			if ($has_online_fields && isset($_POST[$field_name])) {
 				$value = call_user_func($sanitize_callback, (string) wp_unslash($_POST[$field_name]));
@@ -497,7 +526,8 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 	}
 
-	/* Save repeatable Speaker and Organizer groups */
+
+	/* SAVE THE REPEATABLE SPEAKER AND ORGANIZER GROUPS */
 	private static function save_people_groups(int $post_id): void {
 		update_post_meta(
 			$post_id,
@@ -512,7 +542,8 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Return one submitted people group as a raw array */
+
+	/* RETURN ONE SUBMITTED PEOPLE GROUP AS A RAW ARRAY */
 	/* NOTE: Shared with the publication check, so that validation and saving always read the same
 	   POST field in the same way */
 	private static function get_submitted_people(string $field_name): array {
@@ -523,12 +554,14 @@ final class TMV_EM_Admin_Event_Editor {
 		return (array) wp_unslash($_POST[$field_name]);
 	}
 
-	/* Prevent saving an event with incompatible relationship dates */
+
+	/* PREVENT SAVING AN EVENT WITH INCONSISTENT VENUE, OCCURRENCE, OR RELATIONSHIP DATA */
 	public static function validate_admin_submission_before_save(array $data, array $postarr): array {
 		if (($data['post_type'] ?? '') !== TMV_EM_Event_Types::CPT) {
 			return $data;
 		}
 
+		/* Nothing to validate when the editor form was not the source of the request */
 		if (!self::meta_box_was_submitted('taxonomies')) {
 			return $data;
 		}
@@ -537,9 +570,9 @@ final class TMV_EM_Admin_Event_Editor {
 			return $data;
 		}
 
-		$post_id = absint($postarr['ID'] ?? 0);
+		$post_id          = absint($postarr['ID'] ?? 0);
 		$venue_validation = self::get_submitted_venue_validation();
-		
+
 		/* Only inconsistent values block the save: empty required fields are reported by
 		   prevent_incomplete_publication_before_save(), which saves the event as a draft */
 		if (!empty($venue_validation['errors'])) {
@@ -547,16 +580,17 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		$occurrence_result = self::get_submitted_occurrences();
-		
-		$occurrences	   = $occurrence_result['occurrences'];
+
+		$occurrences       = $occurrence_result['occurrences'];
 		$occurrence_errors = $occurrence_result['errors'];
-		
+
 		/* NOTE: Only inconsistent occurrence values block the save. Empty required fields are collected in
 		   'missing' and reported by prevent_incomplete_publication_before_save(), which saves a draft */
 		if ($occurrence_errors !== []) {
 			self::die_with_validation_error(implode(' ', $occurrence_errors));
 		}
 
+		/* Relationship dates can only be checked against a complete set of occurrences */
 		$validation_error = $occurrences === [] ? '' : self::get_admin_relationship_validation_error($post_id, $occurrences);
 
 		if ($validation_error === '') {
@@ -566,126 +600,136 @@ final class TMV_EM_Admin_Event_Editor {
 		self::die_with_validation_error($validation_error);
 	}
 
-	/* Stop the save and report an inconsistent-data error to the editor */
+
+	/* STOP THE SAVE AND REPORT AN INCONSISTENT-DATA ERROR TO THE EDITOR */
 	private static function die_with_validation_error(string $message): void {
 		wp_die(
 			esc_html($message !== '' ? $message : __('Please enter valid event information.', 'tmv-event-manager')),
 			esc_html__('Event not saved', 'tmv-event-manager'),
 			[
-				'back_link' => true,
+				'back_link' => true, /* Lets the Reviewer go back and correct the form */
 			]
 		);
 	}
 
-	/* Validate submitted admin event relationships and their dates */
+
+	/* VALIDATE THE SUBMITTED ADMIN EVENT RELATIONSHIPS AND THEIR DATES */
 	/* NOTE: A missing Event Type is an incomplete-event matter, not an inconsistent-data one:
 	   it is reported by prevent_incomplete_publication_before_save(), which saves the event as a draft */
 	private static function get_admin_relationship_validation_error(int $post_id, array $occurrences): string {
 		$event_type_slug = self::get_submitted_term_slug('tmv_tax_event_type', TMV_EM_Event_Types::TAX_EVENT_TYPE);
-	
+
+		/* A single event may carry one container event */
 		if (TMV_EM_Event_Relationships::is_single_event_type($event_type_slug)) {
 			$container_event_id = isset($_POST['tmv_container_event_id_admin']) ? absint(wp_unslash($_POST['tmv_container_event_id_admin'])) : 0;
-	
+
 			if ($container_event_id <= 0) {
-				return '';
+				return ''; /* No relationship, nothing to validate */
 			}
-	
+
 			if (!TMV_EM_Event_Relationships::container_is_valid_for_single_type($container_event_id, $event_type_slug, $post_id)) {
 				return __('The selected container event is not compatible with this Event Type or cannot be associated with this event.', 'tmv-event-manager');
 			}
-	
+
 			if (!TMV_EM_Event_Datetime::occurrences_fit_container($occurrences, $container_event_id)) {
 				return __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager');
 			}
-	
+
 			return '';
 		}
-	
+
+		/* A container event may carry several contained events */
 		if (TMV_EM_Event_Relationships::is_container_event_type($event_type_slug)) {
 			$contained_event_ids = isset($_POST['tmv_contained_event_ids_admin']) && is_array($_POST['tmv_contained_event_ids_admin'])
-					? array_values(array_unique(array_filter(array_map('absint',wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
+					? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['tmv_contained_event_ids_admin'])))))
 					: [];
-	
+
 			if (empty($contained_event_ids)) {
 				return '';
 			}
-	
+
 			if (!TMV_EM_Event_Relationships::contained_events_are_valid_for_container_type($contained_event_ids, $event_type_slug, $post_id, get_current_user_id())) {
 				return __('One or more selected contained events are not compatible or cannot be associated with this event.', 'tmv-event-manager');
 			}
-	
+
 			$incompatible_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($occurrences, $contained_event_ids);
-	
+
 			if (!empty($incompatible_events)) {
 				$titles = [];
-	
+
+				/* The offending events are named, so the Reviewer knows which ones to fix */
 				foreach ($incompatible_events as $event) {
 					$title = trim((string) ($event['title'] ?? ''));
-	
+
 					if ($title !== '') {
 						$titles[] = $title;
 					}
 				}
-	
+
 				if (!empty($titles)) {
 					return sprintf(
 						__('The container occurrences are not compatible with the following contained events: %s.', 'tmv-event-manager'), implode(', ', $titles));
 				}
-	
+
+				/* Generic message, when none of the incompatible events has a usable title */
 				return __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager');
 			}
 		}
-	
+
 		return '';
 	}
 
-	/* Prevent incomplete events from being saved as published from the full admin editor */
+
+	/* PREVENT INCOMPLETE EVENTS FROM BEING SAVED AS PUBLISHED FROM THE FULL ADMIN EDITOR */
 	public static function prevent_incomplete_publication_before_save(array $data, array $postarr): array {
 		if (($data['post_type'] ?? '') !== TMV_EM_Event_Types::CPT) {
 			return $data;
 		}
-	
+
+		/* Only an attempt to publish is checked: any other status may stay incomplete */
 		if (($data['post_status'] ?? '') !== 'publish') {
 			return $data;
 		}
-	
+
 		$post_id = isset($postarr['ID']) ? absint($postarr['ID']) : 0;
-	
+
 		if ($post_id <= 0) {
 			return $data;
 		}
-	
+
+		/* Nothing to check when the editor form was not the source of the request */
 		if (!self::meta_box_was_submitted('taxonomies')) {
 			return $data;
 		}
-	
+
 		$missing_fields = self::get_missing_required_fields_for_publication_from_request($data);
-	
+
 		if (empty($missing_fields)) {
 			return $data;
 		}
-	
-		$data['post_status'] = 'draft';
-	
-		set_transient('tmv_publish_validation_notice_' . get_current_user_id(), $missing_fields, 60);
-	
+
+		$data['post_status'] = 'draft'; /* The event is saved, but not published */
+
+		set_transient('tmv_publish_validation_notice_' . get_current_user_id(), $missing_fields, 60); /* Reported by the deferred notice */
+
 		return $data;
 	}
 
-	/* Return missing required fields using the values submitted in the admin editor request */
+
+	/* RETURN THE MISSING REQUIRED FIELDS USING THE VALUES SUBMITTED IN THE ADMIN EDITOR REQUEST */
 	private static function get_missing_required_fields_for_publication_from_request(array $data): array {
 		$missing = [];
-	
+
 		if (trim((string) ($data['post_title'] ?? '')) === '') {
 			$missing[] = __('Title', 'tmv-event-manager');
 		}
-	
+
 		$occurrence_result = self::get_submitted_occurrences();
 
 		if ($occurrence_result['errors'] !== [] || $occurrence_result['occurrences'] === []) {
 			$missing[] = __('Dates and times', 'tmv-event-manager');
 		}
-	
+
 		/* NOTE: Every check runs, and the missing fields are reported together: the Format used to
 		   return early, so a Reviewer who forgot both the Format and the venue was told about one,
 		   fixed it, saved, and only then discovered the other */
@@ -715,9 +759,9 @@ final class TMV_EM_Admin_Event_Editor {
 		if ($format_ids === []) {
 			$missing[] = __('Format', 'tmv-event-manager');
 		}
-		
+
 		$venue_validation = self::get_submitted_venue_validation();
-	
+
 		if (!empty($venue_validation['errors']) || !empty($venue_validation['missing'])) {
 			$missing[] = __('Venue name', 'tmv-event-manager');
 		}
@@ -729,13 +773,14 @@ final class TMV_EM_Admin_Event_Editor {
 		if (!TMV_EM_Event_Data::validate_people_group(self::get_submitted_people('tmv_organizers_admin'), false)) {
 			$missing[] = __('Organizer names', 'tmv-event-manager');
 		}
-	
+
 		return array_values(array_unique($missing));
 	}
 
-	/* Read one single-use admin notice value and consume it */
+
+	/* READ ONE SINGLE-USE ADMIN NOTICE VALUE AND CONSUME IT */
 	private static function consume_notice_transient(string $notice_key): mixed {
-		$transient_key = $notice_key . '_' . get_current_user_id();
+		$transient_key = $notice_key . '_' . get_current_user_id(); /* Notices are per user */
 
 		$value = get_transient($transient_key);
 
@@ -743,12 +788,13 @@ final class TMV_EM_Admin_Event_Editor {
 			return null;
 		}
 
-		delete_transient($transient_key);
+		delete_transient($transient_key); /* Consumed, so the notice is shown only once */
 
 		return $value;
 	}
 
-	/* Show an admin notice when corrections are requested without a review note */
+
+	/* SHOW AN ADMIN NOTICE WHEN CORRECTIONS ARE REQUESTED WITHOUT A REVIEW NOTE */
 	public static function show_review_note_required_notice(): void {
 		if (self::consume_notice_transient('tmv_review_note_required_notice') === null) {
 			return;
@@ -760,7 +806,8 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Show an admin notice when the submitted occurrences could not be saved */
+
+	/* SHOW AN ADMIN NOTICE WHEN THE SUBMITTED OCCURRENCES COULD NOT BE SAVED */
 	public static function show_occurrences_not_saved_notice(): void {
 		$missing = self::consume_notice_transient('tmv_occurrences_not_saved_notice');
 
@@ -778,7 +825,8 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Show an admin notice listing the fields that prevented publication */
+
+	/* SHOW AN ADMIN NOTICE LISTING THE FIELDS THAT PREVENTED PUBLICATION */
 	public static function show_publish_validation_notice(): void {
 		$missing_fields = self::consume_notice_transient('tmv_publish_validation_notice');
 
@@ -796,12 +844,14 @@ final class TMV_EM_Admin_Event_Editor {
 		);
 	}
 
-	/* Clear temporary editorial flags when an event is published or trashed */
+
+	/* CLEAR THE TEMPORARY EDITORIAL FLAGS WHEN AN EVENT IS PUBLISHED OR TRASHED */
 	public static function clear_editorial_flags_on_final_status(string $new_status, string $old_status, WP_Post $post): void {
 		if ($post->post_type !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
 
+		/* Publication and deletion are the two states that close an editorial cycle */
 		if (!in_array($new_status, ['publish', 'trash'], true)) {
 			return;
 		}
@@ -812,6 +862,7 @@ final class TMV_EM_Admin_Event_Editor {
 
 		$flag = (string) get_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 
+		/* Only the flags this plugin manages are removed */
 		if (!TMV_EM_Event_Types::is_valid_editorial_flag($flag)) {
 			return;
 		}
@@ -819,7 +870,8 @@ final class TMV_EM_Admin_Event_Editor {
 		delete_post_meta($post->ID, TMV_EM_Event_Types::META_EDITORIAL_FLAG);
 	}
 
-	/* Save editorial review note and optionally request corrections from the contributor */
+
+	/* SAVE THE EDITORIAL REVIEW NOTE AND OPTIONALLY REQUEST CORRECTIONS FROM THE CONTRIBUTOR */
 	private static function save_editorial_review_action(int $post_id): void {
 		$request_corrections = isset($_POST['tmv_request_corrections'])
 			&& sanitize_text_field(wp_unslash($_POST['tmv_request_corrections'])) === '1';
@@ -828,6 +880,7 @@ final class TMV_EM_Admin_Event_Editor {
 			? sanitize_textarea_field(wp_unslash($_POST['tmv_review_note']))
 			: '';
 
+		/* The note is stored with its author and timestamp, or removed altogether */
 		if ($review_note !== '') {
 			update_post_meta($post_id, self::META_REVIEW_NOTE, $review_note);
 			update_post_meta($post_id, self::META_REVIEW_NOTE_BY, get_current_user_id());
@@ -842,6 +895,7 @@ final class TMV_EM_Admin_Event_Editor {
 			return;
 		}
 
+		/* Corrections cannot be requested without telling the Contributor what to correct */
 		if ($review_note === '') {
 			set_transient('tmv_review_note_required_notice_' . get_current_user_id(), true, 60);
 
@@ -862,6 +916,6 @@ final class TMV_EM_Admin_Event_Editor {
 			});
 		}
 
-		do_action('tmv_em_event_needs_correction', $post_id, $review_note);
+		do_action('tmv_em_event_needs_correction', $post_id, $review_note); /* Triggers the notification to the owner */
 	}
 }
