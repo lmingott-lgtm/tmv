@@ -8,29 +8,31 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 (function (api) {
 	'use strict';
-	
+
 	/* -------- GENERAL UTILITIES -------- */
 
-	/* Accept only HTTP and HTTPS URLs */
+	/* ACCEPT ONLY HTTP AND HTTPS URLS */
 	api.getSafeUrl = function (value) {
 		if (!value) {
 			return '';
 		}
 
 		try {
-			const url = new URL(value, window.location.origin);
+			const url = new URL(value, window.location.origin); /* Relative URLs are resolved against the site */
 
+			/* Any other scheme could carry executable content */
 			if (url.protocol !== 'http:' && url.protocol !== 'https:') {
 				return '';
 			}
 
 			return url.href;
 		} catch (error) {
-			return '';
+			return ''; /* A malformed URL is discarded */
 		}
 	};
 
-	/* Return taxonomy term names as comma-separated text */
+
+	/* RETURN TAXONOMY TERM NAMES AS COMMA-SEPARATED TEXT */
 	api.getTermNames = function (terms) {
 		if (!Array.isArray(terms)) {
 			return '';
@@ -39,21 +41,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return terms.map(function (term) {
 			return term && term.name ? term.name : '';
 		})
-		.filter(Boolean)
-		.join(', ');
+			.filter(Boolean)
+			.join(', ');
 	};
 
-	/* Return selected checkbox values as comma-separated text */
+
+	/* RETURN SELECTED CHECKBOX VALUES AS COMMA-SEPARATED TEXT */
 	api.getSelectedValues = function (form, fieldName) {
 		if (!form) {
 			return '';
 		}
 
-		return Array.from(
-			form.querySelectorAll(
-				`input[name="${fieldName}[]"]:checked`
-			)
-		)
+		return Array.from(form.querySelectorAll(`input[name="${fieldName}[]"]:checked`))
 			.map(function (input) {
 				return input.value;
 			})
@@ -68,7 +67,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 	   configuration; keep this list aligned with TAXONOMY_FILTER_PARAMETERS in TMV_EM_REST_API */
 	const FILTER_FIELDS = ['institution', 'format', 'research_area', 'event_type'];
 
-	/* Return the active taxonomy filter values of a filter form */
+
+	/* RETURN THE ACTIVE TAXONOMY FILTER VALUES OF A FILTER FORM */
 	api.getFilterParameters = function (form) {
 		const parameters = {};
 
@@ -79,14 +79,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return parameters;
 	};
 
-	/* Initialize URL synchronization for a taxonomy-filter form */
+
+	/* INITIALIZE URL SYNCHRONIZATION FOR A TAXONOMY-FILTER FORM */
 	api.initUrlSyncedFilters = function (config) {
 		const form = typeof config.form === 'string' ? document.querySelector(config.form) : config.form;
-	
+
 		if (!form) {
 			return null;
 		}
-	
+
 		/* Return the URL values assigned to one parameter */
 		function getParameterValues(parameter) {
 			const url = new URL(window.location.href);
@@ -111,6 +112,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function update(extraParameters = {}) {
 			const url = new URL(window.location.href);
 
+			/* An empty filter leaves no parameter behind */
 			FILTER_FIELDS.forEach(function (field) {
 				const value = api.getSelectedValues(form, field);
 
@@ -120,7 +122,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 					url.searchParams.delete(field);
 				}
 			});
-	
+
+			/* Parameters the caller adds, such as the archive page number */
 			Object.entries(extraParameters).forEach(function ([parameter, value]) {
 				if (value === null || value === undefined || value === '' || value === false) {
 					url.searchParams.delete(parameter);
@@ -128,27 +131,31 @@ window.TMVEventUI = window.TMVEventUI || {};
 					url.searchParams.set(parameter, String(value));
 				}
 			});
-	
+
+			/* replaceState rewrites the URL without adding an entry to the browser history */
 			window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 		}
-	
-		restore();
-	
+
+		restore(); /* The page opens with the filters carried by its own URL */
+
 		return {
 			update: update
 		};
 	};
-	
+
 	/* -------- DATE AND TIME UTILITIES -------- */
 
-	/* Update placeholder styling for one date or time field */
+	/* UPDATE PLACEHOLDER STYLING FOR ONE DATE OR TIME FIELD */
+	/* NOTE: Date and time inputs ignore the placeholder attribute, so an empty field is styled
+	   through a class instead */
 	function updateDateTimePlaceholder(field) {
 		if (field) {
 			field.classList.toggle('tmv-placeholder', !field.value);
 		}
 	}
 
-	/* Assign a value to a date or time field keeping its placeholder styling in sync */
+
+	/* ASSIGN A VALUE TO A DATE OR TIME FIELD KEEPING ITS PLACEHOLDER STYLING IN SYNC */
 	function setDateTimeValue(field, value) {
 		if (!field) {
 			return;
@@ -158,7 +165,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateDateTimePlaceholder(field);
 	}
 
-	/* Initialize placeholder styling for date and time inputs */
+
+	/* INITIALIZE PLACEHOLDER STYLING FOR DATE AND TIME INPUTS */
 	api.initDateTimePlaceholders = function (container = document) {
 		const fieldSelector = 'input[type="date"], input[type="time"]';
 
@@ -167,6 +175,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			container.querySelectorAll(fieldSelector).forEach(updateDateTimePlaceholder);
 		}
 
+		/* Delegated listeners, so that fields added later are covered too */
 		['input', 'change'].forEach(function (eventName) {
 			container.addEventListener(eventName, function (event) {
 				if (event.target.matches(fieldSelector)) {
@@ -175,6 +184,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		});
 
+		/* Adding or removing a repeatable block requires a full pass */
 		['tmv:occurrences-changed', 'tmv:repeatable-changed'].forEach(function (eventName) {
 			container.addEventListener(eventName, updateAllFields);
 		});
@@ -182,48 +192,53 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateAllFields();
 	};
 
-	/* Parse the datetime formats used across the plugin into a Date object */
+
+	/* PARSE THE DATETIME FORMATS USED ACROSS THE PLUGIN INTO A DATE OBJECT */
 	/* NOTE: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:mm:ss' are read as local time, as returned by
 	   the public REST API; 'YYYY-MM-DD HH:mm:ss' is read as UTC, the raw database format */
 	function parseDatetime(value) {
 		if (!value || typeof value !== 'string') {
 			return null;
 		}
-	
+
+		/* Date only: built from its parts, so it is not read as UTC midnight */
 		if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
 			const parts = value.split('-');
-	
+
 			const year  = parseInt(parts[0], 10);
 			const month = parseInt(parts[1], 10) - 1;
 			const day   = parseInt(parts[2], 10);
-	
+
 			const date = new Date(year, month, day);
-	
+
 			return Number.isNaN(date.getTime()) ? null : date;
 		}
-	
+
+		/* ISO 8601 with a T separator: already local time */
 		if (value.includes('T')) {
 			const date = new Date(value);
-	
+
 			return Number.isNaN(date.getTime()) ? null : date;
 		}
-	
+
+		/* Database format: the trailing Z marks it as UTC */
 		const normalizedValue = value.replace(' ', 'T') + 'Z';
-		const date = new Date(normalizedValue);
-	
+		const date            = new Date(normalizedValue);
+
 		return Number.isNaN(date.getTime()) ? null : date;
 	}
 
-	/* Format a date using the public TMV format */
+
+	/* FORMAT A DATE USING THE PUBLIC TMV FORMAT */
 	api.formatDateOnly = function (date, showWeekday = true) {
 		if (!(date instanceof Date)) {
 			return '';
 		}
 
 		const options = {
-			day: '2-digit',
+			day:   '2-digit',
 			month: 'long',
-			year: 'numeric'
+			year:  'numeric'
 		};
 
 		if (showWeekday) {
@@ -233,103 +248,110 @@ window.TMVEventUI = window.TMVEventUI || {};
 		return date.toLocaleDateString('en-GB', options);
 	};
 
-	/* Format a time as HH:MM */
+
+	/* FORMAT A TIME AS HH:MM */
 	api.formatTimeOnly = function (date) {
 		if (!(date instanceof Date)) {
 			return '';
 		}
 
 		return date.toLocaleTimeString('en-GB', {
-			hour: '2-digit',
+			hour:   '2-digit',
 			minute: '2-digit',
 			hour12: false
 		});
 	};
 
-	/* Return the day after an exact YYYY-MM-DD date */
+
+	/* RETURN THE DAY AFTER AN EXACT YYYY-MM-DD DATE */
+	/* NOTE: The arithmetic runs in UTC so that a daylight-saving change cannot shift the result */
 	function getNextDate(dateString) {
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
 			return '';
 		}
-	
+
 		const [year, month, day] = dateString.split('-').map(Number);
-	
+
 		const timestamp = Date.UTC(year, month - 1, day);
-	
+
 		const date = new Date(timestamp);
-	
+
+		/* Reading the parts back rejects overflowing dates such as 2026-02-31 */
 		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
 			return '';
 		}
-	
+
 		date.setUTCDate(date.getUTCDate() + 1);
-	
+
 		const nextYear  = date.getUTCFullYear();
 		const nextMonth = String(date.getUTCMonth() + 1).padStart(2, '0');
 		const nextDay   = String(date.getUTCDate()).padStart(2, '0');
-	
+
 		return `${nextYear}-${nextMonth}-${nextDay}`;
 	}
 
-	/* Return the time immediately after an exact HH:MM value */
+
+	/* RETURN THE TIME IMMEDIATELY AFTER AN EXACT HH:MM VALUE */
 	function addOneMinute(timeString) {
 		if (!/^\d{2}:\d{2}$/.test(timeString)) {
 			return '';
 		}
-	
+
 		const [hours, minutes] = timeString.split(':').map(Number);
-	
+
 		if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
 			return '';
 		}
-	
+
 		const totalMinutes = (hours * 60) + minutes + 1;
-	
+
+		/* 23:59 has no next minute within the same day */
 		if (totalMinutes >= 24 * 60) {
 			return '';
 		}
-	
+
 		const nextHours   = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
 		const nextMinutes = String(totalMinutes % 60).padStart(2, '0');
-	
+
 		return `${nextHours}:${nextMinutes}`;
 	}
 
 	/* -------- RELATIONSHIP DATE AND TIME VALIDATION -------- */
 
-	/* Validate multiple current occurrences against selected related events */
+	/* VALIDATE MULTIPLE CURRENT OCCURRENCES AGAINST SELECTED RELATED EVENTS */
 	api.initMultipleOccurrenceRelationshipRestrictions = function (config) {
 		const container = document.getElementById(config.containerId);
-	
+
 		if (!container) {
 			return null;
 		}
-	
-		const blockSelector = config.blockSelector;
-	
-		const singleErrorMessage	= typeof config.singleErrorMessage === 'string' ? config.singleErrorMessage : '';
-		const containerErrorMessage = typeof config.containerErrorMessage === 'string' ? config.containerErrorMessage : '';
-		const overlapErrorMessage	= typeof config.overlapErrorMessage === 'string' ? config.overlapErrorMessage : '';
 
-		const invalidFields = new Set();
-	
+		const blockSelector = config.blockSelector;
+
+		const singleErrorMessage    = typeof config.singleErrorMessage === 'string' ? config.singleErrorMessage : '';
+		const containerErrorMessage = typeof config.containerErrorMessage === 'string' ? config.containerErrorMessage : '';
+		const overlapErrorMessage   = typeof config.overlapErrorMessage === 'string' ? config.overlapErrorMessage : '';
+
+		const invalidFields = new Set(); /* Fields already carrying a message, so it is not overwritten */
+
 		let selectedContainerItems = [];
 		let selectedContainedItems = [];
-	
+
 		/* Convert an exact local YYYY-MM-DDTHH:mm value into a timezone-independent number suitable for comparisons */
 		function parseLocalDateTime(value) {
 			if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
 				return null;
 			}
-	
+
 			const [datePart, timePart] = value.split('T');
-			const [year, month, day] = datePart.split('-').map(Number);
-			const [hours, minutes] = timePart.split(':').map(Number);
-	
+			const [year, month, day]   = datePart.split('-').map(Number);
+			const [hours, minutes]     = timePart.split(':').map(Number);
+
 			const timestamp = Date.UTC(year, month - 1, day, hours, minutes);
-	
+
 			const check = new Date(timestamp);
-	
+
+			/* Reading the parts back rejects impossible dates and times */
 			if (
 				check.getUTCFullYear() !== year
 				|| check.getUTCMonth() !== month - 1
@@ -339,20 +361,21 @@ window.TMVEventUI = window.TMVEventUI || {};
 			) {
 				return null;
 			}
-	
+
 			return timestamp;
 		}
-	
+
 		/* Return the complete range represented by one occurrence block */
 		function getBlockRange(block) {
 			const startDate = block.querySelector('input[name$="[date_start]"]');
-			const endDate	= block.querySelector('input[name$="[date_end]"]');
+			const endDate   = block.querySelector('input[name$="[date_end]"]');
 			const startTime = block.querySelector('input[name$="[time_start]"]');
-			const endTime	= block.querySelector('input[name$="[time_end]"]');
-	
-			const multiDayCheckbox	= block.querySelector('input[name$="[is_multi_day]"]');
-			const timeCheckbox 		= block.querySelector('input[name$="[has_time]"]');
-	
+			const endTime   = block.querySelector('input[name$="[time_end]"]');
+
+			const multiDayCheckbox = block.querySelector('input[name$="[is_multi_day]"]');
+			const timeCheckbox     = block.querySelector('input[name$="[has_time]"]');
+
+			/* An incomplete block cannot be compared with anything */
 			if (
 				!startDate
 				|| !endDate
@@ -364,74 +387,77 @@ window.TMVEventUI = window.TMVEventUI || {};
 			) {
 				return null;
 			}
-	
+
 			const isMultiDay = multiDayCheckbox.checked;
-			const hasTime = timeCheckbox.checked;
-	
+			const hasTime    = timeCheckbox.checked;
+
+			/* A single-day occurrence ends on its own start date */
 			const finalEndDate = isMultiDay ? endDate.value : startDate.value;
-	
+
 			if (!finalEndDate) {
 				return null;
 			}
-	
+
+			/* A date-only occurrence spans the whole day */
 			const finalStartTime = hasTime ? startTime.value : '00:00';
-			const finalEndTime	 = hasTime ? endTime.value : '23:59';
-	
+			const finalEndTime   = hasTime ? endTime.value : '23:59';
+
 			if (!finalStartTime || !finalEndTime) {
 				return null;
 			}
-	
+
 			const startValue = startDate.value + 'T' + finalStartTime;
-			const endValue	 = finalEndDate + 'T' + finalEndTime;
-	
+			const endValue   = finalEndDate + 'T' + finalEndTime;
+
 			const start = parseLocalDateTime(startValue);
 			const end   = parseLocalDateTime(endValue);
-	
+
 			if (start === null || end === null || end <= start) {
 				return null;
 			}
-	
+
+			/* The fields travel with the range, so a message can be written back onto them */
 			return {
-				start: start,
-				end: end,
+				start:   start,
+				end:     end,
 				hasTime: hasTime,
-	
+
 				fields: {
 					startDate: startDate,
-					endDate: endDate,
+					endDate:   endDate,
 					startTime: startTime,
-					endTime: endTime
+					endTime:   endTime
 				}
 			};
 		}
-	
+
 		/* Return all valid occurrences currently entered in the form */
 		function getCurrentOccurrences() {
 			return Array.from(container.querySelectorAll(blockSelector)).map(getBlockRange).filter(Boolean);
 		}
-	
+
 		/* Normalize one occurrence received with a related event */
 		function normalizeRelatedOccurrence(occurrence) {
 			if (!occurrence || typeof occurrence !== 'object') {
 				return null;
 			}
-	
+
 			const startValue = typeof occurrence.start === 'string' ? occurrence.start : '';
-			const endValue	 = typeof occurrence.end === 'string' ? occurrence.end : '';
-	
+			const endValue   = typeof occurrence.end === 'string' ? occurrence.end : '';
+
 			const start = parseLocalDateTime(startValue);
-			const end = parseLocalDateTime(endValue);
-	
+			const end   = parseLocalDateTime(endValue);
+
 			if (start === null || end === null || end <= start) {
 				return null;
 			}
-	
+
 			return {
 				start: start,
-				end: end
+				end:   end
 			};
 		}
-	
+
 		/* Return normalized occurrences from one related event */
 		function getItemOccurrences(item) {
 			if (!item || !Array.isArray(item.occurrences)) {
@@ -440,14 +466,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			return item.occurrences.map(normalizeRelatedOccurrence).filter(Boolean);
 		}
-	
+
 		/* Check whether one range fully contains another */
 		function rangeContains(containerRange, childRange) {
 			return Boolean(containerRange && childRange)
 				&& childRange.start >= containerRange.start
 				&& childRange.end <= containerRange.end;
 		}
-	
+
 		/* Check whether an occurrence fits at least one allowed range */
 		function occurrenceFitsRanges(occurrence, ranges) {
 			return ranges.some(function (range) {
@@ -462,24 +488,24 @@ window.TMVEventUI = window.TMVEventUI || {};
 		   Ties go to the earliest range, because the list is sorted by start. */
 		function findClosestRange(occurrence, ranges) {
 			let closestRange = null;
-			let bestOverlap = -Infinity;
+			let bestOverlap  = -Infinity;
 
 			ranges.forEach(function (range) {
 				const overlap = Math.min(occurrence.end, range.end) - Math.max(occurrence.start, range.start);
 
 				if (overlap > bestOverlap) {
-					bestOverlap = overlap;
+					bestOverlap  = overlap;
 					closestRange = range;
 				}
 			});
 
 			return closestRange;
 		}
-	
+
 		/* Clear occurrence validation messages */
 		function clearValidation() {
 			invalidFields.clear();
-			
+
 			container.querySelectorAll(blockSelector)
 				.forEach(function (block) {
 					block.querySelectorAll(
@@ -494,15 +520,16 @@ window.TMVEventUI = window.TMVEventUI || {};
 				}
 			);
 		}
-	
+
 		/* Apply one validation message to one occurrence field */
 		function setOccurrenceError(occurrence, message, fieldName) {
 			if (!occurrence || !occurrence.fields || !message) {
 				return;
 			}
-	
+
 			const field = occurrence.fields[fieldName];
-	
+
+			/* The first message wins, so a field never loses its most specific one */
 			if (!field || invalidFields.has(field)) {
 				return;
 			}
@@ -510,7 +537,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			field.setCustomValidity(message);
 			invalidFields.add(field);
 		}
-	
+
 		/* Apply container errors to the current occurrence that should have covered the contained one */
 		function applyContainedOccurrenceError(containedOccurrence, orderedOccurrences) {
 			const target = findClosestRange(containedOccurrence, orderedOccurrences) || orderedOccurrences[0];
@@ -528,6 +555,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return (first.start - second.start) || (first.end - second.end);
 			});
 
+			/* Each occurrence is compared with the ones that start before it, so only the later of
+			   an overlapping pair is marked */
 			ordered.forEach(function (occurrence, index) {
 				const overlaps = ordered.slice(0, index).some(function (previous) {
 					return occurrence.start < previous.end && occurrence.end > previous.start;
@@ -538,7 +567,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				}
 			});
 		}
-	
+
 		/* Recalculate relationship-based validation */
 		function updateRestrictions() {
 			clearValidation();
@@ -588,6 +617,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* Sorted by start, as findClosestRange() expects for its tie-breaking */
 			const orderedOccurrences = currentOccurrences.slice().sort(function (first, second) {
 				return first.start - second.start;
 			});
@@ -600,8 +630,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				applyContainedOccurrenceError(containedOccurrence, orderedOccurrences);
 			});
 		}
-	
-		let validationScheduled = false;
+
+		let validationScheduled = false; /* Prevents several validation passes from being queued at once */
 
 		/* Schedule validation */
 		function scheduleValidation() {
@@ -639,39 +669,43 @@ window.TMVEventUI = window.TMVEventUI || {};
 				}
 			});
 
+			/* Adding or removing an occurrence block validates immediately, with no deferral */
 			container.addEventListener('tmv:occurrences-changed', updateRestrictions);
 		}
-	
+
 		initializeFieldListeners();
-	
+
+		/* NOTE: The two selections are mutually exclusive: an event is either contained in a
+		   container or a container itself, so setting one clears the other */
 		return {
 			setContainerItems: function (items) {
 				selectedContainerItems = Array.isArray(items) ? items.slice(0, 1) : [];
-	
+
 				if (selectedContainerItems.length) {
 					selectedContainedItems = [];
 				}
-	
+
 				updateRestrictions();
 			},
-	
+
 			setContainedItems: function (items) {
 				selectedContainedItems = Array.isArray(items) ? items.slice() : [];
-	
+
 				if (selectedContainedItems.length) {
 					selectedContainerItems = [];
 				}
-	
+
 				updateRestrictions();
 			},
-	
+
 			update: updateRestrictions
 		};
 	};
-	
+
 	/* -------- FORMAT-DEPENDENT FIELDS -------- */
 
-	/* Update placeholder styling for one select field */
+	/* UPDATE PLACEHOLDER STYLING FOR ONE SELECT FIELD */
+	/* NOTE: The styling is dropped while the field has the focus, so the open dropdown is not greyed out */
 	function updateSelectPlaceholder(select) {
 		if (!select) {
 			return;
@@ -680,7 +714,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		select.classList.toggle('tmv-placeholder', !select.value && document.activeElement !== select);
 	}
 
-	/* Initialize placeholder styling listeners for one select field */
+
+	/* INITIALIZE PLACEHOLDER STYLING LISTENERS FOR ONE SELECT FIELD */
 	api.initSelectPlaceholder = function (select) {
 		if (!select) {
 			return;
@@ -699,13 +734,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 		updateSelectPlaceholder(select);
 	};
 
-	/* Initialize shared format-dependent Venue/Online field visibility */
+
+	/* INITIALIZE SHARED FORMAT-DEPENDENT VENUE/ONLINE FIELD VISIBILITY */
 	api.initFormatToggle = function (config) {
-		const formatInputs 		 = document.querySelectorAll(config.inputSelector);
-		const venueFields 		 = document.getElementById(config.venueFieldsId);
-		const onlineFields 		 = document.getElementById(config.onlineFieldsId);
+		const formatInputs       = document.querySelectorAll(config.inputSelector);
+		const venueFields        = document.getElementById(config.venueFieldsId);
+		const onlineFields       = document.getElementById(config.onlineFieldsId);
 		const venueRequiredField = config.venueRequiredFieldId ? document.getElementById(config.venueRequiredFieldId) : null;
-		const hiddenClass		 = config.hiddenClass || 'tmv-hidden';
+		const hiddenClass        = config.hiddenClass || 'tmv-hidden';
 
 		/* Return the currently selected format slug */
 		function getSelectedFormatSlug() {
@@ -727,16 +763,19 @@ window.TMVEventUI = window.TMVEventUI || {};
 		function toggleFormatDependentFields() {
 			const format = getSelectedFormatSlug();
 
+			/* The two lists come from PHP, so the rule lives in one place only */
 			const showVenue  = (tmvEventUIL10n.formatsWithVenue || []).includes(format);
 			const showOnline = (tmvEventUIL10n.formatsWithOnline || []).includes(format);
 
 			setVisible(venueFields, showVenue);
 			setVisible(onlineFields, showOnline);
 
+			/* The venue name is only mandatory while its fields are visible */
 			if (venueRequiredField) {
 				venueRequiredField.required = showVenue;
 			}
 
+			/* NOTE: initVenueFields() listens for this event to recompute the custom venue requirement */
 			if (venueFields) {
 				venueFields.dispatchEvent(new CustomEvent('tmv:format-changed'));
 			}
@@ -751,7 +790,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- VENUE FIELDS -------- */
 
-	/* Initialize the institution-driven Venue / Building / Room fields */
+	/* INITIALIZE THE INSTITUTION-DRIVEN VENUE / BUILDING / ROOM FIELDS */
 	api.initVenueFields = function (config) {
 		const venueSelect      = document.getElementById(config.venueSelectId);
 		const knownVenueFields = document.getElementById(config.knownFieldsId);
@@ -772,6 +811,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
 		const labels      = config.labels || {};
 
+		/* Buildings and rooms of every institutional venue, printed as JSON by PHP */
 		let venueData = {};
 
 		if (venueDataElement) {
@@ -782,6 +822,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
+		/* A venue already stored counts as a deliberate choice, and is never overwritten */
 		let venueManuallyChanged = Boolean(venueSelect.value);
 
 		/* Return the slug of the first selected institution */
@@ -805,6 +846,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		/* Read or write the selection remembered on one select */
+		/* NOTE: The options are rebuilt from scratch whenever the venue changes, so the chosen value
+		   is kept aside on the element itself and restored afterwards */
 		function storedSelection(select, value) {
 			if (!select) {
 				return '';
@@ -816,7 +859,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			return select.dataset.currentValue || '';
 		}
-		
+
 		/* Reset a select field and restore its placeholder option */
 		function resetSelect(select, placeholder) {
 			if (!select) {
@@ -825,13 +868,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			select.innerHTML = '';
 
+			/* The placeholder is selected but not selectable, and stays out of the dropdown */
 			const option = document.createElement('option');
 
-			option.value = '';
+			option.value       = '';
 			option.textContent = placeholder || '';
-			option.disabled = true;
-			option.selected = true;
-			option.hidden = true;
+			option.disabled    = true;
+			option.selected    = true;
+			option.hidden      = true;
 
 			select.appendChild(option);
 
@@ -843,9 +887,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			values.forEach(function (value) {
 				const option = document.createElement('option');
 
-				option.value = value;
+				option.value       = value;
 				option.textContent = value;
-				option.selected = value === selectedValue;
+				option.selected    = value === selectedValue;
 
 				select.appendChild(option);
 			});
@@ -879,12 +923,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 			fillSelect(buildingSelect, Object.keys(venueData[venue].buildings), restoreStoredValue ? storedSelection(buildingSelect) : '');
 
+			/* The rooms follow the restored building */
 			if (restoreStoredValue && buildingSelect.value) {
 				populateRooms(venue, buildingSelect.value, true);
 			}
 		}
 
-		const requireFields = config.requireFields !== false;
+		const requireFields = config.requireFields !== false; /* The admin editor allows incomplete drafts */
 
 		/* Update the custom venue name requirement */
 		function updateCustomVenueRequirement() {
@@ -896,8 +941,9 @@ window.TMVEventUI = window.TMVEventUI || {};
 			const requireCustomVenue = venueSelect.value === 'other' && venueFieldsVisible;
 
 			customVenueName.required = requireFields && requireCustomVenue;
-			customVenueName.disabled = !requireCustomVenue;
+			customVenueName.disabled = !requireCustomVenue; /* A disabled field is not submitted at all */
 
+			/* Leaving the custom venue clears whatever was typed into it */
 			if (!requireCustomVenue) {
 				customVenueName.value = '';
 				customVenueName.setCustomValidity('');
@@ -906,11 +952,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Update venue field visibility, requirements and available options */
 		function updateVenueFields(restoreStoredValues) {
-			const venue = venueSelect.value;
+			const venue        = venueSelect.value;
 			const isKnownVenue = Object.prototype.hasOwnProperty.call(venueData, venue);
 
 			updateSelectPlaceholder(venueSelect);
 
+			/* Building and room for institutional venues, address and notes for custom ones */
 			knownVenueFields.classList.toggle(hiddenClass, !isKnownVenue);
 			otherVenueFields.classList.toggle(hiddenClass, venue !== 'other');
 
@@ -925,7 +972,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			resetSelect(buildingSelect, labels.selectBuilding);
 			resetSelect(roomSelect, labels.selectRoom);
 		}
-		
+
 		/* Preselect the venue from the first selected institution */
 		function preselectVenueFromInstitution() {
 			if (venueManuallyChanged) {
@@ -941,6 +988,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			input.addEventListener('change', preselectVenueFromInstitution);
 		});
 
+		/* Choosing a venue by hand stops the automatic preselection and drops building and room */
 		venueSelect.addEventListener('change', function () {
 			venueManuallyChanged = true;
 
@@ -953,7 +1001,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		if (buildingSelect) {
 			buildingSelect.addEventListener('change', function () {
 				storedSelection(buildingSelect, buildingSelect.value);
-				storedSelection(roomSelect, '');
+				storedSelection(roomSelect, ''); /* The previous room belongs to another building */
 
 				populateRooms(venueSelect.value, buildingSelect.value, false);
 			});
@@ -971,6 +1019,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		[venueSelect, buildingSelect, roomSelect].forEach(api.initSelectPlaceholder);
 
+		/* An event being edited restores its stored values, a new one starts from its institution */
 		if (venueSelect.value) {
 			updateVenueFields(true);
 		} else {
@@ -981,12 +1030,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- PUBLIC EVENT DATA UTILITIES -------- */
 
-	/* Return Venue, Building, Room and Address as text */
+	/* RETURN VENUE, BUILDING, ROOM AND ADDRESS AS TEXT */
 	api.getVenueText = function (venue) {
 		if (!venue || typeof venue !== 'object') {
 			return '';
 		}
 
+		/* Empty parts are dropped, so no stray separators are produced */
 		return [
 			venue.name || '',
 			venue.building || '',
@@ -997,21 +1047,25 @@ window.TMVEventUI = window.TMVEventUI || {};
 			.join(', ');
 	};
 
-	/* Return a Date object from either a Date or a datetime string */
+
+	/* RETURN A DATE OBJECT FROM EITHER A DATE OR A DATETIME STRING */
 	api.getEventDate = function (value) {
 		if (value instanceof Date) {
 			return value;
 		}
-	
+
 		return parseDatetime(value);
 	};
 
-	/* Return normalized occurrences from a REST event or FullCalendar event */
+
+	/* RETURN NORMALIZED OCCURRENCES FROM A REST EVENT OR FULLCALENDAR EVENT */
+	/* NOTE: A REST event carries its whole schedule, while a FullCalendar event is already one
+	   single occurrence: wrapping it in an array lets both be read the same way */
 	api.getEventOccurrences = function (event) {
 		if (!event || typeof event !== 'object') {
 			return [];
 		}
-	
+
 		if (Array.isArray(event.occurrences)) {
 			return event.occurrences.filter(
 				function (occurrence) {
@@ -1019,15 +1073,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 				}
 			);
 		}
-	
+
 		if (!event.start) {
 			return [];
 		}
-	
+
 		return [
 			{
-				start: event.start,
-				end: event.end || '',
+				start:  event.start,
+				end:    event.end || '',
 				allDay: Boolean(event.allDay)
 			}
 		];
@@ -1035,7 +1089,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- SHARED DOM UTILITIES -------- */
 
-	/* Clone a template: its first root element, or its whole content for multi-root templates */
+	/* CLONE A TEMPLATE: ITS FIRST ROOT ELEMENT, OR ITS WHOLE CONTENT FOR MULTI-ROOT TEMPLATES */
 	api.cloneTemplate = function (templateId, wholeContent = false) {
 		const template = document.getElementById(templateId);
 
@@ -1048,7 +1102,10 @@ window.TMVEventUI = window.TMVEventUI || {};
 			: template.content.firstElementChild.cloneNode(true);
 	};
 
-	/* Set one element's text and visibility */
+
+	/* SET THE TEXT AND THE VISIBILITY OF ONE ELEMENT */
+	/* NOTE: textContent, never innerHTML: the values come from the REST API and must never be
+	   interpreted as markup */
 	api.setText = function (element, value) {
 		if (!element) {
 			return;
@@ -1057,10 +1114,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 		const text = String(value || '');
 
 		element.textContent = text;
-		element.hidden = !text;
+		element.hidden      = !text; /* An element with no text is hidden */
 	};
 
-	/* Return the last date actually covered by one occurrence */
+
+	/* RETURN THE LAST DATE ACTUALLY COVERED BY ONE OCCURRENCE */
 	/* NOTE: FullCalendar treats the all-day end date as exclusive, so the last visible day is the
 	   previous one; the start date is returned when the end is missing or precedes it */
 	api.getOccurrenceLastDate = function (occurrence) {
@@ -1069,7 +1127,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		const startDate = api.getEventDate(occurrence.start);
-		const endDate = api.getEventDate(occurrence.end);
+		const endDate   = api.getEventDate(occurrence.end);
 
 		if (!endDate) {
 			return startDate;
@@ -1086,7 +1144,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- REPEATABLE FORM GROUPS -------- */
 
-	/* Renumber the field names, IDs and labels of a set of repeatable blocks after add or remove */
+	/* RENUMBER THE FIELD NAMES, IDS AND LABELS OF A SET OF REPEATABLE BLOCKS AFTER ADD OR REMOVE */
 	/* NOTE: Both replacements are deliberately non-global and match the FIRST index segment only:
 	   "tmv_speakers_admin[0][first_name]" and "tmv_occurrence_admin_0_date_start" each contain
 	   exactly one, so the first match is always the block index.
@@ -1104,10 +1162,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 				field.id = field.id.replace(/_\d+_/, '_' + index + '_');
 			});
 
+			/* The labels must keep pointing at the fields they belong to */
 			block.querySelectorAll('label[for]').forEach(function (label) {
 				label.htmlFor = label.htmlFor.replace(/_\d+_/, '_' + index + '_');
 			});
 
+			/* The number shown to the user counts from one */
 			const number = block.querySelector('.tmv-item-number');
 
 			if (number) {
@@ -1116,27 +1176,29 @@ window.TMVEventUI = window.TMVEventUI || {};
 		});
 	}
 
-	/* Build the per-block initialiser that applies the date and time rules of one occurrence */
+
+	/* BUILD THE PER-BLOCK INITIALISER THAT APPLIES THE DATE AND TIME RULES OF ONE OCCURRENCE */
 	/* NOTE: Returns a function, because the rules need the hidden class and the validation mode of the
 	   group they belong to; the admin editor disables browser validation to allow incomplete drafts */
 	function createOccurrenceBlockInitialiser(options) {
-		const hiddenClass	= options.hiddenClass || 'tmv-hidden';
+		const hiddenClass   = options.hiddenClass || 'tmv-hidden';
 		const requireFields = options.requireFields !== false;
 
 		return function (block) {
+			/* Each block is initialised once, however many times the group is refreshed */
 			if (!block || block.dataset.tmvOccurrenceInitialised === 'true') {
 				return;
 			}
 
 			const startDate = block.querySelector('input[name$="[date_start]"]');
-			const endDate	= block.querySelector('input[name$="[date_end]"]');
-			const startTime	= block.querySelector('input[name$="[time_start]"]');
-			const endTime	= block.querySelector('input[name$="[time_end]"]');
-			const multiDay	= block.querySelector('input[name$="[is_multi_day]"]');
-			const hasTime	= block.querySelector('input[name$="[has_time]"]');
+			const endDate   = block.querySelector('input[name$="[date_end]"]');
+			const startTime = block.querySelector('input[name$="[time_start]"]');
+			const endTime   = block.querySelector('input[name$="[time_end]"]');
+			const multiDay  = block.querySelector('input[name$="[is_multi_day]"]');
+			const hasTime   = block.querySelector('input[name$="[has_time]"]');
 
-			const endDateBlock 	= block.querySelector('[data-tmv-occurrence-end-date-block]');
-			const timeBlock		= block.querySelector('[data-tmv-occurrence-time-block]');
+			const endDateBlock = block.querySelector('[data-tmv-occurrence-end-date-block]');
+			const timeBlock    = block.querySelector('[data-tmv-occurrence-time-block]');
 
 			if (!startDate || !endDate || !startTime || !endTime || !multiDay || !hasTime || !endDateBlock || !timeBlock) {
 				return;
@@ -1151,6 +1213,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				endDateBlock.classList.toggle(hiddenClass, !isMultiDay);
 				endDate.required = requireFields && isMultiDay;
 
+				/* A single-day occurrence carries no end date at all */
 				if (!isMultiDay || !startDate.value) {
 					setDateTimeValue(endDate, '');
 					endDate.removeAttribute('min');
@@ -1158,6 +1221,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 					return;
 				}
 
+				/* A multi-day occurrence must end at least one day after it starts */
 				const minimumEndDate = getNextDate(startDate.value);
 
 				endDate.min = minimumEndDate;
@@ -1174,12 +1238,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 				timeBlock.classList.toggle(hiddenClass, !specifiesTime);
 
 				startTime.required = requireFields && specifiesTime;
-				endTime.required = requireFields && specifiesTime;
+				endTime.required   = requireFields && specifiesTime;
 
+				/* Start from a clean state, since the rules below depend on the current values */
 				startTime.setCustomValidity('');
 				endTime.setCustomValidity('');
 				endTime.removeAttribute('min');
 
+				/* A date-only occurrence carries no times at all */
 				if (!specifiesTime) {
 					setDateTimeValue(startTime, '');
 					setDateTimeValue(endTime, '');
@@ -1203,6 +1269,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				const minimumEndTime = addOneMinute(startTime.value);
 
+				/* A single-day occurrence starting at 23:59 has no room left to end in */
 				if (!minimumEndTime) {
 					setDateTimeValue(endTime, '');
 
@@ -1230,6 +1297,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				field.addEventListener('change', updateRules);
 			});
 
+			/* The time fields also react while they are being typed into */
 			startTime.addEventListener('input', updateRules);
 			endTime.addEventListener('input', updateRules);
 
@@ -1237,7 +1305,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	}
 
-	/* Initialize a repeatable collection of blocks with add/remove buttons and automatic reindexing */
+
+	/* INITIALIZE A REPEATABLE COLLECTION OF BLOCKS WITH ADD/REMOVE BUTTONS AND AUTOMATIC REINDEXING */
 	api.initRepeatableGroup = function (config) {
 		const container = document.getElementById(config.containerId);
 		const addButton = document.getElementById(config.addButtonId);
@@ -1287,7 +1356,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
-			const blocks = getBlocks();
+			const blocks         = getBlocks();
 			const disableRemoval = blocks.length <= minItems;
 
 			blocks.forEach(function (block) {
@@ -1332,6 +1401,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* The placeholder in the template becomes the index of the new block */
 			container.insertAdjacentHTML(insertPosition, template.innerHTML.replace(/__INDEX__/g, String(index)));
 
 			refresh();
@@ -1343,6 +1413,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			addBlock();
 		});
 
+		/* Delegated on the container, so that blocks added later are covered too */
 		container.addEventListener('click', function (event) {
 			const removeButton = event.target.closest(removeSelector);
 
@@ -1367,6 +1438,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			refresh();
 		});
 
+		/* A group with a minimum opens with its first block already present */
 		if (minItems > 0 && !getBlocks().length) {
 			addBlock();
 		} else {
@@ -1378,17 +1450,18 @@ window.TMVEventUI = window.TMVEventUI || {};
 		};
 	};
 
-	/* Initialize a repeatable collection of event occurrences */
+
+	/* INITIALIZE A REPEATABLE COLLECTION OF EVENT OCCURRENCES */
 	/* NOTE: A thin wrapper over initRepeatableGroup() carrying the occurrence-specific defaults:
 	   at least one block, date and time rules, and a change event for the relationship validation */
 	api.initOccurrenceGroup = function (config) {
 		return api.initRepeatableGroup(Object.assign({}, config, {
-			minItems: 1,
-			maxItems: Number(config.maxItems) || Number(tmvEventUIL10n.maxOccurrences) || 0,
+			minItems:        1,
+			maxItems:        Number(config.maxItems) || Number(tmvEventUIL10n.maxOccurrences) || 0,
 			changeEventName: 'tmv:occurrences-changed',
 
 			initialiseBlock: createOccurrenceBlockInitialiser({
-				hiddenClass: config.hiddenClass,
+				hiddenClass:   config.hiddenClass,
 				requireFields: config.requireFields
 			})
 		}));
@@ -1396,7 +1469,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- CHARACTER COUNTER -------- */
 
-	/* Initialize all character counters using data-tmv-counter-for attributes */
+	/* INITIALIZE ALL CHARACTER COUNTERS USING DATA-TMV-COUNTER-FOR ATTRIBUTES */
 	api.initCharacterCounters = function () {
 		document.querySelectorAll('[data-tmv-counter-for]').forEach(function (counter) {
 			const field = document.getElementById(counter.getAttribute('data-tmv-counter-for'));
@@ -1405,6 +1478,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* The limit is read from the field itself, so it is declared in one place only */
 			const maxLength = parseInt(field.getAttribute('maxlength'), 10);
 
 			if (!maxLength) {
@@ -1424,14 +1498,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- EVENT AUTOCOMPLETE -------- */
 
-	/* Initialize a remote event autocomplete */
+	/* INITIALIZE A REMOTE EVENT AUTOCOMPLETE */
 	api.initRemoteEventAutocomplete = function (config) {
-		const input = document.getElementById(config.inputId);
+		const input   = document.getElementById(config.inputId);
 		const results = document.getElementById(config.resultsId);
 
-		const selectedContainer = document.getElementById(config.selectedContainerId);
+		const selectedContainer     = document.getElementById(config.selectedContainerId);
 		const hiddenInputsContainer = document.getElementById(config.hiddenInputsContainerId);
-		const autocompleteRoot = config.rootId ? document.getElementById(config.rootId) : null;
+		const autocompleteRoot      = config.rootId ? document.getElementById(config.rootId) : null;
 
 		if (!input || !results || !selectedContainer || !hiddenInputsContainer || !config.endpoint) {
 			return null;
@@ -1439,19 +1513,19 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		const hiddenClass = config.hiddenClass || 'tmv-hidden';
 
-		const multiple = Boolean(config.multiple);
+		const multiple = Boolean(config.multiple); /* Container fields take one event, contained fields several */
 
 		let selectedItems = Array.isArray(config.selectedItems) ? config.selectedItems.slice() : [];
 
-		let visibleItems = [];
-		let resultButtons = [];
-		let debounceTimer = null;
-		let requestController = null;
-		let activeResultIndex = -1;
+		let visibleItems      = []; /* Results currently displayed */
+		let resultButtons     = []; /* Their buttons, for keyboard navigation */
+		let debounceTimer     = null;
+		let requestController = null; /* Lets a request be aborted when a newer one starts */
+		let activeResultIndex = -1;   /* Result highlighted with the arrow keys */
 
 		/* Return the visible label of one event */
 		function getItemLabel(item) {
-			const title = item.title || '';
+			const title         = item.title || '';
 			const eventTypeName = item.event_type_name || '';
 
 			return eventTypeName ? title + ' – ' + eventTypeName : title;
@@ -1460,66 +1534,71 @@ window.TMVEventUI = window.TMVEventUI || {};
 		/* Update the autocomplete expanded state */
 		function setExpanded(expanded) {
 			input.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-		
+
 			if (!expanded) {
 				input.removeAttribute('aria-activedescendant');
 			}
 		}
 
+		/* Close the result list and forget its state */
 		function closeResults() {
-			visibleItems = [];
-			resultButtons = [];
+			visibleItems      = [];
+			resultButtons     = [];
 			activeResultIndex = -1;
-		
+
 			results.innerHTML = '';
 			results.classList.add(hiddenClass);
-		
+
 			setExpanded(false);
 		}
 
 		/* Render selected events and their hidden inputs */
+		/* NOTE: The badges are what the user sees, the hidden inputs are what the form submits:
+		   the two are rebuilt together, so they can never disagree */
 		function renderSelectedItems() {
-			selectedContainer.innerHTML = '';
+			selectedContainer.innerHTML     = '';
 			hiddenInputsContainer.innerHTML = '';
-		
+
 			selectedItems.forEach(function (item) {
 				const badge = document.createElement('span');
 				badge.className = 'tmv-autocomplete-selected-item';
-		
+
 				const label = document.createElement('span');
 				label.textContent = getItemLabel(item);
-		
+
 				const removeButton = document.createElement('button');
 				removeButton.type = 'button';
 				removeButton.className = 'tmv-autocomplete-selected-item-remove';
 				removeButton.setAttribute('aria-label', tmvEventUIL10n.removeEvent);
-		
+
+				/* The symbol is decorative, the button already carries its own label */
 				const removeIcon = document.createElement('span');
 				removeIcon.setAttribute('aria-hidden', 'true');
 				removeIcon.textContent = '×';
-		
+
 				removeButton.appendChild(removeIcon);
-		
+
 				removeButton.addEventListener('click', function () {
 					selectedItems = selectedItems.filter(function (selectedItem) {
 						return String(selectedItem.id) !== String(item.id);
 					});
-		
+
 					renderSelectedItems();
 				});
-		
+
 				const hiddenInput = document.createElement('input');
 				hiddenInput.type = 'hidden';
 				hiddenInput.name = config.hiddenInputName;
 				hiddenInput.value = String(item.id);
-		
+
 				badge.appendChild(label);
 				badge.appendChild(removeButton);
-		
+
 				selectedContainer.appendChild(badge);
 				hiddenInputsContainer.appendChild(hiddenInput);
 			});
-		
+
+			/* The caller is told about every change, to revalidate the dates */
 			if (typeof config.onSelectionChange === 'function') {
 				config.onSelectionChange(selectedItems.slice());
 			}
@@ -1531,6 +1610,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* A single-selection field replaces its item, a multiple one adds to the list */
 			if (!multiple) {
 				selectedItems = [item];
 			} else {
@@ -1556,28 +1636,29 @@ window.TMVEventUI = window.TMVEventUI || {};
 				input.removeAttribute('aria-activedescendant');
 				return;
 			}
-		
+
+			/* The two ends of the list wrap around to each other */
 			if (index < 0) {
 				index = resultButtons.length - 1;
 			}
-		
+
 			if (index >= resultButtons.length) {
 				index = 0;
 			}
-		
+
 			activeResultIndex = index;
-		
+
 			resultButtons.forEach(function (button, buttonIndex) {
 				const isActive = buttonIndex === activeResultIndex;
-		
+
 				button.setAttribute('aria-selected', isActive ? 'true' : 'false');
 				button.classList.toggle('is-active', isActive);
 			});
-		
+
 			const activeButton = resultButtons[activeResultIndex];
-		
-			input.setAttribute('aria-activedescendant', activeButton.id);
-		
+
+			input.setAttribute('aria-activedescendant', activeButton.id); /* Announced by screen readers */
+
 			activeButton.scrollIntoView({
 				block: 'nearest'
 			});
@@ -1588,6 +1669,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 			results.innerHTML = '';
 			resultButtons = [];
 
+			/* Events already selected are not offered again */
 			visibleItems = Array.isArray(items) ? items.filter(function (item) {
 				return !selectedItems.some(function (selectedItem) {
 					return String(selectedItem.id) === String(item.id);
@@ -1631,7 +1713,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 		/* Request fuzzy-matched events from the REST API */
 		async function loadResults() {
-			const searchValue = input.value.trim();
+			const searchValue   = input.value.trim();
 			const eventTypeSlug = typeof config.getEventTypeSlug === 'function' ? config.getEventTypeSlug() : '';
 
 			/* NOTE: Two characters are enough for prefix and substring matches; fuzzy matching starts
@@ -1641,6 +1723,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* A request still in flight is abandoned: its results are already out of date */
 			if (requestController) {
 				requestController.abort();
 			}
@@ -1648,24 +1731,21 @@ window.TMVEventUI = window.TMVEventUI || {};
 			requestController = new AbortController();
 
 			const params = new URLSearchParams({
-				search: searchValue,
-				role: config.role,
-				event_type: eventTypeSlug,
+				search:           searchValue,
+				role:             config.role,
+				event_type:       eventTypeSlug,
 				current_event_id: String(config.currentEventId || 0)
 			});
 
 			try {
-				const response = await fetch(config.endpoint + '?' + params.toString(),
-					{
-						method: 'GET',
-						credentials: 'same-origin',
-						headers: {
-							'X-WP-Nonce':
-							config.nonce || ''
-						},
-						signal: requestController.signal
-					}
-				);
+				const response = await fetch(config.endpoint + '?' + params.toString(), {
+					method: 'GET',
+					credentials: 'same-origin',
+					headers: {
+						'X-WP-Nonce': config.nonce || ''
+					},
+					signal: requestController.signal
+				});
 
 				if (!response.ok) {
 					throw new Error(tmvEventUIL10n.suggestionsError);
@@ -1673,12 +1753,14 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				const items = await response.json();
 
+				/* The field changed while the answer was travelling: these results are stale */
 				if (input.value.trim() !== searchValue) {
 					return;
 				}
 
 				renderResults(items);
 			} catch (error) {
+				/* An aborted request was replaced by a newer one, and is not a failure */
 				if (error.name === 'AbortError') {
 					return;
 				}
@@ -1688,6 +1770,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		/* Load results while the user types */
+		/* NOTE: The delay keeps one keystroke from producing one request */
 		input.addEventListener('input', function () {
 			window.clearTimeout(debounceTimer);
 			debounceTimer = window.setTimeout(loadResults, 250);
@@ -1699,34 +1782,36 @@ window.TMVEventUI = window.TMVEventUI || {};
 				if (!visibleItems.length) {
 					return;
 				}
-		
+
 				event.preventDefault();
 				setActiveResult(activeResultIndex + 1);
 				return;
 			}
-		
+
 			if (event.key === 'ArrowUp') {
 				if (!visibleItems.length) {
 					return;
 				}
-		
+
 				event.preventDefault();
 				setActiveResult(activeResultIndex - 1);
 				return;
 			}
-		
+
 			if (event.key === 'Enter') {
 				event.preventDefault();
-		
+
+				/* The highlighted result, or the best ranked one when none is highlighted */
 				if (activeResultIndex >= 0 && visibleItems[activeResultIndex]) {
 					selectItem(visibleItems[activeResultIndex]);
 				} else if (visibleItems.length > 0) {
 					selectItem(visibleItems[0]);
 				}
-		
+
 				return;
 			}
-		
+
+			/* stopPropagation keeps Escape from also closing the event modal behind the field */
 			if (event.key === 'Escape') {
 				event.preventDefault();
 				event.stopPropagation();
@@ -1744,12 +1829,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		}
 
-		renderSelectedItems();
+		renderSelectedItems(); /* The field opens showing the events already associated */
 
 		return {
 			clear: function () {
 				selectedItems = [];
-				input.value = '';
+				input.value   = '';
 
 				closeResults();
 				renderSelectedItems();
@@ -1759,14 +1844,15 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 	/* -------- EVENT RELATIONSHIPS -------- */
 
-	/* Initialize single/container event relationship fields */
+	/* INITIALIZE SINGLE/CONTAINER EVENT RELATIONSHIP FIELDS */
 	api.initEventRelationshipFields = function (config) {
 		const eventTypeInputs = document.querySelectorAll(config.eventTypeSelector);
-		
+
 		const singleRelationshipBlock    = document.getElementById(config.singleRelationshipBlockId);
 		const containerRelationshipBlock = document.getElementById(config.containerRelationshipBlockId);
 		const relationshipConfigElement  = document.getElementById(config.configElementId);
 
+		/* Endpoint, nonce and current selections, printed as JSON by PHP */
 		let relationshipConfig = {};
 
 		if (relationshipConfigElement) {
@@ -1778,6 +1864,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		/* Return the currently selected Event Type control */
+		/* NOTE: The submission form uses a select, the admin editor a group of radio buttons */
 		function getSelectedEventTypeInput() {
 			if (config.eventTypeMode === 'select') {
 				return eventTypeInputs[0] ? eventTypeInputs[0].selectedOptions[0] || null : null;
@@ -1811,21 +1898,21 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 
 			return api.initRemoteEventAutocomplete({
-				rootId:						elements.rootId,
-				inputId:					elements.inputId,
-				resultsId:					elements.resultsId,
-				selectedContainerId:		elements.selectedContainerId,
-				hiddenInputsContainerId:	elements.hiddenInputsContainerId,
-				hiddenInputName:			elements.hiddenInputName,
+				rootId:                  elements.rootId,
+				inputId:                 elements.inputId,
+				resultsId:               elements.resultsId,
+				selectedContainerId:     elements.selectedContainerId,
+				hiddenInputsContainerId: elements.hiddenInputsContainerId,
+				hiddenInputName:         elements.hiddenInputName,
 
-				endpoint:	relationshipConfig.endpoint || '',
-				nonce:		relationshipConfig.nonce || '',
+				endpoint: relationshipConfig.endpoint || '',
+				nonce:    relationshipConfig.nonce || '',
 
-				role:				settings.role,
-				multiple:			settings.multiple,
-				selectedItems:		Array.isArray(settings.selectedItems) ? settings.selectedItems : [],
-				currentEventId:		relationshipConfig.current_event_id || 0,
-				getEventTypeSlug:	getSelectedEventTypeSlug,
+				role:             settings.role,
+				multiple:         settings.multiple,
+				selectedItems:    Array.isArray(settings.selectedItems) ? settings.selectedItems : [],
+				currentEventId:   relationshipConfig.current_event_id || 0,
+				getEventTypeSlug: getSelectedEventTypeSlug, /* Read at request time, not now */
 
 				hiddenClass: config.hiddenClass,
 
@@ -1833,26 +1920,27 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		}
 
+		/* Both fields are built, and the Event Type decides which one is shown */
 		const containerAutocomplete = createRelationshipAutocomplete({
-			elements: config.containerAutocomplete,
-			role: 'container',
-			multiple: false,
-			selectedItems: relationshipConfig.selected_container_items,
+			elements:          config.containerAutocomplete,
+			role:              'container',
+			multiple:          false,
+			selectedItems:     relationshipConfig.selected_container_items,
 			onSelectionChange: config.onContainerSelectionChange
 		});
 
 		const containedEventsAutocomplete = createRelationshipAutocomplete({
-			elements: config.containedAutocomplete,
-			role: 'contained',
-			multiple: true,
-			selectedItems: relationshipConfig.selected_contained_items,
+			elements:          config.containedAutocomplete,
+			role:              'contained',
+			multiple:          true,
+			selectedItems:     relationshipConfig.selected_contained_items,
 			onSelectionChange: config.onContainedSelectionChange
 		});
 
 		/* Update fields after an Event Type change */
 		function updateRelationshipFields(clearSelections = false) {
-			const eventTypeRole = getSelectedEventTypeRole();
-			const isSingleEvent = eventTypeRole === 'single';
+			const eventTypeRole    = getSelectedEventTypeRole();
+			const isSingleEvent    = eventTypeRole === 'single';
 			const isContainerEvent = eventTypeRole === 'container';
 
 			if (singleRelationshipBlock) {
@@ -1867,6 +1955,8 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* NOTE: A new Event Type invalidates the previous selections, which were made against
+			   the compatibility rules of the old one */
 			if (containerAutocomplete) {
 				containerAutocomplete.clear();
 			}
@@ -1882,12 +1972,12 @@ window.TMVEventUI = window.TMVEventUI || {};
 			});
 		});
 
-		updateRelationshipFields(false);
+		updateRelationshipFields(false); /* The page opens keeping the stored selections */
 	};
 
 	/* -------- SPEAKER PRESENCE DATES -------- */
 
-	/* Initialize validation rules for repeatable Speaker presence dates */
+	/* INITIALIZE VALIDATION RULES FOR REPEATABLE SPEAKER PRESENCE DATES */
 	api.initSpeakerPresenceDateRules = function (config) {
 		const container = document.getElementById(config.containerId);
 
@@ -1907,12 +1997,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 
 			const startDate = block.querySelector(startSelector);
-			const endDate = block.querySelector(endSelector);
+			const endDate   = block.querySelector(endSelector);
 
 			if (!startDate || !endDate) {
 				return;
 			}
 
+			/* Without a start date there is no minimum to enforce */
 			if (!startDate.value) {
 				endDate.removeAttribute('min');
 
@@ -1927,11 +2018,13 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* An end date now earlier than the start one is pulled forward */
 			if (endDate.value && endDate.value < startDate.value) {
 				setDateTimeValue(endDate, startDate.value);
 			}
 		}
 
+		/* Delegated listeners, so that speakers added later are covered too */
 		['input', 'change'].forEach(function (eventName) {
 			container.addEventListener(eventName, function (event) {
 				if (event.target.matches(startSelector)) {
