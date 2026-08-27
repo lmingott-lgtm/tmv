@@ -85,7 +85,7 @@ final class TMV_EM_My_Events {
 	}
 
 
-	/* RETURN THE CURRENT USER'S EVENTS GROUPED BY CONTAINER AND SPLIT INTO ACTIVE, PAST, AND DELETED */
+	/* RETURN THE EVENTS OF THE CURRENT USER, GROUPED BY CONTAINER AND SPLIT INTO ACTIVE, PAST, AND DELETED */
 	private static function get_grouped_user_events(): array {
 		$groups = [
 			'active'  => [],
