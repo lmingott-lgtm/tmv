@@ -12,9 +12,11 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Event_Data {
 
-	private static array $event_cache = [];
-	public const MAX_PEOPLE = 5;
+	private static array $event_cache = []; /* Per-request cache of the normalized event data, keyed by event ID */
 
+	public const MAX_PEOPLE = 5; /* Maximum number of speakers, and of organizers, one event may carry */
+
+	/* Fields every person record holds */
 	private const PERSON_FIELDS = [
 		'first_name',
 		'last_name',
@@ -22,13 +24,15 @@ final class TMV_EM_Event_Data {
 		'email',
 	];
 
+	/* Additional fields held by speakers only */
 	private const SPEAKER_FIELDS = [
 		'website',
 		'presence_date_start',
 		'presence_date_end',
 	];
 
-	/* Return the normalized data of one event */
+
+	/* RETURN THE NORMALIZED DATA OF ONE EVENT, READY TO BE CONSUMED BY TEMPLATES AND THE REST API */
 	public static function get(int $event_id): array {
 		if (isset(self::$event_cache[$event_id])) {
 			return self::$event_cache[$event_id];
@@ -36,12 +40,14 @@ final class TMV_EM_Event_Data {
 
 		$post = get_post($event_id);
 
+		/* Anything that is not a TMV event is cached as an empty result, so it is not looked up twice */
 		if (!$post instanceof WP_Post || $post->post_type !== TMV_EM_Event_Types::CPT) {
 			self::$event_cache[$event_id] = [];
-			
+
 			return [];
 		}
 
+		/* Format drives whether the venue and the online blocks are meaningful */
 		$format_terms = self::get_terms($event_id, TMV_EM_Event_Types::TAX_FORMAT);
 		$format_slugs = wp_list_pluck($format_terms, 'slug');
 
@@ -74,13 +80,15 @@ final class TMV_EM_Event_Data {
 		return self::$event_cache[$event_id];
 	}
 
-	/* Return the normalized data of every published event contained in one container */
+
+	/* RETURN THE NORMALIZED DATA OF EVERY PUBLISHED EVENT CONTAINED IN ONE CONTAINER */
 	public static function get_published_contained_events(int $container_event_id): array {
 		$contained_events = [];
 
 		foreach (TMV_EM_Event_Relationships::get_published_contained_event_ids($container_event_id) as $contained_event_id) {
 			$contained_event = self::get((int) $contained_event_id);
 
+			/* Events that could not be normalized are skipped rather than exposed as empty records */
 			if ($contained_event !== []) {
 				$contained_events[] = $contained_event;
 			}
@@ -89,10 +97,12 @@ final class TMV_EM_Event_Data {
 		return $contained_events;
 	}
 
-	/* Return a scalar meta value as a trimmed string */
+
+	/* RETURN A SCALAR META VALUE AS A TRIMMED STRING */
 	public static function get_meta(int $post_id, string $key): string {
 		$value = get_post_meta($post_id, $key, true);
 
+		/* Structured values have no string representation worth returning */
 		if (is_array($value) || is_object($value)) {
 			return '';
 		}
@@ -100,7 +110,8 @@ final class TMV_EM_Event_Data {
 		return trim((string) $value);
 	}
 
-	/* Return normalized terms */
+
+	/* RETURN THE TERMS OF ONE TAXONOMY AS PLAIN ARRAYS OF ID, NAME, AND SLUG */
 	public static function get_terms(int $post_id, string $taxonomy): array {
 		$terms = get_the_terms($post_id, $taxonomy);
 
@@ -108,6 +119,7 @@ final class TMV_EM_Event_Data {
 			return [];
 		}
 
+		/* array_values() keeps the list sequential, as the REST API and the templates expect */
 		return array_values(
 			array_map(
 				static function (WP_Term $term): array {
@@ -122,12 +134,14 @@ final class TMV_EM_Event_Data {
 		);
 	}
 
-	/* Return normalized speakers or organizers */
+
+	/* RETURN THE NORMALIZED SPEAKERS OR ORGANIZERS OF ONE EVENT */
 	public static function get_people(int $post_id, string $key): array {
 		return self::sanitize_people_group(get_post_meta($post_id, $key, true), $key === TMV_EM_Event_Types::META_SPEAKERS);
 	}
 
-	/* Sanitize a speakers or organizers group before saving */
+
+	/* SANITIZE A SPEAKERS OR ORGANIZERS GROUP BEFORE SAVING IT */
 	public static function sanitize_people_group(mixed $people, bool $is_speaker = false): array {
 		if (!is_array($people)) {
 			return [];
@@ -139,64 +153,73 @@ final class TMV_EM_Event_Data {
 			if (!is_array($raw_person)) {
 				continue;
 			}
-		
+
+			/* Fields shared by speakers and organizers */
 			$person = [
-				'first_name'	=> sanitize_text_field($raw_person['first_name'] ?? ''),
-				'last_name'		=> sanitize_text_field($raw_person['last_name'] ?? ''),
-				'affiliation'	=> sanitize_text_field($raw_person['affiliation'] ?? ''),
-				'email'			=> sanitize_email((string) ($raw_person['email'] ?? '')),
+				'first_name'  => sanitize_text_field($raw_person['first_name'] ?? ''),
+				'last_name'   => sanitize_text_field($raw_person['last_name'] ?? ''),
+				'affiliation' => sanitize_text_field($raw_person['affiliation'] ?? ''),
+				'email'       => sanitize_email((string) ($raw_person['email'] ?? '')),
 			];
-		
+
+			/* Fields reserved to speakers */
 			if ($is_speaker) {
-				$person['website'] = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
+				$person['website']             = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
 				$person['presence_date_start'] = self::sanitize_date($raw_person['presence_date_start'] ?? '');
-				$person['presence_date_end'] = self::sanitize_date($raw_person['presence_date_end'] ?? '');
+				$person['presence_date_end']   = self::sanitize_date($raw_person['presence_date_end'] ?? '');
 			}
-		
+
+			/* Rows the user left completely blank are dropped instead of being stored */
 			if (!self::is_empty_person($person, $is_speaker)) {
 				$sanitized[] = $person;
 			}
 		}
 
-		return array_slice($sanitized, 0, self::MAX_PEOPLE);
+		return array_slice($sanitized, 0, self::MAX_PEOPLE); /* Enforce the maximum group size */
 	}
 
-	/* Sanitize dates */
+
+	/* SANITIZE ONE DATE, KEEPING IT ONLY WHEN IT IS A VALID CALENDAR DATE */
 	private static function sanitize_date(mixed $date): string {
 		$date = sanitize_text_field((string) $date);
-	
+
 		return self::is_valid_date($date) ? $date : '';
 	}
 
-	/* Check date format */
+
+	/* CHECK THAT ONE STRING IS A REAL DATE EXPRESSED IN THE Y-M-D FORMAT */
 	private static function is_valid_date(string $date): bool {
 		$parsed_date = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
+		/* Re-formatting the parsed date rejects overflowing values such as 2026-02-31 */
 		return $parsed_date instanceof DateTimeImmutable && $parsed_date->format('Y-m-d') === $date;
 	}
 
-	/* A person is empty only when all public fields are empty */
+
+	/* A PERSON IS EMPTY ONLY WHEN ALL PUBLIC FIELDS ARE EMPTY */
 	public static function is_empty_person(mixed $person, bool $is_speaker = false): bool {
 		if (!is_array($person)) {
 			return true;
 		}
-	
+
 		$fields = self::PERSON_FIELDS;
-	
+
 		if ($is_speaker) {
 			$fields = array_merge($fields, self::SPEAKER_FIELDS);
 		}
-	
+
+		/* One single filled field is enough to make the record meaningful */
 		foreach ($fields as $field) {
 			if (self::get_array_value($person, $field) !== '') {
 				return false;
 			}
 		}
-	
+
 		return true;
 	}
 
-	/* Check whether every submitted person is valid */
+
+	/* CHECK WHETHER EVERY SUBMITTED PERSON IS VALID */
 	public static function validate_people_group(mixed $people, bool $is_speaker = false): bool {
 		if (!is_array($people)) {
 			return true;
@@ -209,6 +232,7 @@ final class TMV_EM_Event_Data {
 				return false;
 			}
 
+			/* Blank rows are legitimate: they are simply discarded when saving */
 			if (self::is_empty_person($person, $is_speaker)) {
 				continue;
 			}
@@ -219,6 +243,7 @@ final class TMV_EM_Event_Data {
 				return false;
 			}
 
+			/* First and last name are mandatory as soon as the record holds anything */
 			if (self::get_array_value($person, 'first_name') === ''
 				|| self::get_array_value($person, 'last_name') === ''
 			) {
@@ -233,11 +258,13 @@ final class TMV_EM_Event_Data {
 		return true;
 	}
 
-	/* Check whether the presence dates of one speaker are valid and coherent */
+
+	/* CHECK WHETHER THE PRESENCE DATES OF ONE SPEAKER ARE VALID AND COHERENT */
 	private static function has_valid_presence_dates(array $person): bool {
 		$presence_date_start = self::get_array_value($person, 'presence_date_start');
-		$presence_date_end = self::get_array_value($person, 'presence_date_end');
+		$presence_date_end   = self::get_array_value($person, 'presence_date_end');
 
+		/* Each date, when provided, must be a real calendar date */
 		if ($presence_date_start !== '' && !self::is_valid_date($presence_date_start)) {
 			return false;
 		}
@@ -246,53 +273,60 @@ final class TMV_EM_Event_Data {
 			return false;
 		}
 
+		/* An incomplete range is accepted, an inverted one is not */
 		return $presence_date_start === ''
 			|| $presence_date_end === ''
 			|| $presence_date_end >= $presence_date_start;
 	}
 
-	/* Build the public display name of a person */
+
+	/* BUILD THE PUBLIC DISPLAY NAME OF A PERSON */
 	public static function get_person_name(array $person): string {
 		return trim(
 			self::get_array_value($person, 'first_name') . ' ' . self::get_array_value($person, 'last_name')
 		);
 	}
 
-	/* Return normalized venue data */
+
+	/* RETURN THE NORMALIZED VENUE DATA OF ONE EVENT */
 	private static function get_venue(int $post_id): array {
 		$venue_slug = self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NAME);
 
 		return [
-			'slug'		=> $venue_slug,
-			'name'		=> TMV_EM_Event_Types::get_venue_label($venue_slug, true),
-			'full_name'	=> TMV_EM_Event_Types::get_venue_label($venue_slug),
-			'building'	=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
-			'room'		=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM),
-			'address'	=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
-			'notes'		=> self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES),
+			'slug'      => $venue_slug,
+			'name'      => TMV_EM_Event_Types::get_venue_label($venue_slug, true), /* Short label */
+			'full_name' => TMV_EM_Event_Types::get_venue_label($venue_slug),       /* Extended label */
+			'building'  => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
+			'room'      => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ROOM),
+			'address'   => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
+			'notes'     => self::get_meta($post_id, TMV_EM_Event_Types::META_VENUE_NOTES),
 		];
 	}
 
-	/* Return normalized online-event data */
+
+	/* RETURN THE NORMALIZED ONLINE-EVENT DATA OF ONE EVENT */
 	private static function get_online(int $post_id): array {
 		return [
 			'platform' => self::get_meta($post_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM),
-			'url' => esc_url_raw(self::get_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL)),
-			'notes' => self::get_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
+			'url'      => esc_url_raw(self::get_meta($post_id, TMV_EM_Event_Types::META_ONLINE_URL)),
+			'notes'    => self::get_meta($post_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
 		];
 	}
 
-	/* Read a string value from an array */
+
+	/* READ A STRING VALUE FROM AN ARRAY, RETURNING AN EMPTY STRING WHEN THE KEY IS MISSING */
 	private static function get_array_value(array $array, string $key): string {
 		return isset($array[$key]) ? trim((string) $array[$key]) : '';
 	}
 
-	/* Clear the cached normalized data of one event, or of every event */
+
+	/* CLEAR THE CACHED NORMALIZED DATA OF ONE EVENT */
 	private static function clear_cache(int $event_id): void {
 		unset(self::$event_cache[$event_id]);
 	}
 
-	/* Clear every per-request cache holding data about one event */
+
+	/* CLEAR EVERY PER-REQUEST CACHE HOLDING DATA ABOUT ONE EVENT */
 	/* NOTE: Single entry point, called from the save routines. The three caches hold overlapping
 	   data — normalized event, occurrences, relationships — so clearing only one of them would let
 	   a routine that saves and then re-reads the event within the same request get stale values */
@@ -303,7 +337,8 @@ final class TMV_EM_Event_Data {
 		TMV_EM_Event_Relationships::clear_relationship_cache();
 	}
 
-	/* Return the readable display name of one user */
+
+	/* RETURN THE READABLE DISPLAY NAME OF ONE USER */
 	public static function get_user_display_name(int $user_id): string {
 		$user = $user_id > 0 ? get_userdata($user_id) : null;
 
@@ -311,39 +346,41 @@ final class TMV_EM_Event_Data {
 			return '';
 		}
 
-		return $user->display_name ?: $user->user_login;
+		return $user->display_name ?: $user->user_login; /* Fall back to the login name when no display name is set */
 	}
 
-	/* Return the raw editable values of one event, in the shape both editing forms need */
+
+	/* RETURN THE RAW EDITABLE VALUES OF ONE EVENT, IN THE SHAPE BOTH EDITING FORMS NEED */
 	/* NOTE: Single source of truth for the front-end submission form and the admin Event Details
 	   meta box: the two differ only in the key names their templates expect */
 	public static function get_editable_fields(int $event_id): array {
+		/* A custom venue is stored as free text, while a known one is stored as its slug */
 		$stored_venue_name = self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_NAME);
-		$venue_is_other = TMV_EM_Event_Types::venue_is_custom($stored_venue_name);
+		$venue_is_other    = TMV_EM_Event_Types::venue_is_custom($stored_venue_name);
 
 		return [
-			'abstract'			=> self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT),
-			'contact_email'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL),
-			'notes'				=> self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
+			'abstract'          => self::get_meta($event_id, TMV_EM_Event_Types::META_ABSTRACT),
+			'contact_email'     => self::get_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL),
+			'notes'             => self::get_meta($event_id, TMV_EM_Event_Types::META_NOTES),
 
-			'occurrences'		=> TMV_EM_Event_Datetime::get_occurrences_for_form($event_id),
+			'occurrences'       => TMV_EM_Event_Datetime::get_occurrences_for_form($event_id),
 
-			'speakers'			=> self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
-			'organizers'		=> self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
+			'speakers'          => self::get_people($event_id, TMV_EM_Event_Types::META_SPEAKERS),
+			'organizers'        => self::get_people($event_id, TMV_EM_Event_Types::META_ORGANIZERS),
 
-			'venue_name'		=> $venue_is_other ? 'other' : $stored_venue_name,
-			'venue_is_other'	=> $venue_is_other,
-			'venue_custom_name'	=> $venue_is_other ? $stored_venue_name : '',
-			'venue_building'	=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
-			'venue_room'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ROOM),
-			'venue_address'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
-			'venue_notes'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_NOTES),
+			'venue_name'        => $venue_is_other ? 'other' : $stored_venue_name,
+			'venue_is_other'    => $venue_is_other,
+			'venue_custom_name' => $venue_is_other ? $stored_venue_name : '',
+			'venue_building'    => self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_BUILDING),
+			'venue_room'        => self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ROOM),
+			'venue_address'     => self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_ADDRESS),
+			'venue_notes'       => self::get_meta($event_id, TMV_EM_Event_Types::META_VENUE_NOTES),
 
-			'online_platform'	=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM),
-			'online_url'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL),
-			'online_notes'		=> self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
+			'online_platform'   => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM),
+			'online_url'        => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL),
+			'online_notes'      => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
 
-			'notes_to_reviewer'	=> self::get_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER),
+			'notes_to_reviewer' => self::get_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER),
 		];
 	}
 }
