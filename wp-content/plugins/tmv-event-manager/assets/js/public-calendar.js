@@ -4,13 +4,14 @@
    Initializes the public FullCalendar interface, filters, and responsive views
 =============================================================================== */
 
-document.addEventListener('DOMContentLoaded', function() {
-	
+document.addEventListener('DOMContentLoaded', function () {
+
 	/* -------- INITIALIZATION -------- */
 
-	const calendarEl	= document.getElementById('tmv-calendar');
-	const filtersForm	= document.getElementById('tmv-calendar-filters');
+	const calendarEl  = document.getElementById('tmv-calendar');
+	const filtersForm = document.getElementById('tmv-calendar-filters');
 
+	/* Nothing to do outside the calendar page, or without the data and every required library */
 	if (!calendarEl
 		|| typeof tmvPublicCalendar === 'undefined'
 		|| typeof FullCalendar === 'undefined'
@@ -25,35 +26,38 @@ document.addEventListener('DOMContentLoaded', function() {
 		return;
 	}
 
-	const mobileMediaQuery = window.matchMedia('(max-width: 640px)');
+	const mobileMediaQuery = window.matchMedia('(max-width: 640px)'); /* Breakpoint of the mobile layout */
 
+	/* View requested in the URL => FullCalendar view, with Week becoming Day on mobile */
 	const viewMap = {
 		month: 'dayGridMonth',
-		week: mobileMediaQuery.matches ? 'timeGridDay' : 'timeGridWeek',
-		list: 'listMonth'
+		week:  mobileMediaQuery.matches ? 'timeGridDay' : 'timeGridWeek',
+		list:  'listMonth'
 	};
 
-	const urlParams = new URLSearchParams(window.location.search);
+	const urlParams     = new URLSearchParams(window.location.search);
 	const requestedView = urlParams.get('view');
 
-	/* Initialize filter synchronization */
+	/* Keep the active filters reflected in the URL */
 	const urlSyncedFilters = TMVEventUI.initUrlSyncedFilters({
 		form: filtersForm
 	});
-	
+
 	/* -------- RESPONSIVE VIEW MANAGEMENT -------- */
-	
+
 	/* When no view is specified:
 	   - desktop/tablet: Month View
 	   - mobile: List View */
 	const initialView = viewMap[requestedView] || (mobileMediaQuery.matches ? 'listMonth' : 'dayGridMonth');
 
-	let isAutomaticView = !viewMap[requestedView];
+	let isAutomaticView = !viewMap[requestedView]; /* True until the user picks a view explicitly */
 
-	/* Update the URL according to the current view */
+
+	/* UPDATE THE URL ACCORDING TO THE CURRENT VIEW */
 	function updateViewUrl(viewType) {
 		const url = new URL(window.location.href);
 
+		/* An automatically chosen view leaves no trace in the URL */
 		if (isAutomaticView) {
 			url.searchParams.delete('view');
 		} else {
@@ -77,25 +81,28 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 		}
 
+		/* replaceState rewrites the URL without adding an entry to the browser history */
 		window.history.replaceState({}, '', url.pathname + url.search + url.hash);
 	}
-	
+
 	/* -------- MOBILE MONTH VIEW -------- */
 
-	/* Check whether the current view is the mobile Month View */
+	/* CHECK WHETHER THE CURRENT VIEW IS THE MOBILE MONTH VIEW */
 	function isMobileMonthView(viewType) {
 		return (mobileMediaQuery.matches && viewType === 'dayGridMonth');
 	}
 
-	/* Return the events of a given list occurring during a given day */
+
+	/* RETURN THE EVENTS OF A GIVEN LIST OCCURRING DURING A GIVEN DAY */
 	function filterEventsForDay(events, date) {
+		/* Boundaries of the day, from midnight to the following midnight */
 		const dayStart = new Date(date);
 		dayStart.setHours(0, 0, 0, 0);
 
 		const dayEnd = new Date(dayStart);
 		dayEnd.setDate(dayEnd.getDate() + 1);
 
-		return events.filter(function(event) {
+		return events.filter(function (event) {
 			if (!event.start) {
 				return false;
 			}
@@ -103,6 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			const eventStart = event.start;
 			let eventEnd;
 
+			/* An event with no end covers its whole day, or one single instant */
 			if (event.end) {
 				eventEnd = event.end;
 			} else if (event.allDay) {
@@ -112,35 +120,38 @@ document.addEventListener('DOMContentLoaded', function() {
 				eventEnd = new Date(eventStart.getTime() + 1);
 			}
 
-			return (eventStart < dayEnd && eventEnd > dayStart);
-		}).sort(function(a, b) {
+			return (eventStart < dayEnd && eventEnd > dayStart); /* The two intervals overlap */
+		}).sort(function (a, b) {
 			return a.start - b.start;
 		});
 	}
 
-	/* Show or hide Month View events according to the mobile layout */
+
+	/* SHOW OR HIDE MONTH VIEW EVENTS ACCORDING TO THE MOBILE LAYOUT */
 	function updateMonthEventVisibility() {
 		const shouldHideEvents = isMobileMonthView(calendar.view.type);
 
-		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-event-harness').forEach(function(harness) {
+		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-event-harness').forEach(function (harness) {
 			harness.hidden = shouldHideEvents;
 		});
 	}
 
-	/* Create one day dot for a set of events */
+
+	/* CREATE ONE DAY DOT FOR A SET OF EVENTS */
 	function createMonthEventDot(dateValue, date, eventCount) {
 		const dotButton = document.createElement('button');
 
-		dotButton.type = 'button';
+		dotButton.type      = 'button';
 		dotButton.className = 'tmv-mobile-month-event-dot';
-		dotButton.dataset.date = dateValue;
+		dotButton.dataset.date = dateValue; /* Read back when the dot is clicked */
 
 		const formattedDate = date.toLocaleDateString('en-GB', {
-			day: '2-digit',
+			day:   '2-digit',
 			month: 'long',
-			year: 'numeric'
+			year:  'numeric'
 		});
 
+		/* The label states the date and, beyond one event, how many there are */
 		dotButton.setAttribute(
 			'aria-label',
 			eventCount === 1
@@ -151,7 +162,8 @@ document.addEventListener('DOMContentLoaded', function() {
 		return dotButton;
 	}
 
-	/* Add one event dot to every occupied day in mobile Month View */
+
+	/* ADD ONE EVENT DOT TO EVERY OCCUPIED DAY IN MOBILE MONTH VIEW */
 	/* NOTE: Every dot is removed and rebuilt on each pass. FullCalendar rerenders the whole grid on
 	   navigation, so tracking which dots survive would cost more than recreating them */
 	function updateMobileMonthDots() {
@@ -161,18 +173,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		updateMonthEventVisibility();
 
-		calendarEl.querySelectorAll('.tmv-mobile-month-event-dot').forEach(function(dot) {
+		calendarEl.querySelectorAll('.tmv-mobile-month-event-dot').forEach(function (dot) {
 			dot.remove();
 		});
 
+		/* Outside the mobile Month View the dots are simply not rebuilt */
 		if (!isMobileMonthView(calendar.view.type)) {
 			return;
 		}
 
 		const events = calendar.getEvents();
 
-		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]').forEach(function(dayCell) {
-			const dateValue = dayCell.dataset.date;
+		calendarEl.querySelectorAll('.fc-dayGridMonth-view .fc-daygrid-day[data-date]').forEach(function (dayCell) {
+			const dateValue       = dayCell.dataset.date;
 			const eventsContainer = dayCell.querySelector('.fc-daygrid-day-events');
 
 			if (!dateValue || !eventsContainer) {
@@ -180,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 
 			/* Adding T00:00:00 prevents YYYY-MM-DD from being interpreted as UTC in some browsers */
-			const date = new Date(`${dateValue}T00:00:00`);
+			const date      = new Date(`${dateValue}T00:00:00`);
 			const dayEvents = filterEventsForDay(events, date);
 
 			if (dayEvents.length) {
@@ -188,9 +201,14 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 		});
 	}
-	let mobileMonthDotsScheduled = false;
 
-	/* Schedule mobile Month View indicator rendering */
+
+	let mobileMonthDotsScheduled = false; /* Prevents several rebuilds from being queued at once */
+
+
+	/* SCHEDULE MOBILE MONTH VIEW INDICATOR RENDERING */
+	/* NOTE: Two nested frames: the first lets FullCalendar finish rendering, the second runs when
+	   the grid is already in the page and its day cells can be read */
 	function scheduleMobileMonthDots() {
 		if (mobileMonthDotsScheduled) {
 			return;
@@ -198,8 +216,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		mobileMonthDotsScheduled = true;
 
-		window.requestAnimationFrame(function() {
-			window.requestAnimationFrame(function() {
+		window.requestAnimationFrame(function () {
+			window.requestAnimationFrame(function () {
 				mobileMonthDotsScheduled = false;
 
 				updateMobileMonthDots();
@@ -209,9 +227,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 	/* -------- EVENT MOUNTING -------- */
 
-	/* Open the shared modal instead of following the event link */
+	/* OPEN THE SHARED MODAL INSTEAD OF FOLLOWING THE EVENT LINK */
+	/* NOTE: Registered in the capture phase, so it runs before the FullCalendar handler */
 	function attachEventClickHandler(info) {
-		info.el.addEventListener('click', function(event) {
+		info.el.addEventListener('click', function (event) {
 			event.preventDefault();
 			event.stopPropagation();
 			event.stopImmediatePropagation();
@@ -220,56 +239,61 @@ document.addEventListener('DOMContentLoaded', function() {
 		}, true);
 	}
 
-	/* Hide Month View events as soon as they are mounted on mobile */
+
+	/* HIDE MONTH VIEW EVENTS AS SOON AS THEY ARE MOUNTED ON MOBILE */
 	function hideMountedMonthEvent(info) {
 		if (info.view.type !== 'dayGridMonth') {
 			return;
 		}
 
-		const hideEventBox = isMobileMonthView(info.view.type);
+		const hideEventBox   = isMobileMonthView(info.view.type);
 		const dayGridHarness = info.el.closest('.fc-daygrid-event-harness');
 
 		if (dayGridHarness) {
 			dayGridHarness.hidden = hideEventBox;
 		}
 
+		/* A hidden event must be replaced by its day dot */
 		if (hideEventBox) {
 			scheduleMobileMonthDots();
 		}
 	}
-	
+
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
 
 	/* Create FullCalendar */
 	const calendar = new FullCalendar.Calendar(calendarEl, {
 		initialView: initialView,
-		locale: 'en-gb',
-		firstDay: 1,
-		
+		locale:      'en-gb',
+		firstDay:    1, /* The week starts on Monday */
+
 		headerToolbar: {
-			left: 'prev,next today',
+			left:   'prev,next today',
 			center: 'title',
-			right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+			right:  'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
 		},
-		
+
 		buttonText: {
 			today: tmvPublicCalendar.labels.today,
 			month: tmvPublicCalendar.labels.month,
-			week: tmvPublicCalendar.labels.week,
-			day: tmvPublicCalendar.labels.day,
-			list: tmvPublicCalendar.labels.list
+			week:  tmvPublicCalendar.labels.week,
+			day:   tmvPublicCalendar.labels.day,
+			list:  tmvPublicCalendar.labels.list
 		},
-		
-		datesSet: function(info) {
+
+		/* Fired on every navigation and on every view change */
+		datesSet: function (info) {
 			updateViewUrl(info.view.type);
 			scheduleMobileMonthDots();
 		},
-		
-		eventsSet: function() {
+
+		/* Fired whenever the event set changes */
+		eventsSet: function () {
 			scheduleMobileMonthDots();
 		},
-		
-		dayHeaderContent: function(arg) {
+
+		/* Build the column headers: full weekday and date, narrow weekday in Month View */
+		dayHeaderContent: function (arg) {
 			function createHeaderSpan(text, className) {
 				const span = document.createElement('span');
 
@@ -284,6 +308,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			const weekday = arg.date.toLocaleDateString('en-GB', {weekday: 'short'});
 
+			/* NOTE: Month View emits both spellings, and the stylesheet shows the one that fits */
 			if (arg.view.type === 'dayGridMonth') {
 				const narrowWeekday = arg.date.toLocaleDateString('en-GB', {weekday: 'narrow'});
 
@@ -296,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 
 			const date = arg.date.toLocaleDateString('en-GB', {
-				day: '2-digit',
+				day:   '2-digit',
 				month: '2-digit'
 			});
 
@@ -309,121 +334,127 @@ document.addEventListener('DOMContentLoaded', function() {
 		},
 
 		defaultRangeSeparator: ' – ',
-		
+
+		/* 24-hour times, both on the events and on the hour scale */
 		eventTimeFormat: {
-			hour: '2-digit',
+			hour:   '2-digit',
 			minute: '2-digit',
 			hour12: false
 		},
-		
+
 		slotLabelFormat: {
-			hour: '2-digit',
+			hour:   '2-digit',
 			minute: '2-digit',
 			hour12: false
 		},
-		
+
+		/* Day View shows the hour only, since its column is narrower */
 		views: {
 			timeGridDay: {
 				slotLabelFormat: {
-					hour: '2-digit',
+					hour:   '2-digit',
 					hour12: false
 				}
 			}
 		},
-		
-		height: 'auto',
-		contentHeight: 'auto',
-		expandRows: false,
-		dayMaxEventRows: false,
-		
+
+		/* The calendar grows with its content instead of scrolling internally */
+		height:           'auto',
+		contentHeight:    'auto',
+		expandRows:       false,
+		dayMaxEventRows:  false, /* Every event is shown, with no truncation link */
+
+		/* Overlapping events stay side by side, up to six per slot */
 		defaultTimedEventDuration: '01:00:00',
-		forceEventDuration: true,
-		slotEventOverlap: true,
-		eventMaxStack: 6,
-		
-		events: function(fetchInfo, successCallback, failureCallback) {
+		forceEventDuration:        true,
+		slotEventOverlap:          true,
+		eventMaxStack:             6,
+
+		/* Load the events of the displayed window from the REST endpoint */
+		events: function (fetchInfo, successCallback, failureCallback) {
 			const requestUrl = new URL(tmvPublicCalendar.eventsEndpoint, window.location.origin);
-			
+
 			requestUrl.searchParams.set('start', fetchInfo.startStr);
 			requestUrl.searchParams.set('end', fetchInfo.endStr);
-			
+
+			/* Only the filters actually set are sent */
 			const filterParameters = TMVEventUI.getFilterParameters(filtersForm);
-		
-			Object.entries(filterParameters).forEach(function([parameter, value]) {
+
+			Object.entries(filterParameters).forEach(function ([parameter, value]) {
 				if (value) {
 					requestUrl.searchParams.set(parameter, value);
 				}
 			});
-		
-			fetch(requestUrl.toString(),
-				{
-					method: 'GET',
-					headers: {
-						Accept: 'application/json'
+
+			fetch(requestUrl.toString(), {
+				method: 'GET',
+				headers: {
+					Accept: 'application/json'
+				}
+			})
+				.then(function (response) {
+					if (!response.ok) {
+						throw new Error(tmvPublicCalendar.labels.eventsLoadError);
 					}
-				}
-			)
-				
-			.then(function(response) {
-				if (!response.ok) {
-					throw new Error(tmvPublicCalendar.labels.eventsLoadError);
-				}
-				
-				return response.json();
-			})
-					
-			.then(function(responseData) {
-				const commonEvents = responseData.event_data || {};
-				const occurrences = Array.isArray(responseData.occurrences) ? responseData.occurrences : [];
-				
-				const calendarEvents = occurrences.map(function(occurrence) {
-					const eventId = occurrence.event_id;
-					const commonData = commonEvents[eventId] || {};
-				
-					return {
-						id: occurrence.id,
-						title: commonData.title || '',
 
-						start: occurrence.start,
-						end: occurrence.end,
-						allDay: Boolean(occurrence.allDay),
+					return response.json();
+				})
+				.then(function (responseData) {
+					/* NOTE: The endpoint returns two parallel structures: the data of each event,
+					   stored once, and the occurrences, which reference them by event ID */
+					const commonEvents = responseData.event_data || {};
+					const occurrences  = Array.isArray(responseData.occurrences) ? responseData.occurrences : [];
 
-						url: commonData.url || '',
+					/* Every occurrence becomes one FullCalendar entry */
+					const calendarEvents = occurrences.map(function (occurrence) {
+						const eventId    = occurrence.event_id;
+						const commonData = commonEvents[eventId] || {};
 
-						extendedProps: {
-							event_id: eventId,
-							occurrence_index: occurrence.occurrence_index,
+						return {
+							id:     occurrence.id,
+							title:  commonData.title || '',
 
-							event_types: commonData.event_types || [],
-							format: commonData.format || [],
-							research_areas: commonData.research_areas || [],
+							start:  occurrence.start,
+							end:    occurrence.end,
+							allDay: Boolean(occurrence.allDay),
 
-							speakers: commonData.speakers || [],
-							venue: commonData.venue || {},
+							url:    commonData.url || '',
 
-							event_relationships: {
-								contained_events: occurrence.contained_events || []
+							/* Everything the modal and the list view need to render the entry */
+							extendedProps: {
+								event_id:         eventId,
+								occurrence_index: occurrence.occurrence_index,
+
+								event_types:      commonData.event_types || [],
+								format:           commonData.format || [],
+								research_areas:   commonData.research_areas || [],
+
+								speakers:         commonData.speakers || [],
+								venue:            commonData.venue || {},
+
+								/* Contained events are per occurrence, not per event */
+								event_relationships: {
+									contained_events: occurrence.contained_events || []
+								}
 							}
-						}
-					};
+						};
+					});
+
+					successCallback(calendarEvents);
+				})
+				.catch(function (error) {
+					failureCallback(error);
 				});
-			
-				successCallback(calendarEvents);
-			})
-				
-			.catch(function(error) {
-				failureCallback(error);
-			});
-			
 		},
-		
-		eventContent: function(arg) {
+
+		/* Build the content of one event box */
+		eventContent: function (arg) {
 			const wrapper = document.createElement('div');
 			wrapper.className = 'tmv-calendar-event';
 
 			const title = document.createElement('div');
 
-			title.className = 'tmv-calendar-event-title';
+			title.className   = 'tmv-calendar-event-title';
 			title.textContent = arg.event.title;
 
 			wrapper.appendChild(title);
@@ -435,6 +466,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			const props = arg.event.extendedProps || {};
 
+			/* CSS class => value to display */
 			const metaValues = [
 				['tmv-badge tmv-badge--event-type', TMVEventUI.getTermNames(props.event_types)],
 				['tmv-badge tmv-badge--format', TMVEventUI.getTermNames(props.format)],
@@ -445,14 +477,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			meta.className = 'tmv-calendar-event-meta';
 
-			metaValues.forEach(function([className, value]) {
+			/* Empty values produce no element at all */
+			metaValues.forEach(function ([className, value]) {
 				if (!value) {
 					return;
 				}
 
 				const span = document.createElement('span');
 
-				span.className = className;
+				span.className   = className;
 				span.textContent = value;
 
 				meta.appendChild(span);
@@ -464,8 +497,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			return {domNodes: [wrapper]};
 		},
-		
-		eventDidMount: function(info) {
+
+		/* Fired as soon as one event is added to the page */
+		eventDidMount: function (info) {
 			attachEventClickHandler(info);
 
 			hideMountedMonthEvent(info);
@@ -473,9 +507,9 @@ document.addEventListener('DOMContentLoaded', function() {
 	});
 
 	/* -------- CALENDAR INTERACTIONS -------- */
-	
+
 	/* Capture toolbar clicks before FullCalendar changes view, so they are recognized as explicit user selections */
-	calendarEl.addEventListener('click', function(event) {
+	calendarEl.addEventListener('click', function (event) {
 		const viewButton = event.target.closest(
 			[
 				'.fc-dayGridMonth-button',
@@ -484,43 +518,44 @@ document.addEventListener('DOMContentLoaded', function() {
 				'.fc-listMonth-button'
 			].join(', ')
 		);
-		
+
 		if (viewButton) {
 			isAutomaticView = false;
 		}
 	}, true);
-	
+
 	calendar.render();
-	
+
 	/* Open the mobile day modal from Month View dots */
-	calendarEl.addEventListener('click', function(event) {
+	calendarEl.addEventListener('click', function (event) {
 		const dotButton = event.target.closest('.tmv-mobile-month-event-dot');
-	
+
 		if (!dotButton) {
 			return;
 		}
-	
+
 		event.preventDefault();
 		event.stopPropagation();
 		event.stopImmediatePropagation();
-	
+
 		const dateValue = dotButton.dataset.date;
-	
+
 		if (!dateValue) {
 			return;
 		}
-		
-		const date = new Date(`${dateValue}T00:00:00`);
+
+		const date      = new Date(`${dateValue}T00:00:00`);
 		const dayEvents = filterEventsForDay(calendar.getEvents(), date);
-		
+
 		if (!dayEvents.length) {
 			return;
 		}
-	
+
 		TMVEventModal.openDay(date, dayEvents);
 	}, true);
-	
-	/* Synchronize the URL with the active filters and reload the calendar */
+
+
+	/* SYNCHRONIZE THE URL WITH THE ACTIVE FILTERS AND RELOAD THE CALENDAR */
 	function refreshFilteredEvents() {
 		if (urlSyncedFilters) {
 			urlSyncedFilters.update();
@@ -529,6 +564,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		calendar.refetchEvents();
 	}
 
+
 	if (filtersForm) {
 		filtersForm.addEventListener('submit', function (event) {
 			event.preventDefault();
@@ -536,32 +572,35 @@ document.addEventListener('DOMContentLoaded', function() {
 			refreshFilteredEvents();
 		});
 
+		/* NOTE: The reload is deferred by one frame, so that the browser has already cleared the fields */
 		filtersForm.addEventListener('reset', function () {
 			window.requestAnimationFrame(refreshFilteredEvents);
 		});
 	}
-	
+
 	/* Update the toolbar and convert Week/Day when crossing the mobile breakpoint */
-	mobileMediaQuery.addEventListener('change', function(event) {
+	mobileMediaQuery.addEventListener('change', function (event) {
 		const currentView = calendar.view.type;
-		
+
+		/* Week and Day are the same view at two different sizes */
 		if (event.matches && currentView === 'timeGridWeek') {
 			calendar.changeView('timeGridDay');
 			return;
 		}
-		
+
 		if (!event.matches && currentView === 'timeGridDay') {
 			calendar.changeView('timeGridWeek');
 			return;
 		}
-		
+
+		/* A view the user never chose follows the layout */
 		if (isAutomaticView) {
 			calendar.changeView(event.matches ? 'listMonth' : 'dayGridMonth');
 			return;
 		}
-		
+
 		calendar.updateSize();
-		
+
 		scheduleMobileMonthDots();
 	});
 });
