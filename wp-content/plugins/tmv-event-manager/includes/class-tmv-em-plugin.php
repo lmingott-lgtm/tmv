@@ -28,7 +28,8 @@ final class TMV_EM_Plugin {
 		'icons.php',
 	];
 
-	/* Load every template partial that defines rendering functions */
+
+	/* LOAD EVERY TEMPLATE PARTIAL THAT DEFINES RENDERING FUNCTIONS */
 	/* NOTE: Loaded once, centrally, so that no template has to remember its own require_once and
 	   the front-end and the admin editor always have the same partials available */
 	public static function load_template_functions(): void {
@@ -40,15 +41,17 @@ final class TMV_EM_Plugin {
 			}
 		}
 	}
-	
-	/* Register all necessary hooks */
+
+
+	/* BOOT THE PLUGIN: LOAD THE SHARED PARTIALS, REGISTER THE CORE HOOKS, AND INITIALIZE EVERY COMPONENT */
 	public static function init(): void {
 		self::load_template_functions();
-	
-		add_action('init', [TMV_EM_Event_Types::class, 'register']);
-		add_action('init', [TMV_EM_Event_Types::class, 'register_event_meta']);
-		add_action('template_redirect', [__CLASS__, 'enforce_protected_page_access'], 5);
-	
+
+		add_action('init', [TMV_EM_Event_Types::class, 'register']);                    /* Custom post type and taxonomies */
+		add_action('init', [TMV_EM_Event_Types::class, 'register_event_meta']);         /* Event meta fields */
+		add_action('template_redirect', [__CLASS__, 'enforce_protected_page_access'], 5); /* Access control, before any output */
+
+		/* Initialize each component in load order */
 		TMV_EM_Event_Types::init();
 		TMV_EM_Event_Relationships::init();
 		TMV_EM_Auth::init();
@@ -61,22 +64,25 @@ final class TMV_EM_Plugin {
 		TMV_EM_REST_API::init();
 	}
 
-	/* Run all the operations needed for plugin activation */
+
+	/* RUN ALL THE OPERATIONS NEEDED FOR PLUGIN ACTIVATION */
 	public static function activate(): void {
-		TMV_EM_Event_Types::register();
-		TMV_EM_Event_Types::ensure_default_terms();
+		TMV_EM_Event_Types::register();             /* The post type must exist before its rewrite rules are generated */
+		TMV_EM_Event_Types::ensure_default_terms(); /* Populate the controlled vocabularies */
 
 		TMV_EM_Auth::install_reviewer_role();
 
-		flush_rewrite_rules();
+		flush_rewrite_rules(); /* Make the event permalinks reachable straight away */
 	}
 
-	/* Run all the operations needed for plugin deactivation */
+
+	/* RUN ALL THE OPERATIONS NEEDED FOR PLUGIN DEACTIVATION */
 	public static function deactivate(): void {
-		flush_rewrite_rules();
+		flush_rewrite_rules(); /* Drop the event rewrite rules from the stored set */
 	}
 
-	/* Enqueue a plugin stylesheet using its file modification time as version */
+
+	/* ENQUEUE A PLUGIN STYLESHEET USING ITS FILE MODIFICATION TIME AS VERSION */
 	public static function enqueue_style(string $handle, string $relative_path, array $dependencies = []): void {
 		$file = TMV_EM_PATH . $relative_path;
 
@@ -84,11 +90,12 @@ final class TMV_EM_Plugin {
 			$handle,
 			TMV_EM_URL . $relative_path,
 			$dependencies,
-			file_exists($file) ? (string) filemtime($file) : false
+			file_exists($file) ? (string) filemtime($file) : false /* Modification time as version: browsers reload the file as soon as it changes */
 		);
 	}
 
-	/* Enqueue a plugin script using its file modification time as version */
+
+	/* ENQUEUE A PLUGIN SCRIPT USING ITS FILE MODIFICATION TIME AS VERSION */
 	public static function enqueue_script(string $handle, string $relative_path, array $dependencies = []): void {
 		$file = TMV_EM_PATH . $relative_path;
 
@@ -97,54 +104,56 @@ final class TMV_EM_Plugin {
 			TMV_EM_URL . $relative_path,
 			$dependencies,
 			file_exists($file) ? (string) filemtime($file) : false,
-			true
+			true /* Load in the footer */
 		);
 	}
 
-	/* Enqueue the shared event UI script with every label and limit its modules need */
+
+	/* ENQUEUE THE SHARED EVENT UI SCRIPT WITH EVERY LABEL AND LIMIT ITS MODULES NEED */
 	/* NOTE: Single localization object: the shared module is the only consumer of all of these, and
 	   splitting them across per-page objects gave no benefit while doubling the naming conventions */
 	public static function enqueue_shared_event_ui_script(): void {
-		static $is_localized = false;
-		
+		static $is_localized = false; /* The script may be requested by several pages, the labels are attached only once */
+
 		self::enqueue_script('tmv-em-event-ui-shared', 'assets/js/tmv-em-event-ui-shared.js');
-		
+
 		if ($is_localized) {
 			return;
 		}
-		
+
 		$is_localized = true;
 
 		wp_localize_script('tmv-em-event-ui-shared', 'tmvEventUIL10n',
 			[
 				/* Limits */
-				'maxOccurrences'				=> TMV_EM_Event_Datetime::MAX_OCCURRENCES,
-				'maxPeople'						=> TMV_EM_Event_Data::MAX_PEOPLE,
-				'formatsWithVenue'				=> TMV_EM_Event_Types::FORMATS_WITH_VENUE,
-				'formatsWithOnline'				=> TMV_EM_Event_Types::FORMATS_WITH_ONLINE,
+				'maxOccurrences'             => TMV_EM_Event_Datetime::MAX_OCCURRENCES,
+				'maxPeople'                  => TMV_EM_Event_Data::MAX_PEOPLE,
+				'formatsWithVenue'           => TMV_EM_Event_Types::FORMATS_WITH_VENUE,
+				'formatsWithOnline'          => TMV_EM_Event_Types::FORMATS_WITH_ONLINE,
 
 				/* Occurrence validation */
-				'singleDayLastMinuteError'		=> __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
-				'occurrenceOverlapError'		=> __('Occurrences of the same event cannot overlap. Please choose a different date or time.', 'tmv-event-manager'),
-				'singleRelationshipError'		=> __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
-				'containerRelationshipError'	=> __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
+				'singleDayLastMinuteError'   => __('For a single-day occurrence, start time cannot be 23:59.', 'tmv-event-manager'),
+				'occurrenceOverlapError'     => __('Occurrences of the same event cannot overlap. Please choose a different date or time.', 'tmv-event-manager'),
+				'singleRelationshipError'    => __('Every occurrence of the single event must take place entirely within one occurrence of the selected container event.', 'tmv-event-manager'),
+				'containerRelationshipError' => __('Every occurrence of each selected contained event must take place entirely within one occurrence of the container event.', 'tmv-event-manager'),
 
 				/* Venue fields */
-				'selectBuilding'				=> __('Select building', 'tmv-event-manager'),
-				'selectRoom'					=> __('Select room', 'tmv-event-manager'),
+				'selectBuilding'             => __('Select building', 'tmv-event-manager'),
+				'selectRoom'                 => __('Select room', 'tmv-event-manager'),
 
 				/* Autocomplete and counters */
-				'removeEvent'					=> __('Remove event', 'tmv-event-manager'),
-				'suggestionsError'				=> __('Event suggestions could not be loaded.', 'tmv-event-manager'),
-				'characters'					=> __('characters', 'tmv-event-manager'),
+				'removeEvent'                => __('Remove event', 'tmv-event-manager'),
+				'suggestionsError'           => __('Event suggestions could not be loaded.', 'tmv-event-manager'),
+				'characters'                 => __('characters', 'tmv-event-manager'),
 
 				/* Submission form */
-				'institutionRequired'			=> __('Please select at least one organizing institution.', 'tmv-event-manager'),
+				'institutionRequired'        => __('Please select at least one organizing institution.', 'tmv-event-manager'),
 			]
 		);
 	}
 
-	/* Send anonymous or unauthorized visitors away from the protected pages before any output is produced */
+
+	/* SEND ANONYMOUS OR UNAUTHORIZED VISITORS AWAY FROM THE PROTECTED PAGES BEFORE ANY OUTPUT IS PRODUCED */
 	public static function enforce_protected_page_access(): void {
 		if (!is_singular()) {
 			return;
@@ -158,6 +167,7 @@ final class TMV_EM_Plugin {
 
 		$page_is_protected = false;
 
+		/* A page is protected as soon as it embeds one of the reserved shortcodes */
 		foreach (self::PROTECTED_SHORTCODES as $shortcode) {
 			if (has_shortcode((string) $post->post_content, $shortcode)) {
 				$page_is_protected = true;
@@ -171,24 +181,27 @@ final class TMV_EM_Plugin {
 		}
 
 		if (!is_user_logged_in()) {
-			auth_redirect();
+			auth_redirect(); /* Send the visitor to the login form and back here afterwards */
 		}
 	}
 
-	/* Render one plugin template into a string, with its variables in scope */
+
+	/* RENDER ONE PLUGIN TEMPLATE INTO A STRING, WITH ITS VARIABLES IN SCOPE */
 	/* NOTE: extract() is used deliberately and only with an explicit, caller-built array: templates
 	   read plain variable names, and EXTR_SKIP prevents any collision with local scope */
 	public static function render_template(string $template_file, array $variables = []): string {
 		$template_path = TMV_EM_PATH . 'templates/' . $template_file;
 
+		/* A missing template is reported inline instead of breaking the page */
 		if (!file_exists($template_path)) {
 			return '<div class="tmv-notice tmv-notice--error">'
 				. esc_html__('Template not found.', 'tmv-event-manager')
 				. '</div>';
 		}
 
-		extract($variables, EXTR_SKIP);
+		extract($variables, EXTR_SKIP); /* Turn the array keys into local variables the template can read */
 
+		/* Capture the template output instead of printing it */
 		ob_start();
 
 		include $template_path;
