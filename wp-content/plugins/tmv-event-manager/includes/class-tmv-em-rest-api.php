@@ -12,19 +12,15 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_REST_API {
 
-	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version';
-	private const CACHE_DURATION = 15 * MINUTE_IN_SECONDS;
+	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version'; /* Option holding the global version of the public REST cache */
+	private const CACHE_DURATION       = 15 * MINUTE_IN_SECONDS;             /* Lifetime of each cached public response */
 
-	/* Upper bound on the IDs collected to narrow a filtered query */
-	private const MAX_FILTER_MATCH_IDS = 2000;
+	private const MAX_FILTER_MATCH_IDS = 2000; /* Upper bound on the IDs collected to narrow a filtered query */
+	private const MAX_CALENDAR_EVENTS  = 1000; /* Upper bound on the events returned in one calendar window */
 
-	/* Upper bound on the events returned in one calendar window */
-	private const MAX_CALENDAR_EVENTS = 1000;
+	private const CALENDAR_PAST_DAYS   = 180; /* Days before today covered by the calendar; older events go to the archive */
+	private const CALENDAR_FUTURE_DAYS = 365; /* Days after today covered by the calendar */
 
-	/* Days before and after today covered by the public calendar; older events go to the archive */
-	private const CALENDAR_PAST_DAYS = 180;
-	private const CALENDAR_FUTURE_DAYS = 365;
-	
 	/* Public filter parameter => taxonomy it queries */
 	private const TAXONOMY_FILTER_PARAMETERS = [
 		'institution'   => TMV_EM_Event_Types::TAX_INSTITUTION,
@@ -33,20 +29,26 @@ final class TMV_EM_REST_API {
 		'event_type'    => TMV_EM_Event_Types::TAX_EVENT_TYPE,
 	];
 
-	/* Invalidate every cached public REST response */
+
+	/* INVALIDATE EVERY CACHED PUBLIC REST RESPONSE */
+	/* NOTE: Incrementing the global version makes every previously generated key obsolete at once,
+	   which avoids looking up and deleting the individual transients one by one */
 	public static function invalidate_public_cache(): void {
 		update_option(self::CACHE_VERSION_OPTION, self::get_cache_version() + 1, false);
 	}
 
-	/* Return the current public REST cache version */
+
+	/* RETURN THE CURRENT PUBLIC REST CACHE VERSION */
 	private static function get_cache_version(): int {
 		return max(1, absint(get_option(self::CACHE_VERSION_OPTION, 1)));
 	}
 
-	/* Build a deterministic REST cache key */
+
+	/* BUILD A DETERMINISTIC REST CACHE KEY */
 	private static function get_cache_key(string $endpoint, array $parameters): string {
-		ksort($parameters);
-	
+		ksort($parameters); /* The same filters must produce the same key whatever their order */
+
+		/* The plugin version is part of the key, so an update never serves stale payloads */
 		return 'tmv_em_rest_' . md5(wp_json_encode([
 				'plugin'     => TMV_EM_VERSION,
 				'version'    => self::get_cache_version(),
@@ -55,7 +57,8 @@ final class TMV_EM_REST_API {
 		]));
 	}
 
-	/* Return the active taxonomy filters, for use as cache key components */
+
+	/* RETURN THE ACTIVE TAXONOMY FILTERS, FOR USE AS CACHE KEY COMPONENTS */
 	private static function get_filter_cache_parameters(WP_REST_Request $request): array {
 		$parameters = [];
 
@@ -66,31 +69,36 @@ final class TMV_EM_REST_API {
 		return $parameters;
 	}
 
-	/* Register hooks */
+
+	/* REGISTER THE ROUTES AND EVERY HOOK THAT INVALIDATES THE PUBLIC CACHE */
 	public static function init(): void {
 		add_action('rest_api_init', [__CLASS__, 'register_routes']);
-		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache'], 99);
+
+		add_action('save_post_' . TMV_EM_Event_Types::CPT, [__CLASS__, 'invalidate_public_cache'], 99); /* Late, so every meta is already saved */
 		add_action('trashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('untrashed_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('before_delete_post', [__CLASS__, 'maybe_invalidate_public_cache']);
 		add_action('set_object_terms', [__CLASS__, 'maybe_invalidate_taxonomy_cache'], 10, 6);
 	}
 
-	/* Invalidate the public REST cache when an event is trashed, restored, or about to be deleted */
+
+	/* INVALIDATE THE PUBLIC REST CACHE WHEN AN EVENT IS TRASHED, RESTORED, OR ABOUT TO BE DELETED */
 	public static function maybe_invalidate_public_cache(int $post_id): void {
 		if (get_post_type($post_id) !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
-	
+
 		self::invalidate_public_cache();
 	}
 
-	/* Invalidate the public REST cache when the public taxonomy assignments of an event change */
+
+	/* INVALIDATE THE PUBLIC REST CACHE WHEN THE PUBLIC TAXONOMY ASSIGNMENTS OF AN EVENT CHANGE */
 	public static function maybe_invalidate_taxonomy_cache(int $object_id, array|string $terms, array $tt_ids, string $taxonomy, bool $append, array $old_tt_ids): void {
 		if (get_post_type($object_id) !== TMV_EM_Event_Types::CPT) {
 			return;
 		}
-	
+
+		/* Only the four taxonomies exposed to the public filters affect the cached responses */
 		if (!in_array($taxonomy,
 			[
 				TMV_EM_Event_Types::TAX_EVENT_TYPE,
@@ -101,11 +109,12 @@ final class TMV_EM_REST_API {
 		) {
 			return;
 		}
-	
+
 		self::invalidate_public_cache();
 	}
 
-	/* Return the shared taxonomy filter arguments used by the public routes */
+
+	/* RETURN THE SHARED TAXONOMY FILTER ARGUMENTS USED BY THE PUBLIC ROUTES */
 	private static function get_taxonomy_route_args(): array {
 		$taxonomy_args = [];
 
@@ -119,10 +128,11 @@ final class TMV_EM_REST_API {
 		return $taxonomy_args;
 	}
 
-	/* Register REST routes */
+
+	/* REGISTER THE THREE REST ROUTES OF THE PLUGIN */
 	public static function register_routes(): void {
 
-		/* Event Calendar */
+		/* Event Calendar: open to everyone, filtered by date range and taxonomies */
 		register_rest_route(
 			'v1',
 			'/events',
@@ -152,17 +162,17 @@ final class TMV_EM_REST_API {
 			]
 		);
 
-		/* Event Archive */
+		/* Event Archive: open to everyone, paginated server-side */
 		register_rest_route(
 			'v1',
 			'/archive',
 			[
 				'methods' => WP_REST_Server::READABLE,
-		
+
 				'callback' => [__CLASS__, 'get_archive_events'],
-		
+
 				'permission_callback' => '__return_true',
-		
+
 				'args' => array_merge(
 					[
 						'page' => [
@@ -189,8 +199,8 @@ final class TMV_EM_REST_API {
 				),
 			]
 		);
-		
-		/* Event relationship autocomplete */
+
+		/* Event relationship autocomplete: reserved to authenticated editors, never cached */
 		register_rest_route(
 			'v1',
 			'/event-relationship-candidates',
@@ -236,12 +246,13 @@ final class TMV_EM_REST_API {
 	}
 
 
-	/* Return relationship candidates for autocomplete */
+	/* RETURN THE RELATIONSHIP CANDIDATES FEEDING THE AUTOCOMPLETE FIELDS */
 	public static function get_event_relationship_candidates(WP_REST_Request $request): WP_REST_Response {
-		$role = sanitize_key((string) $request->get_param('role'));
-		$event_type_slug = sanitize_title((string) $request->get_param('event_type'));
+		$role             = sanitize_key((string) $request->get_param('role'));
+		$event_type_slug  = sanitize_title((string) $request->get_param('event_type'));
 		$current_event_id = absint($request->get_param('current_event_id'));
 
+		/* Candidates are only served to a user who may actually edit the event being edited */
 		if ($current_event_id > 0
 			&& get_post_type($current_event_id) === TMV_EM_Event_Types::CPT
 			&& !current_user_can('edit_post', $current_event_id)
@@ -262,33 +273,38 @@ final class TMV_EM_REST_API {
 		return new WP_REST_Response($candidates, 200);
 	}
 
-	/* Return published events as FullCalendar-compatible JSON */
+
+	/* RETURN PUBLISHED EVENTS AS FULLCALENDAR-COMPATIBLE JSON */
 	public static function get_events(WP_REST_Request $request): WP_REST_Response {
 		$range = self::get_requested_range($request);
-		
+
+		/* Date range and active filters together identify the cached response */
 		$cache_parameters = [
 			'start'         => $range['start'],
 			'end'           => $range['end'],
 		] + self::get_filter_cache_parameters($request);
-		
-		$cache_key = self::get_cache_key('events', $cache_parameters);
+
+		$cache_key       = self::get_cache_key('events', $cache_parameters);
 		$cached_response = get_transient($cache_key);
-		
+
 		if (is_array($cached_response)) {
 			return rest_ensure_response($cached_response);
 		}
-	
+
+		/* NOTE: calendar_visibility excludes contained events as top-level entries: they are exposed
+		   through their container, and through their own public page */
 		$query_args = [
 			'post_type'      => TMV_EM_Event_Types::CPT,
 			'post_status'    => 'publish',
 			'posts_per_page' => self::MAX_CALENDAR_EVENTS,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
-	
+
 			'orderby' => [
 				'start_before_range_end' => 'ASC',
 			],
-			
+
+			/* An event is in range when it starts before the range ends and ends after it starts */
 			'meta_query' => [
 				'relation' => 'AND',
 
@@ -316,42 +332,46 @@ final class TMV_EM_REST_API {
 		$filtered_ids = self::resolve_filtered_event_ids($request);
 
 		if ($filtered_ids['has_filters']) {
+			/* An active filter matching nothing yields an empty response without querying */
 			if ($filtered_ids['display'] === []) {
 				$response_data = [
 					'event_data'  => [],
 					'occurrences' => [],
-					];
-	
+				];
+
 				set_transient($cache_key, $response_data, self::CACHE_DURATION);
-	
+
 				return rest_ensure_response($response_data);
 			}
-			
+
 			$query_args['post__in'] = $filtered_ids['display'];
 		}
-		
+
 		$query = new WP_Query($query_args);
 
 		if ($query->posts !== []) {
-			_prime_post_caches($query->posts);
+			_prime_post_caches($query->posts); /* One query for every event, instead of one per event */
 		}
-		
-		$event_data = [];
+
+		/* NOTE: Two parallel structures: the event data are stored once per event, while the
+		   occurrences are the entries FullCalendar actually renders and reference them by ID */
+		$event_data  = [];
 		$occurrences = [];
-		
+
 		foreach ($query->posts as $event_id) {
 			$event_id = (int) $event_id;
-		
+
 			$data = self::prepare_event_data($event_id, [], false);
-		
+
 			if (empty($data)) {
 				continue;
 			}
 
+			/* A container matched only through its contained events shows just those events */
 			$allowed_contained_event_ids = ($filtered_ids['has_filters'] && !in_array($event_id, $filtered_ids['direct'], true))
 				? $filtered_ids['direct']
 				: [];
-		
+
 			$event_data[$event_id] = [
 				'id'             => $data['id'],
 				'title'          => $data['title'],
@@ -362,11 +382,11 @@ final class TMV_EM_REST_API {
 				'research_areas' => $data['research_areas'],
 
 				'speakers'       => $data['speakers'],
-				'venue'	         => $data['venue'],
+				'venue'          => $data['venue'],
 			];
-		
+
 			$calendar_occurrences = self::prepare_calendar_occurrences($event_id, $range, $allowed_contained_event_ids);
-			
+
 			foreach ($calendar_occurrences as $occurrence) {
 				$occurrences[] = $occurrence;
 			}
@@ -382,13 +402,15 @@ final class TMV_EM_REST_API {
 		return rest_ensure_response($response_data);
 	}
 
-	/* Return the contained events overlapping one container occurrence */
+
+	/* RETURN THE CONTAINED EVENTS OVERLAPPING ONE CONTAINER OCCURRENCE */
 	private static function filter_contained_events_for_occurrence(array $contained_events, string $container_start, string $container_end): array {
 		$matching_events = [];
 
 		foreach ($contained_events as $contained_event) {
 			$matching_occurrences = [];
 
+			/* Only the occurrences overlapping this container occurrence are kept */
 			foreach ($contained_event['occurrences'] as $contained_occurrence) {
 				if (TMV_EM_Event_Datetime::ranges_overlap(
 					(string) $contained_occurrence['start'],
@@ -400,6 +422,7 @@ final class TMV_EM_REST_API {
 				}
 			}
 
+			/* An event with no overlapping occurrence does not belong to this container occurrence */
 			if ($matching_occurrences !== []) {
 				$matching_events[] = self::serialize_contained_event($contained_event, $matching_occurrences);
 			}
@@ -407,13 +430,15 @@ final class TMV_EM_REST_API {
 
 		return $matching_events;
 	}
-	
-	/* Return the calendar occurrences of one event */
+
+
+	/* RETURN THE CALENDAR OCCURRENCES OF ONE EVENT, EACH WITH ITS OWN CONTAINED EVENTS */
 	private static function prepare_calendar_occurrences(int $event_id, array $range, array $allowed_contained_event_ids = []): array {
 		$is_container = TMV_EM_Event_Relationships::event_is_container($event_id);
 
 		$contained_events = $is_container ? TMV_EM_Event_Data::get_published_contained_events($event_id) : [];
 
+		/* Restrict the contained events to the ones the active filters matched */
 		if ($contained_events !== [] && $allowed_contained_event_ids !== []) {
 			$contained_events = array_values(array_filter(
 				$contained_events,
@@ -427,41 +452,45 @@ final class TMV_EM_REST_API {
 
 		foreach (TMV_EM_Event_Datetime::get_event_occurrences($event_id) as $occurrence_index => $occurrence) {
 			$start = (string) $occurrence['start'];
-			$end = (string) $occurrence['end'];
+			$end   = (string) $occurrence['end'];
 
+			/* Occurrences outside the requested window are not rendered */
 			if (!TMV_EM_Event_Datetime::ranges_overlap($start, $end, $range['start'], $range['end'])) {
 				continue;
 			}
 
-			$all_day = !$occurrence['has_time'];
+			$all_day = !$occurrence['has_time']; /* A date-only occurrence is rendered as an all-day entry */
 
 			$calendar_occurrences[] = [
-				'id'				=> $event_id . '-occurrence-' . $occurrence_index,
-				'event_id'			=> $event_id,
-				'occurrence_index'	=> (int) $occurrence_index,
-				'start'				=> TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
-				'end'				=> TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
-				'allDay'			=> $all_day,
-				'contained_events'	=> $contained_events === [] ? [] : self::filter_contained_events_for_occurrence($contained_events, $start, $end),
+				'id'               => $event_id . '-occurrence-' . $occurrence_index, /* Unique per occurrence, as FullCalendar requires */
+				'event_id'         => $event_id,
+				'occurrence_index' => (int) $occurrence_index,
+				'start'            => TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
+				'end'              => TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
+				'allDay'           => $all_day,
+				'contained_events' => $contained_events === [] ? [] : self::filter_contained_events_for_occurrence($contained_events, $start, $end),
 			];
 		}
 
 		return $calendar_occurrences;
 	}
 
-	/* Return the moment separating the calendar from the archive */
+
+	/* RETURN THE MOMENT SEPARATING THE CALENDAR FROM THE ARCHIVE */
 	private static function get_calendar_archive_boundary(): string {
 		return self::get_range_boundary(-self::CALENDAR_PAST_DAYS);
 	}
 
-	/* Return a calendar range boundary as a UTC MySQL datetime */
+
+	/* RETURN A CALENDAR RANGE BOUNDARY AS A UTC MYSQL DATETIME */
 	private static function get_range_boundary(int $day_offset): string {
-		$boundary = (new DateTimeImmutable('today', wp_timezone()))->modify($day_offset . ' days');
+		$boundary = (new DateTimeImmutable('today', wp_timezone()))->modify($day_offset . ' days'); /* Midnight, in the site timezone */
 
 		return TMV_EM_Event_Datetime::local_to_utc_mysql($boundary->format('Y-m-d\TH:i'));
 	}
 
-	/* Return published event IDs matching the archive taxonomy filters */
+
+	/* RETURN THE PUBLISHED EVENT IDS MATCHING THE ARCHIVE TAXONOMY FILTERS */
 	private static function get_archive_filter_match_ids(WP_REST_Request $request): array {
 		$tax_query = self::build_tax_query($request);
 
@@ -483,7 +512,10 @@ final class TMV_EM_REST_API {
 		return array_map('absint', $event_ids);
 	}
 
-	/* Resolve the active filters into the event IDs the public views may display */
+
+	/* RESOLVE THE ACTIVE FILTERS INTO THE EVENT IDS THE PUBLIC VIEWS MAY DISPLAY */
+	/* NOTE: "direct" holds the events the filters matched, "display" the ones actually shown: a
+	   contained event is replaced by its container, which is where its information is exposed */
 	private static function resolve_filtered_event_ids(WP_REST_Request $request): array {
 		if (self::build_tax_query($request) === []) {
 			return [
@@ -502,13 +534,15 @@ final class TMV_EM_REST_API {
 		];
 	}
 
-	/* Return visible archive IDs matching directly or through one of their contained events */
+
+	/* RETURN THE VISIBLE ARCHIVE IDS MATCHING DIRECTLY OR THROUGH ONE OF THEIR CONTAINED EVENTS */
 	private static function get_archive_display_match_ids(array $direct_match_ids): array {
 		$display_match_ids = [];
 
 		foreach ($direct_match_ids as $event_id) {
 			$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($event_id);
 
+			/* A contained event is displayed through its container, and only if that is published */
 			if ($container_event_id > 0) {
 				if (get_post_status($container_event_id) === 'publish') {
 					$display_match_ids[] = $container_event_id;
@@ -520,31 +554,33 @@ final class TMV_EM_REST_API {
 			$display_match_ids[] = $event_id;
 		}
 
-		return array_values(array_unique($display_match_ids));
+		return array_values(array_unique($display_match_ids)); /* Several contained events may share one container */
 	}
 
-	/* Return paginated archived events */
+
+	/* RETURN THE PAGINATED ARCHIVED EVENTS */
 	public static function get_archive_events(WP_REST_Request $request): WP_REST_Response {
-		$page = max(1, absint($request->get_param('page')));
+		$page     = max(1, absint($request->get_param('page')));
 		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
-		
+
+		/* Pagination and active filters together identify the cached response */
 		$cache_parameters = [
 			'page'     => $page,
 			'per_page' => $per_page,
 		] + self::get_filter_cache_parameters($request);
-		
+
 		$cache_key = self::get_cache_key('archive', $cache_parameters);
-		
+
 		$cached_response = get_transient($cache_key);
-		
+
 		if (is_array($cached_response)) {
 			return new WP_REST_Response($cached_response, 200);
 		}
-	
+
 		$filtered_ids = self::resolve_filtered_event_ids($request);
 
-		$events = [];
-		$total = 0;
+		$events      = [];
+		$total       = 0;
 		$total_pages = 0;
 
 		/* An active filter matching nothing yields an empty page without querying */
@@ -559,6 +595,7 @@ final class TMV_EM_REST_API {
 				'paged'          => $page,
 				'fields'         => 'ids',
 
+				/* Most recent archived occurrences first */
 				'orderby' => [
 					'archive_start' => 'DESC',
 					'archive_end'   => 'DESC',
@@ -613,7 +650,7 @@ final class TMV_EM_REST_API {
 				}
 			}
 
-			$total = (int) $query->found_posts;
+			$total       = (int) $query->found_posts;
 			$total_pages = (int) $query->max_num_pages;
 		}
 
@@ -633,19 +670,21 @@ final class TMV_EM_REST_API {
 		return new WP_REST_Response($response_data, 200);
 	}
 
-	/* Build the public event taxonomy query */
+
+	/* BUILD THE PUBLIC EVENT TAXONOMY QUERY FROM THE ACTIVE FILTERS */
 	private static function build_tax_query(WP_REST_Request $request): array {
 		$tax_query = [
-			'relation' => 'AND',
+			'relation' => 'AND', /* Filters on different taxonomies narrow each other */
 		];
-	
+
 		foreach (self::TAXONOMY_FILTER_PARAMETERS as $parameter => $taxonomy) {
 			$slugs = self::get_slug_list_parameter($request, $parameter);
-	
+
 			if (empty($slugs)) {
 				continue;
 			}
-	
+
+			/* Several values of the same taxonomy widen the result instead */
 			$tax_query[] = [
 				'taxonomy' => $taxonomy,
 				'field'    => 'slug',
@@ -653,30 +692,33 @@ final class TMV_EM_REST_API {
 				'operator' => 'IN',
 			];
 		}
-	
-		return count($tax_query) > 1 ? $tax_query : [];
+
+		return count($tax_query) > 1 ? $tax_query : []; /* Only the relation key means no active filter */
 	}
 
-	/* Serialize one published contained event for the public REST responses */
+
+	/* SERIALIZE ONE PUBLISHED CONTAINED EVENT FOR THE PUBLIC REST RESPONSES */
 	/* NOTE: The occurrences are passed in rather than read from the event, because the calendar exposes
 	   only those overlapping the current container occurrence, while the archive exposes them all */
 	private static function serialize_contained_event(array $contained_event, array $occurrences): array {
 		return [
-			'id'			=> (int) $contained_event['id'],
-			'title'			=> (string) $contained_event['title'],
-			'url'			=> (string) $contained_event['url'],
-			'occurrences'	=> self::serialize_occurrences($occurrences),
-			'event_types'	=> $contained_event['event_types'],
-			'format'		=> $contained_event['format'],
-			'venue'			=> self::serialize_venue($contained_event['venue']),
+			'id'          => (int) $contained_event['id'],
+			'title'       => (string) $contained_event['title'],
+			'url'         => (string) $contained_event['url'],
+			'occurrences' => self::serialize_occurrences($occurrences),
+			'event_types' => $contained_event['event_types'],
+			'format'      => $contained_event['format'],
+			'venue'       => self::serialize_venue($contained_event['venue']),
 		];
 	}
 
-	/* Return published contained events for the public REST response */
+
+	/* RETURN THE PUBLISHED CONTAINED EVENTS FOR THE PUBLIC REST RESPONSE */
 	private static function prepare_public_contained_events(int $container_event_id, array $allowed_contained_event_ids = []): array {
 		$contained_events = [];
 
 		foreach (TMV_EM_Event_Data::get_published_contained_events($container_event_id) as $contained_event) {
+			/* An empty allow-list means no filter is active, and every contained event is exposed */
 			if ($allowed_contained_event_ids !== [] && !in_array((int) $contained_event['id'], $allowed_contained_event_ids, true)) {
 				continue;
 			}
@@ -687,27 +729,29 @@ final class TMV_EM_REST_API {
 		return $contained_events;
 	}
 
-	/* Serialize event occurrences for public REST responses */
+
+	/* SERIALIZE EVENT OCCURRENCES FOR THE PUBLIC REST RESPONSES */
 	private static function serialize_occurrences(array $occurrences): array {
 		$serialized_occurrences = [];
-	
+
 		foreach ($occurrences as $occurrence) {
 			if (!is_array($occurrence)) {
 				continue;
 			}
-	
+
 			$start = (string) ($occurrence['start'] ?? '');
-			$end = (string) ($occurrence['end'] ?? '');
-	
+			$end   = (string) ($occurrence['end'] ?? '');
+
 			if ($start === '' || $end === '') {
 				continue;
 			}
-	
+
+			/* The two flags are recomputed only when they were not stored */
 			$is_multi_day = array_key_exists('is_multi_day', $occurrence) ? (bool) $occurrence['is_multi_day'] : TMV_EM_Event_Datetime::is_multi_day($start, $end);
-			$has_time	  = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : TMV_EM_Event_Datetime::has_time($start, $end);
-			
-			$all_day = !$has_time;
-			
+			$has_time     = array_key_exists('has_time', $occurrence) ? (bool) $occurrence['has_time'] : TMV_EM_Event_Datetime::has_time($start, $end);
+
+			$all_day = !$has_time; /* "allDay" is the FullCalendar wording for a date-only occurrence */
+
 			$serialized_occurrences[] = [
 				'start'        => TMV_EM_Event_Datetime::for_calendar_start($start, $all_day),
 				'end'          => TMV_EM_Event_Datetime::for_calendar_end($end, $all_day),
@@ -716,12 +760,13 @@ final class TMV_EM_REST_API {
 				'allDay'       => $all_day,
 			];
 		}
-	
+
 		return $serialized_occurrences;
 	}
 
-	/* Serialize normalized event data for the public API */
-	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = [], bool $include_contained_events = true): array {		
+
+	/* SERIALIZE THE NORMALIZED EVENT DATA FOR THE PUBLIC API */
+	private static function prepare_event_data(int $event_id, array $allowed_contained_event_ids = [], bool $include_contained_events = true): array {
 		$event = TMV_EM_Event_Data::get($event_id);
 
 		if (empty($event)) {
@@ -735,13 +780,14 @@ final class TMV_EM_REST_API {
 
 			'occurrences' => self::serialize_occurrences($event['occurrences']),
 
-			'event_types'		=> $event['event_types'],
-			'format'			=> $event['format'],
-			'research_areas'	=> $event['research_areas'],
+			'event_types'    => $event['event_types'],
+			'format'         => $event['format'],
+			'research_areas' => $event['research_areas'],
 
-			'speakers'	=> $event['speakers'],
-			'venue'		=> self::serialize_venue($event['venue']),
+			'speakers' => $event['speakers'],
+			'venue'    => self::serialize_venue($event['venue']),
 
+			/* The calendar attaches the contained events to each occurrence instead, and opts out here */
 			'event_relationships' => [
 				'contained_events' => $include_contained_events
 					? self::prepare_public_contained_events($event_id, $allowed_contained_event_ids)
@@ -750,13 +796,14 @@ final class TMV_EM_REST_API {
 		];
 	}
 
-	/* Resolve the requested range and enforce calendar limits */
+
+	/* RESOLVE THE REQUESTED RANGE AND ENFORCE THE CALENDAR LIMITS */
 	private static function get_requested_range(WP_REST_Request $request): array {
 		$minimum_start = self::get_calendar_archive_boundary();
-		$maximum_end = self::get_range_boundary(self::CALENDAR_FUTURE_DAYS);
+		$maximum_end   = self::get_range_boundary(self::CALENDAR_FUTURE_DAYS);
 
 		$requested_start = $request->get_param('start');
-		$requested_end = $request->get_param('end');
+		$requested_end   = $request->get_param('end');
 
 		$start = is_string($requested_start) && trim($requested_start) !== ''
 			? TMV_EM_Event_Datetime::iso_to_utc_mysql($requested_start)
@@ -766,6 +813,7 @@ final class TMV_EM_REST_API {
 			? TMV_EM_Event_Datetime::iso_to_utc_mysql($requested_end)
 			: '';
 
+		/* A missing or out-of-bounds request falls back to the allowed boundary */
 		if ($start === '' || $start < $minimum_start) {
 			$start = $minimum_start;
 		}
@@ -780,7 +828,8 @@ final class TMV_EM_REST_API {
 		];
 	}
 
-	/* Sanitize a comma-separated list of term slugs */
+
+	/* SANITIZE A COMMA-SEPARATED LIST OF TERM SLUGS */
 	public static function sanitize_slug_list(mixed $value): string {
 		if (!is_string($value)) {
 			return '';
@@ -795,36 +844,40 @@ final class TMV_EM_REST_API {
 
 		return implode(',', array_unique($slugs));
 	}
-	
-	/* Return a REST parameter as an array of term slugs */
+
+
+	/* RETURN A REST PARAMETER AS AN ARRAY OF TERM SLUGS */
 	private static function get_slug_list_parameter(WP_REST_Request $request, string $parameter): array {
 		$value = self::sanitize_slug_list($request->get_param($parameter));
 
 		return $value === '' ? [] : explode(',', $value);
 	}
 
-	/* Validate an optional datetime parameter */
+
+	/* VALIDATE AN OPTIONAL DATETIME PARAMETER */
 	public static function validate_datetime_parameter(mixed $value): bool {
+		/* An absent parameter is legitimate: the range then falls back to its default boundaries */
 		if ($value === null || $value === '') {
 			return true;
 		}
-	
+
 		if (!is_string($value)) {
 			return false;
 		}
-	
-		return TMV_EM_Event_Datetime::iso_to_utc_mysql($value) !== '';
+
+		return TMV_EM_Event_Datetime::iso_to_utc_mysql($value) !== ''; /* Valid when it can be converted */
 	}
 
-	/* Serialize the venue fields consumed by the public front-end */
+
+	/* SERIALIZE THE VENUE FIELDS CONSUMED BY THE PUBLIC FRONT-END */
 	/* NOTE: Dynamic views intentionally use the short institution label; the full
 	   institution name is used only on the single-event page */
 	private static function serialize_venue(array $venue): array {
 		return [
-			'name'		=> (string) ($venue['name'] ?? ''),
-			'building'	=> (string) ($venue['building'] ?? ''),
-			'room'		=> (string) ($venue['room'] ?? ''),
-			'address'	=> (string) ($venue['address'] ?? ''),
+			'name'     => (string) ($venue['name'] ?? ''),
+			'building' => (string) ($venue['building'] ?? ''),
+			'room'     => (string) ($venue['room'] ?? ''),
+			'address'  => (string) ($venue['address'] ?? ''),
 		];
 	}
 }
