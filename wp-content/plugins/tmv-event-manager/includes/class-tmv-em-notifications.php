@@ -1,4 +1,5 @@
 <?php
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -11,8 +12,7 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Notifications {
 
-	/* Events whose next status change is already covered by a dedicated notification */
-	private static array $suppressed_status_change_event_ids = [];
+	private static array $suppressed_status_change_event_ids = []; /* Events whose next status change is already covered by a dedicated notification */
 
 	/* Editorial hooks that trigger a notification to all Reviewers */
 	/* NOTE: Hook names only, deliberately kept apart from their messages: init() runs at plugin load,
@@ -26,18 +26,22 @@ final class TMV_EM_Notifications {
 		'tmv_em_correction_submitted',
 	];
 
-	/* Register notification hooks */
+
+	/* REGISTER THE STATUS TRANSITION LISTENER AND EVERY EDITORIAL NOTIFICATION HOOK */
 	public static function init(): void {
 		add_action('transition_post_status', [__CLASS__, 'handle_status_transition'], 10, 3);
 		add_action('tmv_em_event_needs_correction', [__CLASS__, 'notify_event_needs_correction'], 10, 2);
 
+		/* Every Reviewer-facing hook shares one handler, which picks its message from the hook name */
 		foreach (self::REVIEWER_NOTIFICATION_HOOKS as $hook) {
 			add_action($hook, [__CLASS__, 'notify_reviewers_for_hook'], 10, 1);
 		}
 	}
 
-	/* Handle native WordPress post status transitions for TMV events */
+
+	/* HANDLE NATIVE WORDPRESS POST STATUS TRANSITIONS FOR TMV EVENTS */
 	public static function handle_status_transition(string $new_status, string $old_status, WP_Post $post): void {
+		/* Skip non-events, non-transitions, revisions, suppressed changes, first submissions, and owner actions */
 		if (!self::is_tmv_event($post)
 			|| $new_status === $old_status
 			|| wp_is_post_revision($post->ID)
@@ -49,11 +53,14 @@ final class TMV_EM_Notifications {
 			return;
 		}
 
+		/* Publication has its own dedicated message */
 		if ($new_status === 'publish' && $old_status !== 'publish') {
 			self::notify_event_published($post);
+
 			return;
 		}
 
+		/* Every other transition worth telling the owner about */
 		$notifiable_transitions = [
 			'pending' => ['trash'],
 			'publish' => ['pending', 'draft', 'trash'],
@@ -65,7 +72,8 @@ final class TMV_EM_Notifications {
 		}
 	}
 
-	/* Send one editorial notification to all Reviewers */
+
+	/* SEND ONE EDITORIAL NOTIFICATION TO ALL REVIEWERS */
 	private static function notify_reviewers(int $event_id, string $subject_label, string $introduction): void {
 		$post = get_post($event_id);
 
@@ -75,6 +83,7 @@ final class TMV_EM_Notifications {
 
 		$emails = self::get_reviewer_emails();
 
+		/* Nothing to do on a site with no Reviewer */
 		if (empty($emails)) {
 			return;
 		}
@@ -102,13 +111,14 @@ Owner: %s
 				__('Notes to Reviewer', 'tmv-event-manager'),
 				(string) get_post_meta($post->ID, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER, true)
 			),
-			admin_url('post.php?post=' . $post->ID . '&action=edit')
+			admin_url('post.php?post=' . $post->ID . '&action=edit') /* Reviewers work from the admin editor */
 		);
 
 		self::send_email($emails, $subject, $message);
 	}
 
-	/* Map every Reviewer-facing editorial hook to its subject label and introduction */
+
+	/* MAP EVERY REVIEWER-FACING EDITORIAL HOOK TO ITS SUBJECT LABEL AND INTRODUCTION */
 	private static function get_reviewer_notification_messages(): array {
 		return [
 			'tmv_em_event_submitted' => [
@@ -133,11 +143,13 @@ Owner: %s
 		];
 	}
 
-	/* Notify all Reviewers using the message registered for the hook currently firing */
+
+	/* NOTIFY ALL REVIEWERS USING THE MESSAGE REGISTERED FOR THE HOOK CURRENTLY FIRING */
 	public static function notify_reviewers_for_hook(int $event_id): void {
 		$messages = self::get_reviewer_notification_messages();
-		$hook = (string) current_action();
+		$hook     = (string) current_action();
 
+		/* A hook with no registered message sends nothing at all */
 		if (!isset($messages[$hook])) {
 			return;
 		}
@@ -147,7 +159,8 @@ Owner: %s
 		self::notify_reviewers($event_id, $subject_label, $introduction);
 	}
 
-	/* Notify the event owner when corrections are requested by a Reviewer */
+
+	/* NOTIFY THE EVENT OWNER WHEN CORRECTIONS ARE REQUESTED BY A REVIEWER */
 	public static function notify_event_needs_correction(int $event_id, string $review_note = ''): void {
 		$post = get_post($event_id);
 
@@ -170,13 +183,14 @@ Current status: %s
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($post->post_status),
 			self::format_note_block(__('Reviewer note', 'tmv-event-manager'), $review_note),
-			home_url(TMV_EM_My_Events::PAGE_URL)
+			home_url(TMV_EM_My_Events::PAGE_URL) /* Contributors work from the front-end interface */
 		);
 
 		self::notify_event_owner($post, __('Corrections requested', 'tmv-event-manager'), $message);
 	}
 
-	/* Send one notification to the event owner */
+
+	/* SEND ONE NOTIFICATION TO THE EVENT OWNER */
 	private static function notify_event_owner(WP_Post $post, string $subject_label, string $message): void {
 		$email = self::get_event_owner_email($post);
 
@@ -194,7 +208,8 @@ Current status: %s
 		self::send_email($email, $subject, $message);
 	}
 
-	/* Notify the event owner when the event is published */
+
+	/* NOTIFY THE EVENT OWNER WHEN THE EVENT IS PUBLISHED */
 	private static function notify_event_published(WP_Post $post): void {
 		$message = sprintf(
 			/* translators: 1: event title, 2: current status, 3: public event URL */
@@ -216,7 +231,8 @@ View the event here:
 		self::notify_event_owner($post, __('Event published', 'tmv-event-manager'), $message);
 	}
 
-	/* Notify the event owner when an event is manually moved away from its current status by a Reviewer */
+
+	/* NOTIFY THE EVENT OWNER WHEN AN EVENT IS MANUALLY MOVED AWAY FROM ITS CURRENT STATUS BY A REVIEWER */
 	private static function notify_publication_status_changed(WP_Post $post, string $old_status, string $new_status): void {
 		$message = sprintf(
 			/* translators: 1: event title, 2: previous status, 3: new status, 4: My Events URL */
@@ -231,7 +247,7 @@ This usually reflects an editorial or administrative action.
 
 Review your events here:
 %s",
-			'tmv-event-manager'
+				'tmv-event-manager'
 			),
 			self::get_event_title($post),
 			TMV_EM_Event_Types::get_status_label($old_status),
@@ -242,7 +258,8 @@ Review your events here:
 		self::notify_event_owner($post, __('Event publication status changed', 'tmv-event-manager'), $message);
 	}
 
-	/* Run one status change without sending the generic status change notification */
+
+	/* RUN ONE STATUS CHANGE WITHOUT SENDING THE GENERIC STATUS CHANGE NOTIFICATION */
 	public static function without_status_change_notification(int $event_id, callable $callback): mixed {
 		$event_id = absint($event_id);
 
@@ -252,6 +269,7 @@ Review your events here:
 
 		self::$suppressed_status_change_event_ids[$event_id] = true;
 
+		/* The suppression is lifted even if the callback throws, so it can never leak to later calls */
 		try {
 			return $callback();
 		} finally {
@@ -259,19 +277,23 @@ Review your events here:
 		}
 	}
 
-	/* Check whether the given post is a TMV event */
+
+	/* CHECK WHETHER THE GIVEN POST IS A TMV EVENT */
 	private static function is_tmv_event(mixed $post): bool {
 		return $post instanceof WP_Post && $post->post_type === TMV_EM_Event_Types::CPT;
 	}
 
-	/* Check whether the current status change was performed by the event owner */
+
+	/* CHECK WHETHER THE CURRENT STATUS CHANGE WAS PERFORMED BY THE EVENT OWNER */
+	/* NOTE: Owners must not be notified about the consequences of their own actions */
 	private static function is_owner_action(WP_Post $post): bool {
 		$current_user_id = (int) get_current_user_id();
 
 		return $current_user_id > 0 && $current_user_id === (int) $post->post_author;
 	}
-	
-	/* Get all Reviewer email addresses */
+
+
+	/* GET EVERY VALID REVIEWER EMAIL ADDRESS */
 	private static function get_reviewer_emails(): array {
 		$emails = wp_list_pluck(
 			get_users([
@@ -281,10 +303,11 @@ Review your events here:
 			'user_email'
 		);
 
-		$emails = apply_filters('tmv_em_reviewer_notification_emails', $emails);
+		$emails = apply_filters('tmv_em_reviewer_notification_emails', $emails); /* Let the recipient list be extended or replaced */
 
 		$valid_emails = [];
 
+		/* Drop anything the filter may have added that is not a usable address */
 		foreach ((array) $emails as $email) {
 			$email = sanitize_email((string) $email);
 
@@ -293,10 +316,11 @@ Review your events here:
 			}
 		}
 
-		return array_values(array_unique($valid_emails));
+		return array_values(array_unique($valid_emails)); /* One message per address, even for duplicated accounts */
 	}
 
-	/* Get the email address of the event owner */
+
+	/* GET THE EMAIL ADDRESS OF THE EVENT OWNER */
 	private static function get_event_owner_email(WP_Post $post): string {
 		$user = get_userdata((int) $post->post_author);
 
@@ -307,14 +331,16 @@ Review your events here:
 		return $user->user_email;
 	}
 
-	/* Get the event author's display name */
+
+	/* GET THE EVENT AUTHOR'S DISPLAY NAME, WITH A READABLE FALLBACK */
 	private static function get_author_display_name(WP_Post $post): string {
 		$display_name = TMV_EM_Event_Data::get_user_display_name((int) $post->post_author);
 
 		return $display_name !== '' ? $display_name : __('Unknown user', 'tmv-event-manager');
 	}
 
-	/* Get a safe event title */
+
+	/* GET A SAFE EVENT TITLE, USABLE INSIDE A PLAIN-TEXT EMAIL */
 	private static function get_event_title(WP_Post $post): string {
 		$title = get_the_title($post);
 
@@ -325,10 +351,12 @@ Review your events here:
 		return wp_strip_all_tags($title);
 	}
 
-	/* Format an optional labelled note block for plain-text emails */
+
+	/* FORMAT AN OPTIONAL LABELLED NOTE BLOCK FOR PLAIN-TEXT EMAILS */
 	private static function format_note_block(string $label, string $note): string {
 		$note = trim(wp_strip_all_tags($note));
 
+		/* An empty note leaves no trace at all in the message */
 		if ($note === '') {
 			return '';
 		}
@@ -337,7 +365,8 @@ Review your events here:
 		return sprintf(__("%1\$s:\n%2\$s\n\n", 'tmv-event-manager'), $label, $note);
 	}
 
-	/* Send a plain-text email */
+
+	/* SEND A PLAIN-TEXT EMAIL */
 	private static function send_email($to, string $subject, string $message): bool {
 		$headers = [
 			'Content-Type: text/plain; charset=UTF-8',
