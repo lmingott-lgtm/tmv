@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 /* =======================================================================
    TMV EM AUTH
 --------------------------------------------------------------------------
-   Manages roles, access, redirects, and login/logout entries for users
+   Manages roles, access, redirects, and menu entries for users
 ======================================================================= */
 
 final class TMV_EM_Auth {
@@ -36,15 +36,13 @@ final class TMV_EM_Auth {
 		'upload_files'           => true,
 	];
 
-	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; 			  /* wp-admin endpoints front-end submitters may always reach */
-	private const MENU_CLASS_MEMBERS_ONLY = 'tmv-members-only-menu-item'; /* CSS class marking the menu entries reserved to users who can manage events */
+	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; /* wp-admin endpoints front-end submitters may always reach */
 
 
 	/* REGISTER EVERY HOOK NEEDED BY THE ROLE, REDIRECT, AND ACCESS LOGIC */
 	public static function init(): void {
 		add_filter('login_redirect', [__CLASS__, 'login_redirect'], 10, 3);                 /* Send each user to the landing page matching their capabilities */
-		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_login_menu_item']);           /* Turn the login menu entry into a logout entry when needed */
-		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_members_only_menu_items']);   /* Hide the reserved entries from visitors who cannot use them */
+		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_menu_items']);                /* Adapt the menu entries to the current user */
 		add_filter('show_admin_bar', [__CLASS__, 'hide_admin_bar_for_frontend_submitters']);
 		add_action('admin_init', [__CLASS__, 'block_frontend_submitters_from_admin']);
 		add_action('init', [__CLASS__, 'maybe_update_reviewer_role'], 20);                  /* Keep the stored role aligned with the capability set above */
@@ -90,18 +88,26 @@ final class TMV_EM_Auth {
 	}
 
 
-	/* REDIRECT FRONT-END SUBMITTERS TO THE SUBMISSION FORM PAGE RIGHT AFTER LOGIN */
+	/* SEND EACH USER TO THE LANDING PAGE MATCHING THEIR CAPABILITIES RIGHT AFTER LOGIN */
 	public static function login_redirect(mixed $redirect_to, mixed $requested_redirect_to, mixed $user): string {
 		/* Leave the destination untouched when the login attempt did not produce a user */
 		if (!($user instanceof WP_User)) {
 			return $redirect_to;
 		}
 
+		/* Contributors work entirely from the front end */
 		if (self::is_frontend_submitter($user)) {
 			return home_url(self::REDIRECT_URL);
 		}
 
-		return $redirect_to; /* Administrators and Reviewers keep the default destination */
+		/* Reviewers can publish events but do not administer the site: they land on the event list */
+		/* NOTE: admin_url() builds the address from the site configuration, so the destination
+		   keeps working when the plugin moves to another installation */
+		if (user_can($user, 'publish_posts') && !user_can($user, 'manage_options')) {
+			return admin_url('edit.php?post_type=' . TMV_EM_Event_Types::CPT);
+		}
+
+		return $redirect_to; /* Administrators keep the default destination */
 	}
 
 
@@ -147,28 +153,13 @@ final class TMV_EM_Auth {
 	}
 
 
-	/* REMOVE THE MENU ENTRIES RESERVED TO USERS WHO CAN MANAGE THEIR OWN EVENTS */
-	/* NOTE: Cosmetic only. The pages themselves are protected by
+	/* ADAPT THE MENU TO THE CURRENT USER, IN ONE PASS OVER ITS ENTRIES */
+	/* NOTE: Hiding the reserved entries is cosmetic. The pages themselves are protected by
 	   TMV_EM_Plugin::enforce_protected_page_access(), which runs before any output */
-	public static function filter_members_only_menu_items(array $items): array {
-		/* Users who can manage events keep the full menu */
-		if (current_user_can('edit_posts')) {
-			return $items;
-		}
+	public static function filter_menu_items(array $items): array {
+		$user_manages_events = current_user_can('edit_posts');
 
-		/* Drop every item carrying the reserved class */
-		return array_values(array_filter(
-			$items,
-			static function ($item): bool {
-				return !is_array($item->classes) || !in_array(self::MENU_CLASS_MEMBERS_ONLY, $item->classes, true);
-			}
-		));
-	}
-
-
-	/* TURN THE LOGIN MENU ITEM INTO A LOGOUT ITEM ACCORDING TO THE AUTHENTICATION STATUS */
-	public static function filter_login_menu_item(array $items): array {
-		/* Pick label and destination matching the current authentication status */
+		/* Label and destination of the login entry, according to the authentication status */
 		if (is_user_logged_in()) {
 			$title = __('Logout', 'tmv-event-manager');
 			$url   = wp_logout_url(home_url('/'));
@@ -177,16 +168,25 @@ final class TMV_EM_Auth {
 			$url   = wp_login_url();
 		}
 
-		/* Rewrite every menu item explicitly marked as the TMV login entry */
+		$visible_items = [];
+
 		foreach ($items as $item) {
-			if (!is_array($item->classes) || !in_array('tmv-login-menu-item', $item->classes, true)) {
+			$classes = is_array($item->classes) ? $item->classes : [];
+
+			/* Entries reserved to event managers disappear for everybody else */
+			if (!$user_manages_events && in_array('tmv-members-only-menu-item', $classes, true)) {
 				continue;
 			}
 
-			$item->title = $title;
-			$item->url   = $url;
+			/* Entries marked as the TMV login entry are rewritten in place */
+			if (in_array('tmv-login-menu-item', $classes, true)) {
+				$item->title = $title;
+				$item->url   = $url;
+			}
+
+			$visible_items[] = $item;
 		}
 
-		return $items;
+		return $visible_items;
 	}
 }
