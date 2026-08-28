@@ -88,23 +88,17 @@ final class TMV_EM_Auth {
 	}
 
 
-	/* SEND EACH USER TO THE LANDING PAGE MATCHING THEIR CAPABILITIES RIGHT AFTER LOGIN */
+	/* SEND CONTRIBUTORS AND REVIEWERS TO THE FRONT-END FORM RIGHT AFTER LOGIN */
 	public static function login_redirect(mixed $redirect_to, mixed $requested_redirect_to, mixed $user): string {
 		/* Leave the destination untouched when the login attempt did not produce a user */
 		if (!($user instanceof WP_User)) {
 			return $redirect_to;
 		}
 
-		/* Contributors work entirely from the front end */
-		if (self::is_frontend_submitter($user)) {
+		/* Contributors and Reviewers both work from the front end, and reach the back-office
+		   through the dedicated menu entry */
+		if (user_can($user, 'edit_posts') && !user_can($user, 'manage_options')) {
 			return home_url(self::REDIRECT_URL);
-		}
-
-		/* Reviewers can publish events but do not administer the site: they land on the event list */
-		/* NOTE: admin_url() builds the address from the site configuration, so the destination
-		   keeps working when the plugin moves to another installation */
-		if (user_can($user, 'publish_posts') && !user_can($user, 'manage_options')) {
-			return admin_url('edit.php?post_type=' . TMV_EM_Event_Types::CPT);
 		}
 
 		return $redirect_to; /* Administrators keep the default destination */
@@ -157,7 +151,8 @@ final class TMV_EM_Auth {
 	/* NOTE: Hiding the reserved entries is cosmetic. The pages themselves are protected by
 	   TMV_EM_Plugin::enforce_protected_page_access(), which runs before any output */
 	public static function filter_menu_items(array $items): array {
-		$user_manages_events = current_user_can('edit_posts');
+		$user_manages_events   = current_user_can('edit_posts');        /* Contributors and above */
+		$user_moderates_events = current_user_can('edit_others_posts'); /* Reviewers and above */
 
 		/* Label and destination of the login entry, according to the authentication status */
 		if (is_user_logged_in()) {
@@ -176,6 +171,15 @@ final class TMV_EM_Auth {
 			/* Entries reserved to event managers disappear for everybody else */
 			if (!$user_manages_events && in_array('tmv-members-only-menu-item', $classes, true)) {
 				continue;
+			}
+
+			/* The back-office entry is reserved to who can moderate events, and points at the event list */
+			if (in_array('tmv-event-manager-menu-item', $classes, true)) {
+				if (!$user_moderates_events) {
+					continue;
+				}
+
+				$item->url = admin_url('edit.php?post_type=' . TMV_EM_Event_Types::CPT);
 			}
 
 			/* Entries marked as the TMV login entry are rewritten in place */
