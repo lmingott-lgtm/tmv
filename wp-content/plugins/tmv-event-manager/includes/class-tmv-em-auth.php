@@ -36,13 +36,15 @@ final class TMV_EM_Auth {
 		'upload_files'           => true,
 	];
 
-	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; /* wp-admin endpoints front-end submitters may always reach */
+	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; 			  /* wp-admin endpoints front-end submitters may always reach */
+	private const MENU_CLASS_MEMBERS_ONLY = 'tmv-members-only-menu-item'; /* CSS class marking the menu entries reserved to users who can manage events */
 
 
 	/* REGISTER EVERY HOOK NEEDED BY THE ROLE, REDIRECT, AND ACCESS LOGIC */
 	public static function init(): void {
 		add_filter('login_redirect', [__CLASS__, 'login_redirect'], 10, 3);                 /* Send each user to the landing page matching their capabilities */
 		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_login_menu_item']);           /* Turn the login menu entry into a logout entry when needed */
+		add_filter('wp_nav_menu_objects', [__CLASS__, 'filter_members_only_menu_items']);   /* Hide the reserved entries from visitors who cannot use them */
 		add_filter('show_admin_bar', [__CLASS__, 'hide_admin_bar_for_frontend_submitters']);
 		add_action('admin_init', [__CLASS__, 'block_frontend_submitters_from_admin']);
 		add_action('init', [__CLASS__, 'maybe_update_reviewer_role'], 20);                  /* Keep the stored role aligned with the capability set above */
@@ -142,6 +144,25 @@ final class TMV_EM_Auth {
 		}
 
 		self::install_reviewer_role();
+	}
+
+
+	/* REMOVE THE MENU ENTRIES RESERVED TO USERS WHO CAN MANAGE THEIR OWN EVENTS */
+	/* NOTE: Cosmetic only. The pages themselves are protected by
+	   TMV_EM_Plugin::enforce_protected_page_access(), which runs before any output */
+	public static function filter_members_only_menu_items(array $items): array {
+		/* Users who can manage events keep the full menu */
+		if (current_user_can('edit_posts')) {
+			return $items;
+		}
+
+		/* Drop every item carrying the reserved class */
+		return array_values(array_filter(
+			$items,
+			static function ($item): bool {
+				return !is_array($item->classes) || !in_array(self::MENU_CLASS_MEMBERS_ONLY, $item->classes, true);
+			}
+		));
 	}
 
 
