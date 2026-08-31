@@ -3,14 +3,11 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- ==========================================
-     TEMPLATE: SPEAKER AND ORGANIZER FIELDS
-=========================================== -->
-
-<?php
+/* =========================================
+   TEMPLATE: SPEAKER AND ORGANIZER FIELDS
+========================================= */
 
 /* RENDERS THE FIELDS OF ONE SPEAKER OR ORGANIZER, IN BOTH EDITING CONTEXTS */
 function tmv_em_render_person_fields(array $config): void {
