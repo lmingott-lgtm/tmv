@@ -3,14 +3,11 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- =====================================
-     TEMPLATE: EVENT OCCURRENCE FIELDS
-====================================== -->
-
-<?php
+/* ====================================
+   TEMPLATE: EVENT OCCURRENCE FIELDS
+==================================== */
 
 /* RENDERS THE FIELDS OF ONE EVENT OCCURRENCE, IN BOTH EDITING CONTEXTS */
 function tmv_em_render_occurrence_fields(array $config): void {
