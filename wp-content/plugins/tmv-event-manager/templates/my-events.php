@@ -6,11 +6,12 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- ============================
-   TEMPLATE: "MY EVENTS" PAGE
-============================= -->
+<!-- ================================
+     TEMPLATE: "MY EVENTS" PAGE
+================================= -->
 
-<!-- Show notice if it's present -->
+<!------ NOTICE ------>
+<!-- NOTE: Shown only after an action (delete, restore, ...) has left a message -->
 <?php if (!empty($notice)) :?>
 	<?php echo wp_kses_post($notice);?>
 <?php endif;?>
@@ -22,8 +23,9 @@ if (!defined('ABSPATH')) {
 </h2>
 
 <?php
-$groups = $active_events;
-$empty_message = __('You have no active events.', 'tmv-event-manager');
+/* NOTE: The shared table template reads $groups and $empty_message, so both must be set again before each require */
+$groups			= $active_events;
+$empty_message	= __('You have no active events.', 'tmv-event-manager');
 
 require TMV_EM_PATH . 'templates/my-events-table.php';
 ?>
@@ -34,8 +36,8 @@ require TMV_EM_PATH . 'templates/my-events-table.php';
 </h2>
 
 <?php
-$groups = $past_events;
-$empty_message = __('You have no past events.', 'tmv-event-manager');
+$groups			= $past_events;
+$empty_message	= __('You have no past events.', 'tmv-event-manager');
 
 require TMV_EM_PATH . 'templates/my-events-table.php';
 ?>
@@ -46,8 +48,8 @@ require TMV_EM_PATH . 'templates/my-events-table.php';
 </h2>
 
 <?php
-$groups = $trashed_events;
-$empty_message = __('You have no deleted events.', 'tmv-event-manager');
+$groups			= $trashed_events;
+$empty_message	= __('You have no deleted events.', 'tmv-event-manager');
 
 require TMV_EM_PATH . 'templates/my-events-table.php';
 ?>
