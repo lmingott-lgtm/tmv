@@ -145,7 +145,7 @@ if (!defined('ABSPATH')) {
 						for="tmv_venue_name_admin"
 						class="tmv-admin-label"
 					>
-						<?php esc_html_e('Venue name*', 'tmv-event-manager');?>
+						<?php esc_html_e('Venue Name*', 'tmv-event-manager');?>
 					</label>
 	
 					<!-- Dropdown menu -->
@@ -156,7 +156,7 @@ if (!defined('ABSPATH')) {
 					>
 						<!-- Placeholder -->
 						<option value="" disabled hidden <?php selected(empty($details['venue_name']));?>>
-							<?php esc_html_e('Select venue', 'tmv-event-manager');?>
+							<?php esc_html_e('Select Venue', 'tmv-event-manager');?>
 						</option>
 	
 						<!-- Valid options -->
@@ -259,7 +259,7 @@ if (!defined('ABSPATH')) {
 							for="tmv_venue_custom_name_admin"
 							class="tmv-admin-label"
 						>
-							<?php esc_html_e('Specify venue*', 'tmv-event-manager');?>
+							<?php esc_html_e('Specify Venue*', 'tmv-event-manager');?>
 						</label>
 
 						<!--Input box -->
@@ -306,7 +306,7 @@ if (!defined('ABSPATH')) {
 							for="tmv_venue_notes_admin"
 							class="tmv-admin-label"
 						>
-							<?php esc_html_e('Notes about the venue', 'tmv-event-manager');?>
+							<?php esc_html_e('Notes about the Venue', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -352,7 +352,7 @@ if (!defined('ABSPATH')) {
 						for="tmv_online_platform_admin"
 						class="tmv-admin-label"
 					>
-						<?php esc_html_e('Videoconference platform', 'tmv-event-manager');?>
+						<?php esc_html_e('Videoconference Platform', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
@@ -399,7 +399,7 @@ if (!defined('ABSPATH')) {
 						for="tmv_online_notes_admin"
 						class="tmv-admin-label"
 					>
-						<?php esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
+						<?php esc_html_e('Notes about the Videoconference', 'tmv-event-manager');?>
 					</label>
 
 					<!-- Input box -->
