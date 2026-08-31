@@ -3,14 +3,11 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- ===============================================
-     TEMPLATE: "EDIT", "DELETE", "RESTORE" ICONS
-================================================ -->
-
-<?php
+/* ==============================================
+   TEMPLATE: "EDIT", "DELETE", "RESTORE" ICONS
+============================================== */
 
 /* RENDERS THE "EDIT" ICON */
 function tmv_em_render_icon_edit(int $size = 18): void {
