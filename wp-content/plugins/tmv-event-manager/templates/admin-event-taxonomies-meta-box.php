@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+
 <!-- ========================================================
      TEMPLATE: EVENT TAXONOMIES BOX IN ADMIN EVENT EDITOR
 ========================================================= -->
@@ -52,10 +53,13 @@ if (!defined('ABSPATH')) {
 							type="<?php echo esc_attr($taxonomy_data['input']);?>"
 							name="<?php echo esc_attr($taxonomy_data['name']);?>"
 							value="<?php echo esc_attr($term->term_id);?>"
+							
 							<?php checked($checked, true);?>
+		
 							<?php if ($is_controlled_taxonomy) :?>
 								data-slug="<?php echo esc_attr($term->slug);?>"
 							<?php endif;?>
+		
 							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) :?>
 								data-event-role="<?php echo esc_attr(
 									TMV_EM_Event_Relationships::is_single_event_type($term->slug)
