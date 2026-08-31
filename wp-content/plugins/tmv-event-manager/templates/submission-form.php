@@ -10,12 +10,13 @@ if (!defined('ABSPATH')) {
 ==================================== -->
 
 <?php
-/* -------- OLD VALUES -------- */
 
+/* OLD VALUES (I.E. ALREADY FILLED FOR A PREVIOUS SUBMIT) */
 $old_values = isset($old_values) && is_array($old_values) ? $old_values : [];
 
 /* Institution */
 $old_institution_values = $old_values['tmv_institutions'] ?? [];
+
 if (!is_array($old_institution_values)) {
 	$old_institution_values = $old_institution_values !== '' ? [$old_institution_values] : [];
 }
@@ -36,7 +37,6 @@ if (empty($old_occurrences)) {
 
 /* Container event */
 $old_container_event_id  = isset($old_values['tmv_container_event_id']) ? (string) $old_values['tmv_container_event_id'] : '';
-
 $selected_container_event = [];
 
 if ((int) $old_container_event_id > 0) {
@@ -51,7 +51,6 @@ if (!is_array($old_contained_event_ids)) {
 }
 
 $old_contained_event_ids = array_map('strval', $old_contained_event_ids);
-
 $selected_contained_events = TMV_EM_Event_Relationships::get_event_references(array_map('absint', $old_contained_event_ids));
 
 /* Speakers */
