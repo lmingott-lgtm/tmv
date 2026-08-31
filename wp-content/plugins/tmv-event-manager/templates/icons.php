@@ -6,9 +6,9 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- =========================================
-     TEMPLATE: EDIT, DELETE, RESTORE ICONS
-========================================== -->
+<!-- ===============================================
+     TEMPLATE: "EDIT", "DELETE", "RESTORE" ICONS
+================================================ -->
 
 <?php
 
@@ -23,6 +23,7 @@ function tmv_em_render_icon_edit(int $size = 18): void {
 	);
 }
 
+
 /* RENDERS THE "DELETE" ICON */
 function tmv_em_render_icon_delete(int $size = 18): void {
 	printf(
@@ -34,6 +35,7 @@ function tmv_em_render_icon_delete(int $size = 18): void {
 	);
 }
 
+
 /* RENDERS THE "RESTORE" ICON */
 function tmv_em_render_icon_restore(int $size = 18): void {
 	printf(
@@ -43,5 +45,3 @@ function tmv_em_render_icon_restore(int $size = 18): void {
 		absint($size)
 	);
 }
-
-?>
