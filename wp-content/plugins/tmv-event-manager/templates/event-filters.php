@@ -15,14 +15,16 @@ if (!defined('ABSPATH')) {
 /* RENDERS THE INSTITUTION / FORMAT / RESEARCH AREA / EVENT TYPE FILTERS FORM */
 function tmv_em_render_event_filters(array $filter_terms, string $form_id): void {
 
-	$institutions   = $filter_terms['institutions'] ?? [];
-	$event_types    = $filter_terms['event_types'] ?? [];
-	$formats        = $filter_terms['formats'] ?? [];
-	$research_areas = $filter_terms['research_areas'] ?? [];
+	$institutions	= $filter_terms['institutions'] ?? [];
+	$event_types	= $filter_terms['event_types'] ?? [];
+	$formats		= $filter_terms['formats'] ?? [];
+	$research_areas	= $filter_terms['research_areas'] ?? [];
 
+	/* Nothing to filter by: the whole form is skipped */
 	if (empty($institutions) && empty($event_types) && empty($formats) && empty($research_areas)) {
 		return;
-	}?>
+	}
+?>
 
 
 	<form
@@ -30,6 +32,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 		class="tmv-filters"
 	>
 
+		<!------ HEADING ------>
 		<h3><?php esc_html_e('Filter by', 'tmv-event-manager');?></h3>
 
 		<!------ INSTITUTION, FORMAT, RESEARCH AREA ------>
@@ -59,7 +62,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 							</label>
 						<?php endforeach;?>
 					</div>
-					
+
 				</fieldset>
 			<?php endif;?>
 
@@ -87,7 +90,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 							</label>
 						<?php endforeach;?>
 					</div>
-					
+
 				</fieldset>
 			<?php endif;?>
 
@@ -115,7 +118,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 							</label>
 						<?php endforeach;?>
 					</div>
-					
+
 				</fieldset>
 			<?php endif;?>
 
@@ -146,7 +149,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 							</label>
 						<?php endforeach;?>
 					</div>
-					
+
 				</fieldset>
 			</div>
 		<?php endif;?>
@@ -169,7 +172,7 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 			>
 				<?php esc_html_e('Reset filters', 'tmv-event-manager');?>
 			</button>
-			
+
 		</div>
 
 	</form>
