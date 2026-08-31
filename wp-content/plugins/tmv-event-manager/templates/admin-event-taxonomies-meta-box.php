@@ -12,10 +12,11 @@ if (!defined('ABSPATH')) {
 
 <!------ TAXONOMIES ------>
 <?php foreach ($taxonomies as $taxonomy_data) :?>
-	<?php
 
+	<?php
 	/* These three taxonomies are mandatory and drive the JavaScript through their term slugs */
-	$is_controlled_taxonomy = in_array($taxonomy_data['taxonomy'],
+	$is_controlled_taxonomy = in_array(
+		$taxonomy_data['taxonomy'],
 		[
 			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			TMV_EM_Event_Types::TAX_INSTITUTION,
@@ -38,7 +39,7 @@ if (!defined('ABSPATH')) {
 			<?php if ($is_controlled_taxonomy) :?>
 				<span>*</span>
 			<?php endif;?>
-	
+
 		</p>
 
 		<!-- Taxonomy options -->
@@ -53,26 +54,28 @@ if (!defined('ABSPATH')) {
 							type="<?php echo esc_attr($taxonomy_data['input']);?>"
 							name="<?php echo esc_attr($taxonomy_data['name']);?>"
 							value="<?php echo esc_attr($term->term_id);?>"
-							
+
 							<?php checked($checked, true);?>
-		
+
 							<?php if ($is_controlled_taxonomy) :?>
 								data-slug="<?php echo esc_attr($term->slug);?>"
 							<?php endif;?>
-		
+
 							<?php if ($taxonomy_data['taxonomy'] === TMV_EM_Event_Types::TAX_EVENT_TYPE) :?>
 								data-event-role="<?php echo esc_attr(
 									TMV_EM_Event_Relationships::is_single_event_type($term->slug)
-										? 'single' : (TMV_EM_Event_Relationships::is_container_event_type($term->slug) ? 'container' : '')
+										? 'single'
+										: (TMV_EM_Event_Relationships::is_container_event_type($term->slug) ? 'container' : '')
 								);?>"
 							<?php endif;?>
 						>
 						<span><?php echo esc_html($term->name);?></span>
 					</label>
-		
+
 				<?php endforeach;?>
 			</div>
 		<?php endif;?>
-	
+
 	</div>
+
 <?php endforeach;?>
