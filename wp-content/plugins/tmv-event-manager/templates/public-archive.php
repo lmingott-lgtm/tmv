@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+
 <!-- ==================================
      TEMPLATE: PUBLIC EVENT ARCHIVE
 =================================== -->
@@ -70,7 +71,7 @@ if (!defined('ABSPATH')) {
 </section>
 
 
-<!------ YEAR GROUP ------>
+<!------ TEMPLATE: YEAR GROUP ------>
 <template id="tmv-archive-year-template">
 	<section>
 
@@ -86,7 +87,7 @@ if (!defined('ABSPATH')) {
 	</section>
 </template>
 
-<!------ ARCHIVE EVENT ------>
+<!------ TEMPLATE: ARCHIVE EVENT ------>
 <template id="tmv-archive-event-template">
 	<article class="tmv-archive-event">
 
@@ -135,7 +136,7 @@ if (!defined('ABSPATH')) {
 	</article>
 </template>
 
-<!------ CONTAINED EVENT (ARCHIVE) ------>
+<!------ TEMPLATE: CONTAINED EVENT (ARCHIVE) ------>
 <template id="tmv-archive-contained-template">
 	<li></li>
 </template>
