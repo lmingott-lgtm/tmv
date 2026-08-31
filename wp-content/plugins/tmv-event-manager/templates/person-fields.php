@@ -21,7 +21,7 @@ function tmv_em_render_person_fields(array $config): void {
 
 	$index_attribute	= esc_attr((string) $index);
 
-	
+	/* Presentation and field naming depend on the editing context */
 	$styles = [
 		'form' => [
 			'block'			=> 'tmv-form-input-block',
@@ -44,7 +44,7 @@ function tmv_em_render_person_fields(array $config): void {
 		],
 	][$context];
 
-	$mark_required = $context === 'form';
+	$mark_required = $context === 'form'; /* Only the form has required fields (in the admin editor, missing mandatory fields move the event to Draft */
 	$is_speaker	= $type === 'speaker';
 	
 	$heading_label = $is_speaker
@@ -59,24 +59,68 @@ function tmv_em_render_person_fields(array $config): void {
 
 	$rows = [
 		[
-			['key' => 'first_name', 'type' => 'text', 'label' => __('First Name*', 'tmv-event-manager'), 'required' => true],
-			['key' => 'last_name', 'type' => 'text', 'label' => __('Last Name*', 'tmv-event-manager'), 'required' => true],
+			/* First Name */
+			[
+				'key'      => 'first_name',
+				'type'     => 'text',
+				'label'    => __('First Name*', 'tmv-event-manager'),
+				'required' => true,
+			],
+
+			/* Last Name */
+			[
+				'key'      => 'last_name',
+				'type'     => 'text',
+				'label'    => __('Last Name*', 'tmv-event-manager'),
+				'required' => true,
+			],
 		],
 
 		[
-			['key' => 'affiliation', 'type' => 'text', 'label' => __('Affiliation', 'tmv-event-manager')],
-			['key' => 'email', 'type' => 'email', 'label' => __('E-mail', 'tmv-event-manager'), 'placeholder' => 'name@example.com'],
+			/* Affiliation */
+			[
+				'key'   => 'affiliation',
+				'type'  => 'text',
+				'label' => __('Affiliation', 'tmv-event-manager'),
+			],
+
+			/* E-mail */
+			[
+				'key' 		  => 'email',
+				'type' 		  => 'email',
+				'label' 	  => __('E-mail', 'tmv-event-manager'),
+				'placeholder' => 'name@example.com',
+			],
 		],
 	];
 
+	/* Speaker-only fields */
 	if ($is_speaker) {
 		$rows[] = [
-			['key' => 'website', 'type' => 'url', 'label' => __('Personal website', 'tmv-event-manager'), 'placeholder' => 'https://example.com'],
+			/* Personal Website */
+			[
+				'key' 		  => 'website',
+				'type' 		  => 'url',
+				'label' 	  => __('Personal website', 'tmv-event-manager'),
+				'placeholder' => 'https://example.com',
+			],
 		];
 
 		$rows[] = [
-			['key' => 'presence_date_start', 'type' => 'date', 'label' => __('In Trieste from', 'tmv-event-manager')],
-			['key' => 'presence_date_end', 'type' => 'date', 'label' => __('In Trieste until', 'tmv-event-manager')],
+			
+			/* In Trieste from */
+			[
+				'key'   => 'presence_date_start',
+				'type'  => 'date',
+				'label' => __('In Trieste from', 'tmv-event-manager')
+			],
+			
+			/* In Trieste until */
+			[
+				'key'   => 'presence_date_end',
+				'type'  => 'date',
+				'label' => __('In Trieste until', 'tmv-event-manager')
+			],
 		];
 	}
 ?>
