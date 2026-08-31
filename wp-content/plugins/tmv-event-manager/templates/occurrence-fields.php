@@ -3,12 +3,16 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* Renders the fields of one event occurrence, in both editing contexts */
-/* NOTE: Only Start Date carries a static "required": End Date, Start Time and End Time are marked
-   dynamically by createOccurrenceBlockInitialiser() according to the two checkboxes.
-   The data-tmv-occurrence-*-block attributes are the hooks that same initialiser uses to show and
-   hide the two rows: they must stay on the wrappers, not on the fields. */
+
+<!-- =============================================
+     TEMPLATE: EVENT OCCURRENCE FIELDS
+============================================== -->
+
+<?php
+
+/* RENDERS THE FIELDS OF ONE EVENT OCCURRENCE, IN BOTH EDITING CONTEXT */
 function tmv_em_render_occurrence_fields(array $config): void {
 
 	$context	= ($config['context'] ?? '') === 'admin' ? 'admin' : 'form';
@@ -51,13 +55,13 @@ function tmv_em_render_occurrence_fields(array $config): void {
 	/* NOTE: Only the public form marks Start Date as required. Reviewers must be able to save an
 	   incomplete draft; completeness is enforced server-side before publication instead */
 	$mark_required = $context === 'form';
-
 	$remove_label = __('Remove occurrence', 'tmv-event-manager');
 
 	/* Render one date or time field with its label */
 	$render_field = static function (string $key, string $type, string $label, bool $required = false) use ($styles, $index_attribute, $occurrence, $mark_required): void {
 		$field_id = $styles['id_prefix'] . $index_attribute . '_' . $key;
 	?>
+		
 		<!-- Label -->
 		<label
 			for="<?php echo esc_attr($field_id);?>"
@@ -81,9 +85,6 @@ function tmv_em_render_occurrence_fields(array $config): void {
 	};
 ?>
 
-<!-- =============================================
-     TEMPLATE: EVENT OCCURRENCE FIELDS
-============================================== -->
 
 <div class="<?php echo esc_attr($styles['block']);?>">
 
