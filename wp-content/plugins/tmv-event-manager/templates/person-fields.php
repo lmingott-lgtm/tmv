@@ -3,11 +3,15 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* Renders the fields of one speaker or organizer, in both editing contexts */
-/* NOTE: Element IDs are identical in both contexts by design — they are the contract with
-   renumberRepeatableBlocks() — so only classes, the name prefix and the required policy vary.
-   The two editors are never rendered on the same page, so the shared IDs cannot collide. */
+<!-- ===========================================
+     TEMPLATE: SPEAKER AND ORGANIZER FIELDS
+============================================ -->
+
+<?php
+
+/* RENDERS THE FIELDS OF ONE SPEAKER OR ORGANIZER, IN BOTH EDITING CONTEXTS */
 function tmv_em_render_person_fields(array $config): void {
 
 	$context	= ($config['context'] ?? '') === 'admin' ? 'admin' : 'form';
@@ -17,6 +21,7 @@ function tmv_em_render_person_fields(array $config): void {
 
 	$index_attribute	= esc_attr((string) $index);
 
+	
 	$styles = [
 		'form' => [
 			'block'			=> 'tmv-form-input-block',
@@ -76,9 +81,6 @@ function tmv_em_render_person_fields(array $config): void {
 	}
 ?>
 
-<!-- ===========================================
-     TEMPLATE: SPEAKER AND ORGANIZER FIELDS
-============================================ -->
 
 <div class="<?php echo esc_attr($styles['block']);?>">
 
