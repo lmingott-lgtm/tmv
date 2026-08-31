@@ -6,9 +6,9 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- =======================
-   TEMPLATE: EVENT MODAL
-======================== -->
+<!-- =========================
+     TEMPLATE: EVENT MODAL
+========================== -->
 
 <!------ MODAL LAYOUT ------>
 <div
@@ -38,13 +38,16 @@ if (!defined('ABSPATH')) {
 		</button>
 
 		<!-- Modal body -->
+		<!-- NOTE: Filled by JavaScript with one of the templates below -->
 		<div id="tmv-event-modal-body"></div>
-		
+
 	</div>
 </div>
 
 
 <!------ LOCALIZED LABELS ------>
+<!-- NOTE: The modal is built client-side, so the translatable strings it needs are passed
+     to JavaScript through these data attributes -->
 <div
 	id="tmv-event-modal-config"
 	hidden
@@ -88,19 +91,21 @@ if (!defined('ABSPATH')) {
 			data-tmv-event-format-section
 			hidden
 		>
+
 			<!-- Format -->
 			<span
 				class="tmv-badge tmv-badge--format"
 				data-tmv-event-format
 				hidden
 			></span>
-			
+
 			<!-- Venue -->
 			<span
 				class="tmv-description"
 				data-tmv-event-venue
 				hidden
 			></span>
+
 		</div>
 
 		<!-- Speakers -->
@@ -156,20 +161,20 @@ if (!defined('ABSPATH')) {
 				<?php esc_html_e('Go to event page', 'tmv-event-manager');?>
 			</a>
 		</div>
-		
+
 	</div>
 </template>
 
 <!------ TEMPLATE: WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
 <template id="tmv-day-summary-template">
 	<div>
-		
+
 		<!-- Day -->
 		<h3 data-tmv-day-title></h3>
-		
+
 		<!-- Event list -->
 		<div data-tmv-day-events></div>
-		
+
 	</div>
 </template>
 
@@ -180,52 +185,56 @@ if (!defined('ABSPATH')) {
 		<!-- Time -->
 		<div
 			class="tmv-heading"
-			data-tmv-day-event-time>
-		</div>
+			data-tmv-day-event-time
+		></div>
 
 		<!-- Event Title -->
 		<div
 			class="tmv-heading-large"
-			data-tmv-day-event-title>
-		</div>
+			data-tmv-day-event-title
+		></div>
 
 		<!-- Event Type -->
 		<div
 			class="tmv-badge tmv-badge--small tmv-badge--event-type"
 			data-tmv-day-event-type
-			hidden>
-		</div>
+			hidden
+		></div>
 
 		<!-- Format and Venue -->
 		<div
 			class="tmv-wrapper-badge-text"
 			data-tmv-day-event-format-section
-			hidden>
+			hidden
+		>
 
 			<!-- Format -->
 			<span
 				class="tmv-badge tmv-badge--small tmv-badge--format"
-				data-tmv-day-event-format>
-			</span>
+				data-tmv-day-event-format
+			></span>
 
 			<!-- Venue -->
 			<span
 				class="tmv-description tmv-text-small"
-				data-tmv-day-event-venue>
-			</span>
+				data-tmv-day-event-venue
+			></span>
+
 		</div>
 
 		<!-- Button -->
-		<div data-tmv-day-event-actions hidden>
+		<div
+			data-tmv-day-event-actions
+			hidden
+		>
 			<a
 				class="tmv-button tmv-button--small tmv-button--view"
 				data-tmv-day-event-link
 				aria-label="<?php esc_attr_e('View event', 'tmv-event-manager');?>"
 				data-tooltip="<?php esc_attr_e('View', 'tmv-event-manager');?>"
-			>
-			</a>
+			></a>
 		</div>
-		
+
 	</article>
 </template>
 
@@ -261,23 +270,28 @@ if (!defined('ABSPATH')) {
 				<span data-tmv-occurrence-end-time></span>
 			</span>
 		</div>
-		
+
 	</div>
 </template>
 
 <!------ TEMPLATE: SPEAKERS ------>
 <template id="tmv-event-speaker-template">
 	<div class="tmv-wrapper tmv-wrapper--small">
+
+		<!-- Full Name -->
 		<span
 			class="tmv-highlight"
 			data-tmv-speaker-name
 		></span>
+
+		<!-- Affiliation -->
 		<br data-tmv-speaker-line-break hidden>
 		<span
 			class="tmv-description"
 			data-tmv-speaker-affiliation
 			hidden
 		></span>
+
 	</div>
 </template>
 
@@ -334,7 +348,7 @@ if (!defined('ABSPATH')) {
 				data-tmv-contained-location
 				hidden
 			>
-				
+
 				<!-- Format -->
 				<span
 					class="tmv-badge tmv-badge--small tmv-badge--format"
@@ -348,7 +362,7 @@ if (!defined('ABSPATH')) {
 					data-tmv-contained-venue
 					hidden
 				></span>
-				
+
 			</div>
 
 			<!-- Button -->
@@ -364,8 +378,8 @@ if (!defined('ABSPATH')) {
 					data-tooltip="<?php esc_attr_e('View', 'tmv-event-manager');?>"
 				></a>
 			</div>
-			
+
 		</div>
-		
+
 	</article>
 </template>
