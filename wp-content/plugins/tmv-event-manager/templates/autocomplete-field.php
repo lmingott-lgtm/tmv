@@ -3,12 +3,16 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
+	
+	
+<!-- ========================================================
+     TEMPLATE: EVENT TAXONOMIES BOX IN ADMIN EVENT EDITOR
+========================================================= -->
 
-/* Renders one relationship autocomplete field, in both editing contexts and for both roles */
-/* NOTE: The four instances (container/contained × front-end/admin) share the whole structure and
-   the ARIA wiring between input, listbox and results. Only the element IDs differ structurally:
-   they are contracts with initEventRelationshipFields(), so they stay explicit and are never
-   derived by convention. Classes come from the context, texts from the role. */
+<?php
+
+/* RENDERS ONE RELATIONSHIP AUTOCOMPLETE FIELD, IN BOTH EDITING CONTEXTS AND FOR BOTH ROLES */
 function tmv_em_render_autocomplete_field(array $config): void {
 
 	$context	= ($config['context'] ?? '') === 'admin' ? 'admin' : 'form';
@@ -53,8 +57,7 @@ function tmv_em_render_autocomplete_field(array $config): void {
 			'label'			=> __('Contained Events', 'tmv-event-manager'),
 			'explanation'	=> __('Start typing and select one or more compatible contained events.', 'tmv-event-manager'),
 		],
-	][$role];
-?>
+	][$role];?>
 
 	<!-- Label -->
 	<<?php echo esc_attr($label_tag);?>
@@ -66,7 +69,8 @@ function tmv_em_render_autocomplete_field(array $config): void {
 		<?php echo esc_html($texts['label']);?>
 	</<?php echo esc_attr($label_tag);?>>
 
-	<!-- Explanation -->
+		
+	<!---- EXPLANATION ---->
 	<div class="<?php echo esc_attr($styles['explanation']);?>">
 		<?php echo esc_html($texts['explanation']);?>
 	</div>
