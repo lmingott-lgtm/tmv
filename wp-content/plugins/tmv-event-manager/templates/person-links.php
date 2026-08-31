@@ -3,11 +3,19 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* Renders the e-mail and personal website icons of a speaker or organizer */
+
+<!-- ================================================
+     TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
+================================================= -->
+
+<?php
+
+/* RENDERS THE E-MAIL AND WEBSITE ICONS OF A SPEAKER / ORGANIZER */
 function tmv_em_render_person_links(array $person, string $person_name = ''): void {
 
-	$email = sanitize_email((string) ($person['email'] ?? ''));
+	$email   = sanitize_email((string) ($person['email'] ?? ''));
 	$website = TMV_EM_Event_Types::sanitize_public_url((string) ($person['website'] ?? ''));
 
 	if ($email === '' && $website === '') {
@@ -16,13 +24,11 @@ function tmv_em_render_person_links(array $person, string $person_name = ''): vo
 
 	$person_label = $person_name !== '' ? $person_name : __('this person', 'tmv-event-manager');
 
+	/* Translator: person name / "this person" */
 	$email_label   = sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label);
 	$website_label = sprintf(__('Open personal website of %s', 'tmv-event-manager'), $person_label);
 ?>
 
-<!-- ================================================
-     TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
-================================================= -->
 
 	<div class="tmv-se-person-links">
 
