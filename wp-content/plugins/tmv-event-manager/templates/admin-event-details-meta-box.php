@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 
 	<!------ ABSTRACT ------>
 	<div class="tmv-admin-section">
-	
+
 		<!-- Label -->
 		<label
 			for="tmv_abstract_admin"
@@ -31,7 +31,7 @@ if (!defined('ABSPATH')) {
 			maxlength="5000"
 			class="tmv-admin-input"
 		><?php echo esc_textarea($details['abstract']);?></textarea>
-			
+
 	</div>
 
 	<!------ SPEAKERS ------>
@@ -50,9 +50,9 @@ if (!defined('ABSPATH')) {
 				type="button"
 				class="tmv-admin-button tmv-admin-button--add"
 				id="tmv-admin-add-speaker"
-				aria-label="<?php echo esc_attr__('Add speaker', 'tmv-event-manager');?>"
+				aria-label="<?php esc_attr_e('Add speaker', 'tmv-event-manager');?>"
 			></button>
-			
+
 		</div>
 
 		<!---- SPEAKER BLOCK ---->
@@ -63,14 +63,14 @@ if (!defined('ABSPATH')) {
 		>
 			<?php foreach ($speaker_rows as $index => $person) :?>
 				<?php tmv_em_render_person_fields([
-					'context' => 'admin',
-					'type'    => 'speaker',
-					'index'   => $index,
-					'person'  => $person
+					'context'	=> 'admin',
+					'type'		=> 'speaker',
+					'index'		=> $index,
+					'person'	=> $person,
 				]);?>
 			<?php endforeach;?>
 		</div>
-		
+
 	</section>
 
 	<!------ OCCURRENCES ------>
@@ -78,7 +78,7 @@ if (!defined('ABSPATH')) {
 
 	<fieldset class="tmv-admin-section">
 
-		<!---- HEADER (HEADING + EXPLANATION + REMOVE BUTTON) ---->
+		<!---- HEADER (HEADING + EXPLANATION + ADD BUTTON) ---->
 		<div class="tmv-admin-header">
 
 			<!-- Heading & explanation -->
@@ -88,11 +88,11 @@ if (!defined('ABSPATH')) {
 				<p class="tmv-admin-heading">
 					<?php esc_html_e('Dates and times*', 'tmv-event-manager');?>
 				</p>
-				
+
 				<!-- Explanation -->
 				<p class="tmv-admin-explanation">
 					<?php esc_html_e('Add a separate occurrence for each distinct date or date range.', 'tmv-event-manager');?>
-				</p>				
+				</p>
 
 			</div>
 
@@ -101,7 +101,7 @@ if (!defined('ABSPATH')) {
 				type="button"
 				id="tmv-admin-add-occurrence"
 				class="tmv-admin-button tmv-admin-button--add"
-				aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
+				aria-label="<?php esc_attr_e('Add occurrence', 'tmv-event-manager');?>"
 			></button>
 
 		</div>
@@ -113,16 +113,17 @@ if (!defined('ABSPATH')) {
 		>
 			<?php foreach ($occurrences as $index => $occurrence) :?>
 				<?php tmv_em_render_occurrence_fields([
-					'context'    => 'admin',
-					'index'      => $index,
-					'occurrence' => $occurrence
+					'context'		=> 'admin',
+					'index'			=> $index,
+					'occurrence'	=> $occurrence,
 				]);?>
 			<?php endforeach;?>
 		</div>
-		
+
 	</fieldset>
 
 	<!------ VENUE INFORMATION ------>
+	<!-- NOTE: Revealed by JavaScript only for in-person and hybrid events -->
 	<section
 		id="tmv-admin-venue-fields"
 		class="tmv-admin-section"
@@ -147,18 +148,19 @@ if (!defined('ABSPATH')) {
 					>
 						<?php esc_html_e('Venue Name*', 'tmv-event-manager');?>
 					</label>
-	
+
 					<!-- Dropdown menu -->
 					<select
 						id="tmv_venue_name_admin"
 						name="tmv_venue_name_admin"
 						class="tmv-admin-input"
 					>
+
 						<!-- Placeholder -->
 						<option value="" disabled hidden <?php selected(empty($details['venue_name']));?>>
 							<?php esc_html_e('Select Venue', 'tmv-event-manager');?>
 						</option>
-	
+
 						<!-- Valid options -->
 						<?php foreach ($details['institution_terms'] as $venue_term) :?>
 							<option
@@ -167,7 +169,7 @@ if (!defined('ABSPATH')) {
 							><?php echo esc_html($venue_term->name);?>
 							</option>
 						<?php endforeach;?>
-	
+
 						<!-- 'Other' option -->
 						<option
 							value="other"
@@ -175,13 +177,15 @@ if (!defined('ABSPATH')) {
 						>
 							<?php esc_html_e('Other', 'tmv-event-manager');?>
 						</option>
-						
+
 					</select>
 
 				</div>
 			</div>
 
 			<!-- Building & Room -->
+			<!-- NOTE: The two dropdowns are populated by JavaScript from the venue configuration
+			     data printed at the bottom of this template -->
 			<div
 				id="tmv-admin-known-venue-fields"
 				class="tmv-flex-row tmv-hidden"
@@ -205,16 +209,17 @@ if (!defined('ABSPATH')) {
 						class="tmv-admin-input"
 						data-current-value="<?php echo esc_attr($details['venue_building']);?>"
 					>
+
 						<!-- Placeholder -->
 						<option value="" disabled selected hidden>
 							<?php esc_html_e('Select building', 'tmv-event-manager');?>
 						</option>
-						
+
 					</select>
-					
+
 				</div>
 
-				<!-- Venue Room -->
+				<!-- Room -->
 				<div class="tmv-flex-col">
 
 					<!-- Label -->
@@ -232,17 +237,20 @@ if (!defined('ABSPATH')) {
 						class="tmv-admin-input"
 						data-current-value="<?php echo esc_attr($details['venue_room']);?>"
 					>
+
 						<!-- Placeholder -->
 						<option value="" disabled selected hidden>
 							<?php esc_html_e('Select room', 'tmv-event-manager');?>
 						</option>
-						
+
 					</select>
-					
+
 				</div>
+
 			</div>
 
 			<!-- Specify Venue, Address & Notes -->
+			<!-- NOTE: Revealed by JavaScript only when "Other" is the selected venue -->
 			<div
 				id="tmv-admin-other-venue-fields"
 				class="tmv-hidden"
@@ -250,7 +258,7 @@ if (!defined('ABSPATH')) {
 
 				<!-- Specify Venue & Address -->
 				<div class="tmv-flex-row">
-	
+
 					<!-- Specify Venue -->
 					<div class="tmv-flex-col">
 
@@ -262,7 +270,7 @@ if (!defined('ABSPATH')) {
 							<?php esc_html_e('Specify Venue*', 'tmv-event-manager');?>
 						</label>
 
-						<!--Input box -->
+						<!-- Input box -->
 						<input
 							type="text"
 							id="tmv_venue_custom_name_admin"
@@ -270,9 +278,9 @@ if (!defined('ABSPATH')) {
 							value="<?php echo esc_attr($details['venue_custom_name']);?>"
 							class="tmv-admin-input"
 						>
-						
+
 					</div>
-	
+
 					<!-- Address -->
 					<div class="tmv-flex-col">
 
@@ -292,11 +300,11 @@ if (!defined('ABSPATH')) {
 							value="<?php echo esc_attr($details['venue_address']);?>"
 							class="tmv-admin-input"
 						>
-						
+
 					</div>
 
 				</div>
-	
+
 				<!-- Notes about the venue -->
 				<div class="tmv-flex-row">
 					<div class="tmv-flex-col">
@@ -317,17 +325,18 @@ if (!defined('ABSPATH')) {
 							class="tmv-admin-input"
 							maxlength="3000"
 						><?php echo esc_textarea($details['venue_notes']);?></textarea>
-											
+
 					</div>
 				</div>
-				
+
 			</div>
 
 		</div>
-			
+
 	</section>
 
 	<!------ VIDEOCONFERENCE INFORMATION ------>
+	<!-- NOTE: Revealed by JavaScript only for hybrid and online events -->
 	<section
 		id="tmv-admin-online-fields"
 		class="tmv-admin-section"
@@ -338,7 +347,7 @@ if (!defined('ABSPATH')) {
 			<?php esc_html_e('Videoconference information', 'tmv-event-manager');?>
 		</p>
 
-		<!----VIDEOCONFERENCE BLOCK ---->
+		<!---- VIDEOCONFERENCE BLOCK ---->
 		<div class="tmv-admin-input-block">
 
 			<!-- Videoconference platform & URL -->
@@ -363,7 +372,7 @@ if (!defined('ABSPATH')) {
 						value="<?php echo esc_attr($details['online_platform']);?>"
 						class="tmv-admin-input"
 					>
-					
+
 				</div>
 
 				<!-- Videoconference URL -->
@@ -415,7 +424,7 @@ if (!defined('ABSPATH')) {
 			</div>
 
 		</div>
-				
+
 	</section>
 
 	<!------ ORGANIZERS ------>
@@ -434,9 +443,9 @@ if (!defined('ABSPATH')) {
 				type="button"
 				class="tmv-admin-button tmv-admin-button--add"
 				id="tmv-admin-add-organizer"
-				aria-label="<?php echo esc_attr__('Add organizer', 'tmv-event-manager');?>"
+				aria-label="<?php esc_attr_e('Add organizer', 'tmv-event-manager');?>"
 			></button>
-			
+
 		</div>
 
 		<!---- ORGANIZER BLOCK ---->
@@ -447,14 +456,14 @@ if (!defined('ABSPATH')) {
 		>
 			<?php foreach ($organizer_rows as $index => $person) :?>
 				<?php tmv_em_render_person_fields([
-					'context' => 'admin',
-					'type'    => 'organizer',
-					'index'   => $index,
-					'person'  => $person
+					'context'	=> 'admin',
+					'type'		=> 'organizer',
+					'index'		=> $index,
+					'person'	=> $person,
 				]);?>
 			<?php endforeach;?>
 		</div>
-		
+
 	</section>
 
 	<!------ CONTACT E-MAIL AND NOTES ------>
@@ -471,7 +480,7 @@ if (!defined('ABSPATH')) {
 				>
 					<?php esc_html_e('Contact E-mail', 'tmv-event-manager');?>
 				</label>
-		
+
 				<!-- Input box -->
 				<input
 					type="email"
@@ -485,10 +494,9 @@ if (!defined('ABSPATH')) {
 		</div>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
-
 		<div class="tmv-flex-row">
 			<div class="tmv-flex-col">
-	
+
 				<!-- Label -->
 				<label
 					for="tmv_notes_admin"
@@ -496,7 +504,7 @@ if (!defined('ABSPATH')) {
 				>
 					<?php esc_html_e('General notes about the event', 'tmv-event-manager');?>
 				</label>
-		
+
 				<!-- Input box -->
 				<textarea
 					id="tmv_notes_admin"
@@ -514,29 +522,29 @@ if (!defined('ABSPATH')) {
 </div>
 
 
-<!---- TEMPLATE: SPEAKER BLOCK ---->
+<!------ TEMPLATE: SPEAKER BLOCK ------>
 <template id="tmv-admin-speaker-template">
 	<?php tmv_em_render_person_fields([
-		'context' => 'admin',
-		'type'    => 'speaker',
-		'index'   => '__INDEX__'
+		'context'	=> 'admin',
+		'type'		=> 'speaker',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
 <!------ TEMPLATE: OCCURRENCE BLOCK ------>
 <template id="tmv-admin-occurrence-template">
 	<?php tmv_em_render_occurrence_fields([
-		'context'    => 'admin',
-		'index'      => '__INDEX__'
+		'context'	=> 'admin',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
-<!---- TEMPLATE: ORGANIZER BLOCK ---->
+<!------ TEMPLATE: ORGANIZER BLOCK ------>
 <template id="tmv-admin-organizer-template">
 	<?php tmv_em_render_person_fields([
-		'context' => 'admin',
-		'type'    => 'organizer',
-		'index'   => '__INDEX__'
+		'context'	=> 'admin',
+		'type'		=> 'organizer',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
@@ -546,5 +554,5 @@ if (!defined('ABSPATH')) {
 	type="application/json"
 	id="tmv_admin_venue_data"
 >
-<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data());?>
+	<?php echo wp_json_encode(TMV_EM_Event_Types::get_venue_data());?>
 </script>
