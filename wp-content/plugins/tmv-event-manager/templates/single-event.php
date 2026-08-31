@@ -6,9 +6,9 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- ==============================
-   TEMPLATE: SINGLE-EVENT PAGES
-=============================== -->
+<!-- ================================
+     TEMPLATE: SINGLE-EVENT PAGES
+================================= -->
 
 <?php
 get_header();
@@ -23,54 +23,55 @@ if (have_posts()) :
 			continue;
 		}
 
-		/* Event type (name and slug) */
-		$event_type      = $event['event_types'][0]['name'] ?? '';
-		$event_type_slug = $event['event_types'][0]['slug'] ?? '';
+		/* Event Type (name and slug) */
+		$event_type			= $event['event_types'][0]['name'] ?? '';
+		$event_type_slug	= $event['event_types'][0]['slug'] ?? '';
 
-		/* Container event / Contained events*/
-		$is_single_event    = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
-		$is_container_event = TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
+		/* Relationship role of this event, derived from its Event Type */
+		$is_single_event	= TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
+		$is_container_event	= TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
 
-		$container_event  = $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
-		$contained_events = $is_container_event ? TMV_EM_Event_Data::get_published_contained_events((int) $event['id']) : [];
-		
+		/* Container event (for single events) and contained events (for container events) */
+		$container_event	= $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
+		$contained_events	= $is_container_event ? TMV_EM_Event_Data::get_published_contained_events((int) $event['id']) : [];
+
 		$contained_events_by_date = TMV_EM_Event_Datetime::group_contained_events_by_date($contained_events);
 
 		/* Institutions, Research Areas */
-		$institutions      = wp_list_pluck($event['institutions'], 'name');
-		$research_areas    = wp_list_pluck($event['research_areas'], 'name');
+		$institutions	= wp_list_pluck($event['institutions'], 'name');
+		$research_areas	= wp_list_pluck($event['research_areas'], 'name');
 
 		/* Occurrences */
-		occurrences = is_array($event['occurrences'] ?? null) ? $event['occurrences'] : [];
+		$occurrences = is_array($event['occurrences'] ?? null) ? $event['occurrences'] : [];
 
 		/* Venue fields */
-		$has_venue_fields  = $event['has_venue'];
+		$has_venue_fields = $event['has_venue'];
 
-		$venue_name_display = $event['venue']['full_name'] ?? '';
-		$venue_building     = $event['venue']['building'] ?? '';
-		$venue_room         = $event['venue']['room'] ?? '';
-		$venue_address      = $event['venue']['address'] ?? '';
-		$venue_notes        = $event['venue']['notes'] ?? '';
+		$venue_name_display	= $event['venue']['full_name'] ?? '';
+		$venue_building		= $event['venue']['building'] ?? '';
+		$venue_room			= $event['venue']['room'] ?? '';
+		$venue_address		= $event['venue']['address'] ?? '';
+		$venue_notes		= $event['venue']['notes'] ?? '';
 
 		/* Videoconference fields */
 		$has_online_fields = $event['has_online'];
-		
-		$online_platform    = $event['online']['platform'] ?? '';
-		$online_url_display = (string) ($event['online']['url'] ?? '');
+
+		$online_platform	= $event['online']['platform'] ?? '';
+		$online_url_display	= (string) ($event['online']['url'] ?? '');
 
 		/* Speakers, Organizers */
-		$speakers      = $event['speakers'] ?? [];
-		$organizers    = $event['organizers'] ?? [];
+		$speakers	= $event['speakers'] ?? [];
+		$organizers	= $event['organizers'] ?? [];
 
 		/* Abstract, Contact E-mail, General Notes */
-		$abstract      = $event['abstract'] ?? '';
-		$contact_email = $event['contact_email'] ?? '';
-		$notes         = $event['notes'] ?? '';
+		$abstract		= $event['abstract'] ?? '';
+		$contact_email	= $event['contact_email'] ?? '';
+		$notes			= $event['notes'] ?? '';
 
 		/* Event ID */
 		$event_id = (int) $event['id'];
 
-		/* Event ownership */
+		/* Event ownership, which enables the front-end edit shortcut */
 		$user_owns_event = is_user_logged_in()
 			&& current_user_can('edit_posts')
 			&& (int) get_post_field('post_author', $event_id) === get_current_user_id();
@@ -97,13 +98,13 @@ if (have_posts()) :
 					<a
 						class="tmv-se-header-action"
 						href="<?php echo esc_url(TMV_EM_My_Events::get_edit_url($event_id));?>"
-						aria-label="<?php echo esc_attr__('Edit event', 'tmv-event-manager');?>"
-						data-tooltip="<?php echo esc_attr__('Edit', 'tmv-event-manager');?>"
+						aria-label="<?php esc_attr_e('Edit event', 'tmv-event-manager');?>"
+						data-tooltip="<?php esc_attr_e('Edit', 'tmv-event-manager');?>"
 					>
 						<?php tmv_em_render_icon_edit(20);?>
 					</a>
 				<?php endif;?>
-		
+
 			</div>
 
 			<!------ EVENT TYPE ------>
@@ -132,31 +133,31 @@ if (have_posts()) :
 
 					<!-- Occurrences -->
 					<div class="tmv-occurrences">
-		
-						<?php foreach (occurrences as occurrence) :?>
+
+						<?php foreach ($occurrences as $occurrence) :?>
+
 							<?php
-			
 							/* Occurrence start/end datetime as read from database */
-							$occurrence_start_raw = (string) ($occurrence['start'] ?? '');
-							$occurrence_end_raw   = (string) ($occurrence['end'] ?? '');
-					
+							$occurrence_start_raw	= (string) ($occurrence['start'] ?? '');
+							$occurrence_end_raw		= (string) ($occurrence['end'] ?? '');
+
 							if ($occurrence_start_raw === '' || $occurrence_end_raw === '') {
 								continue;
 							}
 
 							/* Occurrence start/end datetime in front-end display */
-							$occurrence_start = TMV_EM_Event_Datetime::for_display($occurrence_start_raw);
-							$occurrence_end   = TMV_EM_Event_Datetime::for_display($occurrence_end_raw);
+							$occurrence_start	= TMV_EM_Event_Datetime::for_display($occurrence_start_raw);
+							$occurrence_end		= TMV_EM_Event_Datetime::for_display($occurrence_end_raw);
 
 							/* Separate dates and times */
-							$occurrence_date_start = $occurrence_start['date'] ?? '';
-							$occurrence_date_end   = $occurrence_end['date'] ?? '';
-							$occurrence_time_start = $occurrence_start['time'] ?? '';
-							$occurrence_time_end   = $occurrence_end['time'] ?? '';
+							$occurrence_date_start	= $occurrence_start['date'] ?? '';
+							$occurrence_date_end	= $occurrence_end['date'] ?? '';
+							$occurrence_time_start	= $occurrence_start['time'] ?? '';
+							$occurrence_time_end	= $occurrence_end['time'] ?? '';
 
 							/* Multi-day and Specify Time checks */
-							$occurrence_is_multi_day = !empty($occurrence['is_multi_day']);
-							$occurrence_has_time = !empty($occurrence['has_time']);
+							$occurrence_is_multi_day	= !empty($occurrence['is_multi_day']);
+							$occurrence_has_time		= !empty($occurrence['has_time']);
 							?>
 
 							<!-- Single occurrence -->
@@ -165,8 +166,7 @@ if (have_posts()) :
 								<!-- Occurrence dates -->
 								<?php if ($occurrence_date_start !== '') :?>
 									<div class="tmv-heading-large">
-										<?php
-										echo esc_html(
+										<?php echo esc_html(
 											$occurrence_is_multi_day && $occurrence_date_end !== ''
 											/* translators: 1: start date, 2: end date */
 											? sprintf(__('%1$s to %2$s', 'tmv-event-manager'), $occurrence_date_start, $occurrence_date_end)
@@ -187,14 +187,17 @@ if (have_posts()) :
 										);?>
 									</div>
 								<?php endif;?>
-					
+
 							</div>
+
 						<?php endforeach;?>
+
 					</div>
 
 					<!-- Venue fields -->
 					<?php if ($has_venue_fields && $venue_name_display !== '') :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
+
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								<?php esc_html_e('Venue', 'tmv-event-manager');?>
 							</div>
@@ -234,7 +237,7 @@ if (have_posts()) :
 								</div>
 							<?php endif;?>
 
-							<!-- Venue notes  -->
+							<!-- Venue notes -->
 							<?php if ($venue_notes !== '') :?>
 								<div class="tmv-wrapper-header tmv-wrapper-header--small">
 									<?php esc_html_e('Notes', 'tmv-event-manager');?>
@@ -250,13 +253,14 @@ if (have_posts()) :
 					<!-- Online fields -->
 					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
+
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
 								<?php esc_html_e('Videoconference', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Videoconference platform (+ URL) -->
 							<div>
-			
+
 								<!-- Platform & URL / URL only -->
 								<?php if ($online_url_display !== '') :?>
 									<span class="tmv-description">
@@ -268,11 +272,13 @@ if (have_posts()) :
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										<?php echo $online_platform !== ''
+										<?php
+										/* translators: %s: videoconference platform name */
+										echo $online_platform !== ''
 											? esc_html(sprintf(__('on %s', 'tmv-event-manager'), $online_platform))
 											: esc_html__('here', 'tmv-event-manager');?>
 									</a>
-								
+
 								<!-- Platform only -->
 								<?php elseif ($online_platform !== '') :?>
 									<span class="tmv-description">
@@ -282,6 +288,7 @@ if (have_posts()) :
 										<?php echo esc_html($online_platform);?>
 									</span>
 								<?php endif;?>
+
 							</div>
 
 						</div>
@@ -308,8 +315,8 @@ if (have_posts()) :
 							<a
 								class="tmv-icon"
 								href="mailto:<?php echo esc_attr($contact_email);?>"
-								aria-label="<?php echo esc_attr__('Send an e-mail to the event contact', 'tmv-event-manager');?>"
-								title="<?php echo esc_attr__('Send an e-mail to the event contact', 'tmv-event-manager');?>"
+								aria-label="<?php esc_attr_e('Send an e-mail to the event contact', 'tmv-event-manager');?>"
+								title="<?php esc_attr_e('Send an e-mail to the event contact', 'tmv-event-manager');?>"
 							>
 								<span
 									class="dashicons dashicons-email-alt"
@@ -345,52 +352,58 @@ if (have_posts()) :
 					<!-- Speakers -->
 					<?php if (!empty($speakers)) :?>
 						<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
-						<div class="tmv-se-speakers">
-							<?php foreach ($speakers as $speaker) :
 
+						<div class="tmv-se-speakers">
+							<?php foreach ($speakers as $speaker) :?>
+
+								<?php
 								/* First and Last Name */
 								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
 
-								/* In Trieste from/until */
-								$presence_date_start = $speaker['presence_date_start'] ?? '';
-								$presence_date_end   = $speaker['presence_date_end'] ?? '';
-								
-								$presence_start_label = '';
-								$presence_end_label   = '';
-								
+								/* In Trieste from/until, as stored on the speaker record */
+								$presence_date_start	= $speaker['presence_date_start'] ?? '';
+								$presence_date_end		= $speaker['presence_date_end'] ?? '';
+
+								/* The same dates, reformatted for display */
+								$presence_start_label	= '';
+								$presence_end_label		= '';
+
 								if ($presence_date_start !== '') {
 									$start_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_start);
-								
+
 									if ($start_date instanceof DateTimeImmutable) {
 										$presence_start_label = $start_date->format('d/m/Y');
 									}
 								}
-								
+
 								if ($presence_date_end !== '') {
 									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
-								
+
 									if ($end_date instanceof DateTimeImmutable) {
 										$presence_end_label = $end_date->format('d/m/Y');
 									}
 								}
-								
+
+								/* One-line presence label, built from whichever dates are available */
 								$speaker_presence = '';
-								
+
 								if ($presence_start_label !== '' && $presence_end_label !== '') {
-									/* translators: 1: "in Trieste from" date, 2: "in trieste until" date */
+									/* translators: 1: "in Trieste from" date, 2: "in Trieste until" date */
 									$speaker_presence = sprintf(__('In Trieste from %1$s until %2$s', 'tmv-event-manager'), $presence_start_label, $presence_end_label);
-									
+
 								} elseif ($presence_start_label !== '') {
-									/* translator: %s: "in Trieste from" date */
+									/* translators: %s: "in Trieste from" date */
 									$speaker_presence = sprintf(__('In Trieste from %s', 'tmv-event-manager'), $presence_start_label);
-									
+
 								} elseif ($presence_end_label !== '') {
-									/* translator: %s: "in Trieste until" date */
+									/* translators: %s: "in Trieste until" date */
 									$speaker_presence = sprintf(__('In Trieste until %s', 'tmv-event-manager'), $presence_end_label);
-								}?>
+								}
+								?>
 
 								<!-- Speaker block -->
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
+
 									<div class="tmv-se-speaker-content">
 
 										<!-- Full Name -->
@@ -399,7 +412,7 @@ if (have_posts()) :
 												<?php echo esc_html($speaker_name);?>
 											</span>
 										<?php endif;?>
-	
+
 										<!-- Affiliation -->
 										<?php if (!empty($speaker['affiliation'])) :?>
 											<br>
@@ -419,7 +432,7 @@ if (have_posts()) :
 											<?php echo esc_html($speaker_presence);?>
 										</span>
 									<?php endif;?>
-			
+
 								</div>
 
 							<?php endforeach;?>
@@ -435,9 +448,13 @@ if (have_posts()) :
 
 				<!---- CONTAINED EVENTS LIST ---->
 				<div class="tmv-wrapper tmv-wrapper--small">
-					<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :
-						$contained_date_object = DateTimeImmutable::createFromFormat('!Y-m-d',$contained_date_key);
-						$contained_date_label = $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;?>
+					<?php foreach ($contained_events_by_date as $contained_date_key => $date_events) :?>
+
+						<?php
+						/* Day heading, formatted from the "Y-m-d" grouping key */
+						$contained_date_object	= DateTimeImmutable::createFromFormat('!Y-m-d', $contained_date_key);
+						$contained_date_label	= $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;
+						?>
 
 						<!-- Day -->
 						<div class="tmv-wrapper-header">
@@ -446,33 +463,36 @@ if (have_posts()) :
 
 						<!-- Event list -->
 						<div class="tmv-contained-events">
-							<?php foreach ($date_events as $contained_event_item) :
+							<?php foreach ($date_events as $contained_event_item) :?>
 
-								/* Contained event and occurrence */
-								$contained_event 	  = $contained_event_item['event'] ?? [];
-								$contained_occurrence = $contained_event_item['occurrence'] ?? [];
-								
+								<?php
+								/* Contained event and the occurrence falling on this day */
+								$contained_event		= $contained_event_item['event'] ?? [];
+								$contained_occurrence	= $contained_event_item['occurrence'] ?? [];
+
 								if (empty($contained_event) || empty($contained_occurrence)) {
 									continue;
 								}
 
 								/* Contained occurrence start/end datetime as read from database */
-								$contained_start_raw = (string) ($contained_occurrence['start'] ?? '');
-								$contained_end_raw   = (string) ($contained_occurrence['end'] ?? '');
+								$contained_start_raw	= (string) ($contained_occurrence['start'] ?? '');
+								$contained_end_raw		= (string) ($contained_occurrence['end'] ?? '');
 
 								/* Contained occurrence start/end datetime in front-end display */
-								$contained_start = TMV_EM_Event_Datetime::for_display($contained_start_raw);
-								$contained_end   = TMV_EM_Event_Datetime::for_display($contained_end_raw);
+								$contained_start	= TMV_EM_Event_Datetime::for_display($contained_start_raw);
+								$contained_end		= TMV_EM_Event_Datetime::for_display($contained_end_raw);
 
 								/* Separate start/end times from the rest */
-								$contained_time_start = $contained_start['time'] ?? '';
-								$contained_time_end   = $contained_end['time'] ?? '';
+								$contained_time_start	= $contained_start['time'] ?? '';
+								$contained_time_end		= $contained_end['time'] ?? '';
 
 								$contained_has_time = !empty($contained_occurrence['has_time']);
-							
-								$is_first_day = !empty($contained_event_item['is_first_day']);
-								$is_last_day  = !empty($contained_event_item['is_last_day']);
 
+								/* Position of this day within the contained occurrence */
+								$is_first_day	= !empty($contained_event_item['is_first_day']);
+								$is_last_day	= !empty($contained_event_item['is_last_day']);
+
+								/* Time label, whose wording depends on that position */
 								$contained_time_label = '';
 
 								if ($contained_has_time) {
@@ -487,18 +507,20 @@ if (have_posts()) :
 
 									/* The contained event starts today and ends in a subsequent day */
 									} elseif ($is_first_day) {
+										/* translators: %s: start time */
 										$contained_time_label = sprintf(__('from %s', 'tmv-event-manager'), $contained_time_start);
 
 									/* The contained event started in a previous day and ends today */
 									} elseif ($is_last_day) {
+										/* translators: %s: end time */
 										$contained_time_label = sprintf(__('until %s', 'tmv-event-manager'), $contained_time_end);
 									}
 								}
 
 								/* Contained Event Type, Format, and Venue */
-								$contained_event_type = $contained_event['event_types'][0]['name'] ?? '';
-								$contained_format     = $contained_event['format'][0]['name'] ?? '';
-								$contained_venue      = !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
+								$contained_event_type	= $contained_event['event_types'][0]['name'] ?? '';
+								$contained_format		= $contained_event['format'][0]['name'] ?? '';
+								$contained_venue		= !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
 								?>
 
 								<!-- Event -->
@@ -541,7 +563,7 @@ if (have_posts()) :
 														<?php echo esc_html($contained_venue);?>
 													</span>
 												<?php endif;?>
-										
+
 											</div>
 										<?php endif;?>
 
@@ -554,13 +576,13 @@ if (have_posts()) :
 												data-tooltip="<?php esc_attr_e('View', 'tmv-event-manager');?>"
 											></a>
 										</div>
-							
+
 									</div>
 								</article>
-							
+
 							<?php endforeach;?>
 						</div>
-					
+
 					<?php endforeach;?>
 
 				</div>
@@ -577,8 +599,9 @@ if (have_posts()) :
 			<!-- Organizers -->
 			<?php if (!empty($organizers)) :?>
 				<div class="tmv-se-organizers">
-					<?php foreach ($organizers as $organizer) :
-						$organizer_name = TMV_EM_Event_Data::get_person_name($organizer);?>
+					<?php foreach ($organizers as $organizer) :?>
+
+						<?php $organizer_name = TMV_EM_Event_Data::get_person_name($organizer);?>
 
 						<!-- Organizer block -->
 						<div class="tmv-wrapper tmv-wrapper--small tmv-se-organizer">
@@ -602,14 +625,15 @@ if (have_posts()) :
 
 							</div>
 
+							<!-- E-mail and Website -->
 							<?php tmv_em_render_person_links($organizer, $organizer_name);?>
-				
+
 						</div>
 
 					<?php endforeach;?>
 				</div>
 			<?php endif;?>
-			
+
 		</main>
 
 	<?php endwhile;
