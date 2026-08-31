@@ -3,14 +3,11 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- ============================================================
-     TEMPLATE: EVENT FILTERS (SHARED BY ARCHIVE AND CALENDAR)
-============================================================= -->
-
-<?php
+/* ==========================================================
+   TEMPLATE: EVENT FILTERS (SHARED BY ARCHIVE AND CALENDAR)
+=========================================================== */
 
 /* RENDERS THE INSTITUTION / FORMAT / RESEARCH AREA / EVENT TYPE FILTERS FORM */
 function tmv_em_render_event_filters(array $filter_terms, string $form_id): void {
