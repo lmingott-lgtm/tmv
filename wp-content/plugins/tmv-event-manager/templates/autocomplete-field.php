@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 ?>
-	
-	
-<!-- ========================================================
-     TEMPLATE: EVENT TAXONOMIES BOX IN ADMIN EVENT EDITOR
-========================================================= -->
+
+
+<!-- =============================================
+     TEMPLATE: RELATIONSHIP AUTOCOMPLETE FIELD
+============================================== -->
 
 <?php
 
@@ -25,6 +25,7 @@ function tmv_em_render_autocomplete_field(array $config): void {
 	$selected_id		= (string) ($config['selected_id'] ?? '');
 	$hidden_inputs_id	= (string) ($config['hidden_inputs_id'] ?? '');
 
+	/* Without these three ids the JavaScript cannot wire the field up, so nothing is rendered */
 	if ($root_id === '' || $input_id === '' || $results_id === '') {
 		return;
 	}
@@ -57,9 +58,13 @@ function tmv_em_render_autocomplete_field(array $config): void {
 			'label'			=> __('Contained Events', 'tmv-event-manager'),
 			'explanation'	=> __('Start typing and select one or more compatible contained events.', 'tmv-event-manager'),
 		],
-	][$role];?>
+	][$role];
+?>
 
-	<!-- Label -->
+
+	<!---- LABEL ---->
+	<!-- NOTE: The tag is variable because the caller decides whether the field sits in a
+	     fieldset (legend), next to a single input (label), or on its own (p) -->
 	<<?php echo esc_attr($label_tag);?>
 		class="<?php echo esc_attr($styles['label']);?>"
 		<?php if ($label_tag === 'label') :?>
@@ -69,7 +74,6 @@ function tmv_em_render_autocomplete_field(array $config): void {
 		<?php echo esc_html($texts['label']);?>
 	</<?php echo esc_attr($label_tag);?>>
 
-		
 	<!---- EXPLANATION ---->
 	<div class="<?php echo esc_attr($styles['explanation']);?>">
 		<?php echo esc_html($texts['explanation']);?>
@@ -108,6 +112,7 @@ function tmv_em_render_autocomplete_field(array $config): void {
 		></div>
 
 		<!-- Hidden inputs -->
+		<!-- NOTE: Filled by JavaScript with the ids actually submitted with the form -->
 		<div id="<?php echo esc_attr($hidden_inputs_id);?>"></div>
 
 	</div>
