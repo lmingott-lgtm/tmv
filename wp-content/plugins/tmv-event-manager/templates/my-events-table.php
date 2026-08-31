@@ -4,9 +4,9 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-/* Expected variables */
-$groups = isset($groups) && is_array($groups) ? $groups : [];
-$empty_message = isset($empty_message) ? (string) $empty_message : '';
+/* EXPECTED VARIABLES */
+$groups		   = isset($groups) && is_array($groups) ? $groups : [];   /* Group of events (Active / Past / Deleted) */
+$empty_message = isset($empty_message) ? (string) $empty_message : ''; /* Message to be displayed if the group has no events */
 ?>
 
 <?php if (empty($groups)) :?>
