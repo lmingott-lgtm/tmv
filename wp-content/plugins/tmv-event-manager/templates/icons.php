@@ -3,8 +3,16 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* Renders the EDIT icon */
+
+<!-- =========================================
+     TEMPLATE: EDIT, DELETE, RESTORE ICONS
+========================================== -->
+
+<?php
+
+/* RENDERS THE "EDIT" ICON */
 function tmv_em_render_icon_edit(int $size = 18): void {
 	printf(
 		'<svg aria-hidden="true" viewBox="0 0 24 24" width="%1$d" height="%1$d">'
@@ -15,7 +23,7 @@ function tmv_em_render_icon_edit(int $size = 18): void {
 	);
 }
 
-/* Renders the DELETE icon */
+/* RENDERS THE "DELETE" ICON */
 function tmv_em_render_icon_delete(int $size = 18): void {
 	printf(
 		'<svg aria-hidden="true" viewBox="0 0 24 24" width="%1$d" height="%1$d">'
@@ -26,7 +34,7 @@ function tmv_em_render_icon_delete(int $size = 18): void {
 	);
 }
 
-/* Renders the RESTORE icon */
+/* RENDERS THE "RESTORE" ICON */
 function tmv_em_render_icon_restore(int $size = 18): void {
 	printf(
 		'<svg aria-hidden="true" viewBox="0 0 24 24" width="%1$d" height="%1$d">'
@@ -35,3 +43,5 @@ function tmv_em_render_icon_restore(int $size = 18): void {
 		absint($size)
 	);
 }
+
+?>
