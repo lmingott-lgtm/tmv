@@ -5,13 +5,16 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<?php if (!empty($notice)) :?>
-	<?php echo wp_kses_post($notice);?>
-<?php endif;?>
 
 <!-- ============================
    TEMPLATE: "MY EVENTS" PAGE
 ============================= -->
+
+<!-- Show notice if it's present -->
+<?php if (!empty($notice)) :?>
+	<?php echo wp_kses_post($notice);?>
+<?php endif;?>
+
 
 <!------ ACTIVE EVENTS ------>
 <h2>
