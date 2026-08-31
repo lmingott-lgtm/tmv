@@ -6,19 +6,20 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- =============================================
+<!-- =====================================
      TEMPLATE: EVENT OCCURRENCE FIELDS
-============================================== -->
+====================================== -->
 
 <?php
 
-/* RENDERS THE FIELDS OF ONE EVENT OCCURRENCE, IN BOTH EDITING CONTEXT */
+/* RENDERS THE FIELDS OF ONE EVENT OCCURRENCE, IN BOTH EDITING CONTEXTS */
 function tmv_em_render_occurrence_fields(array $config): void {
 
 	$context	= ($config['context'] ?? '') === 'admin' ? 'admin' : 'form';
 	$index		= $config['index'] ?? 0;
 	$occurrence	= is_array($config['occurrence'] ?? null) ? $config['occurrence'] : [];
 
+	/* NOTE: The index can also be the "__INDEX__" placeholder used by the JavaScript templates */
 	$index_attribute = esc_attr((string) $index);
 
 	/* Presentation and field naming depend on the editing context */
@@ -54,14 +55,15 @@ function tmv_em_render_occurrence_fields(array $config): void {
 
 	/* NOTE: Only the public form marks Start Date as required. Reviewers must be able to save an
 	   incomplete draft; completeness is enforced server-side before publication instead */
-	$mark_required = $context === 'form';
-	$remove_label = __('Remove occurrence', 'tmv-event-manager');
+	$mark_required	= $context === 'form';
+	$remove_label	= __('Remove occurrence', 'tmv-event-manager');
 
-	/* Render one date or time field with its label */
+	/* Renders one date or time field with its label */
 	$render_field = static function (string $key, string $type, string $label, bool $required = false) use ($styles, $index_attribute, $occurrence, $mark_required): void {
+
 		$field_id = $styles['id_prefix'] . $index_attribute . '_' . $key;
 	?>
-		
+
 		<!-- Label -->
 		<label
 			for="<?php echo esc_attr($field_id);?>"
@@ -92,6 +94,8 @@ function tmv_em_render_occurrence_fields(array $config): void {
 	<div class="<?php echo esc_attr($styles['header']);?>">
 
 		<!-- Occurrence number -->
+		<!-- NOTE: The number itself is filled by JavaScript, which renumbers the blocks on
+		     every add or remove -->
 		<<?php echo esc_attr($styles['heading_tag']);?> class="<?php echo esc_attr($styles['heading']);?>">
 			<?php esc_html_e('Occurrence', 'tmv-event-manager');?>
 			<span class="tmv-item-number"></span>
@@ -118,6 +122,7 @@ function tmv_em_render_occurrence_fields(array $config): void {
 		</div>
 
 		<!-- End Date -->
+		<!-- NOTE: Revealed by JavaScript only when the multi-day option is selected -->
 		<div
 			class="tmv-flex-col tmv-hidden"
 			data-tmv-occurrence-end-date-block
@@ -128,6 +133,7 @@ function tmv_em_render_occurrence_fields(array $config): void {
 	</div>
 
 	<!---- START & END TIME ---->
+	<!-- NOTE: Revealed by JavaScript only when the time option is selected -->
 	<div
 		class="tmv-flex-row tmv-hidden"
 		data-tmv-occurrence-time-block
