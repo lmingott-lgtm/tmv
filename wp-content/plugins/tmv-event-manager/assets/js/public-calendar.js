@@ -327,9 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			return {
 				domNodes: [
-					createHeaderSpan(weekday),
-					document.createTextNode('\u00A0'),
-					createHeaderSpan(date)
+					createHeaderSpan(weekday + ' ' + date)
 				]
 			};
 		},
