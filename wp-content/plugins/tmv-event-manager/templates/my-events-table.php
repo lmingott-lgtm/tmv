@@ -3,21 +3,24 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
+
+
+<!-- ==================================
+   TEMPLATE: "MY EVENTS" PAGE TABLE
+=================================== -->
+<?php
 
 /* EXPECTED VARIABLES */
 $groups		   = isset($groups) && is_array($groups) ? $groups : [];   /* Group of events (Active / Past / Deleted) */
 $empty_message = isset($empty_message) ? (string) $empty_message : ''; /* Message to be displayed if the group has no events */
 ?>
 
-<?php
-/* If a group is empty, show the corresponding message */
-if (empty($groups)) :?>
+<!-- If a group is empty, show the corresponding message -->
+<?php if (empty($groups)) :?>
 	<p><?php echo esc_html($empty_message);?></p>
 <?php else :?>
 
-<!-- ==================================
-   TEMPLATE: "MY EVENTS" PAGE TABLE
-=================================== -->
 
 	<!------ EVENTS TABLE ------>
 	<div class="tmv-me-table-wrapper">
