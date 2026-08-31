@@ -6,26 +6,30 @@ if (!defined('ABSPATH')) {
 ?>
 
 
-<!-- ================================================
+<!-- ==================================================
      TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
-================================================= -->
+=================================================== -->
 
 <?php
 
 /* RENDERS THE E-MAIL AND WEBSITE ICONS OF A SPEAKER / ORGANIZER */
 function tmv_em_render_person_links(array $person, string $person_name = ''): void {
 
-	$email   = sanitize_email((string) ($person['email'] ?? ''));
-	$website = TMV_EM_Event_Types::sanitize_public_url((string) ($person['website'] ?? ''));
+	$email		= sanitize_email((string) ($person['email'] ?? ''));
+	$website	= TMV_EM_Event_Types::sanitize_public_url((string) ($person['website'] ?? ''));
 
+	/* Nothing to render when the person has neither an e-mail nor a website */
 	if ($email === '' && $website === '') {
 		return;
 	}
 
+	/* Fallback wording for the accessible labels when the name is missing */
 	$person_label = $person_name !== '' ? $person_name : __('this person', 'tmv-event-manager');
 
-	/* Translator: person name / "this person" */
-	$email_label   = sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label);
+	/* translators: %s: person name, or "this person" when the name is missing */
+	$email_label = sprintf(__('Send an email to %s', 'tmv-event-manager'), $person_label);
+
+	/* translators: %s: person name, or "this person" when the name is missing */
 	$website_label = sprintf(__('Open personal website of %s', 'tmv-event-manager'), $person_label);
 ?>
 
