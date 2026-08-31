@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+
 <!-- ==============================
    TEMPLATE: SINGLE-EVENT PAGES
 =============================== -->
@@ -22,23 +23,28 @@ if (have_posts()) :
 			continue;
 		}
 
-		$event_type = $event['event_types'][0]['name'] ?? '';
+		/* Event type (name and slug) */
+		$event_type      = $event['event_types'][0]['name'] ?? '';
 		$event_type_slug = $event['event_types'][0]['slug'] ?? '';
 
-		$is_single_event = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
+		/* Container event / Contained events*/
+		$is_single_event    = TMV_EM_Event_Relationships::is_single_event_type($event_type_slug);
 		$is_container_event = TMV_EM_Event_Relationships::is_container_event_type($event_type_slug);
 
-		$container_event = $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
+		$container_event  = $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
 		$contained_events = $is_container_event ? TMV_EM_Event_Data::get_published_contained_events((int) $event['id']) : [];
 		
 		$contained_events_by_date = TMV_EM_Event_Datetime::group_contained_events_by_date($contained_events);
 
+		/* Institutions, Research Areas */
 		$institutions      = wp_list_pluck($event['institutions'], 'name');
 		$research_areas    = wp_list_pluck($event['research_areas'], 'name');
-		$event_occurrences = is_array($event['occurrences'] ?? null) ? $event['occurrences'] : [];
 
+		/* Occurrences */
+		occurrences = is_array($event['occurrences'] ?? null) ? $event['occurrences'] : [];
+
+		/* Venue fields */
 		$has_venue_fields  = $event['has_venue'];
-		$has_online_fields = $event['has_online'];
 
 		$venue_name_display = $event['venue']['full_name'] ?? '';
 		$venue_building     = $event['venue']['building'] ?? '';
@@ -46,22 +52,30 @@ if (have_posts()) :
 		$venue_address      = $event['venue']['address'] ?? '';
 		$venue_notes        = $event['venue']['notes'] ?? '';
 
-		$online_platform = $event['online']['platform'] ?? '';
-
+		/* Videoconference fields */
+		$has_online_fields = $event['has_online'];
+		
+		$online_platform    = $event['online']['platform'] ?? '';
 		$online_url_display = (string) ($event['online']['url'] ?? '');
 
-		$abstract      = $event['abstract'] ?? '';
-		$notes         = $event['notes'] ?? '';
-		$contact_email = $event['contact_email'] ?? '';
+		/* Speakers, Organizers */
 		$speakers      = $event['speakers'] ?? [];
 		$organizers    = $event['organizers'] ?? [];
 
+		/* Abstract, Contact E-mail, General Notes */
+		$abstract      = $event['abstract'] ?? '';
+		$contact_email = $event['contact_email'] ?? '';
+		$notes         = $event['notes'] ?? '';
+
+		/* Event ID */
 		$event_id = (int) $event['id'];
 
+		/* Event ownership */
 		$user_owns_event = is_user_logged_in()
 			&& current_user_can('edit_posts')
 			&& (int) get_post_field('post_author', $event_id) === get_current_user_id();
 		?>
+
 
 		<main class="tmv-se-wrapper">
 
@@ -119,25 +133,30 @@ if (have_posts()) :
 					<!-- Occurrences -->
 					<div class="tmv-occurrences">
 		
-						<?php foreach ($event_occurrences as $event_occurrence) :?>
+						<?php foreach (occurrences as occurrence) :?>
 							<?php
-							$occurrence_start_raw = (string) ($event_occurrence['start'] ?? '');
-							$occurrence_end_raw   = (string) ($event_occurrence['end'] ?? '');
+			
+							/* Occurrence start/end datetime as read from database */
+							$occurrence_start_raw = (string) ($occurrence['start'] ?? '');
+							$occurrence_end_raw   = (string) ($occurrence['end'] ?? '');
 					
 							if ($occurrence_start_raw === '' || $occurrence_end_raw === '') {
 								continue;
 							}
-					
+
+							/* Occurrence start/end datetime in front-end display */
 							$occurrence_start = TMV_EM_Event_Datetime::for_display($occurrence_start_raw);
 							$occurrence_end   = TMV_EM_Event_Datetime::for_display($occurrence_end_raw);
-					
+
+							/* Separate dates and times */
 							$occurrence_date_start = $occurrence_start['date'] ?? '';
 							$occurrence_date_end   = $occurrence_end['date'] ?? '';
 							$occurrence_time_start = $occurrence_start['time'] ?? '';
 							$occurrence_time_end   = $occurrence_end['time'] ?? '';
-					
-							$occurrence_is_multi_day = !empty($event_occurrence['is_multi_day']);
-							$occurrence_has_time = !empty($event_occurrence['has_time']);
+
+							/* Multi-day and Specify Time checks */
+							$occurrence_is_multi_day = !empty($occurrence['is_multi_day']);
+							$occurrence_has_time = !empty($occurrence['has_time']);
 							?>
 
 							<!-- Single occurrence -->
@@ -328,8 +347,11 @@ if (have_posts()) :
 						<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :
+
+								/* First and Last Name */
 								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
-			
+
+								/* In Trieste from/until */
 								$presence_date_start = $speaker['presence_date_start'] ?? '';
 								$presence_date_end   = $speaker['presence_date_end'] ?? '';
 								
@@ -355,12 +377,15 @@ if (have_posts()) :
 								$speaker_presence = '';
 								
 								if ($presence_start_label !== '' && $presence_end_label !== '') {
+									/* translators: 1: "in Trieste from" date, 2: "in trieste until" date */
 									$speaker_presence = sprintf(__('In Trieste from %1$s until %2$s', 'tmv-event-manager'), $presence_start_label, $presence_end_label);
 									
 								} elseif ($presence_start_label !== '') {
+									/* translator: %s: "in Trieste from" date */
 									$speaker_presence = sprintf(__('In Trieste from %s', 'tmv-event-manager'), $presence_start_label);
 									
 								} elseif ($presence_end_label !== '') {
+									/* translator: %s: "in Trieste until" date */
 									$speaker_presence = sprintf(__('In Trieste until %s', 'tmv-event-manager'), $presence_end_label);
 								}?>
 
@@ -422,21 +447,26 @@ if (have_posts()) :
 						<!-- Event list -->
 						<div class="tmv-contained-events">
 							<?php foreach ($date_events as $contained_event_item) :
-								$contained_event = $contained_event_item['event'] ?? [];
+
+								/* Contained event and occurrence */
+								$contained_event 	  = $contained_event_item['event'] ?? [];
 								$contained_occurrence = $contained_event_item['occurrence'] ?? [];
 								
 								if (empty($contained_event) || empty($contained_occurrence)) {
 									continue;
 								}
 
+								/* Contained occurrence start/end datetime as read from database */
 								$contained_start_raw = (string) ($contained_occurrence['start'] ?? '');
-								$contained_end_raw = (string) ($contained_occurrence['end'] ?? '');
-								
+								$contained_end_raw   = (string) ($contained_occurrence['end'] ?? '');
+
+								/* Contained occurrence start/end datetime in front-end display */
 								$contained_start = TMV_EM_Event_Datetime::for_display($contained_start_raw);
-								$contained_end = TMV_EM_Event_Datetime::for_display($contained_end_raw);
-								
+								$contained_end   = TMV_EM_Event_Datetime::for_display($contained_end_raw);
+
+								/* Separate start/end times from the rest */
 								$contained_time_start = $contained_start['time'] ?? '';
-								$contained_time_end = $contained_end['time'] ?? '';
+								$contained_time_end   = $contained_end['time'] ?? '';
 
 								$contained_has_time = !empty($contained_occurrence['has_time']);
 							
@@ -446,6 +476,8 @@ if (have_posts()) :
 								$contained_time_label = '';
 
 								if ($contained_has_time) {
+
+									/* The contained event starts and ends today */
 									if ($is_first_day && $is_last_day) {
 										$contained_time_label = $contained_time_start;
 
@@ -453,17 +485,20 @@ if (have_posts()) :
 											$contained_time_label .= '–' . $contained_time_end;
 										}
 
+									/* The contained event starts today and ends in a subsequent day */
 									} elseif ($is_first_day) {
 										$contained_time_label = sprintf(__('from %s', 'tmv-event-manager'), $contained_time_start);
 
+									/* The contained event started in a previous day and ends today */
 									} elseif ($is_last_day) {
 										$contained_time_label = sprintf(__('until %s', 'tmv-event-manager'), $contained_time_end);
 									}
 								}
-						
+
+								/* Contained Event Type, Format, and Venue */
 								$contained_event_type = $contained_event['event_types'][0]['name'] ?? '';
-								$contained_format = $contained_event['format'][0]['name'] ?? '';
-								$contained_venue = !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
+								$contained_format     = $contained_event['format'][0]['name'] ?? '';
+								$contained_venue      = !empty($contained_event['has_venue']) ? ($contained_event['venue']['full_name'] ?? '') : '';
 								?>
 
 								<!-- Event -->
