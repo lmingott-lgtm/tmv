@@ -32,13 +32,14 @@ if (!is_array($old_occurrences)) {
 	$old_occurrences = [];
 }
 
+/* NOTE: The form always shows at least one occurrence block */
 if (empty($old_occurrences)) {
 	$old_occurrences = [TMV_EM_Event_Datetime::get_empty_occurrence_row()];
 }
 
 /* Container event */
-$old_container_event_id  = isset($old_values['tmv_container_event_id']) ? (string) $old_values['tmv_container_event_id'] : '';
-$selected_container_event = [];
+$old_container_event_id		= isset($old_values['tmv_container_event_id']) ? (string) $old_values['tmv_container_event_id'] : '';
+$selected_container_event	= [];
 
 if ((int) $old_container_event_id > 0) {
 	$selected_container_event = TMV_EM_Event_Relationships::get_event_reference((int) $old_container_event_id);
@@ -51,42 +52,50 @@ if (!is_array($old_contained_event_ids)) {
 	$old_contained_event_ids = $old_contained_event_ids !== '' ? [$old_contained_event_ids] : [];
 }
 
-$old_contained_event_ids = array_map('strval', $old_contained_event_ids);
-$selected_contained_events = TMV_EM_Event_Relationships::get_event_references(array_map('absint', $old_contained_event_ids));
+$old_contained_event_ids	= array_map('strval', $old_contained_event_ids);
+$selected_contained_events	= TMV_EM_Event_Relationships::get_event_references(array_map('absint', $old_contained_event_ids));
 
 /* Speakers */
 $old_speakers = $old_values['tmv_speakers'] ?? [];
+
 if (!is_array($old_speakers)) {
 	$old_speakers = [];
 }
 
 /* Organizers */
 $old_organizers = $old_values['tmv_organizers'] ?? [];
+
 if (!is_array($old_organizers)) {
 	$old_organizers = [];
 }
 
 /* Research Area */
 $old_research_area_values = $old_values['tmv_research_areas'] ?? [];
+
 if (!is_array($old_research_area_values)) {
 	$old_research_area_values = $old_research_area_values !== '' ? [$old_research_area_values] : [];
 }
 ?>
 
+
 <!------ FORM WRAPPER ------>
 <div class="tmv-form-wrapper">
 
 	<!------ INTRODUCTION ------>
+	<!-- NOTE: Shown only when submitting a new event, not when editing an existing one -->
 	<?php if (!$is_edit_mode) :?>
 		<p><?php echo wp_kses_post(__(
 			'Fill in the following <strong>event submission</strong> form to submit new events to be uploaded to the TMV public pages.',
 			'tmv-event-manager'
 		));?></p>
+
 		<p><?php echo wp_kses_post(__(
 			'All the information submitted through this form will be publicly visible if not stated otherwise.<br>Fields marked with * are <strong>mandatory</strong>.',
 			'tmv-event-manager'
 		));?></p>
+
 		<p><?php echo wp_kses_post(sprintf(
+			/* translators: %s: URL of the "My Events" page */
 			__(
 				'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on <a href="%s">My Events</a>.</em>',
 				'tmv-event-manager'
@@ -99,6 +108,7 @@ if (!is_array($old_research_area_values)) {
 	<?php echo wp_kses_post($message);?>
 
 	<!------ REVIEW NOTE ------>
+	<!-- NOTE: Shown only when a Reviewer has requested corrections on this event -->
 	<?php if (!empty($correction_warning['review_note'])) :?>
 		<div
 			class="tmv-notice tmv-notice--warning"
@@ -108,13 +118,13 @@ if (!is_array($old_research_area_values)) {
 				'A Reviewer has requested some changes before this event can be published.<br>Please review the following note and update the event accordingly.',
 				'tmv-event-manager'
 			));?></p>
-			
+
 			<!-- Note text -->
 			<div class="tmv-notice-note">
 				<?php echo wp_kses_post(wpautop($correction_warning['review_note']));?>
 			</div>
-		</div>
 
+		</div>
 	<?php endif;?>
 
 	<!------ FORM ------>
@@ -123,13 +133,14 @@ if (!is_array($old_research_area_values)) {
 		class="tmv-form tmv-wrapper tmv-wrapper--large"
 		action="<?php echo esc_url(remove_query_arg('tmv_form_status'));?>"
 	>
-		
+
 		<!---- NONCE ---->
 		<?php wp_nonce_field(TMV_EM_Submission_Form::NONCE_ACTION, 'tmv_public_event_form_nonce');?>
 
 		<!---- ANTI-SPAM FIELDS ---->
 
 		<!-- Honeypot field -->
+		<!-- NOTE: Hidden by CSS: a filled value means the submission comes from a bot -->
 		<input
 			type="text"
 			name="tmv_honeypot"
@@ -137,7 +148,8 @@ if (!is_array($old_research_area_values)) {
 			autocomplete="off"
 			class="tmv-form-honeypot"
 		>
-		
+
+		<!-- Submission marker -->
 		<input
 			type="hidden"
 			name="tmv_public_event_form_submitted"
@@ -178,10 +190,11 @@ if (!is_array($old_research_area_values)) {
 			<!-- Character counter -->
 			<p
 				class="tmv-form-counter"
-				data-tmv-counter-for="tmv_title">
+				data-tmv-counter-for="tmv_title"
+			>
 				<?php esc_html_e('0 / 250 characters', 'tmv-event-manager');?>
 			</p>
-			
+
 		</div>
 
 		<!---- ABSTRACT ---->
@@ -211,7 +224,7 @@ if (!is_array($old_research_area_values)) {
 			>
 				<?php esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
-			
+
 		</div>
 
 		<!---- SPEAKERS ---->
@@ -221,36 +234,38 @@ if (!is_array($old_research_area_values)) {
 			<legend class="tmv-form-legend-button">
 
 				<!-- Legend -->
-				<span class="tmv-heading-large"><?php esc_html_e('Speakers', 'tmv-event-manager');?></span>
+				<span class="tmv-heading-large">
+					<?php esc_html_e('Speakers', 'tmv-event-manager');?>
+				</span>
 
 				<!-- ADD button -->
 				<button
 					type="button"
 					id="tmv-add-speaker"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="<?php echo esc_attr__('Add speaker', 'tmv-event-manager');?>"
-					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
+					aria-label="<?php esc_attr_e('Add speaker', 'tmv-event-manager');?>"
+					data-tooltip="<?php esc_attr_e('Add', 'tmv-event-manager');?>"
 				></button>
-				
+
 			</legend>
 
 			<!-- Speaker block -->
 			<div id="tmv-speakers-container">
 				<?php foreach ($old_speakers as $index => $speaker) :?>
 					<?php tmv_em_render_person_fields([
-						'context' => 'form',
-						'type'    => 'speaker',
-						'index'   => $index,
-						'person'  => $speaker
+						'context'	=> 'form',
+						'type'		=> 'speaker',
+						'index'		=> $index,
+						'person'	=> $speaker,
 					]);?>
 				<?php endforeach;?>
 			</div>
-			
+
 		</fieldset>
 
 		<!---- INSTITUTIONS AND EVENT TYPE ---->
 		<div class="tmv-form-field tmv-flex-row">
-			
+
 			<!-- Institutions -->
 			<div class="tmv-flex-col">
 				<fieldset class="tmv-form-input--full">
@@ -275,7 +290,7 @@ if (!is_array($old_research_area_values)) {
 							</label>
 						<?php endforeach;?>
 					</div>
-					
+
 				</fieldset>
 			</div>
 
@@ -291,12 +306,14 @@ if (!is_array($old_research_area_values)) {
 				</label>
 
 				<!-- Dropdown menu -->
+				<!-- NOTE: data-event-role tells the JavaScript which relationship field to reveal -->
 				<select
 					id="tmv_event_type"
 					name="tmv_event_type"
 					class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 					required
 				>
+
 					<!-- Placeholder -->
 					<option value="" selected disabled hidden>
 						<?php esc_html_e('Select an event type', 'tmv-event-manager');?>
@@ -309,8 +326,8 @@ if (!is_array($old_research_area_values)) {
 							data-slug="<?php echo esc_attr($event_type->slug);?>"
 							data-event-role="<?php echo esc_attr(
 								TMV_EM_Event_Relationships::is_single_event_type($event_type->slug)
-										? 'single'
-										: ( TMV_EM_Event_Relationships::is_container_event_type($event_type->slug) ? 'container' : '')
+									? 'single'
+									: (TMV_EM_Event_Relationships::is_container_event_type($event_type->slug) ? 'container' : '')
 							);?>"
 							<?php selected($old_event_type_value, (string) $event_type->term_id);?>
 						>
@@ -319,12 +336,13 @@ if (!is_array($old_research_area_values)) {
 					<?php endforeach;?>
 
 				</select>
-				
+
 			</div>
-			
+
 		</div>
 
 		<!---- CONTAINER EVENT ---->
+		<!-- NOTE: Revealed by JavaScript only when a single-event type is selected -->
 		<div
 			id="tmv-single-event-relationship"
 			class="tmv-form-field tmv-hidden"
@@ -332,19 +350,20 @@ if (!is_array($old_research_area_values)) {
 
 			<!-- Autocomplete block -->
 			<?php tmv_em_render_autocomplete_field([
-				'context'          => 'form',
-				'role'             => 'container',
-				'label_tag'        => 'label',
-				'root_id'          => 'tmv-container-event-autocomplete',
-				'input_id'         => 'tmv_container_event_search',
-				'results_id'       => 'tmv-container-event-results',
-				'selected_id'      => 'tmv-container-event-selected',
-				'hidden_inputs_id' => 'tmv-container-event-hidden-inputs',
+				'context'			=> 'form',
+				'role'				=> 'container',
+				'label_tag'			=> 'label',
+				'root_id'			=> 'tmv-container-event-autocomplete',
+				'input_id'			=> 'tmv_container_event_search',
+				'results_id'		=> 'tmv-container-event-results',
+				'selected_id'		=> 'tmv-container-event-selected',
+				'hidden_inputs_id'	=> 'tmv-container-event-hidden-inputs',
 			]);?>
-			
+
 		</div>
 
 		<!---- CONTAINED EVENTS ---->
+		<!-- NOTE: Revealed by JavaScript only when a container-event type is selected -->
 		<div
 			id="tmv-container-event-relationship"
 			class="tmv-form-field tmv-hidden"
@@ -353,22 +372,22 @@ if (!is_array($old_research_area_values)) {
 
 				<!-- Autocomplete block -->
 				<?php tmv_em_render_autocomplete_field([
-					'context'          => 'form',
-					'role'             => 'contained',
-					'label_tag'        => 'legend',
-					'root_id'          => 'tmv-contained-events-autocomplete',
-					'input_id'         => 'tmv_contained_events_search',
-					'results_id'       => 'tmv-contained-events-results',
-					'selected_id'      => 'tmv-contained-events-selected',
-					'hidden_inputs_id' => 'tmv-contained-events-hidden-inputs',
+					'context'			=> 'form',
+					'role'				=> 'contained',
+					'label_tag'			=> 'legend',
+					'root_id'			=> 'tmv-contained-events-autocomplete',
+					'input_id'			=> 'tmv_contained_events_search',
+					'results_id'		=> 'tmv-contained-events-results',
+					'selected_id'		=> 'tmv-contained-events-selected',
+					'hidden_inputs_id'	=> 'tmv-contained-events-hidden-inputs',
 				]);?>
-				
+
 			</fieldset>
 		</div>
 
 		<!---- OCCURRENCES ---->
 		<fieldset class="tmv-form-field">
-			
+
 			<!-- Legend with ADD button -->
 			<legend class="tmv-form-legend-button">
 
@@ -382,10 +401,10 @@ if (!is_array($old_research_area_values)) {
 					type="button"
 					id="tmv-add-occurrence"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="<?php echo esc_attr__('Add occurrence', 'tmv-event-manager');?>"
-					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
+					aria-label="<?php esc_attr_e('Add occurrence', 'tmv-event-manager');?>"
+					data-tooltip="<?php esc_attr_e('Add', 'tmv-event-manager');?>"
 				></button>
-				
+
 			</legend>
 
 			<!-- Explanation -->
@@ -397,13 +416,13 @@ if (!is_array($old_research_area_values)) {
 			<div id="tmv-occurrences-container">
 				<?php foreach ($old_occurrences as $index => $occurrence) :?>
 					<?php tmv_em_render_occurrence_fields([
-						'context'    => 'form',
-						'index'      => $index,
-						'occurrence' => $occurrence
+						'context'		=> 'form',
+						'index'			=> $index,
+						'occurrence'	=> $occurrence,
 					]);?>
 				<?php endforeach;?>
 			</div>
-			
+
 		</fieldset>
 
 		<!---- FORMAT ---->
@@ -433,6 +452,7 @@ if (!is_array($old_research_area_values)) {
 		</fieldset>
 
 		<!---- VENUE INFORMATION ---->
+		<!-- NOTE: Revealed by JavaScript only for in-person and hybrid events -->
 		<fieldset
 			id="tmv_venue_fields"
 			class="tmv-form-field tmv-hidden"
@@ -457,19 +477,19 @@ if (!is_array($old_research_area_values)) {
 						>
 							<?php esc_html_e('Venue Name*', 'tmv-event-manager');?>
 						</label>
-	
+
 						<!-- Dropdown menu -->
 						<select
 							id="tmv_venue_name"
 							class="tmv-form-input tmv-form-input--full tmv-form-input--dropdown"
 							name="tmv_venue_name"
 						>
-	
+
 							<!-- Placeholder -->
 							<option value="" selected disabled hidden>
 								<?php esc_html_e('Select Venue', 'tmv-event-manager');?>
 							</option>
-	
+
 							<!-- Pre-established options -->
 							<?php foreach ($institutions as $venue_term) :?>
 								<option
@@ -479,7 +499,7 @@ if (!is_array($old_research_area_values)) {
 									<?php echo esc_html($venue_term->name);?>
 								</option>
 							<?php endforeach;?>
-	
+
 							<!-- 'Other' option -->
 							<option
 								value="other"
@@ -487,13 +507,15 @@ if (!is_array($old_research_area_values)) {
 							>
 								<?php esc_html_e('Other', 'tmv-event-manager');?>
 							</option>
-							
+
 						</select>
-						
+
 					</div>
 				</div>
 
 				<!-- Building & Room -->
+				<!-- NOTE: The two dropdowns are populated by JavaScript from the venue data
+				     printed at the bottom of this template -->
 				<div
 					id="tmv_known_venue_fields"
 					class="tmv-hidden"
@@ -518,11 +540,14 @@ if (!is_array($old_research_area_values)) {
 								name="tmv_venue_building"
 								data-current-value="<?php echo esc_attr($old_values['tmv_venue_building'] ?? '');?>"
 							>
+
+								<!-- Placeholder -->
 								<option value="" selected disabled hidden>
 									<?php esc_html_e('Select building', 'tmv-event-manager');?>
 								</option>
+
 							</select>
-							
+
 						</div>
 
 						<!-- Room -->
@@ -543,22 +568,26 @@ if (!is_array($old_research_area_values)) {
 								name="tmv_venue_room"
 								data-current-value="<?php echo esc_attr($old_values['tmv_venue_room'] ?? '');?>"
 							>
+
+								<!-- Placeholder -->
 								<option value="" selected disabled hidden>
 									<?php esc_html_e('Select room', 'tmv-event-manager');?>
 								</option>
+
 							</select>
-							
+
 						</div>
-						
+
 					</div>
 				</div>
 
 				<!-- Specify Venue, Address & Notes -->
+				<!-- NOTE: Revealed by JavaScript only when "Other" is the selected venue -->
 				<div
 					id="tmv_other_venue_fields"
 					class="tmv-hidden"
 				>
-					
+
 					<!-- Specify Venue & Address -->
 					<div class="tmv-flex-row">
 
@@ -572,7 +601,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								<?php esc_html_e('Specify Venue*', 'tmv-event-manager');?>
 							</label>
-	
+
 							<!-- Input box -->
 							<input
 								type="text"
@@ -581,12 +610,12 @@ if (!is_array($old_research_area_values)) {
 								name="tmv_venue_custom_name"
 								value="<?php echo esc_attr($old_values['tmv_venue_custom_name'] ?? '');?>"
 							>
-	
+
 						</div>
 
 						<!-- Address -->
 						<div class="tmv-flex-col">
-	
+
 							<!-- Label -->
 							<label
 								for="tmv_venue_address"
@@ -594,7 +623,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								<?php esc_html_e('Address', 'tmv-event-manager');?>
 							</label>
-	
+
 							<!-- Input box -->
 							<input
 								type="text"
@@ -603,8 +632,9 @@ if (!is_array($old_research_area_values)) {
 								name="tmv_venue_address"
 								value="<?php echo esc_attr($old_values['tmv_venue_address'] ?? '');?>"
 							>
-							
+
 						</div>
+
 					</div>
 
 					<!-- Venue notes -->
@@ -618,7 +648,7 @@ if (!is_array($old_research_area_values)) {
 							>
 								<?php esc_html_e('Notes about the Venue', 'tmv-event-manager');?>
 							</label>
-	
+
 							<!-- Input box -->
 							<textarea
 								id="tmv_venue_notes"
@@ -627,7 +657,7 @@ if (!is_array($old_research_area_values)) {
 								rows="4"
 								maxlength="3000"
 							><?php echo esc_textarea($old_values['tmv_venue_notes'] ?? '');?></textarea>
-							
+
 							<!-- Character counter -->
 							<p
 								class="tmv-form-counter"
@@ -635,17 +665,18 @@ if (!is_array($old_research_area_values)) {
 							>
 								<?php esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
-							
+
 						</div>
 					</div>
-					
+
 				</div>
-				
+
 			</div>
-			
+
 		</fieldset>
 
 		<!---- VIDEOCONFERENCE INFORMATION ---->
+		<!-- NOTE: Revealed by JavaScript only for hybrid and online events -->
 		<fieldset
 			id="tmv_online_fields"
 			class="tmv-form-field tmv-hidden"
@@ -707,17 +738,18 @@ if (!is_array($old_research_area_values)) {
 
 						<!-- Notes -->
 						<div class="tmv-notes">
-								<?php echo wp_kses_post(__(
-									'If inserted here, the videoconference URL will be publicly accessible.<br>',
-									'tmv-event-manager'
-								));?>
-								<?php echo wp_kses_post(__(
-									'If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.',
-									'tmv-event-manager'
-								));?>
-							</div>
-						
+							<?php echo wp_kses_post(__(
+								'If inserted here, the videoconference URL will be publicly accessible.<br>',
+								'tmv-event-manager'
+							));?>
+							<?php echo wp_kses_post(__(
+								'If you want it to be visible only in e-mail reminders for the corresponding event, please leave this field empty and insert the videoconference URL in <strong><em>Notes about the videoconference</em></strong>.',
+								'tmv-event-manager'
+							));?>
+						</div>
+
 					</div>
+
 				</div>
 
 				<!-- Videoconference notes -->
@@ -749,20 +781,21 @@ if (!is_array($old_research_area_values)) {
 								<?php esc_html_e('These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.', 'tmv-event-manager');?>
 							</div>
 
+							<!-- Character counter -->
 							<p
 								class="tmv-form-counter"
 								data-tmv-counter-for="tmv_online_notes"
 							>
 								<?php esc_html_e('0 / 3000 characters', 'tmv-event-manager');?>
 							</p>
-							
+
 						</div>
-						
+
 					</div>
 				</div>
 
 			</div>
-			
+
 		</fieldset>
 
 		<!---- ORGANIZERS ---->
@@ -781,24 +814,24 @@ if (!is_array($old_research_area_values)) {
 					type="button"
 					id="tmv-add-organizer"
 					class="tmv-button tmv-button--small tmv-button--add"
-					aria-label="<?php echo esc_attr__('Add organizer', 'tmv-event-manager');?>"
-					data-tooltip="<?php echo esc_attr__('Add', 'tmv-event-manager');?>"
+					aria-label="<?php esc_attr_e('Add organizer', 'tmv-event-manager');?>"
+					data-tooltip="<?php esc_attr_e('Add', 'tmv-event-manager');?>"
 				></button>
-				
+
 			</legend>
 
 			<!-- Organizer block -->
 			<div id="tmv-organizers-container">
 				<?php foreach ($old_organizers as $index => $organizer) :?>
 					<?php tmv_em_render_person_fields([
-						'context' => 'form',
-						'type'    => 'organizer',
-						'index'   => $index,
-						'person'  => $organizer
+						'context'	=> 'form',
+						'type'		=> 'organizer',
+						'index'		=> $index,
+						'person'	=> $organizer,
 					]);?>
 				<?php endforeach;?>
 			</div>
-			
+
 		</fieldset>
 
 		<!---- RESEARCH AREAS ---->
@@ -825,7 +858,7 @@ if (!is_array($old_research_area_values)) {
 						</label>
 					<?php endforeach;?>
 				</div>
-				
+
 			</fieldset>
 		</div>
 
@@ -850,7 +883,7 @@ if (!is_array($old_research_area_values)) {
 				class="tmv-form-input tmv-form-input--full"
 				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? '');?>"
 			>
-			
+
 		</div>
 
 		<!---- GENERAL NOTES ABOUT THE EVENT ---->
@@ -880,7 +913,7 @@ if (!is_array($old_research_area_values)) {
 			>
 				<?php esc_html_e('0 / 5000 characters', 'tmv-event-manager');?>
 			</p>
-			
+
 		</div>
 
 		<!---- NOTES TO REVIEWER ---->
@@ -916,15 +949,16 @@ if (!is_array($old_research_area_values)) {
 					<?php esc_html_e('These notes will be visible only to the editorial team and will not be published.', 'tmv-event-manager');?>
 				</div>
 
+				<!-- Character counter -->
 				<p
 					class="tmv-form-counter"
 					data-tmv-counter-for="tmv_notes_to_reviewer"
 				>
 					<?php esc_html_e('0 / 2000 characters', 'tmv-event-manager');?>
 				</p>
-				
+
 			</div>
-			
+
 		</div>
 
 		<!---- SUBMIT BUTTON ---->
@@ -935,7 +969,7 @@ if (!is_array($old_research_area_values)) {
 				value="<?php echo esc_attr($is_edit_mode ? __('Update Event', 'tmv-event-manager') : __('Submit Event', 'tmv-event-manager'));?>"
 			>
 		</div>
-		
+
 	</form>
 </div>
 
@@ -943,32 +977,35 @@ if (!is_array($old_research_area_values)) {
 <!------ TEMPLATE: SPEAKER BLOCK ------>
 <template id="tmv-speaker-template">
 	<?php tmv_em_render_person_fields([
-		'context' => 'form',
-		'type'    => 'speaker',
-		'index'   => '__INDEX__'
+		'context'	=> 'form',
+		'type'		=> 'speaker',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
 <!------ TEMPLATE: OCCURRENCE BLOCK ------>
 <template id="tmv-occurrence-template">
 	<?php tmv_em_render_occurrence_fields([
-		'context'    => 'form',
-		'index'      => '__INDEX__'
+		'context'	=> 'form',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
 <!------ TEMPLATE: ORGANIZER BLOCK ------>
 <template id="tmv-organizer-template">
 	<?php tmv_em_render_person_fields([
-		'context' => 'form',
-		'type'    => 'organizer',
-		'index'   => '__INDEX__'
+		'context'	=> 'form',
+		'type'		=> 'organizer',
+		'index'		=> '__INDEX__',
 	]);?>
 </template>
 
 
-<!------ SCRIPT: EVENT AUTOCOMPLETE RESEARCH ------>
+<!------ SCRIPT: EVENT AUTOCOMPLETE CONFIGURATION ------>
 <?php
+
+/* NOTE: The already selected relationships travel with the configuration, so that the
+   JavaScript can restore them when the form is reloaded after a failed submit */
 $autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id));
 
 $autocomplete_config['selected_container_items'] = $selected_container_event !== [] ? [$selected_container_event] : [];
@@ -981,7 +1018,7 @@ $autocomplete_config['selected_contained_items'] = $selected_contained_events;
 	<?php echo wp_json_encode($autocomplete_config);?>
 </script>
 
-<!------ SCRIPT: VENUE DATA ------>
+<!------ SCRIPT: VENUE CONFIGURATION DATA ------>
 <script
 	type="application/json"
 	id="tmv_venue_data"
