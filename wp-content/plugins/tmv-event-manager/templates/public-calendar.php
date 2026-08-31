@@ -1,8 +1,10 @@
 <?php
+
 if (!defined('ABSPATH')) {
 	exit;
 }
 ?>
+
 
 <!-- ==================================
      TEMPLATE: PUBLIC EVENT CALENDAR
