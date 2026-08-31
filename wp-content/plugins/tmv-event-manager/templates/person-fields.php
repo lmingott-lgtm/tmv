@@ -5,9 +5,10 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<!-- ===========================================
+
+<!-- ==========================================
      TEMPLATE: SPEAKER AND ORGANIZER FIELDS
-============================================ -->
+=========================================== -->
 
 <?php
 
@@ -19,6 +20,7 @@ function tmv_em_render_person_fields(array $config): void {
 	$index		= $config['index'] ?? 0;
 	$person		= is_array($config['person'] ?? null) ? $config['person'] : [];
 
+	/* NOTE: The index can also be the "__INDEX__" placeholder used by the JavaScript templates */
 	$index_attribute = esc_attr((string) $index);
 
 	/* Presentation and field naming depend on the editing context */
@@ -44,9 +46,12 @@ function tmv_em_render_person_fields(array $config): void {
 		],
 	][$context];
 
-	$mark_required = $context === 'form'; /* Only the form has required fields (in the admin editor, missing mandatory fields move the event to Draft */
-	$is_speaker	= $type === 'speaker';
-	
+	/* NOTE: Only the public form marks fields as required. In the admin editor a missing
+	   mandatory field moves the event to Draft instead */
+	$mark_required	= $context === 'form';
+	$is_speaker		= $type === 'speaker';
+
+	/* Wording depends on the person type */
 	$heading_label = $is_speaker
 		? __('Speaker', 'tmv-event-manager')
 		: __('Organizer', 'tmv-event-manager');
@@ -57,69 +62,72 @@ function tmv_em_render_person_fields(array $config): void {
 
 	$name_prefix = ($is_speaker ? 'tmv_speakers' : 'tmv_organizers') . ($context === 'admin' ? '_admin' : '');
 
+	/* Field descriptors, one inner array per rendered row */
 	$rows = [
 		[
 			/* First Name */
 			[
-				'key'      => 'first_name',
-				'type'     => 'text',
-				'label'    => __('First Name*', 'tmv-event-manager'),
-				'required' => true,
+				'key'		=> 'first_name',
+				'type'		=> 'text',
+				'label'		=> __('First Name*', 'tmv-event-manager'),
+				'required'	=> true,
 			],
 
 			/* Last Name */
 			[
-				'key'      => 'last_name',
-				'type'     => 'text',
-				'label'    => __('Last Name*', 'tmv-event-manager'),
-				'required' => true,
+				'key'		=> 'last_name',
+				'type'		=> 'text',
+				'label'		=> __('Last Name*', 'tmv-event-manager'),
+				'required'	=> true,
 			],
 		],
 
 		[
 			/* Affiliation */
 			[
-				'key'   => 'affiliation',
-				'type'  => 'text',
-				'label' => __('Affiliation', 'tmv-event-manager'),
+				'key'	=> 'affiliation',
+				'type'	=> 'text',
+				'label'	=> __('Affiliation', 'tmv-event-manager'),
 			],
 
 			/* E-mail */
 			[
-				'key' 		  => 'email',
-				'type' 		  => 'email',
-				'label' 	  => __('E-mail', 'tmv-event-manager'),
-				'placeholder' => 'name@example.com',
+				'key'			=> 'email',
+				'type'			=> 'email',
+				'label'			=> __('E-mail', 'tmv-event-manager'),
+				'placeholder'	=> 'name@example.com',
 			],
 		],
 	];
 
 	/* Speaker-only fields */
 	if ($is_speaker) {
+
 		$rows[] = [
+
 			/* Personal Website */
 			[
-				'key' 		  => 'website',
-				'type' 		  => 'url',
-				'label' 	  => __('Personal website', 'tmv-event-manager'),
-				'placeholder' => 'https://example.com',
+				'key'			=> 'website',
+				'type'			=> 'url',
+				'label'			=> __('Personal website', 'tmv-event-manager'),
+				'placeholder'	=> 'https://example.com',
 			],
 		];
 
 		$rows[] = [
-			
+
 			/* In Trieste from */
 			[
-				'key'   => 'presence_date_start',
-				'type'  => 'date',
-				'label' => __('In Trieste from', 'tmv-event-manager')
+				'key'	=> 'presence_date_start',
+				'type'	=> 'date',
+				'label'	=> __('In Trieste from', 'tmv-event-manager'),
 			],
-			
+
 			/* In Trieste until */
 			[
-				'key'   => 'presence_date_end',
-				'type'  => 'date',
-				'label' => __('In Trieste until', 'tmv-event-manager')
+				'key'	=> 'presence_date_end',
+				'type'	=> 'date',
+				'label'	=> __('In Trieste until', 'tmv-event-manager'),
 			],
 		];
 	}
@@ -132,6 +140,8 @@ function tmv_em_render_person_fields(array $config): void {
 	<div class="<?php echo esc_attr($styles['header']);?>">
 
 		<!-- Person number -->
+		<!-- NOTE: The number itself is filled by JavaScript, which renumbers the blocks on
+		     every add or remove -->
 		<<?php echo esc_attr($styles['heading_tag']);?> class="<?php echo esc_attr($styles['heading']);?>">
 			<?php echo esc_html($heading_label);?>
 			<span class="tmv-item-number"></span>
