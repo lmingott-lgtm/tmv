@@ -5,12 +5,12 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
+
 <!-- =======================
    TEMPLATE: EVENT MODAL
 ======================== -->
 
 <!------ MODAL LAYOUT ------>
-
 <div
 	id="tmv-event-modal"
 	class="tmv-modal"
@@ -57,7 +57,7 @@ if (!defined('ABSPATH')) {
 ></div>
 
 
-<!------ COMPLETE EVENT SUMMARY (CALENDAR, SINGLE-EVENT PAGES) ------>
+<!------ TEMPLATE: COMPLETE EVENT SUMMARY (CALENDAR, SINGLE-EVENT PAGES) ------>
 <template id="tmv-event-summary-template">
 	<div>
 
@@ -160,7 +160,7 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
+<!------ TEMPLATE: WHOLE DAY SUMMARY (CALENDAR MONTH VIEW, MOBILE) ------>
 <template id="tmv-day-summary-template">
 	<div>
 		
@@ -173,7 +173,7 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ SINGLE EVENT IN DAY SUMMARY ------>
+<!------ TEMPLATE: SINGLE EVENT IN DAY SUMMARY ------>
 <template id="tmv-day-event-template">
 	<article class="tmv-day-event">
 
@@ -229,7 +229,7 @@ if (!defined('ABSPATH')) {
 	</article>
 </template>
 
-<!------ SINGLE OCCURRENCE ------>
+<!------ TEMPLATE: SINGLE OCCURRENCE ------>
 <template id="tmv-event-occurrence-template">
 	<div class="tmv-occurrence">
 
@@ -265,7 +265,7 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ SPEAKERS ------>
+<!------ TEMPLATE: SPEAKERS ------>
 <template id="tmv-event-speaker-template">
 	<div class="tmv-wrapper tmv-wrapper--small">
 		<span
@@ -281,12 +281,12 @@ if (!defined('ABSPATH')) {
 	</div>
 </template>
 
-<!------ RESEARCH AREA ------>
+<!------ TEMPLATE: RESEARCH AREA ------>
 <template id="tmv-event-area-template">
 	<span class="tmv-badge tmv-badge--small tmv-badge--research-area"></span>
 </template>
 
-<!------ CONTAINED EVENTS SINGLE DAY ------>
+<!------ TEMPLATE: CONTAINED EVENTS SINGLE DAY ------>
 <template id="tmv-contained-day-template">
 
 	<!-- Day -->
@@ -303,7 +303,7 @@ if (!defined('ABSPATH')) {
 
 </template>
 
-<!------ CONTAINED EVENT ------>
+<!------ TEMPLATE: CONTAINED EVENT ------>
 <template id="tmv-contained-event-template">
 	<article class="tmv-contained-event">
 
