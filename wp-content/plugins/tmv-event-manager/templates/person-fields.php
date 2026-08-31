@@ -19,7 +19,7 @@ function tmv_em_render_person_fields(array $config): void {
 	$index		= $config['index'] ?? 0;
 	$person		= is_array($config['person'] ?? null) ? $config['person'] : [];
 
-	$index_attribute	= esc_attr((string) $index);
+	$index_attribute = esc_attr((string) $index);
 
 	/* Presentation and field naming depend on the editing context */
 	$styles = [
