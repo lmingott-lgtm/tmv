@@ -3,8 +3,16 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+?>
 
-/* Renders the Institution/Format/Research Area/Event Type filters form */
+
+<!-- ============================================================
+     TEMPLATE: EVENT FILTERS (SHARED BY ARCHIVE AND CALENDAR)
+============================================================= -->
+
+<?php
+
+/* RENDERS THE INSTITUTION / FORMAT / RESEARCH AREA / EVENT TYPE FILTERS FORM */
 function tmv_em_render_event_filters(array $filter_terms, string $form_id): void {
 
 	$institutions   = $filter_terms['institutions'] ?? [];
@@ -14,12 +22,8 @@ function tmv_em_render_event_filters(array $filter_terms, string $form_id): void
 
 	if (empty($institutions) && empty($event_types) && empty($formats) && empty($research_areas)) {
 		return;
-	}
-?>
+	}?>
 
-<!-- ============================================================
-     TEMPLATE: EVENT FILTERS (SHARED BY ARCHIVE AND CALENDAR)
-============================================================= -->
 
 	<form
 		id="<?php echo esc_attr($form_id);?>"
