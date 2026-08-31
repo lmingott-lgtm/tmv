@@ -3,14 +3,11 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- ==================================================
-     TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
-=================================================== -->
-
-<?php
+/* =================================================
+   TEMPLATE: SPEAKER AND ORGANIZER PERSONAL LINKS
+================================================= */
 
 /* RENDERS THE E-MAIL AND WEBSITE ICONS OF A SPEAKER / ORGANIZER */
 function tmv_em_render_person_links(array $person, string $person_name = ''): void {
