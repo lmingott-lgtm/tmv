@@ -14,19 +14,19 @@ if (!defined('ABSPATH')) {
 <?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
 	<div class="notice notice-warning inline">
 
-		<!-- Heading --> 
+		<!-- Heading -->
 		<p class="tmv-admin-heading">
 			<?php esc_html_e('Notes to Reviewer', 'tmv-event-manager');?>
 		</p>
 
-		<!-- Notes --> 
+		<!-- Notes -->
 		<div><?php echo nl2br(esc_html($details['notes_to_reviewer']));?></div>
 
-		<!-- Explanation --> 
+		<!-- Explanation -->
 		<p class="tmv-admin-note">
 			<?php esc_html_e('This note was provided by the Contributor and is not publicly visible.', 'tmv-event-manager');?>
 		</p>
-		
+
 	</div>
 <?php endif;?>
 
@@ -35,27 +35,27 @@ if (!defined('ABSPATH')) {
 	<div>
 
 		<!---- NOTES TO CONTRIBUTOR ---->
-	
-		<!-- Label --> 
+
+		<!-- Label -->
 		<label
 			for="tmv_review_note"
 			class="tmv-admin-label"
 		>
 			<?php esc_html_e('Review notes to Contributor', 'tmv-event-manager');?>
 		</label>
-	
-		<!-- Input box --> 
+
+		<!-- Input box -->
 		<textarea
 			id="tmv_review_note"
 			name="tmv_review_note"
 			rows="5"
 			class="tmv-admin-input"
-			placeholder="<?php echo esc_attr__('Explain what needs to be corrected before publication.', 'tmv-event-manager');?>"
+			placeholder="<?php esc_attr_e('Explain what needs to be corrected before publication.', 'tmv-event-manager');?>"
 		><?php echo esc_textarea($details['review_note'] ?? '');?></textarea>
-	
+
 		<!---- CORRECTION REQUEST ---->
-	
-		<!-- Checkbox --> 
+
+		<!-- Checkbox -->
 		<label class="tmv-admin-option">
 			<input
 				type="checkbox"
@@ -64,8 +64,8 @@ if (!defined('ABSPATH')) {
 			>
 			<span><?php esc_html_e('Request corrections from Contributor', 'tmv-event-manager');?></span>
 		</label>
-	
-		<!-- Note --> 
+
+		<!-- Note -->
 		<p class="tmv-admin-note">
 			<?php esc_html_e('If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.', 'tmv-event-manager');?>
 		</p>
@@ -76,9 +76,9 @@ if (!defined('ABSPATH')) {
 <!------ CURRENT EDITORIAL STATUS + LAST REVIEW NOTE ------>
 <div class="tmv-admin-block">
 
-	<!------ CURRENT EDITORIAL STATUS ------>
+	<!---- CURRENT EDITORIAL STATUS ---->
 	<!-- NOTE: This block appears only for "needs correction". Every other flag — and the absence of
-	 any flag — means the event is waiting for a Reviewer, so the block must stay hidden -->
+	     any flag — means the event is waiting for a Reviewer, so the block must stay hidden -->
 	<?php if (($details['editorial_flag'] ?? '') === TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) :?>
 		<div class="notice notice-info inline">
 			<p><?php esc_html_e('This event has already been reviewed: corrections were requested and it is waiting for the Contributor to respond.', 'tmv-event-manager');?></p>
@@ -87,9 +87,12 @@ if (!defined('ABSPATH')) {
 
 	<!---- LAST REVIEW NOTE ---->
 	<?php
-	$review_note_author = (string) ($details['review_note_by'] ?? '');
-	$review_note_timestamp = (string) ($details['review_note_at'] ?? '');
 
+	/* Author and timestamp of the last review note, as stored on the event */
+	$review_note_author		= (string) ($details['review_note_by'] ?? '');
+	$review_note_timestamp	= (string) ($details['review_note_at'] ?? '');
+
+	/* Timestamp formatted according to the site date and time settings */
 	$review_note_date = '';
 
 	if ($review_note_timestamp !== '') {
@@ -99,6 +102,7 @@ if (!defined('ABSPATH')) {
 		);
 	}
 
+	/* One-line summary, built from whichever of the two pieces of information is available */
 	$review_note_summary = '';
 
 	if ($review_note_author !== '' && $review_note_date !== '') {
@@ -128,5 +132,5 @@ if (!defined('ABSPATH')) {
 
 		</div>
 	<?php endif;?>
-	
+
 </div>
