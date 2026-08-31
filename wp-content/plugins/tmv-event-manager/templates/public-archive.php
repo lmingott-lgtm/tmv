@@ -17,17 +17,18 @@ if (!defined('ABSPATH')) {
 		<div>
 
 			<!---- ARCHIVE STATUS ---->
+			<!-- NOTE: Filled by JavaScript with the result count or the loading state -->
 			<p
 				id="tmv-archive-status"
 				aria-live="polite"
 			></p>
-		
+
 			<!---- EVENT LIST ---->
 			<div
 				id="tmv-archive-list"
 				class="tmv-archive-list"
 			></div>
-		
+
 			<!---- PAGINATION ---->
 			<nav
 				id="tmv-archive-pagination"
@@ -35,7 +36,8 @@ if (!defined('ABSPATH')) {
 				aria-label="<?php esc_attr_e('Event archive pagination', 'tmv-event-manager');?>"
 				hidden
 			>
-				<!-- PREVIOUS Button -->
+
+				<!-- PREVIOUS button -->
 				<button
 					type="button"
 					id="tmv-archive-previous"
@@ -48,7 +50,7 @@ if (!defined('ABSPATH')) {
 				<!-- Page number -->
 				<span id="tmv-archive-page-info"></span>
 
-				<!-- NEXT Button -->
+				<!-- NEXT button -->
 				<button
 					type="button"
 					id="tmv-archive-next"
@@ -57,7 +59,7 @@ if (!defined('ABSPATH')) {
 				>
 					<span aria-hidden="true">&#9654;&#xfe0e;</span>
 				</button>
-				
+
 			</nav>
 
 		</div>
@@ -91,7 +93,7 @@ if (!defined('ABSPATH')) {
 <template id="tmv-archive-event-template">
 	<article class="tmv-archive-event">
 
-		<!-- Title, Event Type, dates, contained events -->
+		<!---- TITLE, EVENT TYPE, DATES, CONTAINED EVENTS ---->
 		<div class="tmv-archive-event-main">
 
 			<!-- Event Title -->
@@ -103,12 +105,14 @@ if (!defined('ABSPATH')) {
 			<!-- Event Type and dates -->
 			<div class="tmv-wrapper-badge-text">
 
+				<!-- Event Type -->
 				<span
 					class="tmv-badge tmv-badge--event-type"
 					data-tmv-archive-event-type
 					hidden
 				></span>
 
+				<!-- Dates -->
 				<span
 					class="tmv-description"
 					data-tmv-archive-event-dates
@@ -125,7 +129,7 @@ if (!defined('ABSPATH')) {
 
 		</div>
 
-		<!-- Button -->
+		<!---- BUTTON ---->
 		<div>
 			<a
 				class="tmv-button tmv-button--small tmv-button--view"
