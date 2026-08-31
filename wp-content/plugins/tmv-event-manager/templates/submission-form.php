@@ -455,7 +455,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_venue_name"
 							class="tmv-heading"
 						>
-							<?php esc_html_e('Venue name*', 'tmv-event-manager');?>
+							<?php esc_html_e('Venue Name*', 'tmv-event-manager');?>
 						</label>
 	
 						<!-- Dropdown menu -->
@@ -467,7 +467,7 @@ if (!is_array($old_research_area_values)) {
 	
 							<!-- Placeholder -->
 							<option value="" selected disabled hidden>
-								<?php esc_html_e('Select venue', 'tmv-event-manager');?>
+								<?php esc_html_e('Select Venue', 'tmv-event-manager');?>
 							</option>
 	
 							<!-- Pre-established options -->
@@ -570,7 +570,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_custom_name"
 								class="tmv-heading"
 							>
-								<?php esc_html_e('Specify venue*', 'tmv-event-manager');?>
+								<?php esc_html_e('Specify Venue*', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -616,7 +616,7 @@ if (!is_array($old_research_area_values)) {
 								for="tmv_venue_notes"
 								class="tmv-heading"
 							>
-								<?php esc_html_e('Notes about the venue', 'tmv-event-manager');?>
+								<?php esc_html_e('Notes about the Venue', 'tmv-event-manager');?>
 							</label>
 	
 							<!-- Input box -->
@@ -670,7 +670,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_online_platform"
 							class="tmv-heading"
 						>
-							<?php esc_html_e('Videoconference platform', 'tmv-event-manager');?>
+							<?php esc_html_e('Videoconference Platform', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
@@ -729,7 +729,7 @@ if (!is_array($old_research_area_values)) {
 							for="tmv_online_notes"
 							class="tmv-heading"
 						>
-							<?php esc_html_e('Notes about the videoconference', 'tmv-event-manager');?>
+							<?php esc_html_e('Notes about the Videoconference', 'tmv-event-manager');?>
 						</label>
 
 						<!-- Input box -->
