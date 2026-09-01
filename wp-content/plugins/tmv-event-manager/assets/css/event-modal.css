@@ -1,43 +1,51 @@
 /* ==================
  * STYLE: EVENT MODAL
- * ================== */
+ * ==================
+ *
+ * The event modal is shared by the public calendar and the public archive. Its markup is printed
+ * once by templates/event-modal.php and filled by JavaScript with the selected event.
+ */
 
 /* -------- MODAL LAYOUT -------- */
 
-/* Modal layout */
+/* Overlay */
+/* NOTE: The overlay stays in the DOM at all times and is only switched on through .is-open, so
+ * the modal can be reopened without being rebuilt */
 .tmv-modal {
 	background: rgba(0, 0, 0, 0.5);
 	display: none;
-	inset: 0;
+	inset: 0; /* stretches the overlay over the whole viewport */
 	overflow-y: auto;
 	position: fixed;
 	z-index: 9999;
 }
 
+/* Overlay when open */
 .tmv-modal.is-open {
 	align-items: flex-start;
 	display: flex;
 	justify-content: center;
 }
 
+/* Page behind an open overlay */
 body.tmv-modal-open {
-	overflow: hidden;
+	overflow: hidden; /* stops the page from scrolling underneath the modal */
 }
 
 /* Modal content */
 .tmv-modal-content {
 	background: white;
 	box-sizing: border-box;
-	margin-block: auto;
+	margin-block: auto; /* centers the modal vertically when it is shorter than the viewport */
 	max-height: calc(100vh - 2 * var(--tmv-space-l));
 	max-width: calc(100% - 2 * var(--tmv-space-m));
 	overflow-y: auto;
 	padding: var(--tmv-space-l);
-	position: relative;
+	position: relative; /* anchors the absolutely positioned close button */
 	width: 700px;
 }
 
-/* -------- MODAL ELEMENTS -------- */
+/* -------- CLOSE BUTTON -------- */
 
 /* Close button */
 .tmv-modal-close {
@@ -53,6 +61,7 @@ body.tmv-modal-open {
 	top: var(--tmv-space-m);
 }
 
+/* NOTE: The focus state is neutralised because the theme would otherwise recolour the button */
 .tmv-modal-close:focus {
 	background-color: transparent;
 	color: var(--tmv-color-xdark);
@@ -63,26 +72,31 @@ body.tmv-modal-open {
 	color: white;
 }
 
-/* Modal section */
+/* -------- MODAL SECTIONS -------- */
+
+/* Section (dates, format, speakers, research areas, contained events) */
 .tmv-modal-section {
 	margin-bottom: var(--tmv-space-l);
 }
 
-/* Modal people section */
+/* Section holding the link to the event page */
+.tmv-modal-section:has(> .tmv-button) {
+	display: flex;
+	justify-content: center;
+}
+
+/* Speakers section */
 .tmv-modal-people .tmv-wrapper {
 	margin-bottom: var(--tmv-space-m);
 }
 
+/* Speakers section (Desktop and Tablet only) */
 @media(min-width: 641px) {
-	.tmv-modal-people {
-		max-width: 40%;
-	}
-}
 
-/* Button section */
-.tmv-modal-section:has(> .tmv-button) {
-	display: flex;
-	justify-content: center;
+	.tmv-modal-people {
+		max-width: 40%; /* keeps speaker cards narrow next to the rest of the content */
+	}
+
 }
 
 /* -------- DAILY EVENTS (CALENDAR MONTH VIEW, MOBILE) -------- */
@@ -94,6 +108,7 @@ body.tmv-modal-open {
 	gap: var(--tmv-space-s);
 }
 
+/* Separator between consecutive events */
 .tmv-day-event:not(:first-of-type) {
 	padding-top: var(--tmv-space-m);
 }
@@ -110,7 +125,10 @@ body.tmv-modal-open {
 
 @media (max-width: 640px) {
 
-	/* Close button on its own row above the content */
+	/* ---- MODAL LAYOUT ---- */
+
+	/* NOTE: On narrow screens the close button gets a row of its own above the content,
+	 * instead of overlapping the event title */
 	.tmv-modal .tmv-modal-content {
 		padding-top: calc(var(--tmv-space-l) + var(--tmv-space-xl));
 	}
