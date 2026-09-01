@@ -1,15 +1,21 @@
 /* ================
  * STYLE: MY EVENTS
- * ================ */
+ * ================
+ *
+ * Front-end page where a Contributor reviews the events they own, split into Active, Past and
+ * Deleted. The table is rendered by templates/my-events-table.php, once per section.
+ */
 
 /* -------- TABLE LAYOUT -------- */
 
 /* Wrapper */
+/* NOTE: The table has a minimum width, so on narrow screens the wrapper scrolls horizontally
+ * instead of letting the columns collapse */
 .tmv-me-table-wrapper {
 	margin-bottom: var(--tmv-space-l);
 	overflow-x: auto;
 	width: 100%;
-	-webkit-overflow-scrolling: touch;
+	-webkit-overflow-scrolling: touch; /* momentum scrolling on iOS */
 }
 
 /* Table */
@@ -21,23 +27,29 @@
 	color: var(--tmv-color-xdark);
 	margin-bottom: var(--tmv-space-s);
 	min-width: 720px;
-	table-layout: fixed;
+	table-layout: fixed; /* column widths come from the rules below, not from the content */
 	width: 100%;
 }
 
-/* Columns */
+/* -------- COLUMNS -------- */
+
+/* Event title column */
 .tmv-me-col-title {
+	white-space: normal; /* the only column allowed to wrap */
 	width: 50%;
-	white-space: normal;
 }
 
+/* Event date column */
 .tmv-me-col-date {
 	width: 30%;
 }
 
+/* Status column */
 .tmv-me-col-status {
 	width: 20%;
 }
+
+/* -------- ROWS AND CELLS -------- */
 
 /* Header row */
 .tmv-me-table thead {
@@ -46,6 +58,8 @@
 	font-weight: var(--tmv-font-weight-xl);
 }
 
+/* NOTE: The rounded corners are applied to the header cells because border-collapse stops the
+ * table itself from clipping them */
 .tmv-me-table thead th:first-child {
 	border-top-left-radius: var(--tmv-radius-m);
 }
@@ -54,7 +68,7 @@
 	border-top-right-radius: var(--tmv-radius-m);
 }
 
-/* Cells (head & body) */
+/* Cells (header and body) */
 .tmv-me-table th,
 .tmv-me-table td {
 	border-bottom: none;
@@ -65,11 +79,13 @@
 	white-space: nowrap;
 }
 
+/* No separator after the last column */
 .tmv-me-table th:last-child,
 .tmv-me-table td:last-child {
 	border-right: 0;
 }
 
+/* Separator between body rows */
 .tmv-me-table tbody tr:not(:last-child) {
 	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-gray);
 }
@@ -81,33 +97,37 @@
 	align-items: center;
 	display: flex;
 	gap: var(--tmv-space-s);
-	justify-content: space-between;
-}
-
-/* Cell layout for contained events */
-.tmv-me-contained .tmv-me-event-title-cell {
-	padding-left: 1.5rem;
-	position: relative;
-}
-
-.tmv-me-contained .tmv-me-event-title-cell::before {
-	content: "";
-	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-xdark);
-	border-left: var(--tmv-thick-s) solid var(--tmv-color-xdark);
-	height: var(--tmv-icon-size-s);
-	left: 0.25rem;
-	position: absolute;
-	top: var(--tmv-icon-size-xs);
-	width: var(--tmv-icon-size-xs);
+	justify-content: space-between; /* pushes the action icons to the right edge */
 }
 
 /* Event title */
 .tmv-me-event-title {
 	font-weight: var(--tmv-font-weight-l);
-	min-width: 0;
+	min-width: 0; /* lets a long title shrink instead of stretching the flex row */
 	overflow-wrap: anywhere;
 	text-decoration: none;
 	white-space: normal;
+}
+
+/* -------- CONTAINED EVENTS -------- */
+
+/* Cell layout for contained events */
+.tmv-me-contained .tmv-me-event-title-cell {
+	padding-left: 1.5rem; /* leaves room for the tree connector drawn below */
+	position: relative;
+}
+
+/* NOTE: The connector joining a contained event to its container is drawn with two borders of an
+ * empty pseudo-element, so no extra markup is needed in the table */
+.tmv-me-contained .tmv-me-event-title-cell::before {
+	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-xdark);
+	border-left: var(--tmv-thick-s) solid var(--tmv-color-xdark);
+	content: "";
+	height: var(--tmv-icon-size-s);
+	left: 0.25rem;
+	position: absolute;
+	top: var(--tmv-icon-size-xs);
+	width: var(--tmv-icon-size-xs);
 }
 
 /* -------- ACTIONS (EDIT, DELETE, RESTORE) -------- */
@@ -116,13 +136,15 @@
 .tmv-me-actions {
 	align-items: center;
 	display: inline-flex;
-	flex: 0 0 auto;
+	flex: 0 0 auto; /* the icons keep their size while the title shrinks */
 	gap: 0;
 }
 
-/* Action buttons: base styling lives in tmv-em-shared.css */
+/* Action button */
+/* NOTE: Size, shape and hover state live in tmv-em-shared.css, together with the other icon
+ * buttons. Only the colours differ from action to action */
 .tmv-me-action {
-	position: relative;
+	position: relative; /* anchors the tooltip defined in tmv-em-shared.css */
 }
 
 /* Edit, Restore */
@@ -149,11 +171,13 @@
 
 @media (max-width: 1024px) {
 
-	/* Columns */
+	/* ---- COLUMNS ---- */
+
+	/* NOTE: The status column widens because the badges stack vertically on narrower screens */
 	.tmv-me-col-title {
 		width: 45%;
 	}
-	
+
 	.tmv-me-col-status {
 		width: 25%;
 	}
@@ -164,16 +188,19 @@
 
 @media (max-width: 640px) {
 
-	/* Columns */
+	/* ---- COLUMNS ---- */
+
 	.tmv-me-col-title {
 		width: 40%;
 	}
-	
+
 	.tmv-me-col-status {
 		width: 30%;
 	}
 
-	/* Event title */
+	/* ---- EVENT TITLE CELL ---- */
+
+	/* Event title truncated with an ellipsis instead of wrapping */
 	.tmv-me-event-title {
 		display: inline-block;
 		max-width: 180px;
@@ -181,4 +208,5 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+
 }
