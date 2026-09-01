@@ -1,14 +1,46 @@
 /* ========================
  * STYLE: SINGLE EVENT PAGE
- * ======================== */
+ * ========================
+ *
+ * Public page of one event, rendered by templates/single-event.php. Contained events, badges and
+ * person links reuse the shared blocks defined in tmv-em-shared.css.
+ */
+
+/* -------- PAGE LAYOUT -------- */
 
 /* Wrapper */
 .tmv-se-wrapper {
 	box-sizing: border-box;
-	margin: var(--tmv-space-xl) auto;
+	margin: var(--tmv-space-xl) auto; /* auto centres the page inside the theme container */
 	max-width: 1100px;
 	padding: 0 var(--tmv-space-l);
 	width: 100%;
+}
+
+/* -------- HEADER -------- */
+
+/* Header (event title + EDIT button) */
+.tmv-se-header {
+	align-items: center;
+	display: flex;
+	gap: var(--tmv-space-l);
+	margin-bottom: var(--tmv-space-m);
+}
+
+/* Event title */
+.tmv-se-header h1 {
+	margin-bottom: 0 !important;
+	min-width: 0; /* lets a long title wrap instead of pushing the EDIT button out */
+	overflow-wrap: break-word;
+}
+
+/* EDIT button */
+/* NOTE: Shown only to the event owner. Size and hover state come from the shared icon button
+ * rules in tmv-em-shared.css */
+.tmv-se-header-action {
+	background-color: var(--tmv-color-xlight);
+	color: var(--tmv-color-xdark);
+	position: relative; /* anchors the tooltip defined in tmv-em-shared.css */
 }
 
 /* Container event */
@@ -17,45 +49,27 @@
 	margin-top: var(--tmv-space-m);
 }
 
-/* -------- HEADER -------- */
-.tmv-se-header {
-	display: flex;
-	align-items: center;
-	gap: var(--tmv-space-l);
-	margin-bottom: var(--tmv-space-m);
-}
-
-/* Event title */
-.tmv-se-header h1 {
-	margin-bottom: 0 !important;
-	min-width: 0;
-	overflow-wrap: break-word;
-}
-
-/* EDIT button */
-.tmv-se-header-action {
-	background-color: var(--tmv-color-xlight);
-	color: var(--tmv-color-xdark);
-	position: relative;
-}
-
 /* -------- TWO-COLUMN LAYOUT -------- */
+
+/* NOTE: The columns are sized with flex-basis rather than percentages so that the gap between
+ * them is subtracted from the two widths instead of overflowing the row */
 .tmv-se-columns {
 	display: flex;
 	gap: var(--tmv-space-l);
 	margin: var(--tmv-space-xl) 0;
 }
 
-/* Left column */
+/* Left column (dates, venue, videoconference, notes, contact) */
 .tmv-se-column-left {
 	flex: 0 0 calc(33% - (var(--tmv-space-l) / 2));
 }
 
-/* Right column */
+/* Right column (abstract, research areas, speakers) */
 .tmv-se-column-right {
 	flex: 0 0 calc(67% - (var(--tmv-space-l) / 2));
 }
 
+/* No trailing margin at the bottom of either column */
 .tmv-se-column-left > .tmv-wrapper:last-child,
 .tmv-se-column-right > .tmv-wrapper:last-child {
 	margin-bottom: 0 !important;
@@ -72,7 +86,7 @@
 
 /* Contact e-mail icon */
 .tmv-se-contact-email .tmv-icon {
-	margin-left: auto;
+	margin-left: auto; /* pushes the icon to the right edge of the wrapper */
 }
 
 /* -------- SPEAKERS AND ORGANIZERS -------- */
@@ -85,28 +99,29 @@
 	margin-bottom: var(--tmv-space-l);
 }
 
-.tmv-se-speakers > .tmv-wrapper {
-	margin-bottom: 0 !important;
-}
-
 /* Speakers grid */
 .tmv-se-speakers {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.tmv-se-speakers > .tmv-wrapper {
+	margin-bottom: 0 !important; /* spacing is handled by the grid gap */
+}
+
 /* Organizers grid */
+/* NOTE: Organizer cards carry less information than speaker cards, so four fit in a row */
 .tmv-se-organizers {
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	margin-top: var(--tmv-space-m);
 }
 
-/* Speaker and Organizer wrappers */
+/* Speaker and Organizer cards */
 .tmv-se-speaker,
 .tmv-se-organizer {
 	align-items: center;
 	display: grid;
 	gap: var(--tmv-space-s);
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr) auto; /* text, then the personal link icons */
 }
 
 /* Presence dates span the full card width when present */
@@ -151,6 +166,7 @@
 	.tmv-se-organizers {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+
 }
 
 /* -------- MOBILE -------- */
@@ -159,7 +175,8 @@
 
 	/* ---- HEADER ---- */
 
-	/* Header (event title + EDIT button) */
+	/* NOTE: The header stops being a flex row so that the EDIT button can flow inline right
+	 * after the last word of the title, instead of sitting on a line of its own */
 	.tmv-se-header {
 		display: block;
 	}
@@ -169,7 +186,7 @@
 		display: inline;
 		font-size: 2.25rem;
 	}
-	
+
 	/* EDIT button */
 	.tmv-se-header-action {
 		vertical-align: var(--tmv-space-xs);
@@ -177,6 +194,8 @@
 	}
 
 	/* ---- TWO-COLUMN LAYOUT ---- */
+
+	/* Columns stacked vertically */
 	.tmv-se-columns {
 		flex-direction: column;
 		gap: var(--tmv-space-l);
@@ -188,6 +207,7 @@
 		width: 100%;
 	}
 
+	/* NOTE: Dates and venue come first on Mobile, before the abstract */
 	.tmv-se-column-left {
 		order: 1;
 	}
@@ -202,4 +222,5 @@
 	.tmv-se-organizers {
 		grid-template-columns: 1fr;
 	}
+
 }
