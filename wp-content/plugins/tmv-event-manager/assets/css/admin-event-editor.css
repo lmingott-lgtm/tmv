@@ -1,10 +1,21 @@
 /* =========================
  * STYLE: ADMIN EVENT EDITOR
- * ========================= */
+ * =========================
+ *
+ * Styles the three TMV meta boxes inside the WordPress event editor: Event Details, Event
+ * Relationships and Editorial Review.
+ *
+ * NOTE: This file lives inside wp-admin, so it inherits the dashboard stylesheet. Two consequences
+ * run through the whole file: a few declarations need !important to beat core rules, and colours
+ * come from the --wp-admin-theme-color variables so the boxes follow the colour scheme the user
+ * picked in their WordPress profile.
+ */
 
 /* -------- GENERAL LAYOUT -------- */
 
-/* No extra margins */
+/* Meta box body */
+/* NOTE: Core adds a top margin inside every meta box, which would double up with the spacing of
+ * the first TMV section */
 #poststuff .inside {
 	margin-top: 0 !important;
 }
@@ -22,6 +33,7 @@
 	padding-top: var(--tmv-space-m);
 }
 
+/* Separator between consecutive sections */
 .tmv-admin-section:not(:first-child) {
 	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-light);
 }
@@ -38,7 +50,7 @@
 
 /* -------- INPUT BLOCKS & BOXES -------- */
 
-/* Input block */
+/* Input block (one Speaker, one Occurrence, one Organizer) */
 .tmv-admin-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-admin-color-dark);
 	border-radius: var(--tmv-radius-s);
@@ -46,7 +58,7 @@
 	padding: var(--tmv-space-m);
 }
 
-/* Input block last row */
+/* No trailing margin on the last row of an input block */
 .tmv-admin-input-block > .tmv-flex-row:last-child {
 	margin-bottom: 0;
 }
@@ -57,18 +69,24 @@
 	width: 100%;
 }
 
+/* Input placeholders */
+.tmv-admin-input::placeholder {
+	color: var(--tmv-color-gray) !important;
+	font-style: italic;
+}
+
 /* -------- HEADERS & TEXT -------- */
 
 /* Header (Heading + Button) */
 .tmv-admin-header {
-	align-items: end;
+	align-items: end; /* the button sits on the baseline of the heading */
 	display: flex;
 	gap: var(--tmv-space-m);
 	justify-content: space-between;
 	margin-bottom: var(--tmv-space-s);
 }
 
-/* Heading (general) */
+/* Heading */
 .tmv-admin-heading {
 	font-size: var(--tmv-admin-font-size-l) !important;
 	font-weight: var(--tmv-font-weight-xl);
@@ -77,16 +95,16 @@
 	text-transform: uppercase;
 }
 
-/* Heading with explanation */
+/* Heading inside a header: the header already provides the spacing */
+.tmv-admin-header .tmv-admin-heading {
+	margin-bottom: 0;
+}
+
+/* Heading paired with an explanation */
 .tmv-admin-heading-explained {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
-}
-
-/* Heading not in header */
-.tmv-admin-header .tmv-admin-heading {
-	margin-bottom: 0;
 }
 
 /* Explanation */
@@ -96,6 +114,7 @@
 	margin-top: 0;
 }
 
+/* Explanation paired with a heading: the pair provides the spacing */
 .tmv-admin-heading-explained .tmv-admin-explanation {
 	margin-bottom: 0;
 }
@@ -114,15 +133,9 @@
 	margin: var(--tmv-space-xs) 0;
 }
 
-/* Input placeholders */
-.tmv-admin-input::placeholder {
-	color: var(--tmv-color-gray) !important;
-	font-style: italic;
-}
-
 /* -------- BUTTONS -------- */
 
-/* Button (general) */
+/* Button */
 .tmv-admin-button {
 	background: white;
 	border: var(--tmv-thick-s) solid var(--wp-admin-theme-color);
@@ -134,12 +147,14 @@
 
 .tmv-admin-button:hover {
 	background: rgba(var(--wp-admin-theme-color--rgb), .04);
-	cursor: pointer;
 	border-color: var(--wp-admin-theme-color-darker-20);
 	color: var(--wp-admin-theme-color-darker-20);
+	cursor: pointer;
 }
 
-/* ADD & REMOVE Buttons */
+/* ADD & REMOVE buttons */
+/* NOTE: The label is collapsed to zero and the symbol is drawn as pseudo-element content, so the
+ * accessible name in aria-label stays available to screen readers without being displayed */
 .tmv-admin-button--add,
 .tmv-admin-button--remove {
 	font-size: 0;
@@ -148,17 +163,17 @@
 .tmv-admin-button--add::after,
 .tmv-admin-button--remove::after {
 	font-size: var(--tmv-font-size-l);
-	line-height: 0.6;
+	line-height: 0.6; /* keeps the symbol optically centred in the square button */
 }
 
-/* ADD Button */
+/* ADD button */
 .tmv-admin-button--add::after {
 	content: "+";
 }
 
-/* REMOVE Button */
+/* REMOVE button */
 .tmv-admin-button--remove::after {
-	content: "−";
+	content: "−"; /* U+2212 minus sign, visually matched to the plus */
 }
 
 /* -------- CHECKBOXES & RADIO BUTTONS -------- */
@@ -172,20 +187,21 @@
 
 /* Single option */
 .tmv-admin-option {
-	align-self: flex-start;
+	align-self: flex-start; /* the clickable area stops at the end of the label */
 	display: inline-flex;
 	gap: var(--tmv-space-xs);
 }
 
 /* Checkbox / Radio button */
+/* NOTE: Core positions admin checkboxes absolutely, which would pull them out of the flex row */
 .tmv-admin-option input {
-	margin-top: 0.15em;
+	margin-top: 0.15em; /* aligns the box with the first line of the label */
 	position: static;
 }
 
 /* -------- AUTOCOMPLETE BLOCK -------- */
 
-/* Results/selected events wrappers */
+/* Results and selected events wrappers */
 .tmv-admin-autocomplete .tmv-autocomplete-results,
 .tmv-admin-autocomplete .tmv-autocomplete-selected {
 	display: flex;
@@ -211,6 +227,7 @@
 	border-color: var(--wp-admin-theme-color);
 }
 
+/* Result highlighted by the keyboard or selected with the pointer */
 .tmv-admin-autocomplete .tmv-autocomplete-result.is-active,
 .tmv-admin-autocomplete .tmv-autocomplete-result[aria-selected="true"] {
 	background-color: var(--wp-admin-theme-color);
