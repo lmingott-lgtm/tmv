@@ -1,6 +1,11 @@
 /* ======================
  * STYLE: SUBMISSION FORM
- * ====================== */
+ * ======================
+ *
+ * Front-end form used both to submit a new event and to edit an existing one. It is rendered on a
+ * protected page inside the active theme, so several declarations need !important to beat theme
+ * rules on form controls.
+ */
 
 /* -------- FORM LAYOUT -------- */
 
@@ -9,7 +14,12 @@
 	width: 100%;
 }
 
-/* Field footer */
+/* Regular field */
+.tmv-form-field {
+	margin-bottom: var(--tmv-space-l);
+}
+
+/* Field footer (notes on the left, character counter on the right) */
 .tmv-form-footer {
 	align-items: flex-start;
 	display: flex;
@@ -17,21 +27,25 @@
 	justify-content: space-between;
 }
 
-/* Button wrapper */
+/* Submit button wrapper */
 .tmv-form-actions {
 	display: flex;
 	justify-content: center;
 	padding-top: var(--tmv-space-m);
 }
 
-/* -------- FIELDS AND UTILITIES -------- */
+/* -------- FIELDSETS AND COUNTERS -------- */
 
-/* Regular fields */
-.tmv-form-field {
-	margin-bottom: var(--tmv-space-l);
+/* Fieldset legend with an ADD button (Speakers, Occurrences, Organizers) */
+.tmv-form-legend-button {
+	align-items: center;
+	display: inline-flex;
+	gap: var(--tmv-space-s);
+	margin: 0;
 }
 
 /* Character counter */
+/* NOTE: Kept up to date by JavaScript against the maxlength of the matching field */
 .tmv-form-counter {
 	color: var(--tmv-color-gray);
 	font-size: var(--tmv-font-size-xs);
@@ -40,23 +54,17 @@
 	text-align: right !important;
 }
 
-/* Fieldset legend with button */
-.tmv-form-legend-button {
-	align-items: center;
-	display: inline-flex;
-	gap: var(--tmv-space-s);
-	margin: 0;
-}
-
-/* -------- INPUT BOXES -------- */
+/* -------- INPUT BLOCKS -------- */
 
 /* Honeypot field */
+/* NOTE: Anti-spam field. It is moved off-screen rather than hidden with display:none, because a
+ * bot filling in hidden fields would skip a field it cannot see at all */
 .tmv-form-honeypot {
 	left: -9999px;
 	position: absolute;
 }
 
-/* Input block (Occurrence, Speaker, Organizer) */
+/* Input block (one Occurrence, one Speaker, one Organizer) */
 .tmv-form-input-block {
 	border: var(--tmv-thick-s) solid var(--tmv-color-base-1);
 	border-radius: var(--tmv-radius-m);
@@ -65,7 +73,7 @@
 	padding: var(--tmv-space-m);
 }
 
-/* Input block last row */
+/* No trailing margin on the last row of an input block */
 .tmv-form-input-block > .tmv-flex-row:last-child {
 	margin-bottom: 0;
 }
@@ -78,10 +86,12 @@
 	margin-bottom: var(--tmv-space-s);
 }
 
+/* -------- INPUT BOXES -------- */
+
 /* Input box */
 .tmv-form-input {
 	background-color: var(--tmv-color-light-1) !important;
-	border: var(--tmv-thick-m) solid transparent !important;
+	border: var(--tmv-thick-m) solid transparent !important; /* reserves room for the focus border */
 	border-radius: var(--tmv-radius-s) !important;
 	color: var(--tmv-color-xdark) !important;
 	font-family: var(--tmv-font-family);
@@ -91,6 +101,7 @@
 	padding: var(--tmv-space-s) !important;
 }
 
+/* NOTE: The border is only recoloured, never resized, so the field does not shift on focus */
 .tmv-form-input:focus-visible {
 	border-color: var(--tmv-color-dark) !important;
 	outline: none;
@@ -115,6 +126,9 @@
 /* -------- INPUT BOX ICONS -------- */
 
 /* Dropdown menu arrow */
+/* NOTE: The native arrow is removed and replaced by an inline SVG background, so that it can be
+ * drawn in the TMV palette. The stroke colour is hard-coded inside the data URI because CSS
+ * variables cannot be used there */
 .tmv-form-input--dropdown {
 	appearance: none;
 	-webkit-appearance: none;
@@ -128,6 +142,8 @@
 }
 
 /* Calendar and clock icons */
+/* NOTE: Browsers do not expose the colour of the native date and time pickers, so the icon is
+ * recoloured with a filter chain that maps black onto the TMV dark blue */
 .tmv-form-input[type="date"]::-webkit-calendar-picker-indicator,
 .tmv-form-input[type="time"]::-webkit-calendar-picker-indicator {
 	cursor: pointer;
@@ -149,6 +165,7 @@
 }
 
 /* Dropdown menu options */
+/* NOTE: Resets the italic placeholder styling inherited from the closed dropdown */
 .tmv-form-input--dropdown option {
 	color: var(--tmv-color-xdark);
 	font-style: normal;
@@ -156,23 +173,26 @@
 
 /* -------- AUTOCOMPLETE BLOCK -------- */
 
-/* Results/selected events wrappers */
+/* Results and selected events wrappers */
 .tmv-form-autocomplete .tmv-autocomplete-results,
 .tmv-form-autocomplete .tmv-autocomplete-selected {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: wrap; /* results flow onto several rows instead of overflowing */
 	gap: var(--tmv-space-s);
 	margin: var(--tmv-space-m) 0;
 }
 
+/* Results and selected events wrappers (Mobile) */
 @media(max-width: 640px) {
+
 	.tmv-form-autocomplete .tmv-autocomplete-results,
 	.tmv-form-autocomplete .tmv-autocomplete-selected {
 		flex-direction: column;
 	}
+
 }
 
-/* Single result/selected event */
+/* Single result and single selected event: shared shape */
 .tmv-form-autocomplete .tmv-autocomplete-result,
 .tmv-form-autocomplete .tmv-autocomplete-selected-item {
 	border: var(--tmv-thick-s) solid var(--tmv-color-dark) !important;
@@ -194,6 +214,7 @@
 	color: white;
 }
 
+/* Result highlighted by the keyboard or selected with the pointer */
 .tmv-form-autocomplete .tmv-autocomplete-result.is-active,
 .tmv-form-autocomplete .tmv-autocomplete-result[aria-selected="true"] {
 	outline: var(--tmv-thick-m) solid var(--tmv-color-dark);
@@ -201,6 +222,7 @@
 }
 
 /* Single selected event */
+/* NOTE: The right padding is smaller than the left one to make room for the REMOVE button */
 .tmv-form-autocomplete .tmv-autocomplete-selected-item {
 	align-items: center;
 	background-color: var(--tmv-color-base-1);
@@ -229,25 +251,29 @@
 .tmv-form-autocomplete .tmv-autocomplete-selected-item-remove span {
 	display: block;
 	font-weight: var(--tmv-font-weight-xl);
-	transform: translateY(-0.05em);
+	transform: translateY(-0.05em); /* optically centres the symbol in its round button */
 }
 
 
 /* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- DESKTOP & TABLET -------- */
+
 @media(min-width: 641px) {
 
-	/* Character counter */
+	/* Character counter kept on one line beside the notes */
 	.tmv-form-counter {
 		flex-shrink: 0;
 		white-space: nowrap;
 	}
-	
+
 }
 
 /* -------- MOBILE -------- */
+
 @media(max-width: 640px) {
+
+	/* ---- FORM LAYOUT ---- */
 
 	/* Form wrapper */
 	.tmv-form.tmv-wrapper--large {
@@ -260,28 +286,31 @@
 		margin-bottom: var(--tmv-space-m) !important;
 	}
 
-	/* Flex row */
+	/* Paired fields stacked vertically */
 	.tmv-flex-row {
 		flex-direction: column;
 		gap: var(--tmv-space-m);
 	}
 
-	/* Field footer */
+	/* ---- FIELD FOOTER ---- */
+
+	/* NOTE: Notes and counter stack, and the order is reversed so the counter stays closest to
+	 * the field it belongs to */
 	.tmv-form-footer {
 		flex-direction: column;
 		gap: var(--tmv-space-xs) !important;
 	}
 
-	/* Character counter in field footer */
 	.tmv-form-footer .tmv-form-counter {
 		align-self: flex-end;
 		order: 1;
 	}
 
-	/* Notes in field footer */
 	.tmv-form-footer .tmv-notes {
 		order: 2;
 	}
+
+	/* ---- TEXT ---- */
 
 	/* Headings */
 	.tmv-form .tmv-heading,
@@ -291,8 +320,10 @@
 		margin: 0 0 var(--tmv-space-xs) 0;
 		padding: 0;
 	}
-	
-	/* Dropdown menus */
+
+	/* ---- INPUT BOXES ---- */
+
+	/* Dropdown menus: extra right padding keeps the label clear of the arrow */
 	.tmv-form-input.tmv-form-input--dropdown {
 		padding-right: var(--tmv-space-l) !important;
 	}
