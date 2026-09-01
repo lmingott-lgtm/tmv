@@ -1,7 +1,7 @@
 /* ======================
  * STYLE: PUBLIC CALENDAR
- * ====================== */
- /*
+ * ======================
+ *
  * NOTE: This file styles FullCalendar 6.1.19, loaded from cdn.jsdelivr.net in
  * TMV_EM_Public_Templates::render_events_calendar(). Rules targeting .fc-* selectors depend on the
  * internal markup and specificity of that exact version, which is why they need !important.
@@ -9,11 +9,15 @@
  * Before upgrading FullCalendar, check the .fc-* rules below against the new markup and verify:
  * toolbar and view buttons, Month/Week/Day/List views, the mobile Month View dots, and the borders
  * of the scroll grid. The version is pinned in both wp_enqueue_style() and wp_enqueue_script().
+ *
+ * The file follows the same order as the interface: layout, toolbar, column headers, elements
+ * shared by every view, then one section per view, then the filters. Responsive overrides for all
+ * of them are grouped at the bottom.
  */
 
 /* -------- CALENDAR LAYOUT -------- */
 
-/* Calendar wrapper */
+/* Calendar wrapper (calendar + filters) */
 .tmv-calendar-wrapper {
 	max-width: 1100px;
 }
@@ -27,6 +31,7 @@
 }
 
 /* Remove extra table spacing */
+/* NOTE: FullCalendar builds its views out of real tables, which most themes give a bottom margin */
 .tmv-calendar .fc-scrollgrid {
 	margin-bottom: 0 !important;
 }
@@ -37,20 +42,22 @@
 }
 
 /* Correct sticky border behavior */
+/* NOTE: The header row stays pinned while the grid scrolls, and loses its bottom border in the
+ * process, so the border is restored on the sticky section itself */
 .tmv-calendar .fc-scrollgrid-section-sticky > * {
 	border-bottom: var(--tmv-thick-s) solid var(--tmv-color-xdark) !important;
 }
 
 /* -------- CALENDAR TOOLBAR (GENERAL) -------- */
 
-/* Toolbar title */
+/* Toolbar title (current month, week or day) */
 .tmv-calendar .fc-toolbar-title {
 	color: var(--tmv-color-dark);
 	font-weight: var(--tmv-font-weight-xl);
 	text-transform: uppercase;
 }
 
-/* Toolbar buttons */
+/* Toolbar buttons (navigation + view switch) */
 .tmv-calendar .fc-button {
 	background-color: var(--tmv-color-base-1);
 	border: none;
@@ -64,16 +71,18 @@
 	margin-left: 0;
 }
 
+/* Disabled button (PREV at the start of the range, NEXT at the end) */
 .tmv-calendar .fc-button:disabled {
 	background-color: var(--tmv-color-gray);
 	cursor: default;
-	opacity: 1;
+	opacity: 1; /* colour alone signals the disabled state, without fading the label */
 }
 
 .tmv-calendar .fc-button:not(:disabled):hover {
 	background-color: var(--tmv-color-soft-1) !important;
 }
 
+/* Button of the view currently open */
 .tmv-calendar .fc-button-active {
 	background-color: var(--tmv-color-base-2) !important;
 }
@@ -82,6 +91,7 @@
 	background-color: var(--tmv-color-soft-2) !important;
 }
 
+/* NOTE: The FullCalendar focus ring is replaced by an outline visible only to keyboard users */
 .tmv-calendar .fc-button:focus {
 	box-shadow: none !important;
 }
@@ -97,12 +107,13 @@
 /* Header cell */
 .tmv-calendar .fc-col-header-cell {
 	background-color: var(--tmv-color-light-1);
-	border-bottom: none;
+	border-bottom: none; /* the sticky border above already draws this edge */
 	border-color: var(--tmv-color-xdark);
-	padding: 0;
+	padding: 0; /* the padding lives on the cushion, so it also covers the link area */
 }
 
 /* Header cell cushion */
+/* NOTE: The content of the cushion is built in public-calendar.js by dayHeaderContent */
 .tmv-calendar .fc-col-header-cell-cushion {
 	color: var(--tmv-color-dark);
 	display: block;
@@ -112,7 +123,7 @@
 	text-decoration: none;
 }
 
-/* Borders */
+/* Grid borders */
 .tmv-calendar .fc-scrollgrid,
 .tmv-calendar .fc-scrollgrid-section > td,
 .tmv-calendar .fc-scrollgrid-section > th {
@@ -126,14 +137,9 @@
 	background-color: var(--tmv-color-light-2) !important;
 }
 
-/* Events */
+/* Event */
 .tmv-calendar-event {
-	min-width: 0;
-}
-
-/* Events in Month View */
-.fc-dayGridMonth-view .tmv-calendar-event {
-	width: 100%;
+	min-width: 0; /* lets a long title be clipped instead of widening its cell */
 }
 
 /* Event title */
@@ -146,14 +152,7 @@
 	white-space: nowrap;
 }
 
-/* Event title in Month View */
-.fc-dayGridMonth-view .tmv-calendar-event-title {
-	display: block;
-	text-align: center;
-	width: 100%;
-}
-
-/* Event metadata */
+/* Event metadata (Event Type, Format, venue) */
 .tmv-calendar-event-meta {
 	display: flex;
 	font-size: var(--tmv-font-size-s);
@@ -162,7 +161,7 @@
 	padding: var(--tmv-space-s) 0;
 }
 
-/* Event Type and Format */
+/* Event Type and Format badges */
 .tmv-calendar-event-meta .tmv-badge {
 	padding: var(--tmv-space-xs) var(--tmv-space-s);
 }
@@ -175,6 +174,8 @@
 /* -------- MONTH VIEW -------- */
 
 /* Weekday headers */
+/* NOTE: dayHeaderContent emits both spellings of the weekday in Month View, and only one of the
+ * two is displayed. The narrow one takes over on Mobile, in the responsive section below */
 .tmv-weekday-narrow {
 	display: none;
 }
@@ -185,13 +186,13 @@
 	border-color: var(--tmv-color-xdark);
 }
 
-/* Single days */
+/* Single day */
 .tmv-calendar .fc-daygrid-day {
 	border-color: var(--tmv-color-xdark);
 	padding: 2px var(--tmv-space-xs);
 }
 
-/* Day numbers */
+/* Day number */
 .tmv-calendar .fc-daygrid-day-number {
 	color: var(--tmv-color-xdark);
 	font-weight: var(--tmv-font-weight-xl);
@@ -219,6 +220,17 @@
 	width: 100%;
 }
 
+/* Event and event title fill the whole day cell */
+.fc-dayGridMonth-view .tmv-calendar-event {
+	width: 100%;
+}
+
+.fc-dayGridMonth-view .tmv-calendar-event-title {
+	display: block;
+	text-align: center;
+	width: 100%;
+}
+
 /* -------- WEEK/DAY VIEW -------- */
 
 /* Whole grid */
@@ -228,11 +240,12 @@
 }
 
 /* No Day View on Desktop/Tablet */
+/* NOTE: Week and Day View swap places on Mobile, in the responsive section below */
 .tmv-calendar .fc-timeGridDay-button {
 	display: none;
 }
 
-/* Grid divider */
+/* Divider between the all-day row and the time grid */
 .tmv-calendar .fc-timegrid-divider {
 	border: var(--tmv-thick-s) solid var(--tmv-color-xdark);
 	padding: 0;
@@ -245,7 +258,7 @@
 
 /* Grid slots (minor) */
 .tmv-calendar .fc-timegrid-slot-minor {
-	border-top: var(--tmv-thick-s) dashed var(--tmv-color-gray);
+	border-top: var(--tmv-thick-s) dashed var(--tmv-color-gray); /* half-hour lines */
 }
 
 /* Grid slot label */
@@ -269,7 +282,7 @@
 .tmv-calendar .fc-timegrid-axis-cushion,
 .tmv-calendar .fc-timegrid-slot-label-cushion {
 	font-weight: var(--tmv-font-weight-l);
-	min-width: 70px !important;
+	min-width: 70px !important; /* keeps the hour labels on a single line */
 }
 
 /* Regular columns */
@@ -308,14 +321,14 @@
 	margin-bottom: 0;
 }
 
-/* Empty list */
+/* Empty list (no events in the current range) */
 .tmv-calendar .fc-list-empty {
 	background-color: var(--tmv-color-gray);
 	color: white;
 	font-weight: var(--tmv-font-weight-m);
 }
 
-/* Day cushion */
+/* Day cushion (date heading above the events of one day) */
 .tmv-calendar .fc-list-day-cushion {
 	background-color: var(--tmv-color-light-1);
 	color: var(--tmv-color-dark);
@@ -335,18 +348,22 @@
 }
 
 /* Event title */
+/* NOTE: The shared event title is white because it sits on a coloured block in the other views.
+ * List View has no coloured block, so the colour is overridden here */
 .tmv-calendar .fc-listMonth-view .tmv-calendar-event-title {
 	color: var(--tmv-color-xdark) !important;
 }
 
 /* -------- FILTERS LAYOUT -------- */
 
-/* Filters wrapper (whole block) */
+/* Filters block */
 .tmv-calendar-wrapper .tmv-filters {
 	margin-top: var(--tmv-space-l);
 }
 
-/* Filters wrapper (Institution, Format, Research Areas) */
+/* Filter groups (Institution, Format, Research Areas) */
+/* NOTE: The three columns have different minimum widths because Research Areas holds many more
+ * options than the other two */
 .tmv-calendar-wrapper .tmv-filter-wrapper {
 	display: grid;
 	gap: var(--tmv-space-m);
@@ -357,12 +374,13 @@
 	margin-bottom: 0;
 }
 
-/* Filters wrapper (Event Type) */
+/* Filter group (Event Type) on a full-width row of its own */
 .tmv-calendar-wrapper .tmv-filter-wrapper--type {
 	grid-template-columns: 1fr;
 }
 
-/* Buttons wrapper */
+/* Actions (APPLY and RESET buttons) */
+/* NOTE: Two equal cells, with the buttons pushed against the middle so they stay paired */
 .tmv-calendar-wrapper .tmv-filter-actions {
 	display: grid;
 	gap: var(--tmv-space-m);
@@ -384,11 +402,12 @@
 /* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- TABLET -------- */
+
 @media(max-width: 1024px) {
 
 	/* ---- CALENDAR ELEMENTS ---- */
 
-	/* Event metadata */
+	/* Event metadata stacked vertically in the narrower cells */
 	.tmv-calendar-event-meta {
 		display: flex;
 		flex-direction: column;
@@ -397,7 +416,7 @@
 
 	/* ---- TOOLBAR ---- */
 
-	/* Toolbar font size */
+	/* Toolbar */
 	.tmv-calendar .fc-toolbar {
 		font-size: var(--tmv-font-size-xs);
 	}
@@ -427,19 +446,21 @@
 	}
 
 	/* ---- MONTH & WEEK VIEW ---- */
+
+	/* Event title */
 	.fc-dayGridMonth-view .tmv-calendar-event-title,
 	.fc-timeGridWeek-view .tmv-calendar-event-title {
 		font-size: var(--tmv-font-size-s);
 	}
 
 	/* ---- FILTERS ---- */
-	
-	/* Filters wrapper (Institution, Format, Research Areas) */
+
+	/* Filter groups (Institution, Format, Research Areas) in three equal columns */
 	.tmv-calendar-wrapper .tmv-filter-wrapper {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
-	/* Filters wrapper (Event Type) */
+	/* Filter group (Event Type) */
 	.tmv-calendar-wrapper .tmv-filter-wrapper--type {
 		grid-template-columns: 1fr;
 	}
@@ -448,14 +469,15 @@
 	.tmv-calendar-wrapper .tmv-options--type {
 		columns: 2;
 	}
-	
+
 }
 
 /* -------- MOBILE -------- */
+
 @media(max-width: 640px) {
 
 	/* ---- CALENDAR LAYOUT ---- */
-	
+
 	/* Calendar */
 	.tmv-calendar {
 		padding: var(--tmv-space-m) !important;
@@ -463,7 +485,8 @@
 
 	/* ---- TOOLBAR ---- */
 
-	/* Toolbar */
+	/* NOTE: The toolbar becomes a column and its three chunks are reordered: view buttons first,
+	 * then the title, then the navigation arrows */
 	.tmv-calendar .fc-toolbar {
 		display: flex;
 		flex-direction: column;
@@ -503,7 +526,7 @@
 		text-align: center;
 	}
 
-	/* Weekday headers */
+	/* Weekday headers: the narrow spelling replaces the short one */
 	.tmv-weekday-short {
 		display: none;
 	}
@@ -522,7 +545,7 @@
 
 	/* Day frame */
 	.tmv-calendar .fc-daygrid-day-frame {
-		max-height: 3.5rem;
+		max-height: 3.5rem; /* keeps every week row the same height */
 	}
 
 	/* Day top */
@@ -530,12 +553,15 @@
 		justify-content: center;
 	}
 
+	/* NOTE: Event boxes do not fit in a mobile month cell, so public-calendar.js replaces them
+	 * with one dot per event, and tapping a day opens the daily summary in the modal */
+
 	/* Event dots wrapper */
 	.tmv-calendar .fc-daygrid-day-events {
 		display: flex;
 		justify-content: center;
 		margin: 0;
-		min-height: var(--tmv-icon-size-m);
+		min-height: var(--tmv-icon-size-m); /* reserves the row even on days with no events */
 	}
 
 	/* Event dots */
@@ -561,12 +587,11 @@
 
 	/* ---- DAY VIEW ---- */
 
-	/* No Week View */
+	/* NOTE: Week View has too many columns for a phone, so it is swapped for Day View */
 	.tmv-calendar .fc-timeGridWeek-button {
 		display: none;
 	}
 
-	/* Show Day View */
 	.tmv-calendar .fc-timeGridDay-button {
 		display: inline-block;
 	}
@@ -581,7 +606,10 @@
 	}
 
 	/* ---- LIST VIEW ---- */
-	
+
+	/* NOTE: The list stops behaving as a table and becomes a stack of full-width blocks, so that
+	 * long titles wrap instead of forcing the page to scroll sideways */
+
 	/* Full table */
 	.tmv-calendar .fc-list-table,
 	.tmv-calendar .fc-list-table tbody {
@@ -614,6 +642,7 @@
 		border-bottom: var(--tmv-thick-s) solid var(--tmv-color-base-1);
 	}
 
+	/* No separator before a new day heading or at the end of the list */
 	.tmv-calendar .fc-list-event:last-child,
 	.tmv-calendar .fc-list-event:has(+ .fc-list-day) {
 		border-bottom: 0;
@@ -638,7 +667,7 @@
 		padding-top: 0;
 	}
 
-	/* Event title and meta */
+	/* Event title and metadata allowed to wrap */
 	.tmv-calendar .fc-list-event-title,
 	.tmv-calendar .fc-list-event-title .tmv-calendar-event,
 	.tmv-calendar .fc-list-event-title .tmv-calendar-event-title,
@@ -648,6 +677,7 @@
 		white-space: normal;
 	}
 
+	/* NOTE: Undoes the clipping applied to titles in the other views */
 	.tmv-calendar .fc-list-event-title .tmv-calendar-event-title,
 	.tmv-calendar .fc-list-event-title .tmv-calendar-event-meta {
 		overflow: visible;
@@ -657,8 +687,8 @@
 	}
 
 	/* ---- FILTERS ---- */
-	
-	/* Filters wrapper (Institution, Format, Research Areas) */
+
+	/* Filter groups (Institution, Format, Research Areas) stacked */
 	.tmv-calendar-wrapper .tmv-filter-wrapper {
 		gap: 0;
 		grid-template-columns: 1fr;
@@ -670,12 +700,11 @@
 		columns: 1;
 	}
 
-	/* Buttons wrapper */
+	/* Actions (APPLY and RESET buttons) stacked and centred */
 	.tmv-calendar-wrapper .tmv-filter-actions {
 		grid-template-columns: 1fr;
 	}
 
-	/* APPLY and RESET buttons */
 	.tmv-calendar-wrapper .tmv-filter-actions > :first-child,
 	.tmv-calendar-wrapper .tmv-filter-actions > :last-child {
 		justify-self: center;
