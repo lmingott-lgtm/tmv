@@ -11,6 +11,12 @@
 
 /* ============ DESIGN TOKENS ============ */
 
+/* NOTE: The front-end half of this block is mirrored in the :root of the child theme, in
+ * wp-content/themes/tmv-child/style.css. The duplication is deliberate: this file is not loaded
+ * on pages holding no TMV content, and the theme stylesheet is never loaded in wp-admin, so
+ * neither of the two can cover the other. Whenever a token changes, change it in both files.
+ */
+
 :root {
 
 	/* Admin colors */
