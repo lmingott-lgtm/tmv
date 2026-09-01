@@ -1,14 +1,20 @@
 /* =====================
  * STYLE: PUBLIC ARCHIVE
- * ===================== */
+ * =====================
+ *
+ * Public page listing past events, grouped by year and loaded page by page from the archive REST
+ * endpoint. Filters and event detail modal are shared with the public calendar.
+ */
 
 /* -------- ARCHIVE LAYOUT -------- */
 
+/* NOTE: Two columns on Desktop only. Tablet and Mobile fall back to a single stacked column,
+ * defined in the responsive section at the bottom of this file */
 @media(min-width: 1025px) {
 
-	/* Archive layout (Desktop only) */
+	/* Archive layout (event list + sidebar) */
 	.tmv-archive-layout {
-		align-items: start;
+		align-items: start; /* the sidebar keeps its own height instead of matching the list */
 		display: grid;
 		gap: var(--tmv-space-xl);
 		grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
@@ -16,18 +22,18 @@
 
 }
 
-/* -------- ARCHIVE SIDEBAR -------- */
+/* -------- ARCHIVE SIDEBAR (FILTERS) -------- */
 
 /* Event Type options */
 .tmv-archive-sidebar .tmv-options--type {
-	columns: 1;
+	columns: 1; /* one column only: the sidebar is too narrow for the default four */
 }
 
 /* Actions (APPLY and RESET buttons) */
 .tmv-archive-sidebar .tmv-filter-actions {
 	display: grid;
 	gap: var(--tmv-space-m);
-	grid-template-columns: 1fr;
+	grid-template-columns: 1fr; /* the two buttons stack instead of sitting side by side */
 	margin-inline: auto;
 	width: fit-content;
 }
@@ -35,12 +41,12 @@
 /* ---- DESKTOP ONLY ---- */
 @media(min-width: 1025px) {
 
-	/* Filters in sidebar */
+	/* Filters block */
 	.tmv-archive-sidebar .tmv-filters {
 		margin-top: var(--tmv-space-l);
 	}
 
-	/* Filter wrappers */
+	/* Filter groups stacked vertically inside the narrow sidebar */
 	.tmv-archive-sidebar .tmv-filter-wrapper {
 		display: grid;
 		grid-template-columns: 1fr;
@@ -55,12 +61,12 @@
 	.tmv-archive-sidebar .tmv-wrapper {
 		width: 60%;
 	}
-	
+
 }
 
 /* -------- EVENT LIST -------- */
 
-/* Year groups */
+/* Year group */
 .tmv-archive-list > section {
 	margin-bottom: var(--tmv-space-xl) !important;
 }
@@ -82,15 +88,16 @@
 	border-bottom: var(--tmv-thick-m) solid var(--tmv-color-light-1);
 	display: flex;
 	gap: var(--tmv-space-m);
-	justify-content: space-between;
+	justify-content: space-between; /* pushes the VIEW button to the right edge */
 	padding: var(--tmv-space-m) 0;
 }
 
+/* No separator after the last event of a year group */
 .tmv-archive-event:last-child {
 	border-bottom: none;
 }
 
-/* Event Title, Event Type, Occurrences & Contained Events */
+/* Event Title, Event Type, occurrences and contained events */
 .tmv-archive-event-main {
 	display: flex;
 	flex-direction: column;
@@ -100,10 +107,10 @@
 /* Contained events block */
 .tmv-archive-event-main ul {
 	list-style: disc;
+	margin-bottom: 0;
 	margin-left: 0;
 	margin-top: var(--tmv-space-s);
-	margin-bottom: 0;
-	padding-left: var(--tmv-space-l);
+	padding-left: var(--tmv-space-l); /* indents the list markers under the container event */
 }
 
 /* -------- PAGINATION -------- */
@@ -129,12 +136,12 @@
 	background-color: var(--tmv-color-soft-1);
 }
 
-/* PREVIOUS button */
+/* NOTE: The two arrows are optically off-centre inside their round button, so each one is
+ * nudged back by a pixel in its own direction */
 #tmv-archive-previous span {
 	transform: translateX(-1px);
 }
 
-/* NEXT button */
 #tmv-archive-next span {
 	transform: translateX(1px);
 }
@@ -143,9 +150,12 @@
 /* ============ RESPONSIVE DESIGN ============ */
 
 /* -------- TABLET AND MOBILE -------- */
+
 @media(max-width: 1024px) {
 
-	/* Archive layout */
+	/* ---- ARCHIVE LAYOUT ---- */
+
+	/* Event list and filters stacked in a single column */
 	.tmv-archive-layout {
 		display: flex;
 		flex-direction: column;
@@ -155,23 +165,25 @@
 }
 
 /* -------- MOBILE -------- */
+
 @media(max-width: 640px) {
+
+	/* ---- EVENT LIST ---- */
 
 	/* Single event stacked vertically */
 	.tmv-archive-event {
 		flex-direction: column;
 		gap: 0;
 	}
-	
-	/* Event Title, Event Type, Occurrences & Contained Events */
+
+	/* Event Title, Event Type, occurrences and contained events */
 	.tmv-archive-event-main {
 		margin-bottom: var(--tmv-space-m);
 	}
-	
-	/* Event Type & Occurrences */
+
+	/* Event Type and occurrences */
 	.tmv-archive-event-main .tmv-wrapper-badge-text {
 		font-size: var(--tmv-font-size-s);
-		
 	}
-	
+
 }
