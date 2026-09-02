@@ -347,13 +347,20 @@ document.addEventListener('DOMContentLoaded', function () {
 			hour12: false
 		},
 
-		/* Day View shows the hour only, since its column is narrower */
 		views: {
+			/* Day View shows the hour only, since its column is narrower */
 			timeGridDay: {
 				slotLabelFormat: {
 					hour:   '2-digit',
 					hour12: false
 				}
+			},
+
+			/* NOTE: A date-only occurrence carries no timetable, so the List View leaves its time
+			   cell empty instead of labelling it. The label is kept in the Week and Day Views,
+			   where it names the row holding the events with no time */
+			list: {
+				allDayText: ''
 			}
 		},
 
