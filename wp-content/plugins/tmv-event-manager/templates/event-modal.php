@@ -51,7 +51,7 @@ if (!defined('ABSPATH')) {
 <div
 	id="tmv-event-modal-config"
 	hidden
-	data-all-day="<?php esc_attr_e('Not specified', 'tmv-event-manager');?>"
+	data-all-day="<?php esc_attr_e('All-day', 'tmv-event-manager');?>"
 	data-from="<?php esc_attr_e('from', 'tmv-event-manager');?>"
 	data-to="<?php esc_attr_e('to', 'tmv-event-manager');?>"
 	data-until="<?php esc_attr_e('until', 'tmv-event-manager');?>"
