@@ -486,6 +486,7 @@ if (!defined('ABSPATH')) {
 					type="email"
 					id="tmv_contact_email_admin"
 					name="tmv_contact_email_admin"
+					placeholder="name@example.con"
 					value="<?php echo esc_attr($details['contact_email']);?>"
 					class="tmv-admin-input"
 				>
