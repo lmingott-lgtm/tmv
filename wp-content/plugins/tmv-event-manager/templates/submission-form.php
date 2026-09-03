@@ -878,7 +878,6 @@ if (!is_array($old_research_area_values)) {
 				type="email"
 				id="tmv_contact_email"
 				name="tmv_contact_email"
-				maxlength="250"
 				placeholder="name@example.com"
 				class="tmv-form-input tmv-form-input--full"
 				value="<?php echo esc_attr($old_values['tmv_contact_email'] ?? '');?>"
