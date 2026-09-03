@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 
 		<!-- Heading -->
 		<p class="tmv-admin-heading">
-			<?php esc_html_e('Notes to Reviewer', 'tmv-event-manager');?>
+			<?php esc_html_e('Editorial Notes to Reviewers', 'tmv-event-manager');?>
 		</p>
 
 		<!-- Notes -->
