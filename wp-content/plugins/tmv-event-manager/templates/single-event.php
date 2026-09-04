@@ -308,9 +308,9 @@ if (have_posts()) :
 							<!-- NOTE: Never public. Shown to the event owner alone, so that they can
 							     check what they entered without exposing access details -->
 							<?php if ($user_owns_event && $online_notes !== '') :?>
-								<p class="tmv-description tmv-text-small">
+								<div class="tmv-description tmv-text-small">
 									<?php echo wp_kses_post(wpautop($online_notes));?>
-								</p>
+								</div>
 
 								<p class="tmv-explanation tmv-text-small">
 									<?php esc_html_e('Visible to you only: these notes are not published.', 'tmv-event-manager');?>
