@@ -62,9 +62,10 @@ final class TMV_EM_Notifications {
 
 		/* Every other transition worth telling the owner about */
 		$notifiable_transitions = [
-			'pending' => ['trash'],
-			'publish' => ['pending', 'draft', 'trash'],
 			'draft'   => ['pending', 'trash'],
+			'pending' => ['draft', 'trash'],
+			'publish' => ['draft', 'pending', 'trash'],
+			'trash'   => ['draft', 'pending'],
 		];
 
 		if (isset($notifiable_transitions[$old_status]) && in_array($new_status, $notifiable_transitions[$old_status], true)) {
