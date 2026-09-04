@@ -35,6 +35,11 @@ if (have_posts()) :
 		$container_event	= $is_single_event ? TMV_EM_Event_Relationships::get_public_container_reference((int) $event['id']) : [];
 		$contained_events	= $is_container_event ? TMV_EM_Event_Data::get_published_contained_events((int) $event['id']) : [];
 
+		/* NOTE: A published contained event stays hidden while its container is not published.
+		   The reference above is empty in that case, so the container is looked up again here */
+		$blocking_container_id	= $is_single_event ? TMV_EM_Event_Relationships::get_container_event_id((int) $event['id']) : 0;
+		$container_holds_back	= $blocking_container_id > 0 && get_post_status($blocking_container_id) !== 'publish';
+
 		$contained_events_by_date = TMV_EM_Event_Datetime::group_contained_events_by_date($contained_events);
 
 		/* Institutions, Research Areas */
@@ -84,7 +89,12 @@ if (have_posts()) :
 			<!------ EDITORIAL PREVIEW NOTICE ------>
 			<?php if (!TMV_EM_Event_Types::event_is_publicly_accessible($event_id)) :?>
 				<div class="tmv-notice tmv-notice--warning">
-					<?php esc_html_e('Preview: this event is not publicly visible.', 'tmv-event-manager');?>
+					<?php
+					/* A published event held back by its container needs the reason spelled out: its status says otherwise */
+					echo $container_holds_back && get_post_status($event_id) === 'publish'
+						? esc_html__('Preview: this event is published, but it stays hidden from visitors until its container event is published too.', 'tmv-event-manager')
+						: esc_html__('Preview: this event is not publicly visible.', 'tmv-event-manager');
+					?>
 				</div>
 			<?php endif;?>
 
