@@ -680,20 +680,28 @@ final class TMV_EM_Admin_Event_Editor {
 	}
 
 
-	/* PREVENT INCOMPLETE EVENTS FROM BEING SAVED AS PUBLISHED FROM THE FULL ADMIN EDITOR */
+	/* PREVENT INCOMPLETE EVENTS FROM BEING SAVED AS PUBLISHED OR PENDING FROM THE FULL ADMIN EDITOR */
 	public static function prevent_incomplete_publication_before_save(array $data, array $postarr): array {
 		if (($data['post_type'] ?? '') !== TMV_EM_Event_Types::CPT) {
 			return $data;
 		}
 
-		/* Only an attempt to publish is checked: any other status may stay incomplete */
-		if (($data['post_status'] ?? '') !== 'publish') {
+		/* An incomplete event may sit in Draft, but never in one of the two workflow statuses */
+		if (!in_array($data['post_status'] ?? '', ['publish', 'pending'], true)) {
 			return $data;
 		}
 
 		$post_id = isset($postarr['ID']) ? absint($postarr['ID']) : 0;
 
 		if ($post_id <= 0) {
+			return $data;
+		}
+
+		/* NOTE: The status-transition helpers call wp_update_post() from inside save_post, which
+		   fires this filter a second time. Those calls carry a status the editorial workflow has
+		   already decided — requesting corrections moves the event to Pending Review on purpose —
+		   and must not be second-guessed here */
+		if (isset(self::$events_being_saved[$post_id])) {
 			return $data;
 		}
 
