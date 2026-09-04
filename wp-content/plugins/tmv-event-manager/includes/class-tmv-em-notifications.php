@@ -138,7 +138,7 @@ Owner: %s
 			],
 
 			'tmv_em_correction_submitted' => [
-				__('Correction submitted', 'tmv-event-manager'),
+				__('Corrections submitted', 'tmv-event-manager'),
 				__('A contributor has updated an event after corrections were requested. The event is now ready for renewed editorial review.', 'tmv-event-manager'),
 			],
 		];
