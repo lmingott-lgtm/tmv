@@ -613,10 +613,10 @@ final class TMV_EM_Submission_Form {
 		/* An answer to a correction request carries its own notification, whatever the previous status */
 		$correction_submitted = self::maybe_mark_correction_submitted_after_contributor_update($post_id);
 
-		/* NOTE: A draft coming back into the queue is announced as a new submission is, unless the
+		/* NOTE: A draft coming back into the queue is announced to the Reviewers, unless the
 		   correction flow has already spoken for it: two messages about one save would be noise */
 		if ($resubmitted_from_draft && !$correction_submitted) {
-			do_action('tmv_em_event_submitted', $post_id);
+			do_action('tmv_em_draft_submitted', $post_id);
 		}
 
 		TMV_EM_Event_Data::invalidate_event($post_id);
