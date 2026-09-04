@@ -470,7 +470,14 @@ final class TMV_EM_Event_Datetime {
 			/* A multi-day occurrence needs a valid end date, strictly later than the start one */
 			if ($is_multi_day) {
 				if ($date_end === '') {
-					$result['missing'][] = sprintf(__('Occurrence %d requires an end date.', 'tmv-event-manager'), $occurrence_number);
+					/* NOTE: Identified by its start date rather than by its position: the admin editor
+					   discards the submitted occurrences and reloads the stored ones, so a position
+					   would point at a block that is no longer on screen */
+					$result['missing'][] = sprintf(
+						/* translators: %s: start date of the incomplete occurrence */
+						__('The occurrence starting on %s requires an end date.', 'tmv-event-manager'),
+						$date_start
+					);
 
 					continue;
 				}
@@ -490,7 +497,11 @@ final class TMV_EM_Event_Datetime {
 
 			/* When times are provided, both of them are required */
 			if ($has_time && ($time_start === '' || $time_end === '')) {
-				$result['missing'][] = sprintf(__('Occurrence %d requires both a start time and an end time.', 'tmv-event-manager'), $occurrence_number);
+				$result['missing'][] = sprintf(
+					/* translators: %s: start date of the incomplete occurrence */
+					__('The occurrence starting on %s requires both a start time and an end time.', 'tmv-event-manager'),
+					$date_start
+				);
 
 				continue;
 			}
