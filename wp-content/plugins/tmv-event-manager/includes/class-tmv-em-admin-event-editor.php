@@ -308,13 +308,28 @@ final class TMV_EM_Admin_Event_Editor {
 	private static function get_editorial_review_template_data(int $post_id): array {
 		return [
 			'details' => [
-				'notes_to_reviewer' => (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
-				'review_note'       => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
-				'editorial_flag'    => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
-				'review_note_by'    => TMV_EM_Event_Data::get_user_display_name((int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true)),
-				'review_note_at'    => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+				'notes_to_reviewer'       => (string) get_post_meta($post_id, self::META_NOTES_TO_REVIEWER, true),
+				'review_note'             => (string) get_post_meta($post_id, self::META_REVIEW_NOTE, true),
+				'editorial_flag'          => (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true),
+				'review_note_by'          => TMV_EM_Event_Data::get_user_display_name((int) get_post_meta($post_id, self::META_REVIEW_NOTE_BY, true)),
+				'review_note_at'          => (string) get_post_meta($post_id, self::META_REVIEW_NOTE_AT, true),
+				'container_holds_back'    => self::container_holds_back_publication($post_id),
 			],
 		];
+	}
+
+
+	/* CHECK WHETHER A PUBLISHED EVENT IS KEPT OFF THE PUBLIC SITE BY AN UNPUBLISHED CONTAINER */
+	/* NOTE: Mirrors TMV_EM_Event_Types::event_is_publicly_accessible(), but reports only this one
+	   cause, so that the editor can explain a Published status that produces no public page */
+	private static function container_holds_back_publication(int $post_id): bool {
+		if (get_post_status($post_id) !== 'publish') {
+			return false;
+		}
+
+		$container_event_id = TMV_EM_Event_Relationships::get_container_event_id($post_id);
+
+		return $container_event_id > 0 && get_post_status($container_event_id) !== 'publish';
 	}
 
 
