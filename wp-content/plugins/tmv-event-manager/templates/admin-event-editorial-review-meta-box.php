@@ -10,6 +10,13 @@ if (!defined('ABSPATH')) {
      TEMPLATE: EDITORIAL REVIEW BOX IN ADMIN EVENT EDITOR
 ========================================================= -->
 
+<!------ CONTAINER HOLDING BACK PUBLICATION ------>
+<?php if (!empty($details['container_holds_back'])) :?>
+	<div class="notice notice-warning inline">
+		<p><?php esc_html_e('This event is published, but it is not visible to the public: its container event has not been published yet. It will appear on the public site as soon as the container is published.', 'tmv-event-manager');?></p>
+	</div>
+<?php endif;?>
+
 <!------ NOTES TO REVIEWER ------>
 <?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
 	<div class="notice notice-warning inline">
