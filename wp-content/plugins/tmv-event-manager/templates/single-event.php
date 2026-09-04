@@ -308,13 +308,11 @@ if (have_posts()) :
 							<!-- NOTE: Never public. Shown to the event owner alone, so that they can
 							     check what they entered without exposing access details -->
 							<?php if ($user_owns_event && $online_notes !== '') :?>
-								<div class="tmv-wrapper-header tmv-wrapper-header--small">
-									<?php esc_html_e('Notes about the Videoconference', 'tmv-event-manager');?>
-								</div>
-
-								<div><?php echo wp_kses_post(wpautop($online_notes));?></div>
-
 								<p class="tmv-description tmv-text-small">
+									<?php echo wp_kses_post(wpautop($online_notes));?>
+								</p>
+
+								<p class="tmv-explanation tmv-text-small">
 									<?php esc_html_e('Visible to you only: these notes are not published.', 'tmv-event-manager');?>
 								</p>
 							<?php endif;?>
