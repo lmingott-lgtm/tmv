@@ -209,11 +209,31 @@ final class TMV_EM_Admin_Columns {
 			return;
 		}
 
-		/* Sort on the stored start datetime, comparing it as a date and not as plain text */
-		$query->set('meta_key', TMV_EM_Event_Types::META_DATETIME_START);
-		$query->set('meta_type', 'DATETIME');
-		$query->set('orderby', 'meta_value');
-		$query->set('order', strtoupper((string) $query->get('order')) === 'DESC' ? 'DESC' : 'ASC');
+		$order = strtoupper((string) $query->get('order')) === 'DESC' ? 'DESC' : 'ASC';
+
+		$query->set('meta_query', [
+			'relation' => 'AND',
+
+			'occurrence_start' => [
+				'key'     => TMV_EM_Event_Types::META_DATETIME_START,
+				'compare' => 'EXISTS',
+				'type'    => 'DATETIME',
+			],
+
+			'occurrence_end' => [
+				'key'     => TMV_EM_Event_Types::META_DATETIME_END,
+				'compare' => 'EXISTS',
+				'type'    => 'DATETIME',
+			],
+		]);
+
+		/* Start datetime first, end datetime as tie-breaker, both in the requested direction */
+		$query->set('orderby', [
+			'occurrence_start' => $order,
+			'occurrence_end'   => $order,
+		]);
+
+		$query->set('order', $order);
 	}
 
 
