@@ -681,8 +681,8 @@ final class TMV_EM_Event_Types {
 	/* RETURN ALL VALID EDITORIAL FLAGS WITH THEIR EDITORIAL LABELS */
 	public static function get_editorial_flag_labels(): array {
 		return [
-			self::FLAG_NEEDS_CORRECTION     => __('Correction requested', 'tmv-event-manager'),
-			self::FLAG_CORRECTION_SUBMITTED => __('Correction submitted', 'tmv-event-manager'),
+			self::FLAG_NEEDS_CORRECTION     => __('Corrections requested', 'tmv-event-manager'),
+			self::FLAG_CORRECTION_SUBMITTED => __('Corrections submitted', 'tmv-event-manager'),
 			self::FLAG_CRITICAL_UPDATE      => __('Critical update', 'tmv-event-manager'),
 			self::FLAG_RESTORED             => __('Restored', 'tmv-event-manager'),
 		];
