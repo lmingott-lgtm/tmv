@@ -451,6 +451,7 @@ final class TMV_EM_Event_Datetime {
 			$has_time     = !empty($raw_occurrence['has_time']);     /* Time option selected */
 
 			/* The start date is the only always mandatory field */
+			/* NOTE: Identified by position, since without a date there is nothing else to name it by */
 			if ($date_start === '') {
 				$result['missing'][] = sprintf(__('Occurrence %d requires a start date.', 'tmv-event-manager'), $occurrence_number);
 
