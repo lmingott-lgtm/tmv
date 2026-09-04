@@ -21,6 +21,7 @@ final class TMV_EM_Notifications {
 	   Every hook listed here needs a matching entry in get_reviewer_notification_messages(). */
 	private const REVIEWER_NOTIFICATION_HOOKS = [
 		'tmv_em_event_submitted',
+		'tmv_em_draft_submitted',
 		'tmv_em_critical_update',
 		'tmv_em_event_restored_from_frontend',
 		'tmv_em_correction_submitted',
@@ -125,6 +126,11 @@ Owner: %s
 			'tmv_em_event_submitted' => [
 				__('New event submitted', 'tmv-event-manager'),
 				__('A new event has been submitted and is awaiting review.', 'tmv-event-manager'),
+			],
+			
+			'tmv_em_draft_submitted' => [
+				__('Draft submitted for review', 'tmv-event-manager'),
+				__('An event that was saved as a draft has been completed by its owner and submitted for review.', 'tmv-event-manager'),
 			],
 
 			'tmv_em_critical_update' => [
