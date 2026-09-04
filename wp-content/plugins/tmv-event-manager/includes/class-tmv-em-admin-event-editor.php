@@ -55,17 +55,6 @@ final class TMV_EM_Admin_Event_Editor {
 	   fields of a box that was not submitted */
 	private static function get_meta_box_configs(): array {
 		return [
-			'taxonomies' => [
-				'id'            => 'tmv_taxonomies_box',
-				'title'         => __('Taxonomies', 'tmv-event-manager'),
-				'context'       => 'side',
-				'priority'      => 'core',
-				'template'      => 'admin-event-taxonomies-meta-box.php',
-				'data_callback' => 'get_taxonomies_template_data',
-				'nonce_action'  => 'tmv_save_admin_event_meta',
-				'nonce_name'    => 'tmv_admin_event_meta_nonce',
-			],
-
 			'relationships' => [
 				'id'            => 'tmv-event-relationships',
 				'title'         => __('Event Relationships', 'tmv-event-manager'),
@@ -75,6 +64,17 @@ final class TMV_EM_Admin_Event_Editor {
 				'data_callback' => null, /* The template reads its data from the autocomplete configuration */
 				'nonce_action'  => 'tmv_save_admin_event_relationships',
 				'nonce_name'    => 'tmv_admin_event_relationships_nonce',
+			],
+
+			'taxonomies' => [
+				'id'            => 'tmv_taxonomies_box',
+				'title'         => __('Taxonomies', 'tmv-event-manager'),
+				'context'       => 'side',
+				'priority'      => 'core',
+				'template'      => 'admin-event-taxonomies-meta-box.php',
+				'data_callback' => 'get_taxonomies_template_data',
+				'nonce_action'  => 'tmv_save_admin_event_meta',
+				'nonce_name'    => 'tmv_admin_event_meta_nonce',
 			],
 
 			'review' => [
