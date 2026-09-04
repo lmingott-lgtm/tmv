@@ -312,7 +312,7 @@ if (have_posts()) :
 									<?php echo wp_kses_post(wpautop($online_notes));?>
 								</div>
 
-								<p class="tmv-explanation tmv-text-small">
+								<p class="tmv-description tmv-explanation tmv-text-small">
 									<?php esc_html_e('Visible to you only: these notes are not published.', 'tmv-event-manager');?>
 								</p>
 							<?php endif;?>
