@@ -185,6 +185,9 @@ final class TMV_EM_Submission_Form {
 			case 'updated_pending_review':
 				return __('Event updated successfully. Because critical information was changed, the event has been removed from publication and sent back to pending review.', 'tmv-event-manager');
 
+			case 'updated_submitted_for_review':
+				return __('Event updated successfully and submitted for review.', 'tmv-event-manager');
+
 			case 'missing_field':
 				return __('Please check that all required fields are completed correctly.', 'tmv-event-manager');
 
@@ -213,13 +216,14 @@ final class TMV_EM_Submission_Form {
 
 		/* Status carried by the redirect => visual style of its notice */
 		$notice_types = [
-			'success'                     => 'success',
-			'updated'                     => 'success',
-			'updated_pending_review'      => 'warning',
-			'missing_field'               => 'error',
-			'invalid_url'                 => 'error',
-			'relationship_datetime_error' => 'error',
-			'error'                       => 'error',
+			'success'                      => 'success',
+			'updated'                      => 'success',
+			'updated_submitted_for_review' => 'success',
+			'updated_pending_review'       => 'warning',
+			'missing_field'                => 'error',
+			'invalid_url'                  => 'error',
+			'relationship_datetime_error'  => 'error',
+			'error'                        => 'error',
 		];
 
 		/* An unknown status is ignored rather than displayed */
@@ -496,10 +500,14 @@ final class TMV_EM_Submission_Form {
 
 	/* CREATE OR UPDATE THE EVENT AND STORE ALL ITS DATA */
 	private static function save_submitted_event(array $data, int $edit_event_id): void {
-		$is_edit_mode    = $edit_event_id > 0;
-		$requires_review = false;
+		$is_edit_mode            = $edit_event_id > 0;
+		$requires_review         = false;
+		$resubmitted_from_draft  = false;
 
 		if ($is_edit_mode) {
+			/* A draft is put back in the review queue, exactly like a new submission */
+			$resubmitted_from_draft = get_post_status($edit_event_id) === 'draft';
+			
 			/* A critical change sends the event back to review */
 			$requires_review = self::requires_pending_review_after_critical_update(
 				$edit_event_id,
@@ -519,13 +527,15 @@ final class TMV_EM_Submission_Form {
 				'post_title' => $data['title'],
 			];
 
-			if ($requires_review) {
+			$returns_to_review = $requires_review || $resubmitted_from_draft;
+
+			if ($returns_to_review) {
 				$post_data['post_status'] = 'pending';
 			}
 
-			/* NOTE: A critical update sends its own notification, so the generic status change one
-			   is suppressed for the duration of the update only */
-			$post_id = $requires_review
+			/* NOTE: Both a critical update and a resubmitted draft send their own notification, so
+			   the generic status change one is suppressed for the duration of the update only */
+			$post_id = $returns_to_review
 				? TMV_EM_Notifications::without_status_change_notification($edit_event_id, static function () use ($post_data) {
 						return wp_update_post($post_data, true);
 					}
@@ -600,11 +610,18 @@ final class TMV_EM_Submission_Form {
 			self::redirect_with_status('updated_pending_review');
 		}
 
-		self::maybe_mark_correction_submitted_after_contributor_update($post_id);
+		/* An answer to a correction request carries its own notification, whatever the previous status */
+		$correction_submitted = self::maybe_mark_correction_submitted_after_contributor_update($post_id);
+
+		/* NOTE: A draft coming back into the queue is announced as a new submission is, unless the
+		   correction flow has already spoken for it: two messages about one save would be noise */
+		if ($resubmitted_from_draft && !$correction_submitted) {
+			do_action('tmv_em_event_submitted', $post_id);
+		}
 
 		TMV_EM_Event_Data::invalidate_event($post_id);
 
-		self::redirect_with_status('updated');
+		self::redirect_with_status($resubmitted_from_draft ? 'updated_submitted_for_review' : 'updated');
 	}
 
 
@@ -970,33 +987,35 @@ final class TMV_EM_Submission_Form {
 	}
 
 
-	/* MARK AN EVENT AS RESUBMITTED WHEN THE CONTRIBUTOR UPDATES IT AFTER CORRECTIONS WERE REQUESTED */
-	private static function maybe_mark_correction_submitted_after_contributor_update(int $post_id): void {
+	/* MARK AN EVENT AS RESUBMITTED WHEN THE CONTRIBUTOR UPDATES IT AFTER CORRECTIONS WERE REQUESTED AND REPORT WHETHER IT DID */
+	private static function maybe_mark_correction_submitted_after_contributor_update(int $post_id): bool {
 		$flag = (string) get_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, true);
 
 		/* Only an event actually awaiting corrections is concerned */
 		if ($flag !== TMV_EM_Event_Types::FLAG_NEEDS_CORRECTION) {
-			return;
+			return false;
 		}
 
 		$post = get_post($post_id);
 
 		if (!$post instanceof WP_Post) {
-			return;
+			return false;
 		}
 
 		/* Only its own Contributor resubmits: an editorial change is not a correction */
 		if ((int) $post->post_author !== get_current_user_id()) {
-			return;
+			return false;
 		}
 
 		if (current_user_can('edit_others_posts')) {
-			return;
+			return false;
 		}
 
 		update_post_meta($post_id, TMV_EM_Event_Types::META_EDITORIAL_FLAG, TMV_EM_Event_Types::FLAG_CORRECTION_SUBMITTED);
 
 		do_action('tmv_em_correction_submitted', (int) $post_id); /* Triggers the notification to the Reviewers */
+
+		return true;
 	}
 
 
