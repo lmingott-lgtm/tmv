@@ -262,7 +262,9 @@ if (have_posts()) :
 					<?php endif;?>
 
 					<!-- Online fields -->
-					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '')) :?>
+					<!-- NOTE: The owner sees the block even when the notes are its only content, so
+					     that they can check what they entered -->
+					<?php if ($has_online_fields && ($online_platform !== '' || $online_url_display !== '' || ($user_owns_event && $online_notes !== ''))) :?>
 						<div class="tmv-wrapper tmv-wrapper--small">
 
 							<div class="tmv-wrapper-header tmv-wrapper-header--small">
