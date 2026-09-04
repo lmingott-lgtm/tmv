@@ -70,6 +70,14 @@ if (!defined('ABSPATH')) {
 			<?php esc_html_e('If corrections are requested, the event will remain in Pending Review and the contributor will receive this note by e-mail.', 'tmv-event-manager');?>
 		</p>
 
+		<!-- Warning about pre-existing notes -->
+		<!-- NOTE: Shown only when a note is already stored: on an empty field it would warn about something that cannot happen -->
+		<?php if (trim($details['review_note'] ?? '') !== '') :?>
+			<p class="tmv-admin-note">
+				<?php esc_html_e('This event already carries a review note. Clearing the field above deletes it, together with the name and date of the Reviewer who wrote it.', 'tmv-event-manager');?>
+			</p>
+		<?php endif;?>
+
 	</div>
 </div>
 
