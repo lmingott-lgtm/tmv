@@ -97,7 +97,7 @@ if (!is_array($old_research_area_values)) {
 		<p><?php echo wp_kses_post(sprintf(
 			/* translators: %s: URL of the "My Events" page */
 			__(
-				'<em>Do you need to view, edit, delete, or restore an event you have already submitted? Go on <a href="%s">My Events</a>.</em>',
+				'<em>Do you need to view, edit, trash, or restore an event you have already submitted? Go on <a href="%s">My Events</a>.</em>',
 				'tmv-event-manager'
 			),
 			esc_url(home_url(TMV_EM_My_Events::PAGE_URL))
