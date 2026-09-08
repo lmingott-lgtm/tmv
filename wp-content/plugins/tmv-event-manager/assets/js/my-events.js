@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	/* NOTE: Delegated on the document so that it covers every table without re-binding, and so that
 	   no inline event handler is needed (inline handlers break under a strict Content-Security-Policy) */
 	document.addEventListener('click', function (event) {
-		const deleteLink = event.target.closest('.tmv-me-action--delete');
+		const deleteLink = event.target.closest('.tmv-me-action--trash');
 
 		/* Only the delete links are intercepted */
 		if (!deleteLink) {
