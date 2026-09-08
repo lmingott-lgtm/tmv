@@ -2,8 +2,8 @@
  * STYLE: MY EVENTS
  * ================
  *
- * Front-end page where a Contributor reviews the events they own, split into Active, Past and
- * Deleted. The table is rendered by templates/my-events-table.php, once per section.
+ * Front-end page where a Contributor reviews the events they own, split into Active, Past, and Trashed.
+ * The table is rendered by templates/my-events-table.php, once per section.
  */
 
 /* -------- TABLE LAYOUT -------- */
