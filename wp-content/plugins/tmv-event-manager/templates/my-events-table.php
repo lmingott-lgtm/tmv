@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 <?php
 
 /* EXPECTED VARIABLES */
-$groups			= isset($groups) && is_array($groups) ? $groups : [];	/* Group of events (Active / Past / Deleted) */
+$groups			= isset($groups) && is_array($groups) ? $groups : [];	/* Group of events (Active / Past / Trashed) */
 $empty_message	= isset($empty_message) ? (string) $empty_message : '';	/* Message shown when the group has no events */
 ?>
 
