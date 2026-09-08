@@ -79,7 +79,7 @@ final class TMV_EM_My_Events {
 
 		wp_localize_script('tmv-em-my-events', 'tmvMyEventsL10n',
 			[
-				'deleteConfirmation' => __('Are you sure you want to delete this event?', 'tmv-event-manager'),
+				'deleteConfirmation' => __('Are you sure you want to trash this event?', 'tmv-event-manager'),
 			]
 		);
 	}
