@@ -126,14 +126,14 @@ $empty_message	= isset($empty_message) ? (string) $empty_message : '';	/* Messag
 													<?php tmv_em_render_icon_edit(18);?>
 												</a>
 
-												<!-- Delete -->
+												<!-- Trash -->
 												<a
 													href="<?php echo esc_url($trash_url);?>"
-													class="tmv-me-action tmv-me-action--delete"
-													aria-label="<?php esc_attr_e('Delete event', 'tmv-event-manager');?>"
-													data-tooltip="<?php esc_attr_e('Delete', 'tmv-event-manager');?>"
+													class="tmv-me-action tmv-me-action--trash"
+													aria-label="<?php esc_attr_e('Trash event', 'tmv-event-manager');?>"
+													data-tooltip="<?php esc_attr_e('Trash', 'tmv-event-manager');?>"
 												>
-													<?php tmv_em_render_icon_delete(18);?>
+													<?php tmv_em_render_icon_trash(18);?>
 												</a>
 
 											<?php else :?>
