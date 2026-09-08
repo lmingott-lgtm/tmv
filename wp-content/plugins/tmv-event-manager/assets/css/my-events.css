@@ -153,13 +153,13 @@
 	color: var(--tmv-color-xdark);
 }
 
-/* Delete */
-.tmv-me-action--delete {
+/* Trash */
+.tmv-me-action--trash {
 	color: var(--tmv-color-error);
 }
 
-.tmv-me-action--delete:focus,
-.tmv-me-action--delete:hover {
+.tmv-me-action--trash:focus,
+.tmv-me-action--trash:hover {
 	background-color: var(--tmv-color-error);
 	color: white;
 }
