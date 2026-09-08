@@ -50,7 +50,7 @@ final class TMV_EM_My_Events {
 
 		$active_events  = $grouped_events['active'];
 		$past_events    = $grouped_events['past'];
-		$trashed_events = $grouped_events['deleted'];
+		$trashed_events = $grouped_events['trashed'];
 
 		$notice = '';
 
@@ -85,12 +85,12 @@ final class TMV_EM_My_Events {
 	}
 
 
-	/* RETURN THE EVENTS OF THE CURRENT USER, GROUPED BY CONTAINER AND SPLIT INTO ACTIVE, PAST, AND DELETED */
+	/* RETURN THE EVENTS OF THE CURRENT USER, GROUPED BY CONTAINER AND SPLIT INTO ACTIVE, PAST, AND TRASHED */
 	private static function get_grouped_user_events(): array {
 		$groups = [
 			'active'  => [],
 			'past'    => [],
-			'deleted' => [],
+			'trashed' => [],
 		];
 
 		/* Every event owned by the current user, whatever its lifecycle status */
@@ -202,7 +202,7 @@ final class TMV_EM_My_Events {
 		/* Upcoming events first in the active section, most recent first in the other two */
 		self::sort_by_date_and_title($groups['active'], true);
 		self::sort_by_date_and_title($groups['past'], false);
-		self::sort_by_date_and_title($groups['deleted'], false);
+		self::sort_by_date_and_title($groups['trashed'], false);
 
 		return $groups;
 	}
@@ -234,7 +234,7 @@ final class TMV_EM_My_Events {
 	/* DETERMINE THE MY EVENTS SECTION OF ONE EVENT GROUP */
 	private static function get_group_section(WP_Post $group_parent, array $date_range): string {
 		if ($group_parent->post_status === 'trash') {
-			return 'deleted';
+			return 'trashed';
 		}
 
 		$end_date = (string) ($date_range['end'] ?? '');
