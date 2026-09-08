@@ -946,6 +946,7 @@ if (!is_array($old_research_area_values)) {
 				<!-- Notes -->
 				<div class="tmv-notes">
 					<?php esc_html_e('These notes will be visible only to the editorial team and will not be published.', 'tmv-event-manager');?>
+					<?php esc_html_e('They stay attached to the event until you change or delete them. If you are resubmitting an event, please replace any note that no longer applies.', 'tmv-event-manager');?>
 				</div>
 
 				<!-- Character counter -->
