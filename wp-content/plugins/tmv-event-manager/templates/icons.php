@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 
 /* ==============================================
-   TEMPLATE: "EDIT", "DELETE", "RESTORE" ICONS
+   TEMPLATE: "EDIT", "TRASH", "RESTORE" ICONS
 ============================================== */
 
 /* RENDERS THE "EDIT" ICON */
@@ -22,7 +22,7 @@ function tmv_em_render_icon_edit(int $size = 18): void {
 
 
 /* RENDERS THE "DELETE" ICON */
-function tmv_em_render_icon_delete(int $size = 18): void {
+function tmv_em_render_icon_trash(int $size = 18): void {
 	printf(
 		'<svg aria-hidden="true" viewBox="0 0 24 24" width="%1$d" height="%1$d">'
 		. '<path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12z"></path>'
