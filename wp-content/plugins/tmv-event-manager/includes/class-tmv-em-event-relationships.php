@@ -189,7 +189,7 @@ final class TMV_EM_Event_Relationships {
 	public static function get_container_event_id(int $single_event_id): int {
 		$container_event_id = absint(get_post_meta($single_event_id, TMV_EM_Event_Types::META_CONTAINER_EVENT_ID, true));
 
-		/* A stale reference to a deleted or converted post is treated as no relationship at all */
+		/* A stale reference to a trashed or converted post is treated as no relationship at all */
 		if ($container_event_id <= 0 || get_post_type($container_event_id) !== TMV_EM_Event_Types::CPT) {
 			return 0;
 		}
