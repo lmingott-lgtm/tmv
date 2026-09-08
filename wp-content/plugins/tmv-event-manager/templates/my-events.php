@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 ================================= -->
 
 <!------ NOTICE ------>
-<!-- NOTE: Shown only after an action (delete, restore, ...) has left a message -->
+<!-- NOTE: Shown only after an action (trash, restore, ...) has left a message -->
 <?php if (!empty($notice)) :?>
 	<?php echo wp_kses_post($notice);?>
 <?php endif;?>
@@ -42,14 +42,14 @@ $empty_message	= __('You have no past events.', 'tmv-event-manager');
 require TMV_EM_PATH . 'templates/my-events-table.php';
 ?>
 
-<!------ DELETED EVENTS ------>
+<!------ TRASHED EVENTS ------>
 <h2>
-	<?php esc_html_e('Deleted Events', 'tmv-event-manager');?>
+	<?php esc_html_e('Trashed Events', 'tmv-event-manager');?>
 </h2>
 
 <?php
 $groups			= $trashed_events;
-$empty_message	= __('You have no deleted events.', 'tmv-event-manager');
+$empty_message	= __('You have no trashed events.', 'tmv-event-manager');
 
 require TMV_EM_PATH . 'templates/my-events-table.php';
 ?>
