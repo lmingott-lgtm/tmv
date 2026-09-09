@@ -212,6 +212,8 @@ final class TMV_EM_My_Events {
 	private static function prepare_event_row(WP_Post $post, bool $is_contained, array $occurrence_summary): array {
 		$event_id = (int) $post->ID;
 
+		$is_owned = (int) $post->post_author === get_current_user_id();
+
 		$is_publicly_accessible = TMV_EM_Event_Types::event_is_publicly_accessible($event_id); /* Drives the View link and the preview badge */
 
 		return [
@@ -219,14 +221,17 @@ final class TMV_EM_My_Events {
 			'title'        => get_the_title($post),
 			'status'       => (string) $post->post_status,
 			'dates'        => $occurrence_summary['dates'],
-			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible),
-			'is_preview'   => !$is_publicly_accessible,
-			'edit_url'     => self::get_edit_url($event_id),
-			'trash_url'    => self::get_action_url('trash', $event_id),
-			'restore_url'  => self::get_action_url('restore', $event_id),
+			'view_url'     => self::get_event_view_url($post, $is_publicly_accessible, $is_owned),
+			'is_preview'   => $is_owned && !$is_publicly_accessible, /* Only the author is offered a private preview */
+			'edit_url'     => $is_owned ? self::get_edit_url($event_id) : '',
+			'trash_url'    => $is_owned ? self::get_action_url('trash', $event_id) : '',
+			'restore_url'  => $is_owned ? self::get_action_url('restore', $event_id) : '',
 			'is_contained' => $is_contained,
-			'is_owned'     => (int) $post->post_author === get_current_user_id(),
-			'flag_label'   => self::get_frontend_editorial_flag_label($event_id),
+			'is_owned'     => $is_owned,
+
+			/* NOTE: An editorial flag belongs to the exchange between a Reviewer and the event author.
+			   A container listed for context only must not disclose it to anybody else */
+			'flag_label'   => $is_owned ? self::get_frontend_editorial_flag_label($event_id) : '',
 		];
 	}
 
@@ -441,9 +446,15 @@ final class TMV_EM_My_Events {
 
 
 	/* BUILD THE PUBLIC OR PREVIEW URL FOR AN EVENT */
-	private static function get_event_view_url(WP_Post $post, bool $is_publicly_accessible): string {
+	private static function get_event_view_url(WP_Post $post, bool $is_publicly_accessible, bool $is_owned): string {
 		if ($is_publicly_accessible) {
 			return (string) get_permalink($post);
+		}
+
+		/* NOTE: A preview is only reachable by the author and the editorial team, so linking it for
+		   anybody else would send them to a "not found" page. No URL means no link at all */
+		if (!$is_owned) {
+			return '';
 		}
 
 		$preview_url = get_preview_post_link($post); /* Events not yet public are only reachable as a preview */
