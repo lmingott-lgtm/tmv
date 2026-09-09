@@ -447,6 +447,11 @@ final class TMV_EM_My_Events {
 
 	/* BUILD THE PUBLIC OR PREVIEW URL FOR AN EVENT */
 	private static function get_event_view_url(WP_Post $post, bool $is_publicly_accessible, bool $is_owned): string {
+		/* A trashed event has no page to open, not even for its author */
+		if ($post->post_status === 'trash') {
+			return '';
+		}
+		
 		if ($is_publicly_accessible) {
 			return (string) get_permalink($post);
 		}
