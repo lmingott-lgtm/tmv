@@ -142,9 +142,11 @@ final class TMV_EM_Plugin {
 				'selectRoom'                 => __('Select room', 'tmv-event-manager'),
 
 				/* Autocomplete and counters */
-				'removeEvent'                => __('Remove event', 'tmv-event-manager'),
-				'suggestionsError'           => __('Event suggestions could not be loaded.', 'tmv-event-manager'),
-				'characters'                 => __('characters', 'tmv-event-manager'),
+				'eventTypeChangeSingleWarning' => __('Changing the Event Type will remove the event currently linked to this one. Do you want to continue?', 'tmv-event-manager'),
+				'eventTypeChangePluralWarning' => __('Changing the Event Type will remove the %d events currently linked to this one. Do you want to continue?', 'tmv-event-manager'),
+				'removeEvent'                  => __('Remove event', 'tmv-event-manager'),
+				'suggestionsError'             => __('Event suggestions could not be loaded.', 'tmv-event-manager'),
+				'characters'                   => __('characters', 'tmv-event-manager'),
 
 				/* Submission form */
 				'institutionRequired'        => __('Please select at least one organizing institution.', 'tmv-event-manager'),
