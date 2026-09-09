@@ -1838,6 +1838,11 @@ window.TMVEventUI = window.TMVEventUI || {};
 
 				closeResults();
 				renderSelectedItems();
+			},
+
+			/* Number of events currently linked, read before a change of Event Type clears them */
+			getSelectedCount: function () {
+				return selectedItems.length;
 			}
 		};
 	};
@@ -1966,8 +1971,77 @@ window.TMVEventUI = window.TMVEventUI || {};
 			}
 		}
 
+		/* Return the value of the selected Event Type control, used to restore a refused change */
+		function getSelectedEventTypeValue() {
+			const selectedInput = getSelectedEventTypeInput();
+
+			return selectedInput ? selectedInput.value : '';
+		}
+
+		/* Put the Event Type control back on a previous value */
+		function restoreEventTypeValue(value) {
+			if (config.eventTypeMode === 'select') {
+				if (eventTypeInputs[0]) {
+					eventTypeInputs[0].value = value;
+				}
+
+				return;
+			}
+
+			eventTypeInputs.forEach(function (input) {
+				input.checked = (input.value === value);
+			});
+		}
+
+		/* Number of events currently linked through either relationship field */
+		function getLinkedEventCount() {
+			let count = 0;
+
+			if (containerAutocomplete && typeof containerAutocomplete.getSelectedCount === 'function') {
+				count += containerAutocomplete.getSelectedCount();
+			}
+
+			if (containedEventsAutocomplete && typeof containedEventsAutocomplete.getSelectedCount === 'function') {
+				count += containedEventsAutocomplete.getSelectedCount();
+			}
+
+			return count;
+		}
+
+		/* Ask before an Event Type change drops the events already linked */
+		/* NOTE: The links are dropped whatever the new Event Type is, so the loss is announced rather
+		   than left silent: an unanswered change would remove data the user cannot see disappearing */
+		function confirmSelectionLoss() {
+			const linkedEventCount = getLinkedEventCount();
+
+			if (linkedEventCount === 0) {
+				return true; /* Nothing to lose, nothing to ask */
+			}
+
+			const message = linkedEventCount === 1
+				? tmvEventUIL10n.eventTypeChangeSingleWarning
+				: tmvEventUIL10n.eventTypeChangePluralWarning.replace('%d', String(linkedEventCount));
+
+			return window.confirm(message);
+		}
+
+		let previousEventTypeValue = getSelectedEventTypeValue(); /* Value to fall back on if the change is refused */
+
 		eventTypeInputs.forEach(function (input) {
 			input.addEventListener('change', function () {
+				/* A change that does not alter the value cannot invalidate anything */
+				if (getSelectedEventTypeValue() === previousEventTypeValue) {
+					return;
+				}
+
+				if (!confirmSelectionLoss()) {
+					restoreEventTypeValue(previousEventTypeValue);
+
+					return;
+				}
+
+				previousEventTypeValue = getSelectedEventTypeValue();
+
 				updateRelationshipFields(true);
 			});
 		});
