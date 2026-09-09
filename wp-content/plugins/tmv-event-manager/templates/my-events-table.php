@@ -94,7 +94,7 @@ $empty_message	= isset($empty_message) ? (string) $empty_message : '';	/* Messag
 								<div class="tmv-me-event-title-cell">
 
 									<!-- Event title -->
-									<?php if ($view_url !== '' && $status !== 'trash') :?>
+									<?php if ($view_url !== '') :?>
 										<a
 											class="tmv-me-event-title"
 											href="<?php echo esc_url($view_url);?>"
