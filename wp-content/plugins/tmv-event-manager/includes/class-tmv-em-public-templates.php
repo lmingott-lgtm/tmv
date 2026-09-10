@@ -180,22 +180,17 @@ final class TMV_EM_Public_Templates {
 
 		self::enqueue_shared_public_assets();
 
-		/* FullCalendar library and its locales, served from a CDN */
-		wp_enqueue_style('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css', [], '6.1.19');
-
 		/* Shared event detail modal */
 		TMV_EM_Plugin::enqueue_style('tmv-event-modal', 'assets/css/event-modal.css', ['tmv-em-shared']);
 		TMV_EM_Plugin::enqueue_script('tmv-event-modal', 'assets/js/event-modal.js', ['tmv-em-event-ui-shared']);
 
 		TMV_EM_Plugin::enqueue_style('tmv-public-calendar', 'assets/css/public-calendar.css', ['tmv-em-shared']);
 
-		wp_enqueue_script('tmv-fullcalendar', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js', [], '6.1.19', true);
-		wp_enqueue_script('tmv-fullcalendar-locales', 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/locales-all.global.min.js', ['tmv-fullcalendar'], '6.1.19', true);
-
+		wp_enqueue_script('tmv-fullcalendar', TMV_EM_PATH . 'assets/js/fullcalendar.min.js', [], '6.1.19', true);
+		
 		/* Calendar controller, loaded after every library it builds on */
 		TMV_EM_Plugin::enqueue_script('tmv-public-calendar', 'assets/js/public-calendar.js', [
 			'tmv-fullcalendar',
-			'tmv-fullcalendar-locales',
 			'tmv-event-modal',
 			'tmv-em-event-ui-shared',
 		]);
