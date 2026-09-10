@@ -186,7 +186,7 @@ final class TMV_EM_Public_Templates {
 
 		TMV_EM_Plugin::enqueue_style('tmv-public-calendar', 'assets/css/public-calendar.css', ['tmv-em-shared']);
 
-		wp_enqueue_script('tmv-fullcalendar', TMV_EM_PATH . 'assets/js/fullcalendar.min.js', [], '6.1.19', true);
+		wp_enqueue_script('tmv-fullcalendar', 'assets/js/fullcalendar.min.js', [], '6.1.19', true);
 		
 		/* Calendar controller, loaded after every library it builds on */
 		TMV_EM_Plugin::enqueue_script('tmv-public-calendar', 'assets/js/public-calendar.js', [
