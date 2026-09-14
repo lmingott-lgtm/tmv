@@ -307,8 +307,6 @@ final class TMV_EM_Event_Relationships {
 			'orderby'                => 'title',
 			'order'                  => 'ASC',
 			'no_found_rows'          => true,
-			'update_post_meta_cache' => false,
-			'update_post_term_cache' => false,
 			'tax_query'              => [
 				[
 					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
