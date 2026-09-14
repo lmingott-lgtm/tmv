@@ -379,8 +379,6 @@ final class TMV_EM_Event_Data {
 			'online_platform'   => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_PLATFORM),
 			'online_url'        => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL),
 			'online_notes'      => self::get_meta($event_id, TMV_EM_Event_Types::META_ONLINE_NOTES),
-
-			'notes_to_reviewer' => self::get_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER),
 		];
 	}
 }
