@@ -415,12 +415,10 @@ final class TMV_EM_Admin_Event_Editor {
 		foreach (self::get_taxonomy_configs() as $taxonomy => $config) {
 			$field_name = $config['field'];
 
-			/* A field absent from the request leaves the current assignment untouched */
-			if (!isset($_POST[$field_name])) {
-				continue;
-			}
-
-			$raw_value     = wp_unslash($_POST[$field_name]);
+			/* NOTE: This runs only when the Taxonomies box was actually submitted, so a field missing
+			   from the request means the user cleared every option: the assignment is emptied, not
+			   kept. An incomplete event is then sent back to Draft by the publication check */
+			$raw_value     = isset($_POST[$field_name]) ? wp_unslash($_POST[$field_name]) : [];
 			$submitted_ids = is_array($raw_value) ? $raw_value : [$raw_value]; /* Radio inputs submit a scalar, checkboxes an array */
 
 			$term_ids = self::filter_existing_term_ids($submitted_ids, $taxonomy);
