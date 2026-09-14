@@ -1009,7 +1009,7 @@ if (!is_array($old_research_area_values)) {
 
 /* NOTE: The already selected relationships travel with the configuration, so that the
    JavaScript can restore them when the form is reloaded after a failed submit */
-$autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id));
+$autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id), false);
 
 $autocomplete_config['selected_container_items'] = $selected_container_event !== [] ? [$selected_container_event] : [];
 $autocomplete_config['selected_contained_items'] = $selected_contained_events;
