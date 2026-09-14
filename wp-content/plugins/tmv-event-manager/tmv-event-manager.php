@@ -7,7 +7,6 @@
  * Requires PHP: 8.0
  * Requires at least: 6.4
  * Text Domain: tmv-event-manager
- * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
