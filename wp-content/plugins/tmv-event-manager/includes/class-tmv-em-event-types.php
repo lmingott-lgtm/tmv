@@ -12,42 +12,42 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Event_Types {
 
-	const CPT = 'tmv_event'; /* Name of the custom post type holding every TMV event */
+	public const CPT = 'tmv_event'; /* Name of the custom post type holding every TMV event */
 
-	const TAX_EVENT_TYPE    = 'tmv_event_type';    /* Taxonomy: one single or container type per event */
-	const TAX_INSTITUTION   = 'tmv_institution';   /* Taxonomy: one or more organizing institutions */
-	const TAX_FORMAT        = 'tmv_format';        /* Taxonomy: in person, hybrid, or online */
-	const TAX_RESEARCH_AREA = 'tmv_research_area'; /* Taxonomy: none, one, or more research areas */
+	public const TAX_EVENT_TYPE    = 'tmv_event_type';    /* Taxonomy: one single or container type per event */
+	public const TAX_INSTITUTION   = 'tmv_institution';   /* Taxonomy: one or more organizing institutions */
+	public const TAX_FORMAT        = 'tmv_format';        /* Taxonomy: in person, hybrid, or online */
+	public const TAX_RESEARCH_AREA = 'tmv_research_area'; /* Taxonomy: none, one, or more research areas */
 
-	const META_ABSTRACT      = 'tmv_abstract';      /* Public description of the event */
-	const META_CONTACT_EMAIL = 'tmv_contact_email'; /* Public contact address of the event */
-	const META_NOTES         = 'tmv_notes';         /* General public notes about the event */
+	public const META_ABSTRACT      = 'tmv_abstract';      /* Public description of the event */
+	public const META_CONTACT_EMAIL = 'tmv_contact_email'; /* Public contact address of the event */
+	public const META_NOTES         = 'tmv_notes';         /* General public notes about the event */
 
-	const META_SPEAKERS   = 'tmv_speakers';   /* Repeatable group of speaker records */
-	const META_ORGANIZERS = 'tmv_organizers'; /* Repeatable group of organizer records */
+	public const META_SPEAKERS   = 'tmv_speakers';   /* Repeatable group of speaker records */
+	public const META_ORGANIZERS = 'tmv_organizers'; /* Repeatable group of organizer records */
 
-	const META_DATETIME_START = 'tmv_datetime_start'; /* Start of the first occurrence, in UTC, used for sorting and querying */
-	const META_DATETIME_END   = 'tmv_datetime_end';   /* End of the last occurrence, in UTC, used for sorting and querying */
-	const META_OCCURRENCES    = 'tmv_occurrences';    /* Complete schedule of the event, as a list of occurrences */
+	public const META_DATETIME_START = 'tmv_datetime_start'; /* Start of the first occurrence, in UTC, used for sorting and querying */
+	public const META_DATETIME_END   = 'tmv_datetime_end';   /* End of the last occurrence, in UTC, used for sorting and querying */
+	public const META_OCCURRENCES    = 'tmv_occurrences';    /* Complete schedule of the event, as a list of occurrences */
 
-	const META_VENUE_NAME     = 'tmv_venue_name';     /* Institutional venue slug, or the free text name of a custom venue */
-	const META_VENUE_BUILDING = 'tmv_venue_building'; /* Building, for institutional venues only */
-	const META_VENUE_ROOM     = 'tmv_venue_room';     /* Room, for institutional venues only */
-	const META_VENUE_ADDRESS  = 'tmv_venue_address';  /* Address, for custom venues only */
-	const META_VENUE_NOTES    = 'tmv_venue_notes';    /* Additional venue notes, for custom venues only */
+	public const META_VENUE_NAME     = 'tmv_venue_name';     /* Institutional venue slug, or the free text name of a custom venue */
+	public const META_VENUE_BUILDING = 'tmv_venue_building'; /* Building, for institutional venues only */
+	public const META_VENUE_ROOM     = 'tmv_venue_room';     /* Room, for institutional venues only */
+	public const META_VENUE_ADDRESS  = 'tmv_venue_address';  /* Address, for custom venues only */
+	public const META_VENUE_NOTES    = 'tmv_venue_notes';    /* Additional venue notes, for custom venues only */
 
-	const META_ONLINE_PLATFORM = 'tmv_online_platform'; /* Videoconference platform */
-	const META_ONLINE_URL      = 'tmv_online_url';      /* Videoconference access link */
-	const META_ONLINE_NOTES    = 'tmv_online_notes';    /* Videoconference access notes */
+	public const META_ONLINE_PLATFORM = 'tmv_online_platform'; /* Videoconference platform */
+	public const META_ONLINE_URL      = 'tmv_online_url';      /* Videoconference access link */
+	public const META_ONLINE_NOTES    = 'tmv_online_notes';    /* Videoconference access notes */
 
-	const META_CONTAINER_EVENT_ID = 'tmv_container_event_id'; /* ID of the container event, stored on the single event only */
+	public const META_CONTAINER_EVENT_ID = 'tmv_container_event_id'; /* ID of the container event, stored on the single event only */
 
-	const META_EDITORIAL_FLAG = '_tmv_editorial_flag'; /* Internal editorial flag: the leading underscore keeps it out of the native custom fields box */
+	public const META_EDITORIAL_FLAG = '_tmv_editorial_flag'; /* Internal editorial flag: the leading underscore keeps it out of the native custom fields box */
 
-	const FLAG_NEEDS_CORRECTION     = 'needs_correction';     /* A Reviewer has requested corrections */
-	const FLAG_CORRECTION_SUBMITTED = 'correction_submitted'; /* The owner has resubmitted the event after corrections */
-	const FLAG_CRITICAL_UPDATE      = 'critical_update';      /* A published event was critically modified and returned to review */
-	const FLAG_RESTORED             = 'restored';             /* A trashed event was restored from the front end */
+	public const FLAG_NEEDS_CORRECTION     = 'needs_correction';     /* A Reviewer has requested corrections */
+	public const FLAG_CORRECTION_SUBMITTED = 'correction_submitted'; /* The owner has resubmitted the event after corrections */
+	public const FLAG_CRITICAL_UPDATE      = 'critical_update';      /* A published event was critically modified and returned to review */
+	public const FLAG_RESTORED             = 'restored';             /* A trashed event was restored from the front end */
 
 	public const FORMATS_WITH_VENUE  = ['in-person', 'hybrid']; /* Formats that require venue information */
 	public const FORMATS_WITH_ONLINE = ['online', 'hybrid'];    /* Formats that require videoconference information */
