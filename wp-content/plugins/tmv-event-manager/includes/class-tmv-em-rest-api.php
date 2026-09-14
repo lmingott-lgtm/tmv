@@ -515,7 +515,9 @@ final class TMV_EM_REST_API {
 	/* NOTE: "direct" holds the events the filters matched, "display" the ones actually shown: a
 	   contained event is replaced by its container, which is where its information is exposed */
 	private static function resolve_filtered_event_ids(WP_REST_Request $request): array {
-		if (self::build_tax_query($request) === []) {
+		$tax_query = self::build_tax_query($request);
+
+		if ($tax_query === []) {
 			return [
 				'has_filters' => false,
 				'direct'      => [],
@@ -523,7 +525,7 @@ final class TMV_EM_REST_API {
 			];
 		}
 
-		$direct_match_ids = self::get_archive_filter_match_ids($request);
+		$direct_match_ids = self::get_archive_filter_match_ids($tax_query);
 
 		return [
 			'has_filters' => true,
