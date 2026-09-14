@@ -451,7 +451,7 @@ final class TMV_EM_My_Events {
 		if ($post->post_status === 'trash') {
 			return '';
 		}
-		
+
 		if ($is_publicly_accessible) {
 			return (string) get_permalink($post);
 		}
