@@ -163,6 +163,9 @@ if (!defined('ABSPATH')) {
 
 						<!-- Valid options -->
 						<?php foreach ($details['institution_terms'] as $venue_term) :?>
+							<?php if (!TMV_EM_Event_Types::is_known_venue_slug($venue_term->slug)) {
+								continue;
+							}?>
 							<option
 								value="<?php echo esc_attr($venue_term->slug);?>"
 								<?php selected($details['venue_name'], $venue_term->slug);?>
