@@ -401,8 +401,6 @@ final class TMV_EM_Admin_Event_Editor {
 		} finally {
 			/* Released even if one of the save routines throws, so the guard can never stay locked */
 			unset(self::$events_being_saved[$post_id]);
-
-			TMV_EM_REST_API::invalidate_public_cache();
 		}
 
 		/* NOTE: Every cached value about this event is now stale */
