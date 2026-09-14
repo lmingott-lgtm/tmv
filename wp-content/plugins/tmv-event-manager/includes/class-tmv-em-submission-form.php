@@ -690,7 +690,7 @@ final class TMV_EM_Submission_Form {
 			'tmv_speakers'            => $fields['speakers'],
 			'tmv_organizers'          => $fields['organizers'],
 
-			'tmv_notes_to_reviewer'   => $fields['notes_to_reviewer'],
+			'tmv_notes_to_reviewer'   => TMV_EM_Event_Data::get_meta($event_id, TMV_EM_Admin_Event_Editor::META_NOTES_TO_REVIEWER),
 		];
 	}
 
