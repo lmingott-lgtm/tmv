@@ -492,6 +492,9 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Pre-established options -->
 							<?php foreach ($institutions as $venue_term) :?>
+								<?php if (!TMV_EM_Event_Types::is_known_venue_slug($venue_term->slug)) {
+									continue;
+								}?>
 								<option
 									value="<?php echo esc_attr($venue_term->slug);?>"
 									<?php selected((string) ($old_values['tmv_venue_name'] ?? ''), (string) $venue_term->slug);?>
