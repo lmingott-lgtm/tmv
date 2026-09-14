@@ -2,8 +2,8 @@
  * STYLE: PUBLIC ARCHIVE
  * =====================
  *
- * Public page listing past events, grouped by year and loaded page by page from the archive REST
- * endpoint. Filters and event detail modal are shared with the public calendar.
+ * Public page listing past events, grouped by year and loaded page by page
+ * from the archive REST endpoint. Filters are shared with the public calendar.
  */
 
 /* -------- ARCHIVE LAYOUT -------- */
