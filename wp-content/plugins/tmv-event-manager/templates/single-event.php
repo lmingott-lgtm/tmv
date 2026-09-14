@@ -3,14 +3,12 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
-?>
 
 
-<!-- ================================
-     TEMPLATE: SINGLE-EVENT PAGES
-================================= -->
+/* ================================
+   TEMPLATE: SINGLE-EVENT PAGES
+================================= */
 
-<?php
 get_header();
 
 if (have_posts()) :
