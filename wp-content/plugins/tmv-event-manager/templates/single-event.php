@@ -476,7 +476,7 @@ if (have_posts()) :
 
 						<?php
 						/* Day heading, formatted from the "Y-m-d" grouping key */
-						$contained_date_object	= DateTimeImmutable::createFromFormat('!Y-m-d', $contained_date_key);
+						$contained_date_object	= DateTimeImmutable::createFromFormat('!Y-m-d', $contained_date_key, wp_timezone());
 						$contained_date_label	= $contained_date_object ? wp_date('l, j F Y', $contained_date_object->getTimestamp()) : $contained_date_key;
 						?>
 
