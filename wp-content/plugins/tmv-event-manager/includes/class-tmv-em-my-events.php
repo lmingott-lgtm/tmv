@@ -12,10 +12,10 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_My_Events {
 
-	const SHORTCODE        = 'tmv_my_events';           /* Shortcode rendering the My Events page */
-	const PAGE_URL         = '/my-events/';             /* Path of the page hosting the shortcode */
-	const ACTION_QUERY_VAR = 'tmv_my_events_action';    /* Query parameter carrying the requested trash or restore action */
-	const STATUS_QUERY_VAR = 'tmv_my_events_status';    /* Query parameter carrying the outcome of the last action */
+	public const SHORTCODE        = 'tmv_my_events';           /* Shortcode rendering the My Events page */
+	public const PAGE_URL         = '/my-events/';             /* Path of the page hosting the shortcode */
+	public const ACTION_QUERY_VAR = 'tmv_my_events_action';    /* Query parameter carrying the requested trash or restore action */
+	public const STATUS_QUERY_VAR = 'tmv_my_events_status';    /* Query parameter carrying the outcome of the last action */
 
 	private const MAX_LISTED_EVENTS = 500; /* Upper bound on the events listed on the My Events page */
 
