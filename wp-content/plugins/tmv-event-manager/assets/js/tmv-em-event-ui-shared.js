@@ -1748,7 +1748,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 				});
 
 				if (!response.ok) {
-					throw new Error(tmvEventUIL10n.suggestionsError);
+					throw new Error(`HTTP ${response.status}`);
 				}
 
 				const items = await response.json();
