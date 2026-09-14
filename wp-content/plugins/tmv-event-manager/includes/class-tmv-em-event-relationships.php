@@ -675,18 +675,30 @@ final class TMV_EM_Event_Relationships {
 
 	/* RETURN THE CONFIGURATION CONSUMED BY THE RELATIONSHIP AUTOCOMPLETE JAVASCRIPT */
 	/* NOTE: Shared by the submission form and the admin meta box: the endpoint, the nonce and the
-	   shape of the selected items must stay identical on both sides */
-	public static function get_autocomplete_config(int $event_id): array {
+	   shape of the selected items must stay identical on both sides.
+	   The submission form passes false, because it rebuilds the two selections from the values it
+	   has just received back from a failed submission: computing them here would expand every
+	   related event, with all of its occurrences, only to have the result overwritten */
+	public static function get_autocomplete_config(int $event_id, bool $include_selected_items = true): array {
+		$config = [
+			'endpoint'                 => rest_url('v1/event-relationship-candidates'),
+			'nonce'                    => wp_create_nonce('wp_rest'),
+			'current_event_id'         => $event_id,
+			'selected_container_items' => [],
+			'selected_contained_items' => [],
+		];
+
+		if (!$include_selected_items) {
+			return $config;
+		}
+
 		/* Relationships already stored, so the field opens with its current selection */
 		$container_event_id = $event_id > 0 ? self::get_container_event_id($event_id) : 0;
 		$container_event    = $container_event_id > 0 ? self::get_event_reference($container_event_id) : [];
 
-		return [
-			'endpoint'                 => rest_url('v1/event-relationship-candidates'),
-			'nonce'                    => wp_create_nonce('wp_rest'),
-			'current_event_id'         => $event_id,
-			'selected_container_items' => $container_event !== [] ? [$container_event] : [],
-			'selected_contained_items' => self::get_event_references($event_id > 0 ? self::get_contained_event_ids($event_id) : []),
-		];
+		$config['selected_container_items'] = $container_event !== [] ? [$container_event] : [];
+		$config['selected_contained_items'] = self::get_event_references($event_id > 0 ? self::get_contained_event_ids($event_id) : []);
+
+		return $config;
 	}
 }
