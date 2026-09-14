@@ -2,8 +2,8 @@
  * STYLE: EVENT MODAL
  * ==================
  *
- * The event modal is shared by the public calendar and the public archive. Its markup is printed
- * once by templates/event-modal.php and filled by JavaScript with the selected event.
+ * The event modal is used by the public calendar. Its markup is printed once by
+ * templates/event-modal.php and filled by JavaScript with the selected event.
  */
 
 /* -------- MODAL LAYOUT -------- */
