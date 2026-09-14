@@ -12,9 +12,9 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Auth {
 
-	const REVIEWER_ROLE_VERSION        = '1.0.0';                          /* Version of the Reviewer capability set: increment it whenever the capabilities below change */
-	const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';   /* Option name storing the Reviewer role version currently applied to the site */
-	const REDIRECT_URL                 = TMV_EM_Submission_Form::PAGE_URL; /* Page front-end submitters are always redirected to */
+	public const REVIEWER_ROLE_VERSION        = '1.0.0';                          /* Version of the Reviewer capability set: increment it whenever the capabilities below change */
+	public const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';   /* Option name storing the Reviewer role version currently applied to the site */
+	public const REDIRECT_URL                 = TMV_EM_Submission_Form::PAGE_URL; /* Page front-end submitters are always redirected to */
 
 	/* Capabilities the plugin manages for the Reviewer role */
 	/* NOTE: true grants, false revokes. To withdraw a capability set it to false instead of deleting
