@@ -611,6 +611,8 @@ final class TMV_EM_Admin_Event_Editor {
 		}
 
 		self::die_with_validation_error($validation_error);
+
+		return $data; /* Never reached: die_with_validation_error() stops the request */
 	}
 
 
