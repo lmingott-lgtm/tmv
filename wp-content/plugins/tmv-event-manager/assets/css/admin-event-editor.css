@@ -2,8 +2,8 @@
  * STYLE: ADMIN EVENT EDITOR
  * =========================
  *
- * Styles the three TMV meta boxes inside the WordPress event editor: Event Details, Event
- * Relationships and Editorial Review.
+ * Styles the four TMV meta boxes inside the WordPress event editor: Event Details, Event Relationships,
+ * Editorial Review and Taxonomies.
  *
  * NOTE: This file lives inside wp-admin, so it inherits the dashboard stylesheet. Two consequences
  * run through the whole file: a few declarations need !important to beat core rules, and colours
