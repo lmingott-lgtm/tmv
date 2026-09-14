@@ -490,11 +490,9 @@ final class TMV_EM_REST_API {
 	}
 
 
-	/* RETURN THE PUBLISHED EVENT IDS MATCHING THE ARCHIVE TAXONOMY FILTERS */
-	private static function get_archive_filter_match_ids(WP_REST_Request $request): array {
-		$tax_query = self::build_tax_query($request);
-
-		if (empty($tax_query)) {
+	/* RETURN THE PUBLISHED EVENT IDS MATCHING ONE ALREADY BUILT TAXONOMY QUERY */
+	private static function get_archive_filter_match_ids(array $tax_query): array {
+		if ($tax_query === []) {
 			return [];
 		}
 
