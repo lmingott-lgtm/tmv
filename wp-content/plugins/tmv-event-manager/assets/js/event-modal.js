@@ -22,7 +22,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 	/* Localized labels printed by the PHP template */
 	let labels = {
-		allDay:       '',
 		from:         '',
 		to:           '',
 		until:        '',
@@ -51,7 +50,6 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		if (configElement) {
 			labels = {
-				allDay:       configElement.dataset.allDay || '',
 				from:         configElement.dataset.from || '',
 				to:           configElement.dataset.to || '',
 				until:        configElement.dataset.until || '',
@@ -614,7 +612,9 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		const data = getEventDisplayData(event);
 
-		let timeLabel = labels.allDay; /* Default for date-only events */
+		/* NOTE: An occurrence with no timetable leaves its time cell empty, exactly as the List View
+		   does: a date-only occurrence means the time is not known yet, not that it lasts all day */
+		let timeLabel = '';
 
 		/* A timed event shows its start, and its end when it has one */
 		if (!event.allDay && event.start) {
