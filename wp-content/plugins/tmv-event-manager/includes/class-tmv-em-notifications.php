@@ -127,7 +127,7 @@ Owner: %s
 				__('New event submitted', 'tmv-event-manager'),
 				__('A new event has been submitted and is awaiting review.', 'tmv-event-manager'),
 			],
-			
+
 			'tmv_em_draft_submitted' => [
 				__('Draft submitted for review', 'tmv-event-manager'),
 				__('An event that was saved as a draft has been completed by its owner and submitted for review.', 'tmv-event-manager'),
