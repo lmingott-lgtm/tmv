@@ -491,7 +491,7 @@ final class TMV_EM_REST_API {
 
 
 	/* RETURN THE PUBLISHED EVENT IDS MATCHING ONE ALREADY BUILT TAXONOMY QUERY */
-	private static function get_archive_filter_match_ids(array $tax_query): array {
+	private static function get_filter_match_ids(array $tax_query): array {
 		if ($tax_query === []) {
 			return [];
 		}
@@ -525,7 +525,7 @@ final class TMV_EM_REST_API {
 			];
 		}
 
-		$direct_match_ids = self::get_archive_filter_match_ids($tax_query);
+		$direct_match_ids = self::get_filter_match_ids($tax_query);
 
 		return [
 			'has_filters' => true,
