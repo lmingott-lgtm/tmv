@@ -507,7 +507,7 @@ final class TMV_EM_Submission_Form {
 		if ($is_edit_mode) {
 			/* A draft is put back in the review queue, exactly like a new submission */
 			$resubmitted_from_draft = get_post_status($edit_event_id) === 'draft';
-			
+
 			/* A critical change sends the event back to review */
 			$requires_review = self::requires_pending_review_after_critical_update(
 				$edit_event_id,
