@@ -473,6 +473,8 @@ final class TMV_EM_Event_Types {
 			return '';
 		}
 
+		$venue = self::get_venue_data()[$venue_name] ?? []; /* Empty for custom venues, which fall back to their own name */
+
 		$short_label = $short ? (string) ($venue['short_label'] ?? '') : '';
 
 		return ($short_label ?: (string) ($venue['label'] ?? '')) ?: $venue_name; /* Short label, then extended one, then the raw value */
