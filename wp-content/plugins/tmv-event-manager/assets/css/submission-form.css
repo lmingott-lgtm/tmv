@@ -47,7 +47,7 @@
 /* Character counter */
 /* NOTE: Kept up to date by JavaScript against the maxlength of the matching field */
 .tmv-form-counter {
-	color: var(--tmv-color-gray);
+	color: var(--tmv-color-muted);
 	font-size: var(--tmv-font-size-xs);
 	line-height: 1.1;
 	margin-top: var(--tmv-space-xs);
@@ -159,7 +159,7 @@
 
 /* Input placeholders */
 .tmv-form-input::placeholder {
-	color: var(--tmv-color-gray) !important;
+	color: var(--tmv-color-muted) !important;
 	font-style: italic;
 }
 
