@@ -28,8 +28,34 @@
 	--tmv-admin-font-size-s: 12px;
 
 	/* Colors */
-	/* NOTE: The palette is built on two hues, 206 (blue) and 344 (red), declined in five
-	 * lightness steps. Keeping the hues fixed is what makes the two families feel related */
+		/* Colors */
+	/* NOTE: The palette is built on two hues, 206 (blue) and 344 (red), declined in lightness
+	 * steps. Keeping the hues fixed is what makes the two families feel related.
+	 *
+	 * Contrast against white, which decides what each step may carry:
+	 *
+	 *   base-1   5.14    base-2   6.54    fills with white text: badges, buttons, calendar events
+	 *   soft-1   3.50    soft-2   4.91    see below
+	 *   dark     8.15                     text and borders on light backgrounds, hover states
+	 *   xdark   12.37                     body text, grid lines
+	 *   muted    6.25                     secondary text, placeholders, disabled fills
+	 *
+	 * soft-1 does NOT hold white text; soft-2 does. The two are written with the same saturation
+	 * and nearly the same lightness, but a red at a given HSL lightness reflects less light than
+	 * a blue, so it is really the darker of the two. Do not assume they behave alike.
+	 *
+	 * soft-1 is therefore reserved for surfaces that carry no text: control fills, borders, the
+	 * mobile month dots. Two of those sit at 3.13 against a 3:1 threshold — the checkbox tick
+	 * and the control border — so lightening soft-1 any further would push them below it.
+	 *
+	 * A hover that carries white text has to keep its contrast. In the blue family that means
+	 * darkening to dark, because soft-1 does not clear the threshold; lightening under white
+	 * text is the one systematic way to lose contrast in this palette. The red button hover is
+	 * the single place where a hover lightens, and it holds only because soft-2 clears 4.5 — by
+	 * a small margin, which is why it sits at 48% and not at 50%.
+	 *
+	 * light-1, light-2 and xlight are backgrounds for dark text; gray is for rules and borders.
+	 */
 	--tmv-color-base-1: hsl(206, 80%, 40%);
 	--tmv-color-base-2: hsl(344, 80%, 40%);
 
