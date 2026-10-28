@@ -267,6 +267,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		locale:      'en-gb',
 		firstDay:    1, /* The week starts on Monday */
 
+		/* NOTE: Makes every event reachable and activatable from the keyboard in every view.
+		   FullCalendar only does this when it considers the events interactive, which it decides
+		   by looking for an eventClick handler among its own options */
+		eventInteractive: true,
+
 		headerToolbar: {
 			left:   'prev,next today',
 			center: 'title',
@@ -502,6 +507,15 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 
 			return {domNodes: [wrapper]};
+		},
+
+		/* Fired by a click and by Enter or Space on a focused event */
+		/* NOTE: The click path is normally intercepted by attachEventClickHandler() before reaching
+		   here; this handler is what the keyboard activation runs */
+		eventClick: function (info) {
+			info.jsEvent.preventDefault();
+
+			TMVEventModal.openEvent(info.event);
 		},
 
 		/* Fired as soon as one event is added to the page */
