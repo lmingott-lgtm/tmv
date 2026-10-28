@@ -347,6 +347,19 @@ input[type="submit"]:hover {
 	color: white;
 }
 
+/* Keyboard focus: the hover colour plus a ring, matching the custom checkboxes */
+/* NOTE: input[type="submit"] needs the attribute selector here too: a theme rule written as
+ * input[type="submit"]:focus is more specific than .tmv-button:focus and would win over it */
+.tmv-button:focus-visible,
+input.tmv-button[type="submit"]:focus-visible {
+	background-color: var(--tmv-color-soft-2);
+	box-shadow:
+		0 0 0 2px var(--tmv-color-xlight),
+		0 0 0 4px var(--tmv-color-dark);
+	color: white;
+	outline: none;
+}
+
 .tmv-button {
 	border-radius: var(--tmv-radius-xs);
 	padding: var(--tmv-space-s) var(--tmv-space-m);
