@@ -155,12 +155,12 @@
 
 /* Trash */
 .tmv-me-action--trash {
-	color: var(--tmv-color-error);
+	color: var(--tmv-color-error-mid);
 }
 
 .tmv-me-action--trash:focus,
 .tmv-me-action--trash:hover {
-	background-color: var(--tmv-color-error);
+	background-color: var(--tmv-color-error-mid);
 	color: white;
 }
 
