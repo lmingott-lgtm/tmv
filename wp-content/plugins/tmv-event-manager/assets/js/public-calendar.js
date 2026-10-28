@@ -506,6 +506,23 @@ document.addEventListener('DOMContentLoaded', function () {
 				wrapper.appendChild(meta);
 			}
 
+			/* NOTE: In the list view FullCalendar puts tabindex and the keyboard handler inside its
+		   own content generator, which this custom eventContent replaces: without them the
+		   entry cannot be reached from the keyboard. The grid views are unaffected, because
+		   there the same attributes sit on the outer event element */
+			wrapper.setAttribute('tabindex', '0');
+			wrapper.setAttribute('role', 'button');
+
+			wrapper.addEventListener('keydown', function (event) {
+				if (event.key !== 'Enter' && event.key !== ' ') {
+					return;
+				}
+
+				event.preventDefault(); /* Space would otherwise scroll the page */
+
+				TMVEventModal.openEvent(arg.event);
+			});
+
 			return {domNodes: [wrapper]};
 		},
 
