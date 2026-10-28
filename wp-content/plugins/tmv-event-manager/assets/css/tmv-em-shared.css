@@ -47,9 +47,16 @@
 	--tmv-color-xdark: hsl(206, 60%, 20%);
 
 	/* Status colors */
-	--tmv-color-success: #43aa8b;
-	--tmv-color-error: #f94144;
-	--tmv-color-warning: #f8961e;
+	/* NOTE: Each status carries a dark tone for text and borders and a light one for backgrounds.
+	 * The two are always used as a pair, which is what keeps every combination legible: the
+	 * original single tone was too light to hold white text and too light to be read as text */
+	--tmv-color-success: hsl(162, 43%, 30%);
+	--tmv-color-error: hsl(359, 94%, 30%);
+	--tmv-color-warning: hsl(33, 94%, 30%);
+
+	--tmv-color-success-light: hsl(162, 43%, 92%);
+	--tmv-color-error-light: hsl(359, 55%, 92%);
+	--tmv-color-warning-light: hsl(33, 55%, 92%);
 
 	/* Fonts */
 	--tmv-font-family: 'Inter', sans-serif;
@@ -287,35 +294,41 @@ select.tmv-placeholder {
 }
 
 /* Research Area badge */
+/* NOTE: Outlined rather than filled, to stay distinct from both the filled Event Type badge and
+ * the tinted Format one. The outline is drawn as an inset shadow, so it adds no size and the
+ * badge keeps aligning with its filled siblings in the same row */
 .tmv-badge--research-area {
-	background-color: var(--tmv-color-soft-1);
+	background-color: transparent;
+	box-shadow: inset 0 0 0 var(--tmv-thick-m) var(--tmv-color-base-1);
+	color: var(--tmv-color-base-1) !important;
 }
 
 /* ---- STATUS BADGES ---- */
-
-/* Status badge */
-.tmv-status-badge {
-	text-transform: uppercase;
-}
+/* NOTE: Like .tmv-badge--format, these sit on a light background, so the white text of
+ * .tmv-badge is overridden on each of them */
 
 /* Published */
 .tmv-status-badge--publish {
-	background-color: var(--tmv-color-success);
+	background-color: var(--tmv-color-success-light);
+	color: var(--tmv-color-success) !important;
 }
 
 /* Pending review */
 .tmv-status-badge--pending {
-	background-color: var(--tmv-color-warning);
+	background-color: var(--tmv-color-warning-light);
+	color: var(--tmv-color-warning) !important;
 }
 
 /* Draft */
 .tmv-status-badge--draft {
-	background-color: var(--tmv-color-gray);
+	background-color: hsl(206, 20%, 92%);
+	color: var(--tmv-color-muted) !important;
 }
 
 /* Trashed */
 .tmv-status-badge--trash {
-	background-color: var(--tmv-color-error);
+	background-color: var(--tmv-color-error-light);
+	color: var(--tmv-color-error) !important;
 }
 
 /* Editorial flag badge */
