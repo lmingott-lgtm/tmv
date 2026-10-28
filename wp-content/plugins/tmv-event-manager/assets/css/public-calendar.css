@@ -225,7 +225,7 @@
 }
 
 .tmv-calendar .fc-daygrid-event:hover {
-	background-color: var(--tmv-color-soft-1);
+	background-color: var(--tmv-color-dark);
 }
 
 /* Event info container */
@@ -316,7 +316,7 @@
 }
 
 .tmv-calendar .fc-timegrid-event:hover {
-	background-color: var(--tmv-color-soft-1);
+	background-color: var(--tmv-color-dark);
 }
 
 /* -------- LIST VIEW -------- */
