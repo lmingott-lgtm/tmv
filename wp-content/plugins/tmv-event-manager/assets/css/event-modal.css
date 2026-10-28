@@ -68,7 +68,7 @@ body.tmv-modal-open {
 }
 
 .tmv-modal-close:hover {
-	background-color: var(--tmv-color-error);
+	background-color: var(--tmv-color-error-mid);
 	color: white;
 }
 
