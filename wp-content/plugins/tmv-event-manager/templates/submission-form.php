@@ -147,6 +147,8 @@ if (!is_array($old_research_area_values)) {
 			value=""
 			autocomplete="off"
 			class="tmv-form-honeypot"
+			tabindex="-1"
+			aria-hidden="true"
 		>
 
 		<!-- Submission marker -->
