@@ -54,9 +54,9 @@
 	--tmv-color-error: hsl(359, 94%, 30%);
 	--tmv-color-warning: hsl(33, 94%, 30%);
 
-	--tmv-color-success-light: hsl(162, 43%, 92%);
-	--tmv-color-error-light: hsl(359, 55%, 92%);
-	--tmv-color-warning-light: hsl(33, 55%, 92%);
+	--tmv-color-success-light: hsl(162, 60%, 91%);
+	--tmv-color-error-light: hsl(359, 85%, 93%);
+	--tmv-color-warning-light: hsl(38, 100%, 90%);
 
 	/* Fonts */
 	--tmv-font-family: 'Inter', sans-serif;
