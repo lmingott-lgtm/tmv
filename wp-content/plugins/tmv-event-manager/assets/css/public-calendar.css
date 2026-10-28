@@ -81,7 +81,7 @@
 }
 
 .tmv-calendar .fc-button:not(:disabled):hover {
-	background-color: var(--tmv-color-soft-1) !important;
+	background-color: var(--tmv-color-dark) !important;
 }
 
 /* Button of the view currently open */
