@@ -133,7 +133,7 @@
 }
 
 .tmv-button--pagination:hover {
-	background-color: var(--tmv-color-soft-1);
+	background-color: var(--tmv-color-dark);
 }
 
 /* NOTE: The two arrows are optically off-centre inside their round button, so each one is
