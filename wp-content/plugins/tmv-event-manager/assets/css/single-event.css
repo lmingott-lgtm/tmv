@@ -75,6 +75,18 @@
 	margin-bottom: 0 !important;
 }
 
+/* -------- SECTION HEADINGS -------- */
+
+/* NOTE: These are top-level sections of the page, so they are <h2> for the document outline.
+ * The size is brought back to the one the theme gives <h3>, which suits their weight here */
+.tmv-se-wrapper > h2,
+.tmv-se-column-right > h2 {
+	font-size: 29px;
+	font-weight: 600;
+	margin-top: 0;
+	margin-bottom: 20px;
+}
+
 /* -------- CONTACT E-MAIL -------- */
 
 /* Contact e-mail wrapper */
