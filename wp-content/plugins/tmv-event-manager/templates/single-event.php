@@ -375,7 +375,7 @@ if (have_posts()) :
 
 					<!-- Speakers -->
 					<?php if (!empty($speakers)) :?>
-						<h3><?php esc_html_e('Speakers', 'tmv-event-manager');?></h3>
+						<h2><?php esc_html_e('Speakers', 'tmv-event-manager');?></h2>
 
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :?>
@@ -468,7 +468,7 @@ if (have_posts()) :
 
 			<!------ CONTAINED EVENTS ------>
 			<?php if (!empty($contained_events)) :?>
-				<h3><?php esc_html_e('Events', 'tmv-event-manager');?></h3>
+				<h2><?php esc_html_e('Events', 'tmv-event-manager');?></h2>
 
 				<!---- CONTAINED EVENTS LIST ---->
 				<div class="tmv-wrapper tmv-wrapper--small">
@@ -613,7 +613,7 @@ if (have_posts()) :
 			<?php endif;?>
 
 			<!------ ORGANIZATION BLOCK ------>
-			<h3><?php esc_html_e('Organized by', 'tmv-event-manager');?></h3>
+			<h2><?php esc_html_e('Organized by', 'tmv-event-manager');?></h2>
 
 			<!-- Organizing Institutions -->
 			<span>
