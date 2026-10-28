@@ -76,8 +76,9 @@
 /* Disabled button (PREV at the start of the range, NEXT at the end) */
 .tmv-calendar .fc-button:disabled {
 	background-color: var(--tmv-color-gray);
+	color: var(--tmv-color-xdark);
 	cursor: default;
-	opacity: 1; /* colour alone signals the disabled state, without fading the label */
+	opacity: 1;
 }
 
 .tmv-calendar .fc-button:not(:disabled):hover {
