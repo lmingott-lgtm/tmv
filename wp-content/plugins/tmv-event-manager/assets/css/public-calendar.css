@@ -201,6 +201,19 @@
 	text-decoration: none;
 }
 
+/* Days belonging to the neighbouring months */
+/* NOTE: FullCalendar fades these to 30% opacity, which drops their numbers to 1.79:1 against the
+ * white cell. The fade is replaced by a muted colour and a lighter weight, which still read as
+ * secondary without becoming illegible */
+.tmv-calendar .fc-day-other .fc-daygrid-day-top {
+	opacity: 1 !important;
+}
+
+.tmv-calendar .fc-day-other .fc-daygrid-day-number {
+	color: var(--tmv-color-muted);
+	font-weight: var(--tmv-font-weight-m);
+}
+
 /* Events */
 .tmv-calendar .fc-daygrid-event {
 	background-color: var(--tmv-color-base-1);
