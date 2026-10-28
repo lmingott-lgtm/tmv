@@ -542,9 +542,10 @@ input.tmv-button[type="submit"]:focus-visible {
 }
 
 /* Disabled */
+/* NOTE: The opacity sits on the wrapper alone, so the control and its label fade by the same
+ * amount. An opacity on the input as well would multiply with this one */
 .tmv-option input:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
 }
 
 .tmv-option:has(input:disabled) {
