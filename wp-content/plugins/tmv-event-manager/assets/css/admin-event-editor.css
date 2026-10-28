@@ -71,7 +71,7 @@
 
 /* Input placeholders */
 .tmv-admin-input::placeholder {
-	color: var(--tmv-color-gray) !important;
+	color: var(--tmv-color-muted) !important;
 	font-style: italic;
 }
 
