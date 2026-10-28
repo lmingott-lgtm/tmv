@@ -30,17 +30,18 @@
 	/* Colors */
 	/* NOTE: The palette is built on two hues, 206 (blue) and 344 (red), declined in five
 	 * lightness steps. Keeping the hues fixed is what makes the two families feel related */
-	--tmv-color-base-1: hsl(206, 60%, 50%);
-	--tmv-color-base-2: hsl(344, 60%, 50%);
+	--tmv-color-base-1: hsl(206, 60%, 40%);
+	--tmv-color-base-2: hsl(344, 60%, 40%);
 
-	--tmv-color-soft-1: hsl(206, 60%, 60%);
-	--tmv-color-soft-2: hsl(344, 60%, 60%);
+	--tmv-color-soft-1: hsl(206, 60%, 50%);
+	--tmv-color-soft-2: hsl(344, 60%, 50%);
 
 	--tmv-color-light-1: hsl(206, 60%, 90%);
 	--tmv-color-light-2: hsl(344, 60%, 90%);
-
 	--tmv-color-xlight: hsl(206, 60%, 95%);
+	
 	--tmv-color-gray: hsl(206, 20%, 70%);
+	--tmv-color-muted: hsl(206, 20%, 38%);
 
 	--tmv-color-dark: hsl(206, 60%, 30%);
 	--tmv-color-xdark: hsl(206, 60%, 20%);
@@ -226,7 +227,7 @@
  * is added and removed by JavaScript to imitate one */
 input.tmv-placeholder,
 select.tmv-placeholder {
-	color: var(--tmv-color-gray) !important;
+	color: var(--tmv-color-muted) !important;
 	font-style: italic;
 }
 
