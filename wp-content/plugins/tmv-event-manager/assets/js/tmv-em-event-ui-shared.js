@@ -1390,7 +1390,7 @@ window.TMVEventUI = window.TMVEventUI || {};
 		}
 
 		/* Add one repeatable block from its template */
-		function addBlock() {
+		function addBlock(moveFocus = false) {
 			const index = getBlocks().length;
 
 			if (maxItems > 0 && index >= maxItems) {
@@ -1405,12 +1405,27 @@ window.TMVEventUI = window.TMVEventUI || {};
 			container.insertAdjacentHTML(insertPosition, template.innerHTML.replace(/__INDEX__/g, String(index)));
 
 			refresh();
+
+			/* NOTE: The focus follows the new block only on an explicit click, never on the initial
+			block a group with a minimum creates for itself */
+			if (!moveFocus) {
+				return;
+			}
+
+			const blocks   = getBlocks();
+			const newBlock = insertPosition === 'afterbegin' ? blocks[0] : blocks[blocks.length - 1];
+
+			const firstField = newBlock ? newBlock.querySelector('input:not([type="hidden"]), select, textarea') : null;
+
+			if (firstField) {
+				firstField.focus();
+			}
 		}
 
 		addButton.addEventListener('click', function (event) {
 			event.preventDefault();
 
-			addBlock();
+			addBlock(true);
 		});
 
 		/* Delegated on the container, so that blocks added later are covered too */
@@ -1433,9 +1448,25 @@ window.TMVEventUI = window.TMVEventUI || {};
 				return;
 			}
 
+			/* NOTE: Read before the removal: once the focused element leaves the page, the browser
+			   drops the focus back to the document and the keyboard user is thrown to the top */
+			const removedIndex = getBlocks().indexOf(block);
+
 			block.remove();
 
 			refresh();
+
+			/* The block that took its place, or the one before it; the add button when none is left */
+			const remainingBlocks = getBlocks();
+			const targetBlock     = remainingBlocks[removedIndex] || remainingBlocks[removedIndex - 1] || null;
+
+			const focusTarget = targetBlock
+				? targetBlock.querySelector('input:not([type="hidden"]), select, textarea')
+				: addButton;
+
+			if (focusTarget) {
+				focusTarget.focus();
+			}
 		});
 
 		/* A group with a minimum opens with its first block already present */
