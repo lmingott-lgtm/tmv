@@ -239,28 +239,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		}, true);
 	}
 
-	/* MAKE LIST VIEW ENTRIES REACHABLE AND ACTIVATABLE FROM THE KEYBOARD */
-	/* NOTE: The grid views render each event as a link, which the keyboard already reaches; the
-	   list view renders table rows, which it does not */
-	function makeListEventFocusable(info) {
-		if (!info.view.type.startsWith('list')) {
-			return;
-		}
-
-		info.el.setAttribute('tabindex', '0');
-		info.el.setAttribute('role', 'button');
-
-		info.el.addEventListener('keydown', function (event) {
-			if (event.key !== 'Enter' && event.key !== ' ') {
-				return;
-			}
-
-			event.preventDefault(); /* Space would otherwise scroll the page */
-
-			TMVEventModal.openEvent(info.event);
-		});
-	}
-
 
 	/* HIDE MONTH VIEW EVENTS AS SOON AS THEY ARE MOUNTED ON MOBILE */
 	function hideMountedMonthEvent(info) {
@@ -529,8 +507,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		/* Fired as soon as one event is added to the page */
 		eventDidMount: function (info) {
 			attachEventClickHandler(info);
-
-			makeListEventFocusable(info);
 
 			hideMountedMonthEvent(info);
 		}
