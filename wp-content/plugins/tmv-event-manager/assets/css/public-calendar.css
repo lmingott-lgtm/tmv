@@ -338,8 +338,8 @@
 
 /* Empty list (no events in the current range) */
 .tmv-calendar .fc-list-empty {
-	background-color: var(--tmv-color-gray);
-	color: white;
+	background-color: var(--tmv-color-light-1);
+	color: var(--tmv-color-dark);
 	font-weight: var(--tmv-font-weight-m);
 }
 
