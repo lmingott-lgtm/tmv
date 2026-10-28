@@ -30,10 +30,10 @@
 	/* Colors */
 	/* NOTE: The palette is built on two hues, 206 (blue) and 344 (red), declined in five
 	 * lightness steps. Keeping the hues fixed is what makes the two families feel related */
-	--tmv-color-base-1: hsl(206, 60%, 40%);
+	--tmv-color-base-1: hsl(206, 80%, 40%);
 	--tmv-color-base-2: hsl(344, 60%, 50%);
 
-	--tmv-color-soft-1: hsl(206, 60%, 50%);
+	--tmv-color-base-1: hsl(206, 80%, 50%);
 	--tmv-color-soft-2: hsl(344, 60%, 60%);
 
 	--tmv-color-light-1: hsl(206, 60%, 90%);
