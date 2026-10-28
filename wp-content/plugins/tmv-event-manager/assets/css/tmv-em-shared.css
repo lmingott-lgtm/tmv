@@ -51,11 +51,13 @@
 	 * The two are always used as a pair, which is what keeps every combination legible: the
 	 * original single tone was too light to hold white text and too light to be read as text */
 	--tmv-color-success: hsl(162, 43%, 30%);
-	--tmv-color-error: hsl(359, 94%, 30%);
-	--tmv-color-warning: hsl(33, 94%, 30%);
-
 	--tmv-color-success-light: hsl(162, 60%, 91%);
+	
+	--tmv-color-error: hsl(359, 94%, 30%);
+	--tmv-color-error-mid: hsl(359, 94%, 44%);
 	--tmv-color-error-light: hsl(359, 85%, 93%);
+
+	--tmv-color-warning: hsl(33, 94%, 30%);
 	--tmv-color-warning-light: hsl(38, 100%, 90%);
 
 	/* Fonts */
@@ -742,31 +744,29 @@ input.tmv-button[type="submit"]:focus-visible {
 /* Notice */
 .tmv-notice {
 	border-radius: var(--tmv-radius-m);
-	border-style: solid;
-	border-width: var(--tmv-thick-m);
 	font-weight: var(--tmv-font-weight-l);
 	margin-bottom: var(--tmv-space-l);
-	padding: var(--tmv-space-s) var(--tmv-space-m);
+	padding: var(--tmv-space-m);
 }
 
-/* NOTE: Each variant sets border and text to the same colour, which is why the base rule leaves
- * border-color undeclared */
+/* NOTE: Each variant pairs its light background with its dark text, the same pairing the status
+ * badges use: one colour family, two intensities, never white on a tint */
 
 /* Success notice */
 .tmv-notice--success {
-	border-color: var(--tmv-color-success);
+	background-color: var(--tmv-color-success-light);
 	color: var(--tmv-color-success);
 }
 
 /* Error notice */
 .tmv-notice--error {
-	border-color: var(--tmv-color-error);
+	background-color: var(--tmv-color-error-light);
 	color: var(--tmv-color-error);
 }
 
 /* Warning notice */
 .tmv-notice--warning {
-	border-color: var(--tmv-color-warning);
+	background-color: var(--tmv-color-warning-light);
 	color: var(--tmv-color-warning);
 }
 
