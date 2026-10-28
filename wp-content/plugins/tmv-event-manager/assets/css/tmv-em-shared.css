@@ -425,7 +425,7 @@ input.tmv-button[type="submit"]:focus-visible {
 }
 
 .tmv-button--add:hover {
-	background-color: var(--tmv-color-soft-1);
+	background-color: var(--tmv-color-dark);
 }
 
 .tmv-button--add::after {
