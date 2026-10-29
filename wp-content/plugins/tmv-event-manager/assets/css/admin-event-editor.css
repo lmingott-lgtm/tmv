@@ -178,6 +178,22 @@
 
 /* -------- CHECKBOXES & RADIO BUTTONS -------- */
 
+/* ---- FIELDSETS ---- */
+
+/* Taxonomy group, and the occurrence options group */
+/* NOTE: Browsers give a fieldset a border, a margin and padding of their own, and a legend its
+ * own padding. None of that belongs to these groups, which are laid out by the rules below */
+.tmv-admin-taxonomy,
+fieldset.tmv-admin-options {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.tmv-admin-taxonomy > legend {
+	padding: 0;
+}
+
 /* Options list */
 .tmv-admin-options {
 	display: flex;
