@@ -249,7 +249,15 @@ final class TMV_EM_Admin_Columns {
 		$selected_event_type  = isset($_GET['tmv_event_type']) ? sanitize_title(wp_unslash($_GET['tmv_event_type'])) : '';
 		$selected_status      = isset($_GET['tmv_status']) ? sanitize_key(wp_unslash($_GET['tmv_status'])) : '';
 
+		/* NOTE: None of these dropdowns has a visible label, so each carries one for screen readers
+		   only, the way the native WordPress filters do: without it the control is announced as an
+		   unnamed combo box */
 		/* Author filter, limited to the users who can edit posts */
+		printf(
+			'<label class="screen-reader-text" for="tmv_author">%s</label>',
+			esc_html__('Filter by author', 'tmv-event-manager')
+		);
+
 		wp_dropdown_users([
 			'name'            => 'tmv_author',
 			'show_option_all' => __('All authors', 'tmv-event-manager'),
@@ -267,6 +275,11 @@ final class TMV_EM_Admin_Columns {
 			'publish' => __('Published', 'tmv-event-manager'),
 		];
 
+		printf(
+			'<label class="screen-reader-text" for="tmv_status">%s</label>',
+			esc_html__('Filter by status', 'tmv-event-manager')
+		);
+		
 		echo '<select name="tmv_status" id="tmv_status">';
 
 		foreach ($status_options as $value => $label) {
@@ -285,14 +298,16 @@ final class TMV_EM_Admin_Columns {
 			TMV_EM_Event_Types::TAX_INSTITUTION,
 			'tmv_institution',
 			$selected_institution,
-			__('All institutions', 'tmv-event-manager')
+			__('All institutions', 'tmv-event-manager'),
+			__('Filter by institution', 'tmv-event-manager')
 		);
 
 		self::render_taxonomy_filter(
 			TMV_EM_Event_Types::TAX_EVENT_TYPE,
 			'tmv_event_type',
 			$selected_event_type,
-			__('All event types', 'tmv-event-manager')
+			__('All event types', 'tmv-event-manager'),
+			__('Filter by event type', 'tmv-event-manager')
 		);
 	}
 
@@ -300,13 +315,19 @@ final class TMV_EM_Admin_Columns {
 	/* RENDER ONE SLUG-BASED TAXONOMY FILTER DROPDOWN */
 	/* NOTE: wp_dropdown_categories() compares its "selected" argument with the term ID even when
 	   value_field is set to "slug", so the selected option would never be marked */
-	private static function render_taxonomy_filter(string $taxonomy, string $name, string $selected_slug, string $all_label): void {
+	private static function render_taxonomy_filter(string $taxonomy, string $name, string $selected_slug, string $all_label, string $field_label): void {
 		$terms = TMV_EM_Event_Types::get_taxonomy_terms($taxonomy);
 
 		/* An empty vocabulary produces no dropdown at all */
 		if ($terms === []) {
 			return;
 		}
+
+		printf(
+			'<label class="screen-reader-text" for="%s">%s</label>',
+			esc_attr($name),
+			esc_html($field_label)
+		);
 
 		printf('<select name="%1$s" id="%1$s">', esc_attr($name));
 
