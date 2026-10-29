@@ -48,6 +48,13 @@ window.TMVEventModal = window.TMVEventModal || {};
 			return false;
 		}
 
+		/* NOTE: The modal is moved to the end of <body> so that everything else can be made inert
+	   while it is open, whatever the theme happens to nest it inside. It is positioned fixed
+	   and styled by class alone, so the move changes nothing visually */
+		if (modalElement.parentElement !== document.body) {
+			document.body.appendChild(modalElement);
+		}
+
 		if (configElement) {
 			labels = {
 				from:         configElement.dataset.from || '',
@@ -763,6 +770,8 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		document.body.classList.add('tmv-modal-open'); /* Blocks the scrolling of the page behind */
 
+		setBackgroundInert(true);
+
 		/* The focus moves into the modal, on the close button when there is one */
 		if (modalCloseElement) {
 			modalCloseElement.focus();
@@ -783,12 +792,27 @@ window.TMVEventModal = window.TMVEventModal || {};
 
 		document.body.classList.remove('tmv-modal-open');
 
+		setBackgroundInert(false);
+
 		/* The element is only refocused when it is still in the page */
 		if (previouslyFocusedElement && document.contains(previouslyFocusedElement)) {
 			previouslyFocusedElement.focus();
 		}
 
 		previouslyFocusedElement = null;
+	}
+
+
+	/* MAKE EVERYTHING OUTSIDE THE MODAL INERT, OR BRING IT BACK */
+	/* NOTE: The focus trap already kept the keyboard inside the modal, but the page behind stayed
+	   readable to assistive technology, which could still navigate it by headings. inert removes a
+	   branch from every means of access at once: focus, screen readers and pointer */
+	function setBackgroundInert(inert) {
+		Array.from(document.body.children).forEach(function (child) {
+			if (child !== modalElement) {
+				child.toggleAttribute('inert', inert);
+			}
+		});
 	}
 
 
