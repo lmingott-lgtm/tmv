@@ -198,13 +198,6 @@ fieldset.tmv-admin-options {
 }
 
 /* Taxonomy group */
-/* NOTE: The spacing sits on the padding of each group rather than on the margins between them,
- * so that the first group is spaced from the top of the box exactly as the others are from the
- * separator above them */
-.tmv-admin-taxonomy {
-	padding-top: var(--tmv-space-m);
-}
-
 /* NOTE: The separator sits on the bottom border, not the top one: a fieldset interrupts its top
  * border to make room for the legend, which is drawn sitting on it. The bottom border has no
  * such behaviour and draws as a plain line across the whole group */
@@ -213,8 +206,12 @@ fieldset.tmv-admin-options {
 	padding-bottom: var(--tmv-space-m);
 }
 
+/* NOTE: The space above each legend lives on the legend itself. The top padding of a fieldset
+ * would land below it instead, because the legend is laid out in the border box and not in the
+ * content box: the only way to push it down is its own margin */
 .tmv-admin-taxonomy > legend {
 	margin-bottom: var(--tmv-space-xs);
+	margin-top: var(--tmv-space-m);
 	padding: 0;
 }
 
