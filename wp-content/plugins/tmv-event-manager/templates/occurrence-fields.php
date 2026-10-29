@@ -151,6 +151,9 @@ function tmv_em_render_occurrence_fields(array $config): void {
 	<!---- OCCURRENCE OPTIONS ---->
 	<fieldset class="<?php echo esc_attr($styles['options']);?>">
 
+		<!-- Visually hidden legend for accessibility -->
+		<legend class="tmv-visually-hidden"><?php esc_html_e('Date and time options', 'tmv-event-manager');?></legend>
+
 		<!-- Multi-day occurrence -->
 		<label class="<?php echo esc_attr($styles['option']);?>">
 			<input
