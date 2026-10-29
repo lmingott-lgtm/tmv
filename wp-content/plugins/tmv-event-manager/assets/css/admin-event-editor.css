@@ -197,11 +197,26 @@ fieldset.tmv-admin-options {
 	padding: 0;
 }
 
+/* Taxonomy group */
+/* NOTE: Without a separator the four groups read as one long list, because the gap between two
+ * options of the same taxonomy is necessarily wide: it is what keeps the controls 24px apart.
+ * The rule follows the one already separating the admin sections above */
+.tmv-admin-taxonomy:not(:first-child) {
+	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-light);
+	margin-top: var(--tmv-space-s);
+	padding-top: var(--tmv-space-s);
+}
+
+.tmv-admin-taxonomy > legend {
+	margin-bottom: var(--tmv-space-xs);
+	padding: 0;
+}
+
 /* Options list */
 .tmv-admin-options {
 	display: flex;
 	flex-direction: column;
-	gap: var(--tmv-space-xs);
+	gap: 0;
 }
 
 /* Single option */
