@@ -259,6 +259,43 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+	
+	/* REMOVE ARIA REFERENCES POINTING AT IDS THAT DO NOT EXIST */
+	/* NOTE: In List View FullCalendar labels each day heading through aria-labelledby, pointing at
+	   ids it does not always emit. A reference to a missing id leaves the cell with no accessible
+	   name at all; removing the attribute lets the cell be named by its own text instead */
+	function cleanBrokenAriaReferences() {
+		calendarEl.querySelectorAll('[aria-labelledby]').forEach(function (element) {
+			const ids = element.getAttribute('aria-labelledby').split(/\s+/).filter(Boolean);
+
+			if (ids.some(function (id) { return !document.getElementById(id); })) {
+				element.removeAttribute('aria-labelledby');
+			}
+		});
+	}
+
+
+	let ariaCleanupScheduled = false; /* Prevents several passes from being queued at once */
+
+
+	/* SCHEDULE THE ARIA CLEANUP ONCE THE VIEW HAS FINISHED RENDERING */
+	function scheduleAriaCleanup() {
+		if (ariaCleanupScheduled) {
+			return;
+		}
+
+		ariaCleanupScheduled = true;
+
+		window.requestAnimationFrame(function () {
+			window.requestAnimationFrame(function () {
+				ariaCleanupScheduled = false;
+
+				cleanBrokenAriaReferences();
+			});
+		});
+	}
+	
+
 	/* -------- FULLCALENDAR CONFIGURATION -------- */
 
 	/* Create FullCalendar */
@@ -290,11 +327,13 @@ document.addEventListener('DOMContentLoaded', function () {
 		datesSet: function (info) {
 			updateViewUrl(info.view.type);
 			scheduleMobileMonthDots();
+			scheduleAriaCleanup();
 		},
 
 		/* Fired whenever the event set changes */
 		eventsSet: function () {
 			scheduleMobileMonthDots();
+			scheduleAriaCleanup();
 		},
 
 		/* Build the column headers: full weekday and date, narrow weekday in Month View */
