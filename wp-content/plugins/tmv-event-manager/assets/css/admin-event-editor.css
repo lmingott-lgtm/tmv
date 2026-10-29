@@ -186,10 +186,14 @@
 }
 
 /* Single option */
+/* NOTE: The admin checkboxes are 16px, the size WordPress gives its own, and the label is the
+ * real target: clicking it toggles the control. The minimum height keeps consecutive controls
+ * far enough apart to satisfy the 24px minimum target size of WCAG 2.5.8 */
 .tmv-admin-option {
 	align-self: flex-start; /* the clickable area stops at the end of the label */
 	display: inline-flex;
 	gap: var(--tmv-space-xs);
+	min-height: 24px;
 }
 
 /* Checkbox / Radio button */
