@@ -198,13 +198,13 @@ fieldset.tmv-admin-options {
 }
 
 /* Taxonomy group */
-/* NOTE: Without a separator the four groups read as one long list, because the gap between two
- * options of the same taxonomy is necessarily wide: it is what keeps the controls 24px apart.
- * The rule follows the one already separating the admin sections above */
-.tmv-admin-taxonomy:not(:first-child) {
-	border-top: var(--tmv-thick-s) solid var(--tmv-admin-color-light);
-	margin-top: var(--tmv-space-s);
-	padding-top: var(--tmv-space-s);
+/* NOTE: The separator sits on the bottom border, not the top one: a fieldset interrupts its top
+ * border to make room for the legend, which is drawn sitting on it. The bottom border has no
+ * such behaviour and draws as a plain line across the whole group */
+.tmv-admin-taxonomy:not(:last-child) {
+	border-bottom: var(--tmv-thick-s) solid var(--tmv-admin-color-light);
+	margin-bottom: var(--tmv-space-m);
+	padding-bottom: var(--tmv-space-m);
 }
 
 .tmv-admin-taxonomy > legend {
