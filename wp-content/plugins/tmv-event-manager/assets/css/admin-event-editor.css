@@ -182,11 +182,14 @@
 
 /* Taxonomy group, and the occurrence options group */
 /* NOTE: Browsers give a fieldset a border, a margin and padding of their own, and a legend its
- * own padding. None of that belongs to these groups, which are laid out by the rules below */
+ * own padding; none of that belongs to these groups. min-inline-size is reset too: a fieldset
+ * defaults to min-content and would otherwise refuse to shrink inside the narrow sidebar,
+ * pushing the whole editor sideways */
 .tmv-admin-taxonomy,
 fieldset.tmv-admin-options {
 	border: 0;
 	margin: 0;
+	min-inline-size: 0;
 	padding: 0;
 }
 
