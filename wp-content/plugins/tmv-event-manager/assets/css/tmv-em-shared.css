@@ -28,7 +28,6 @@
 	--tmv-admin-font-size-s: 12px;
 
 	/* Colors */
-		/* Colors */
 	/* NOTE: The palette is built on two hues, 206 (blue) and 344 (red), declined in lightness
 	 * steps. Keeping the hues fixed is what makes the two families feel related.
 	 *
@@ -134,6 +133,18 @@
 [hidden],
 .tmv-hidden {
 	display: none !important;
+}
+
+/* Visually hidden, still announced by screen readers */
+/* NOTE: Not display:none, which would remove it from the accessibility tree as well. The element
+ * is clipped to a single pixel instead, which leaves it readable to assistive technology */
+.tmv-visually-hidden {
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }
 
 /* -------- WRAPPERS -------- */
