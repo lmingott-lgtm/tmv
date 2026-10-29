@@ -72,7 +72,10 @@ function tmv_em_render_autocomplete_field(array $config): void {
 	</<?php echo esc_attr($label_tag);?>>
 
 	<!---- EXPLANATION ---->
-	<div class="<?php echo esc_attr($styles['explanation']);?>">
+	<div
+		id="<?php echo esc_attr($input_id);?>-description"
+		class="<?php echo esc_attr($styles['explanation']);?>"
+	>
 		<?php echo esc_html($texts['explanation']);?>
 	</div>
 
@@ -83,6 +86,9 @@ function tmv_em_render_autocomplete_field(array $config): void {
 	>
 
 		<!-- Autocomplete input box -->
+		<!-- NOTE: The label above only names this input when it is rendered as a <label for>. A
+		     <legend> names the surrounding fieldset instead, and a <p> names nothing at all, so in
+		     those two cases the input carries the same wording as its own accessible name -->
 		<input
 			type="text"
 			id="<?php echo esc_attr($input_id);?>"
@@ -92,7 +98,11 @@ function tmv_em_render_autocomplete_field(array $config): void {
 			role="combobox"
 			aria-autocomplete="list"
 			aria-controls="<?php echo esc_attr($results_id);?>"
+			aria-describedby="<?php echo esc_attr($input_id);?>-description"
 			aria-expanded="false"
+			<?php if ($label_tag !== 'label') :?>
+				aria-label="<?php echo esc_attr($texts['label']);?>"
+			<?php endif;?>
 		>
 
 		<!-- Autocomplete results -->
