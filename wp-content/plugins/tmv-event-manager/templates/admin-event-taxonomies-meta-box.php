@@ -27,10 +27,13 @@ if (!defined('ABSPATH')) {
 	?>
 
 	<!---- TAXONOMY BLOCK ---->
-	<div>
+	<!-- NOTE: A fieldset is what ties a set of radio buttons or checkboxes together under one
+	     name: without it a screen reader announces each option in isolation, with no way of
+	     knowing which taxonomy it belongs to -->
+	<fieldset class="tmv-admin-taxonomy">
 
-		<!-- Label -->
-		<p class="tmv-admin-label">
+		<!-- Legend -->
+		<legend class="tmv-admin-label">
 
 			<!-- Taxonomy name -->
 			<?php echo esc_html($taxonomy_data['label']);?>
@@ -40,7 +43,7 @@ if (!defined('ABSPATH')) {
 				<span>*</span>
 			<?php endif;?>
 
-		</p>
+		</legend>
 
 		<!-- Taxonomy options -->
 		<?php if (!empty($taxonomy_data['terms'])) :?>
@@ -70,7 +73,7 @@ if (!defined('ABSPATH')) {
 							<?php endif;?>
 						>
 						<span><?php echo esc_html($term->name);?></span>
-					</label>
+					</fieldset>
 
 				<?php endforeach;?>
 			</div>
