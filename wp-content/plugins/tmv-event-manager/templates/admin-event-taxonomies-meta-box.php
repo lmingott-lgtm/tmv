@@ -40,7 +40,7 @@ if (!defined('ABSPATH')) {
 
 			<!-- * for required taxonomies -->
 			<?php if ($is_controlled_taxonomy) :?>
-				<span>*</span>
+				<span>*<span class="tmv-visually-hidden"><?php esc_html_e('(required)', 'tmv-event-manager');?></span></span>
 			<?php endif;?>
 
 		</legend>
