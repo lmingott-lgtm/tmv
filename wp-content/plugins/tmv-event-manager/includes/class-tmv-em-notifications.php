@@ -304,7 +304,7 @@ Review your events here:
 	private static function get_reviewer_emails(): array {
 		$emails = wp_list_pluck(
 			get_users([
-				'role'   => 'reviewer',
+				'role'   => TMV_EM_Auth::REVIEWER_ROLE,
 				'fields' => ['user_email'],
 			]),
 			'user_email'
