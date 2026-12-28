@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 <?php endif;?>
 
 <!------ NOTES TO REVIEWER ------>
-<?php if (current_user_can('edit_others_posts') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
+<?php if (current_user_can('edit_others_tmv_events') && trim($details['notes_to_reviewer'] ?? '') !== '') :?>
 	<div class="notice notice-warning inline">
 
 		<!-- Heading -->
