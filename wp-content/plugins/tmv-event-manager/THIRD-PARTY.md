@@ -6,3 +6,4 @@
 
 The file is included unmodified and served locally (no CDN).
 Updates are checked at every plugin release against the FullCalendar changelog and GitHub security advisories.
+FullCalendar's MIT license is compatible with the plugin's GPL-2.0-or-later license.
