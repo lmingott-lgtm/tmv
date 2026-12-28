@@ -23,7 +23,7 @@
 - Organizers no longer have an e-mail field.
 
 ### Dependencies
-- FullCalendar updated to 6.1.20.
+- FullCalendar updated to 6.1.22.
 
 ## 1.0.0
 - First version.
