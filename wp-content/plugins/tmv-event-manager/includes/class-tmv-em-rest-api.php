@@ -252,6 +252,11 @@ final class TMV_EM_REST_API {
 		$event_type_slug  = sanitize_title((string) $request->get_param('event_type'));
 		$current_event_id = absint($request->get_param('current_event_id'));
 
+		/* Contained events are linked from the container side only by Reviewers, in the back-office */
+		if ($role === 'contained' && !current_user_can('edit_others_posts')) {
+			return new WP_REST_Response([], 200);
+		}
+
 		/* Candidates are only served to a user who may actually edit the event being edited */
 		if ($current_event_id > 0
 			&& get_post_type($current_event_id) === TMV_EM_Event_Types::CPT
