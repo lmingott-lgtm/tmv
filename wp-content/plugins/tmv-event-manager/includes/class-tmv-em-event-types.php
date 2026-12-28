@@ -239,7 +239,7 @@ final class TMV_EM_Event_Types {
 				'show_in_rest'      => false, /* Public data are served by the custom TMV endpoints only */
 				'sanitize_callback' => $sanitize_callback,
 				'auth_callback'     => static function (): bool {
-					return current_user_can('edit_posts');
+					return current_user_can('edit_tmv_events');
 				},
 				'default'           => $default,
 			]
