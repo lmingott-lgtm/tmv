@@ -262,7 +262,7 @@ final class TMV_EM_Admin_Columns {
 			'name'            => 'tmv_author',
 			'show_option_all' => __('All authors', 'tmv-event-manager'),
 			'selected'        => $selected_author,
-			'capability'      => 'edit_posts',
+			'capability'      => 'edit_tmv_events',
 			'orderby'         => 'display_name',
 			'order'           => 'ASC',
 		]);
