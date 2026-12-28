@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.1.0
+
+### Security
+- Relationships between events are created only from the contained event: the public form no longer lets a container pick events, and contained events sent with the form are ignored.
+- A relationship is written only on an event the current user may edit (checked in `set_container_event()`).
+- Another user's container can be selected only when it is published.
+- Joining or changing the container of a published event sends that event back to review.
+- A container holding events of other users cannot be trashed from My Events.
+- Contained-event candidates are returned by the REST API to Reviewers only.
+- Dedicated event capabilities (`tmv_event` / `tmv_events`) and a dedicated Reviewer role (`tmv_event_reviewer`), with no capability on regular posts. Users of the former `reviewer` role are migrated automatically.
+- Changes to the videoconference link, the contact e-mail, or a speaker's e-mail or website send a published event back to review.
+- Stricter REST parameters (RFC 3339 dates, start before end, existing filters only, fixed archive page size) and fewer cache variants.
+
+### Privacy
+- Speaker presence dates ("In Trieste from / until") removed.
+- Speaker e-mails removed from the public REST API, which now exposes an explicit list of public speaker fields.
+- Organizers no longer have an e-mail field.
+
+### Dependencies
+- FullCalendar updated to 6.1.20.
+
+## 1.0.0
+- First version.
