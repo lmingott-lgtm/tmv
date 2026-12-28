@@ -254,7 +254,7 @@ final class TMV_EM_REST_API {
 		$current_event_id = absint($request->get_param('current_event_id'));
 
 		/* Contained events are linked from the container side only by Reviewers, in the back-office */
-		if ($role === 'contained' && !current_user_can('edit_others_posts')) {
+		if ($role === 'contained' && !current_user_can('edit_others_tmv_events')) {
 			return new WP_REST_Response([], 200);
 		}
 
