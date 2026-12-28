@@ -370,6 +370,16 @@ final class TMV_EM_Event_Relationships {
 			return false;
 		}
 
+		/* Someone else's container must be published; the current one of this event is always kept */
+		$already_assigned = $current_event_id > 0 && self::get_container_event_id($current_event_id) === $container_event_id;
+
+		if (!$already_assigned
+			&& get_post_status($container_event_id) !== 'publish'
+			&& !current_user_can('edit_post', $container_event_id)
+		) {
+			return false;
+		}
+
 		return self::is_valid_event_type_association($single_type_slug, self::get_event_type_slug($container_event_id));
 	}
 
@@ -446,6 +456,11 @@ final class TMV_EM_Event_Relationships {
 
 		/* An event already contained elsewhere is only moved when reassignment is explicitly allowed */
 		if ($current_container_event_id > 0 && !$allow_reassignment) {
+			return false;
+		}
+
+		/* The relationship is written into the single event: the current user must be allowed to edit it */
+		if (!current_user_can('edit_post', $single_event_id)) {
 			return false;
 		}
 
