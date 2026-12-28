@@ -2,7 +2,7 @@
 
 WordPress plugin for the Trieste Math Village. Logged-in users submit scientific events from the front end, Reviewers approve them in the admin, and published events are served to a public calendar and archive.
 
-**Requirements:** PHP 8.0+ (`match`, `mixed`, `str_starts_with`), WordPress X.X+ <!-- set tested version -->
+**Requirements:** PHP 8.0+ (`match`, `mixed`, `str_starts_with`), WordPress 7.2+ <!-- set tested version -->
 
 ## Architecture
 
