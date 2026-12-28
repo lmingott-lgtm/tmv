@@ -86,6 +86,13 @@ function tmv_em_render_person_fields(array $config): void {
 				'type'	=> 'text',
 				'label'	=> __('Affiliation', 'tmv-event-manager'),
 			],
+		],
+	];
+
+	/* Speaker-only fields */
+	if ($is_speaker) {
+
+		$rows[] = [
 
 			/* E-mail */
 			[
@@ -94,13 +101,6 @@ function tmv_em_render_person_fields(array $config): void {
 				'label'			=> __('E-mail', 'tmv-event-manager'),
 				'placeholder'	=> 'name@example.com',
 			],
-		],
-	];
-
-	/* Speaker-only fields */
-	if ($is_speaker) {
-
-		$rows[] = [
 
 			/* Personal Website */
 			[
