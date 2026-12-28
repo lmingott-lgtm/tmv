@@ -211,7 +211,7 @@ final class TMV_EM_REST_API {
 				'callback' => [__CLASS__, 'get_event_relationship_candidates'],
 
 				'permission_callback' => static function (): bool {
-					return current_user_can('edit_posts');
+					return current_user_can('edit_tmv_events');
 				},
 
 				'args' => [
