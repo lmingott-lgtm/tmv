@@ -27,8 +27,6 @@ final class TMV_EM_Event_Data {
 	/* Additional fields held by speakers only */
 	private const SPEAKER_FIELDS = [
 		'website',
-		'presence_date_start',
-		'presence_date_end',
 	];
 
 
@@ -165,8 +163,6 @@ final class TMV_EM_Event_Data {
 			/* Fields reserved to speakers */
 			if ($is_speaker) {
 				$person['website']             = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
-				$person['presence_date_start'] = self::sanitize_date($raw_person['presence_date_start'] ?? '');
-				$person['presence_date_end']   = self::sanitize_date($raw_person['presence_date_end'] ?? '');
 			}
 
 			/* Rows the user left completely blank are dropped instead of being stored */
@@ -176,23 +172,6 @@ final class TMV_EM_Event_Data {
 		}
 
 		return array_slice($sanitized, 0, self::MAX_PEOPLE); /* Enforce the maximum group size */
-	}
-
-
-	/* SANITIZE ONE DATE, KEEPING IT ONLY WHEN IT IS A VALID CALENDAR DATE */
-	private static function sanitize_date(mixed $date): string {
-		$date = sanitize_text_field((string) $date);
-
-		return self::is_valid_date($date) ? $date : '';
-	}
-
-
-	/* CHECK THAT ONE STRING IS A REAL DATE EXPRESSED IN THE Y-M-D FORMAT */
-	private static function is_valid_date(string $date): bool {
-		$parsed_date = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-
-		/* Re-formatting the parsed date rejects overflowing values such as 2026-02-31 */
-		return $parsed_date instanceof DateTimeImmutable && $parsed_date->format('Y-m-d') === $date;
 	}
 
 
@@ -249,34 +228,9 @@ final class TMV_EM_Event_Data {
 			) {
 				return false;
 			}
-
-			if ($is_speaker && !self::has_valid_presence_dates($person)) {
-				return false;
-			}
 		}
 
 		return true;
-	}
-
-
-	/* CHECK WHETHER THE PRESENCE DATES OF ONE SPEAKER ARE VALID AND COHERENT */
-	private static function has_valid_presence_dates(array $person): bool {
-		$presence_date_start = self::get_array_value($person, 'presence_date_start');
-		$presence_date_end   = self::get_array_value($person, 'presence_date_end');
-
-		/* Each date, when provided, must be a real calendar date */
-		if ($presence_date_start !== '' && !self::is_valid_date($presence_date_start)) {
-			return false;
-		}
-
-		if ($presence_date_end !== '' && !self::is_valid_date($presence_date_end)) {
-			return false;
-		}
-
-		/* An incomplete range is accepted, an inverted one is not */
-		return $presence_date_start === ''
-			|| $presence_date_end === ''
-			|| $presence_date_end >= $presence_date_start;
 	}
 
 
