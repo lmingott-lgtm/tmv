@@ -93,6 +93,8 @@ templates/ (PHP/HTML)      assets/js, assets/css (front end)
 - `CHANGELOG.md`: changes in each version.
 - `SECURITY.md`: supported versions and how to report a vulnerability.
 - `THIRD-PARTY.md`: bundled third-party components.
+- `LICENSE`: GPL-2.0-or-later.
+- `uninstall.php`: removes roles, capabilities, options and transients when the plugin is deleted; events are kept.
 
 ## Known open points
 
