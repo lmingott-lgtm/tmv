@@ -45,16 +45,6 @@ if ((int) $old_container_event_id > 0) {
 	$selected_container_event = TMV_EM_Event_Relationships::get_event_reference((int) $old_container_event_id);
 }
 
-/* Contained events */
-$old_contained_event_ids = $old_values['tmv_contained_event_ids'] ?? [];
-
-if (!is_array($old_contained_event_ids)) {
-	$old_contained_event_ids = $old_contained_event_ids !== '' ? [$old_contained_event_ids] : [];
-}
-
-$old_contained_event_ids	= array_map('strval', $old_contained_event_ids);
-$selected_contained_events	= TMV_EM_Event_Relationships::get_event_references(array_map('absint', $old_contained_event_ids));
-
 /* Speakers */
 $old_speakers = $old_values['tmv_speakers'] ?? [];
 
@@ -1028,7 +1018,6 @@ if (!is_array($old_research_area_values)) {
 $autocomplete_config = TMV_EM_Event_Relationships::get_autocomplete_config(absint($edit_event_id), false);
 
 $autocomplete_config['selected_container_items'] = $selected_container_event !== [] ? [$selected_container_event] : [];
-$autocomplete_config['selected_contained_items'] = $selected_contained_events;
 ?>
 <script
 	type="application/json"
