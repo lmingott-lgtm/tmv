@@ -148,13 +148,15 @@ final class TMV_EM_Event_Types {
 				'with_front' => false,
 			],
 
-			'has_archive'        => false, /* The archive is the dedicated TMV page, not the native one */
+			'has_archive'        => false,						  /* The archive is the dedicated TMV page, not the native one */
 			'menu_icon'          => 'dashicons-calendar-alt',
 			'public'             => true,
 			'publicly_queryable' => true,
 			'show_ui'            => true,
 			'show_in_menu'       => true,
-			'supports'           => ['title', 'author'], /* Everything else is handled by the custom meta boxes */
+			'supports'           => ['title', 'author'], 		  /* Everything else is handled by the custom meta boxes */
+			'capability_type'    => ['tmv_event', 'tmv_events'],  /* Dedicated capabilities, separate from regular posts */
+			'map_meta_cap'       => true,                         /* Lets WordPress turn "edit this event" into those capabilities */
 		]);
 
 		/* The four taxonomies share every setting except slug and labels */
@@ -172,6 +174,12 @@ final class TMV_EM_Event_Types {
 				'show_in_quick_edit' => false,
 				'hierarchical'       => false,
 				'meta_box_cb'        => false, /* Assignments are made through the custom meta boxes */
+				'capabilities'       => [
+					'manage_terms' => 'manage_categories', /* Creating and editing terms stays with Administrators */
+					'edit_terms'   => 'manage_categories',
+					'delete_terms' => 'manage_categories',
+					'assign_terms' => 'edit_tmv_events',   /* Assigning terms to an event follows the event capabilities */
+				],
 			]);
 		}
 	}
