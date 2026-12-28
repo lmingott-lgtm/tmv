@@ -110,23 +110,6 @@ function tmv_em_render_person_fields(array $config): void {
 				'placeholder'	=> 'https://example.com',
 			],
 		];
-
-		$rows[] = [
-
-			/* In Trieste from */
-			[
-				'key'	=> 'presence_date_start',
-				'type'	=> 'date',
-				'label'	=> __('In Trieste from', 'tmv-event-manager'),
-			],
-
-			/* In Trieste until */
-			[
-				'key'	=> 'presence_date_end',
-				'type'	=> 'date',
-				'label'	=> __('In Trieste until', 'tmv-event-manager'),
-			],
-		];
 	}
 ?>
 
