@@ -838,13 +838,6 @@ window.TMVEventUI = window.TMVEventUI || {};
 			return selected.getAttribute('data-slug') || selected.value || '';
 		}
 
-		/* Remember the value stored on a select */
-		function rememberSelection(select, value) {
-			if (select) {
-				select.dataset.currentValue = value || '';
-			}
-		}
-
 		/* Read or write the selection remembered on one select */
 		/* NOTE: The options are rebuilt from scratch whenever the venue changes, so the chosen value
 		   is kept aside on the element itself and restored afterwards */
