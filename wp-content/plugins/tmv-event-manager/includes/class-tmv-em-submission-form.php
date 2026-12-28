@@ -64,7 +64,7 @@ final class TMV_EM_Submission_Form {
 	/* NOTE: Access is enforced by TMV_EM_Plugin::enforce_protected_page_access() on template_redirect,
 	   before any output: redirects must never be issued from inside a shortcode */
 	public static function render_shortcode(): string {
-		if (!current_user_can('edit_posts')) {
+		if (!current_user_can('edit_tmv_events')) {
 			return self::get_access_denied_notice(__('You are not allowed to access this page.', 'tmv-event-manager'));
 		}
 
@@ -321,7 +321,7 @@ final class TMV_EM_Submission_Form {
 			wp_die(esc_html__('Spam detected', 'tmv-event-manager'));
 		}
 
-		if (!is_user_logged_in() || !current_user_can('edit_posts')) {
+		if (!is_user_logged_in() || !current_user_can('edit_tmv_events')) {
 			self::redirect_with_status('error');
 		}
 
@@ -652,7 +652,7 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 
-		return current_user_can('edit_others_posts'); /* Reviewers and Administrators may edit any event */
+		return current_user_can('edit_others_tmv_events'); /* Reviewers and Administrators may edit any event */
 	}
 
 
@@ -737,7 +737,7 @@ final class TMV_EM_Submission_Form {
 			return false;
 		}
 
-		if (current_user_can('edit_others_posts')) {
+		if (current_user_can('edit_others_tmv_events')) {
 			return false;
 		}
 
@@ -1018,7 +1018,7 @@ final class TMV_EM_Submission_Form {
 			return false;
 		}
 
-		if (current_user_can('edit_others_posts')) {
+		if (current_user_can('edit_others_tmv_events')) {
 			return false;
 		}
 
