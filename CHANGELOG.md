@@ -4,6 +4,7 @@
 
 ### Maintenance
 - Removed the unused `rememberSelection()` function from the shared JavaScript.
+- Relationship suggestions: the typed text filters the database query, and drafts of other users are no longer read.
 
 ### Security
 - Relationships between events are created only from the contained event: the public form no longer lets a container pick events, and contained events sent with the form are ignored.
