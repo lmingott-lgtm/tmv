@@ -163,6 +163,7 @@ final class TMV_EM_Event_Data {
 			if ($is_speaker) {
 				$person['email']   = sanitize_email((string) ($raw_person['email'] ?? ''));
 				$person['website'] = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
+			}
 
 			/* Rows the user left completely blank are dropped instead of being stored */
 			if (!self::is_empty_person($person, $is_speaker)) {
