@@ -11,6 +11,7 @@
 
 ### Fixed
 - A Reviewer can save a container whose contained events are not published yet.
+- A malformed occurrence list sent outside the form is rejected instead of causing a fatal error.
 
 ### Security
 - Relationships between events are created only from the contained event: the public form no longer lets a container pick events, and contained events sent with the form are ignored.
