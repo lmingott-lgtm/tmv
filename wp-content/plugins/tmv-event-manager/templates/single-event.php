@@ -77,7 +77,7 @@ if (have_posts()) :
 
 		/* Event ownership, which enables the front-end edit shortcut */
 		$user_owns_event = is_user_logged_in()
-			&& current_user_can('edit_posts')
+			&& current_user_can('edit_tmv_events')
 			&& (int) get_post_field('post_author', $event_id) === get_current_user_id();
 		?>
 
