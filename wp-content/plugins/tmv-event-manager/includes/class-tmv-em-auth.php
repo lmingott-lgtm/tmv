@@ -12,28 +12,50 @@ if (!defined('ABSPATH')) {
 
 final class TMV_EM_Auth {
 
-	public const REVIEWER_ROLE_VERSION        = '1.0.0';                          /* Version of the Reviewer capability set: increment it whenever the capabilities below change */
-	public const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';   /* Option name storing the Reviewer role version currently applied to the site */
+	public const REVIEWER_ROLE                = 'tmv_event_reviewer';             /* Dedicated role slug: no generic "reviewer" role of another plugin is ever touched */
+	private const LEGACY_REVIEWER_ROLE        = 'reviewer';                       /* Role slug used by version 1.0.0 of the role */
+	public const REVIEWER_ROLE_VERSION        = '2.0.0';                          /* Version of the capability sets below: increment it whenever they change */
+	public const REVIEWER_ROLE_VERSION_OPTION = 'tmv_em_reviewer_role_version';   /* Option name storing the role version currently applied to the site */
 	public const REDIRECT_URL                 = TMV_EM_Submission_Form::PAGE_URL; /* Page front-end submitters are always redirected to */
 
-	/* Capabilities the plugin manages for the Reviewer role */
+	/* Event capabilities the plugin manages, role by role */
 	/* NOTE: true grants, false revokes. To withdraw a capability set it to false instead of deleting
 	   the line, and bump REVIEWER_ROLE_VERSION: deleting the line would leave it granted forever.
 	   Capabilities not listed here are never touched, so anything an Administrator adds by hand
-	   survives every plugin update. */
-	private const REVIEWER_CAPABILITIES = [
-		'delete_others_posts'    => true,
-		'delete_posts'           => true,
-		'delete_private_posts'   => true,
-		'delete_published_posts' => true,
-		'edit_others_posts'      => true,
-		'edit_posts'             => true,
-		'edit_private_posts'     => true,
-		'edit_published_posts'   => true,
-		'publish_posts'          => true,
-		'read'                   => true,
-		'read_private_posts'     => true,
-		'upload_files'           => true,
+	   survives every plugin update. No capability on regular posts is granted any more */
+	private const ROLE_CAPABILITIES = [
+		self::REVIEWER_ROLE => [
+			'read'                        => true,
+			'edit_tmv_events'             => true,
+			'edit_others_tmv_events'      => true,
+			'edit_private_tmv_events'     => true,
+			'edit_published_tmv_events'   => true,
+			'publish_tmv_events'          => true,
+			'read_private_tmv_events'     => true,
+			'delete_tmv_events'           => true,
+			'delete_others_tmv_events'    => true,
+			'delete_private_tmv_events'   => true,
+			'delete_published_tmv_events' => true,
+		],
+
+		'administrator' => [
+			'edit_tmv_events'             => true,
+			'edit_others_tmv_events'      => true,
+			'edit_private_tmv_events'     => true,
+			'edit_published_tmv_events'   => true,
+			'publish_tmv_events'          => true,
+			'read_private_tmv_events'     => true,
+			'delete_tmv_events'           => true,
+			'delete_others_tmv_events'    => true,
+			'delete_private_tmv_events'   => true,
+			'delete_published_tmv_events' => true,
+		],
+
+		/* Contributors edit their own events from the front end, published ones included, but never publish */
+		'contributor' => [
+			'edit_tmv_events'           => true,
+			'edit_published_tmv_events' => true,
+		],
 	];
 
 	private const ALLOWED_ADMIN_SCRIPTS = ['admin-post.php']; /* wp-admin endpoints front-end submitters may always reach */
@@ -49,36 +71,63 @@ final class TMV_EM_Auth {
 	}
 
 
-	/* CREATE THE REVIEWER ROLE, OR ALIGN ITS CAPABILITIES, AND STORE THE APPLIED ROLE VERSION */
+	/* CREATE THE DEDICATED REVIEWER ROLE, ALIGN THE EVENT CAPABILITIES OF EVERY MANAGED ROLE, AND STORE THE APPLIED VERSION */
 	public static function install_reviewer_role(): void {
-		$role = get_role('reviewer');
-
-		/* Create the role from scratch when the site does not have it yet */
-		if (!$role instanceof WP_Role) {
-			add_role('reviewer', __('Reviewer', 'tmv-event-manager'), self::REVIEWER_CAPABILITIES);
-			update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION);
-
-			return;
+		/* The dedicated role is created empty, then aligned like the other roles below */
+		if (!get_role(self::REVIEWER_ROLE) instanceof WP_Role) {
+			add_role(self::REVIEWER_ROLE, __('Reviewer', 'tmv-event-manager'), []);
 		}
 
-		/* Grant or revoke every managed capability on the role that already exists */
-		foreach (self::REVIEWER_CAPABILITIES as $capability => $granted) {
-			if ($granted) {
-				$role->add_cap($capability);
-			} else {
-				$role->remove_cap($capability);
+		/* Grant or revoke every managed capability, role by role */
+		foreach (self::ROLE_CAPABILITIES as $role_name => $capabilities) {
+			$role = get_role($role_name);
+
+			/* A site may have removed one of the default roles */
+			if (!$role instanceof WP_Role) {
+				continue;
+			}
+
+			foreach ($capabilities as $capability => $granted) {
+				if ($granted) {
+					$role->add_cap($capability);
+				} else {
+					$role->remove_cap($capability);
+				}
 			}
 		}
 
+		self::migrate_legacy_reviewer_role(); /* Must run before the new version is recorded */
+
 		update_option(self::REVIEWER_ROLE_VERSION_OPTION, self::REVIEWER_ROLE_VERSION); /* Record the version just applied */
+	}
+
+
+	/* MOVE THE USERS OF THE OLD "reviewer" ROLE TO THE DEDICATED ONE, THEN REMOVE THE OLD ROLE */
+	/* NOTE: Runs only where version 1.0.0 of the role was applied, that is where TMV itself created
+	   or modified the old role. A fresh installation never touches a "reviewer" role */
+	private static function migrate_legacy_reviewer_role(): void {
+		if ((string) get_option(self::REVIEWER_ROLE_VERSION_OPTION, '') !== '1.0.0') {
+			return;
+		}
+
+		if (!get_role(self::LEGACY_REVIEWER_ROLE) instanceof WP_Role) {
+			return;
+		}
+
+		foreach (get_users(['role' => self::LEGACY_REVIEWER_ROLE]) as $user) {
+			$user->add_role(self::REVIEWER_ROLE);
+			$user->remove_role(self::LEGACY_REVIEWER_ROLE);
+		}
+
+		remove_role(self::LEGACY_REVIEWER_ROLE);
 	}
 
 
 	/* TREAT AS FRONT-END SUBMITTERS THE USERS WHO CAN EDIT POSTS BUT CANNOT PUBLISH THEM */
 	private static function is_frontend_submitter(\WP_User $user): bool {
 		return $user->exists()
-			&& user_can($user, 'edit_posts')
-			&& !user_can($user, 'publish_posts');
+			&& user_can($user, 'edit_tmv_events')
+			&& !user_can($user, 'publish_tmv_events');
 	}
 
 
@@ -97,7 +146,7 @@ final class TMV_EM_Auth {
 
 		/* Contributors and Reviewers both work from the front end, and reach the back-office
 		   through the dedicated menu entry */
-		if (user_can($user, 'edit_posts') && !user_can($user, 'manage_options')) {
+		if (user_can($user, 'edit_tmv_events') && !user_can($user, 'manage_options')) {
 			return home_url(self::REDIRECT_URL);
 		}
 
@@ -151,8 +200,8 @@ final class TMV_EM_Auth {
 	/* NOTE: Hiding the reserved entries is cosmetic. The pages themselves are protected by
 	   TMV_EM_Plugin::enforce_protected_page_access(), which runs before any output */
 	public static function filter_menu_items(array $items): array {
-		$user_manages_events   = current_user_can('edit_posts');        /* Contributors and above */
-		$user_moderates_events = current_user_can('edit_others_posts'); /* Reviewers and above */
+		$user_manages_events   = current_user_can('edit_tmv_events');        /* Contributors and above */
+		$user_moderates_events = current_user_can('edit_others_tmv_events'); /* Reviewers and above */
 
 		/* Label and destination of the login entry, according to the authentication status */
 		if (is_user_logged_in()) {
