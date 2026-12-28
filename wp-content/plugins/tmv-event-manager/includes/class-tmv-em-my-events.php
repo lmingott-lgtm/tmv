@@ -55,9 +55,15 @@ final class TMV_EM_My_Events {
 		$notice = '';
 
 		/* Report back a refused action, as flagged by handle_action() */
-		if (isset($_GET[self::STATUS_QUERY_VAR]) && sanitize_key(wp_unslash($_GET[self::STATUS_QUERY_VAR])) === 'denied') {
+		$status = isset($_GET[self::STATUS_QUERY_VAR]) ? sanitize_key(wp_unslash($_GET[self::STATUS_QUERY_VAR])) : '';
+
+		if ($status === 'denied') {
 			$notice = '<div class="tmv-notice tmv-notice--error">'
 				. esc_html__('You are not allowed to manage this event.', 'tmv-event-manager')
+				. '</div>';
+		} elseif ($status === 'trash_blocked') {
+			$notice = '<div class="tmv-notice tmv-notice--error">'
+				. esc_html__('This container includes events by other users, which would disappear from the site with it. Please contact a Reviewer to remove it.', 'tmv-event-manager')
 				. '</div>';
 		}
 
@@ -343,6 +349,13 @@ final class TMV_EM_My_Events {
 		/* Nobody may act on an event they do not own */
 		if (!self::current_user_owns_event($event_id)) {
 			wp_safe_redirect(add_query_arg(self::STATUS_QUERY_VAR, 'denied', $redirect_url));
+
+			exit;
+		}
+
+		/* Trashing a container would hide the events of other users it holds: only a Reviewer may do it */
+		if ($action === 'trash' && TMV_EM_Event_Relationships::has_contained_events_of_other_users($event_id)) {
+			wp_safe_redirect(add_query_arg(self::STATUS_QUERY_VAR, 'trash_blocked', $redirect_url));
 
 			exit;
 		}
