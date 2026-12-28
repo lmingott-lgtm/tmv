@@ -21,11 +21,11 @@ final class TMV_EM_Event_Data {
 		'first_name',
 		'last_name',
 		'affiliation',
-		'email',
 	];
 
 	/* Additional fields held by speakers only */
 	private const SPEAKER_FIELDS = [
+		'email',
 		'website',
 	];
 
@@ -157,13 +157,12 @@ final class TMV_EM_Event_Data {
 				'first_name'  => sanitize_text_field($raw_person['first_name'] ?? ''),
 				'last_name'   => sanitize_text_field($raw_person['last_name'] ?? ''),
 				'affiliation' => sanitize_text_field($raw_person['affiliation'] ?? ''),
-				'email'       => sanitize_email((string) ($raw_person['email'] ?? '')),
 			];
 
 			/* Fields reserved to speakers */
 			if ($is_speaker) {
-				$person['website']             = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
-			}
+				$person['email']   = sanitize_email((string) ($raw_person['email'] ?? ''));
+				$person['website'] = TMV_EM_Event_Types::sanitize_public_url((string) ($raw_person['website'] ?? ''));
 
 			/* Rows the user left completely blank are dropped instead of being stored */
 			if (!self::is_empty_person($person, $is_speaker)) {
