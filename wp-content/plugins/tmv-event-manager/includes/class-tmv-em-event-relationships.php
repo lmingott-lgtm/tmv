@@ -418,6 +418,22 @@ final class TMV_EM_Event_Relationships {
 	}
 
 
+	/* CHECK WHETHER A CONTAINER EVENT HOLDS EVENTS OWNED BY OTHER USERS */
+	public static function has_contained_events_of_other_users(int $container_event_id): bool {
+		$owner_id = (int) get_post_field('post_author', $container_event_id);
+
+		foreach (self::get_contained_event_ids($container_event_id) as $single_event_id) {
+			if (get_post_status($single_event_id) !== 'trash'
+				&& (int) get_post_field('post_author', $single_event_id) !== $owner_id
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+
 	/* CHECK WHETHER TWO EXISTING EVENTS FORM A VALID SINGLE/CONTAINER ASSOCIATION */
 	public static function events_can_be_associated(int $single_event_id, int $container_event_id): bool {
 		/* Self-association is never allowed */
