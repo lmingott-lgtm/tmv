@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 define('TMV_EM_FILE', __FILE__);
 define('TMV_EM_PATH', plugin_dir_path(__FILE__));
 define('TMV_EM_URL', plugin_dir_url(__FILE__));
-define('TMV_EM_VERSION', '1.0.0');
+define('TMV_EM_VERSION', '1.1.0');
 
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-datetime.php';
 require_once TMV_EM_PATH . 'includes/class-tmv-em-event-types.php';
