@@ -16,8 +16,15 @@ final class TMV_EM_REST_API {
 	private const CACHE_VERSION_OPTION = 'tmv_em_public_rest_cache_version'; /* Option holding the global version of the public REST cache */
 	private const CACHE_DURATION       = 15 * MINUTE_IN_SECONDS;             /* Lifetime of each cached public response */
 
-	private const MAX_FILTER_MATCH_IDS = 2000; /* Upper bound on the IDs collected to narrow a filtered query */
-	private const MAX_CALENDAR_EVENTS  = 1000; /* Upper bound on the events returned in one calendar window */
+	private const MAX_FILTER_MATCH_IDS			= 2000;	/* Upper bound on the IDs collected to narrow a filtered query */
+	private const MAX_CALENDAR_EVENTS 			= 1000; /* Upper bound on the events returned in one calendar window */
+	public const ARCHIVE_PER_PAGE               = 20;   /* Fixed archive page size: a free value would multiply the cached variants */
+	private const MAX_FILTER_SLUGS              = 20;   /* Upper bound on the terms accepted in one filter parameter */
+	private const MAX_FILTER_PARAMETER_LENGTH   = 500;  /* Upper bound on the raw length of one filter parameter */
+	private const MAX_DATETIME_PARAMETER_LENGTH = 40;   /* Upper bound on the raw length of a start or end parameter */
+
+	/* RFC 3339 datetime, as FullCalendar sends it: 2026-12-01T00:00:00+01:00 */
+	private const RFC3339_PATTERN = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/';
 
 	private const CALENDAR_PAST_DAYS   = 180; /* Days before today covered by the calendar; older events go to the archive */
 	private const CALENDAR_FUTURE_DAYS = 365; /* Days after today covered by the calendar */
@@ -283,6 +290,17 @@ final class TMV_EM_REST_API {
 	/* RETURN PUBLISHED EVENTS AS FULLCALENDAR-COMPATIBLE JSON */
 	public static function get_events(WP_REST_Request $request): WP_REST_Response {
 		$range = self::get_requested_range($request);
+
+		/* An empty or reversed range is refused, and never cached */
+		if ($range['start'] >= $range['end']) {
+			return new WP_REST_Response(
+				[
+					'code'    => 'tmv_invalid_range',
+					'message' => __('The start of the range must precede its end.', 'tmv-event-manager'),
+				],
+				400
+			);
+		}
 
 		/* Date range and active filters together identify the cached response */
 		$cache_parameters = [
@@ -567,7 +585,7 @@ final class TMV_EM_REST_API {
 	/* RETURN THE PAGINATED ARCHIVED EVENTS */
 	public static function get_archive_events(WP_REST_Request $request): WP_REST_Response {
 		$page     = max(1, absint($request->get_param('page')));
-		$per_page = min(100, max(1, absint($request->get_param('per_page'))));
+		$per_page = self::ARCHIVE_PER_PAGE; /* The requested value is ignored: a free page size would multiply the cached variants */
 
 		/* Pagination and active filters together identify the cached response */
 		$cache_parameters = [
@@ -671,7 +689,10 @@ final class TMV_EM_REST_API {
 			],
 		];
 
-		set_transient($cache_key, $response_data, self::CACHE_DURATION);
+		/* Pages past the last one are answered, but never cached */
+		if ($page <= max(1, $total_pages)) {
+			set_transient($cache_key, $response_data, self::CACHE_DURATION);
+		}
 
 		return new WP_REST_Response($response_data, 200);
 	}
@@ -819,6 +840,15 @@ final class TMV_EM_REST_API {
 			? TMV_EM_Event_Datetime::iso_to_utc_mysql($requested_end)
 			: '';
 
+		/* Snapped to whole months in the site timezone, so that the possible cache keys stay few */
+		if ($start !== '') {
+			$start = self::snap_to_month_boundary($start, false);
+		}
+
+		if ($end !== '') {
+			$end = self::snap_to_month_boundary($end, true);
+		}
+
 		/* A missing or out-of-bounds request falls back to the allowed boundary */
 		if ($start === '' || $start < $minimum_start) {
 			$start = $minimum_start;
@@ -834,10 +864,31 @@ final class TMV_EM_REST_API {
 		];
 	}
 
+	
+	/* MOVE A UTC MYSQL DATETIME TO THE START OF ITS MONTH, OR TO THE START OF THE NEXT ONE, IN THE SITE TIMEZONE */
+	private static function snap_to_month_boundary(string $utc_mysql, bool $round_up): string {
+		$utc      = new DateTimeZone('UTC');
+		$datetime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $utc_mysql, $utc);
 
-	/* SANITIZE A COMMA-SEPARATED LIST OF TERM SLUGS */
+		if (!$datetime instanceof DateTimeImmutable) {
+			return $utc_mysql;
+		}
+
+		$local       = $datetime->setTimezone(wp_timezone());
+		$month_start = $local->modify('first day of this month')->setTime(0, 0);
+
+		/* The end of a range is rounded up, unless it already sits on a month boundary */
+		if ($round_up && $month_start < $local) {
+			$month_start = $month_start->modify('first day of next month');
+		}
+
+		return $month_start->setTimezone($utc)->format('Y-m-d H:i:s');
+	}
+
+
+	/* SANITIZE A COMMA-SEPARATED LIST OF TERM SLUGS, WITHIN THE LENGTH AND COUNT LIMITS */
 	public static function sanitize_slug_list(mixed $value): string {
-		if (!is_string($value)) {
+		if (!is_string($value) || strlen($value) > self::MAX_FILTER_PARAMETER_LENGTH) {
 			return '';
 		}
 
@@ -848,15 +899,37 @@ final class TMV_EM_REST_API {
 			}
 		);
 
-		return implode(',', array_unique($slugs));
+		$slugs = array_slice(array_values(array_unique($slugs)), 0, self::MAX_FILTER_SLUGS);
+
+		sort($slugs); /* The same filters in another order must produce the same cache key */
+
+		return implode(',', $slugs);
 	}
 
 
-	/* RETURN A REST PARAMETER AS AN ARRAY OF TERM SLUGS */
+	/* RETURN A REST PARAMETER AS AN ARRAY OF EXISTING TERM SLUGS */
+	/* NOTE: Unknown slugs are dropped, so that invented values can never create new cache entries */
 	private static function get_slug_list_parameter(WP_REST_Request $request, string $parameter): array {
-		$value = self::sanitize_slug_list($request->get_param($parameter));
+		$value    = self::sanitize_slug_list($request->get_param($parameter));
+		$taxonomy = self::TAXONOMY_FILTER_PARAMETERS[$parameter] ?? '';
 
-		return $value === '' ? [] : explode(',', $value);
+		if ($value === '' || $taxonomy === '') {
+			return [];
+		}
+
+		$slugs          = explode(',', $value);
+		$existing_slugs = get_terms([
+			'taxonomy'   => $taxonomy,
+			'slug'       => $slugs,
+			'fields'     => 'slugs',
+			'hide_empty' => false,
+		]);
+
+		if (is_wp_error($existing_slugs)) {
+			return [];
+		}
+
+		return array_values(array_intersect($slugs, $existing_slugs)); /* Keeps the sorted order */
 	}
 
 
@@ -867,7 +940,11 @@ final class TMV_EM_REST_API {
 			return true;
 		}
 
-		if (!is_string($value)) {
+		/* Only the strict format FullCalendar sends is accepted, nothing looser */
+		if (!is_string($value)
+			|| strlen($value) > self::MAX_DATETIME_PARAMETER_LENGTH
+			|| preg_match(self::RFC3339_PATTERN, $value) !== 1
+		) {
 			return false;
 		}
 
