@@ -433,7 +433,7 @@ final class TMV_EM_Event_Datetime {
 
 		$occurrences = [];
 
-		foreach ($raw_occurrences as $index => $raw_occurrence) {
+		foreach (array_values($raw_occurrences) as $index => $raw_occurrence) { /* Renumbered from zero: keys sent by the browser are not trusted */
 			$occurrence_number = $index + 1; /* Position shown to the user, counted from one */
 
 			if (!is_array($raw_occurrence)) {
