@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+
 /* ===========================================================================================
    TMV EM REST API
 ----------------------------------------------------------------------------------------------
@@ -789,7 +790,7 @@ final class TMV_EM_REST_API {
 			'format'         => $event['format'],
 			'research_areas' => $event['research_areas'],
 
-			'speakers' => $event['speakers'],
+			'speakers' => self::serialize_speakers($event['speakers']),
 			'venue'    => self::serialize_venue($event['venue']),
 
 			/* The calendar attaches the contained events to each occurrence instead, and opts out here */
@@ -871,6 +872,33 @@ final class TMV_EM_REST_API {
 		}
 
 		return TMV_EM_Event_Datetime::iso_to_utc_mysql($value) !== ''; /* Valid when it can be converted */
+	}
+
+
+	/* SERIALIZE THE SPEAKERS FOR THE PUBLIC API, KEEPING ONLY THE FIELDS MEANT TO BE PUBLIC */
+	/* NOTE: An explicit list of allowed fields, rather than removing the private ones: a field added
+	   to the speaker records in the future stays out of the API until it is listed here on purpose */
+	private static function serialize_speakers(mixed $speakers): array {
+		if (!is_array($speakers)) {
+			return [];
+		}
+
+		$public_speakers = [];
+
+		foreach ($speakers as $speaker) {
+			if (!is_array($speaker)) {
+				continue;
+			}
+
+			$public_speakers[] = [
+				'first_name'  => (string) ($speaker['first_name'] ?? ''),
+				'last_name'   => (string) ($speaker['last_name'] ?? ''),
+				'affiliation' => (string) ($speaker['affiliation'] ?? ''),
+				'website'     => (string) ($speaker['website'] ?? ''),
+			];
+		}
+
+		return $public_speakers;
 	}
 
 
