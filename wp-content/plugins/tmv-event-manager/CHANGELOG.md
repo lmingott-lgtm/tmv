@@ -5,6 +5,12 @@
 ### Maintenance
 - Removed the unused `rememberSelection()` function from the shared JavaScript.
 - Relationship suggestions: the typed text filters the database query, and drafts of other users are no longer read.
+- Added `uninstall.php`: deleting the plugin removes its role, capabilities, options and transients, and keeps the events.
+- Declared the license (GPL-2.0-or-later) and added the `LICENSE` file.
+- Removed leftover code of the former contained-events field of the public form.
+
+### Fixed
+- A Reviewer can save a container whose contained events are not published yet.
 
 ### Security
 - Relationships between events are created only from the contained event: the public form no longer lets a container pick events, and contained events sent with the form are ignored.
