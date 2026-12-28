@@ -413,6 +413,11 @@ final class TMV_EM_Event_Relationships {
 				return false;
 			}
 
+			/* An event already in this container stays valid, whatever its status: it is not a new choice */
+			if ($current_event_id > 0 && self::get_container_event_id($single_event_id) === $current_event_id) {
+				continue;
+			}
+
 			$post = get_post($single_event_id);
 
 			/* The user must be allowed to select it */
