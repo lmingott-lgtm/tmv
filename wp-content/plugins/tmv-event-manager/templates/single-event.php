@@ -379,51 +379,7 @@ if (have_posts()) :
 
 						<div class="tmv-se-speakers">
 							<?php foreach ($speakers as $speaker) :?>
-
-								<?php
-								/* First and Last Name */
-								$speaker_name = TMV_EM_Event_Data::get_person_name($speaker);
-
-								/* In Trieste from/until, as stored on the speaker record */
-								$presence_date_start	= $speaker['presence_date_start'] ?? '';
-								$presence_date_end		= $speaker['presence_date_end'] ?? '';
-
-								/* The same dates, reformatted for display */
-								$presence_start_label	= '';
-								$presence_end_label		= '';
-
-								if ($presence_date_start !== '') {
-									$start_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_start);
-
-									if ($start_date instanceof DateTimeImmutable) {
-										$presence_start_label = $start_date->format('d/m/Y');
-									}
-								}
-
-								if ($presence_date_end !== '') {
-									$end_date = DateTimeImmutable::createFromFormat('!Y-m-d', $presence_date_end);
-
-									if ($end_date instanceof DateTimeImmutable) {
-										$presence_end_label = $end_date->format('d/m/Y');
-									}
-								}
-
-								/* One-line presence label, built from whichever dates are available */
-								$speaker_presence = '';
-
-								if ($presence_start_label !== '' && $presence_end_label !== '') {
-									/* translators: 1: "in Trieste from" date, 2: "in Trieste until" date */
-									$speaker_presence = sprintf(__('In Trieste from %1$s until %2$s', 'tmv-event-manager'), $presence_start_label, $presence_end_label);
-
-								} elseif ($presence_start_label !== '') {
-									/* translators: %s: "in Trieste from" date */
-									$speaker_presence = sprintf(__('In Trieste from %s', 'tmv-event-manager'), $presence_start_label);
-
-								} elseif ($presence_end_label !== '') {
-									/* translators: %s: "in Trieste until" date */
-									$speaker_presence = sprintf(__('In Trieste until %s', 'tmv-event-manager'), $presence_end_label);
-								}
-								?>
+								<?php $speaker_name = TMV_EM_Event_Data::get_person_name($speaker);?>
 
 								<!-- Speaker block -->
 								<div class="tmv-wrapper tmv-wrapper--small tmv-se-speaker">
@@ -449,13 +405,6 @@ if (have_posts()) :
 
 									<!-- E-mail and Website -->
 									<?php tmv_em_render_person_links($speaker, $speaker_name);?>
-
-									<!-- Presence dates -->
-									<?php if ($speaker_presence !== '') :?>
-										<span class="tmv-description tmv-text-small">
-											<?php echo esc_html($speaker_presence);?>
-										</span>
-									<?php endif;?>
 
 								</div>
 
