@@ -97,5 +97,4 @@ templates/ (PHP/HTML)      assets/js, assets/css (front end)
 ## Known open points
 
 - Relationship candidates are capped at 100 rows, other users' drafts included.
-- `rememberSelection()` in the shared JS is unused.
 - A container sent back to review by a critical change hides its contained events until it is approved again.
