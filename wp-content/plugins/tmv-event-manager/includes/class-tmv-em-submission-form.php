@@ -272,7 +272,7 @@ final class TMV_EM_Submission_Form {
 		if ($is_container) {
 			return sprintf(
 				/* translators: %s: comma-separated list of contained event titles */
-				__('The selected dates and times are incompatible with the following contained events: %s. Modify the container occurrences or remove the incompatible events.', 'tmv-event-manager'),
+				__('The selected dates and times are incompatible with the following contained events: %s. Modify the container occurrences, or ask the owners of those events or a Reviewer to update them.', 'tmv-event-manager'),
 				$titles
 			);
 		}
