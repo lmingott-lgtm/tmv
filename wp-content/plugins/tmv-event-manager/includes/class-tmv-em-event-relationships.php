@@ -266,6 +266,48 @@ final class TMV_EM_Event_Relationships {
 	}
 
 
+	/* QUERY THE CANDIDATE EVENT IDS: PUBLISHED EVENTS, PLUS THE NON-PUBLIC EVENTS OF THE USER ONLY */
+	/* NOTE: Two queries instead of one, so that drafts of other users never take up rows of the cap.
+	   Ordering by title keeps the cap predictable: without it WordPress falls back to publication date */
+	private static function query_candidate_ids(array $allowed_type_slugs, int $current_event_id, int $user_id, string $search): array {
+		$base_query = [
+			'post_type'      => TMV_EM_Event_Types::CPT,
+			'posts_per_page' => self::MAX_CANDIDATE_QUERY_RESULTS,
+			'fields'         => 'ids',
+			'post__not_in'   => $current_event_id > 0 ? [$current_event_id] : [], /* An event can never contain itself */
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+			'tax_query'      => [
+				[
+					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
+					'field'    => 'slug',
+					'terms'    => $allowed_type_slugs,
+					'operator' => 'IN',
+				],
+			],
+		];
+
+		/* Native WordPress search: every typed word must appear in the title (events have no content) */
+		if ($search !== '') {
+			$base_query['s'] = $search;
+		}
+
+		$event_ids = get_posts($base_query + ['post_status' => 'publish']);
+
+		if ($user_id > 0) {
+			$own_event_ids = get_posts($base_query + [
+				'post_status' => self::OWN_NON_PUBLIC_STATUSES,
+				'author'      => $user_id,
+			]);
+
+			$event_ids = array_merge($event_ids, $own_event_ids);
+		}
+
+		return array_values(array_unique(array_map('absint', $event_ids)));
+	}
+
+
 	/* RETURN THE RELATIONSHIP CANDIDATES ALLOWED FOR THE CURRENT USER AND THE SELECTED EVENT TYPE */
 	public static function get_candidates(string $role, string $event_type_slug, int $current_event_id = 0, int $user_id = 0, string $search = '', int $limit = 20): array {
 		$role             = sanitize_key($role);
@@ -287,37 +329,14 @@ final class TMV_EM_Event_Relationships {
 			return [];
 		}
 
-		/* NOTE: One query instead of two. The condition is "published, or mine in a non-public
-		   status", which WP_Query expresses natively: post_status accepts a list, and the author
-		   restriction is applied only to the non-public statuses through the meta of the request.
-		   Ordering by title makes the 100-row cap predictable: without it WordPress falls back to
-		   publication date, and older containers would silently drop out of reach */
-		$post_statuses = ['publish'];
+		/* NOTE: The typed text narrows the database query, so the row cap applies to relevant events
+		   only. When nothing matches, the query runs again without it: the ranking can then still
+		   recover titles typed with a typo, as long as they fall within the cap */
+		$event_ids = self::query_candidate_ids($allowed_type_slugs, $current_event_id, $user_id, $search);
 
-		if ($user_id > 0) {
-			$post_statuses = array_merge($post_statuses, self::OWN_NON_PUBLIC_STATUSES);
+		if ($event_ids === [] && $search !== '') {
+			$event_ids = self::query_candidate_ids($allowed_type_slugs, $current_event_id, $user_id, '');
 		}
-
-		$event_ids = get_posts([
-			'post_type'              => TMV_EM_Event_Types::CPT,
-			'post_status'            => $post_statuses,
-			'posts_per_page'         => self::MAX_CANDIDATE_QUERY_RESULTS,
-			'fields'                 => 'ids',
-			'post__not_in'           => $current_event_id > 0 ? [$current_event_id] : [], /* An event can never contain itself */
-			'orderby'                => 'title',
-			'order'                  => 'ASC',
-			'no_found_rows'          => true,
-			'tax_query'              => [
-				[
-					'taxonomy' => TMV_EM_Event_Types::TAX_EVENT_TYPE,
-					'field'    => 'slug',
-					'terms'    => $allowed_type_slugs,
-					'operator' => 'IN',
-				],
-			],
-		]);
-
-		$event_ids = array_map('absint', $event_ids);
 
 		if ($event_ids === []) {
 			return [];
