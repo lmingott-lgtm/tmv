@@ -598,9 +598,6 @@ if (have_posts()) :
 
 							</div>
 
-							<!-- E-mail and Website -->
-							<?php tmv_em_render_person_links($organizer, $organizer_name);?>
-
 						</div>
 
 					<?php endforeach;?>
