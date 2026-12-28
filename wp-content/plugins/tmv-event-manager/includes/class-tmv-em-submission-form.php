@@ -300,6 +300,9 @@ final class TMV_EM_Submission_Form {
 
 		/* Three steps: read and sanitize, validate the relationships, save */
 		$data = self::collect_submitted_event_data();
+		
+		/* A container keeps the contained events it already has: the form cannot change them */
+		$data['contained_event_ids'] = $edit_event_id > 0 ? TMV_EM_Event_Relationships::get_contained_event_ids($edit_event_id) : [];
 
 		self::validate_submitted_relationships($data, $edit_event_id);
 
@@ -372,9 +375,9 @@ final class TMV_EM_Submission_Form {
 			? absint(wp_unslash($_POST['tmv_container_event_id']))
 			: 0;
 
-		$data['contained_event_ids'] = isset($_POST['tmv_contained_event_ids']) && is_array($_POST['tmv_contained_event_ids'])
-			? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['tmv_contained_event_ids'])))))
-			: [];
+		/* NOTE: Contained events are never read from the request: events join a container from their
+		   own form. The stored ones are filled in by handle_form_submission(), which knows the event */
+		$data['contained_event_ids'] = [];
 
 		/* Format slug: it decides whether venue and online fields apply */
 		$format_term = $data['format_id'] > 0
@@ -485,10 +488,6 @@ final class TMV_EM_Submission_Form {
 
 		/* A container event may carry several contained events */
 		if ($is_container_event) {
-			if (!TMV_EM_Event_Relationships::contained_events_are_valid_for_container_type($data['contained_event_ids'], $data['event_type_slug'], $edit_event_id, get_current_user_id())) {
-				self::redirect_with_status('error', true);
-			}
-
 			$incompatible_contained_events = TMV_EM_Event_Datetime::get_occurrence_incompatible_contained_events($data['occurrences'], $data['contained_event_ids']);
 
 			if ($incompatible_contained_events !== []) {
