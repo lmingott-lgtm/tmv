@@ -370,21 +370,35 @@ if (!is_array($old_research_area_values)) {
 			id="tmv-container-event-relationship"
 			class="tmv-form-field tmv-hidden"
 		>
-			<fieldset>
+			<!-- NOTE: Events join a container from their own form: here they are only listed -->
+			<?php
+			$contained_event_titles = [];
 
-				<!-- Autocomplete block -->
-				<?php tmv_em_render_autocomplete_field([
-					'context'			=> 'form',
-					'role'				=> 'contained',
-					'label_tag'			=> 'legend',
-					'root_id'			=> 'tmv-contained-events-autocomplete',
-					'input_id'			=> 'tmv_contained_events_search',
-					'results_id'		=> 'tmv-contained-events-results',
-					'selected_id'		=> 'tmv-contained-events-selected',
-					'hidden_inputs_id'	=> 'tmv-contained-events-hidden-inputs',
-				]);?>
+			foreach ($edit_event_id > 0 ? TMV_EM_Event_Relationships::get_contained_event_ids(absint($edit_event_id)) : [] as $contained_event_id) {
+				if (get_post_status($contained_event_id) !== 'trash') {
+					$contained_event_titles[] = get_the_title($contained_event_id);
+				}
+			}
+			?>
 
-			</fieldset>
+			<!-- Label -->
+			<p class="tmv-heading-large"><?php esc_html_e('Contained Events', 'tmv-event-manager');?></p>
+
+			<!-- Current contained events -->
+			<?php if ($contained_event_titles !== []) :?>
+				<ul>
+					<?php foreach ($contained_event_titles as $contained_event_title) :?>
+						<li><?php echo esc_html($contained_event_title);?></li>
+					<?php endforeach;?>
+				</ul>
+			<?php else :?>
+				<p class="tmv-explanation tmv-text-small"><?php esc_html_e('No events are part of this container yet.', 'tmv-event-manager');?></p>
+			<?php endif;?>
+
+			<!-- Explanation -->
+			<p class="tmv-explanation tmv-text-small">
+				<?php esc_html_e('Events join this container from their own form, by selecting it as their Container Event. To include events by other users, ask their owners or contact a Reviewer.', 'tmv-event-manager');?>
+			</p>
 		</div>
 
 		<!---- OCCURRENCES ---->
