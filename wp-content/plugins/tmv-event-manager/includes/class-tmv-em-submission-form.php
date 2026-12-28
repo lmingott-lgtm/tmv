@@ -519,6 +519,9 @@ final class TMV_EM_Submission_Form {
 					'venue_choice'       => $data['venue_choice'],
 					'venue_custom_name'  => $data['venue_custom_name'],
 					'container_event_id' => $data['container_event_id'],
+					'online_url'         => $data['online']['url'],
+					'contact_email'      => $data['contact_email'],
+					'speakers'           => $data['speakers'],
 				]
 			);
 
@@ -811,7 +814,48 @@ final class TMV_EM_Submission_Form {
 			return true;
 		}
 
+		/* Public links: a changed address could point anywhere, so it is always reviewed again */
+		if ((string) get_post_meta($event_id, TMV_EM_Event_Types::META_ONLINE_URL, true) !== (string) ($new_values['online_url'] ?? '')) {
+			return true;
+		}
+
+		if ((string) get_post_meta($event_id, TMV_EM_Event_Types::META_CONTACT_EMAIL, true) !== (string) ($new_values['contact_email'] ?? '')) {
+			return true;
+		}
+
+		if (self::get_people_links(get_post_meta($event_id, TMV_EM_Event_Types::META_SPEAKERS, true)) !== self::get_people_links($new_values['speakers'] ?? [])) {
+			return true;
+		}
+
 		return false; /* Minor modification: the event stays published */
+	}
+
+	
+	/* RETURN THE PUBLIC LINKS OF A PEOPLE GROUP AS A SORTED LIST, TO COMPARE TWO VERSIONS OF IT */
+	private static function get_people_links(mixed $people): array {
+		if (!is_array($people)) {
+			return [];
+		}
+
+		$links = [];
+
+		foreach ($people as $person) {
+			if (!is_array($person)) {
+				continue;
+			}
+
+			foreach (['email', 'website'] as $field) {
+				$value = trim((string) ($person[$field] ?? ''));
+
+				if ($value !== '') {
+					$links[] = $field . ':' . $value;
+				}
+			}
+		}
+
+		sort($links); /* Reordering the people must not count as a change */
+
+		return $links;
 	}
 
 
