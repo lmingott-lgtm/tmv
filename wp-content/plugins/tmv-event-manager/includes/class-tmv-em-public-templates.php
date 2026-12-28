@@ -230,7 +230,7 @@ final class TMV_EM_Public_Templates {
 		wp_localize_script('tmv-public-archive', 'tmvPublicArchive',
 			[
 				'endpoint' => rest_url('v1/archive'),
-				'perPage'  => 20,
+				'perPage'  => TMV_EM_REST_API::ARCHIVE_PER_PAGE,
 
 				'labels'   => [
 					'loading'     => __('Loading events…', 'tmv-event-manager'),
