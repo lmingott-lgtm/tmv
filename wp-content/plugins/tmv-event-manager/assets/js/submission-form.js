@@ -41,12 +41,6 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 		},
 
-		onContainedSelectionChange: function (items) {
-			if (relationshipDateTimeRestrictions) {
-				relationshipDateTimeRestrictions.setContainedItems(items);
-			}
-		},
-
 		/* Container event field: one single selection */
 		containerAutocomplete: {
 			rootId:                  'tmv-container-event-autocomplete',
@@ -55,16 +49,6 @@ document.addEventListener('DOMContentLoaded', function () {
 			selectedContainerId:     'tmv-container-event-selected',
 			hiddenInputsContainerId: 'tmv-container-event-hidden-inputs',
 			hiddenInputName:         'tmv_container_event_id'
-		},
-
-		/* Contained events field: multiple selection, hence the [] in the field name */
-		containedAutocomplete: {
-			rootId:                  'tmv-contained-events-autocomplete',
-			inputId:                 'tmv_contained_events_search',
-			resultsId:               'tmv-contained-events-results',
-			selectedContainerId:     'tmv-contained-events-selected',
-			hiddenInputsContainerId: 'tmv-contained-events-hidden-inputs',
-			hiddenInputName:         'tmv_contained_event_ids[]'
 		}
 	});
 
