@@ -511,13 +511,14 @@ final class TMV_EM_Submission_Form {
 			$requires_review = self::requires_pending_review_after_critical_update(
 				$edit_event_id,
 				[
-					'title'             => $data['title'],
-					'occurrences'       => $data['occurrences'],
-					'event_type_id'     => $data['event_type_id'],
-					'institution_ids'   => $data['institution_ids'],
-					'format_id'         => $data['format_id'],
-					'venue_choice'      => $data['venue_choice'],
-					'venue_custom_name' => $data['venue_custom_name'],
+					'title'              => $data['title'],
+					'occurrences'        => $data['occurrences'],
+					'event_type_id'      => $data['event_type_id'],
+					'institution_ids'    => $data['institution_ids'],
+					'format_id'          => $data['format_id'],
+					'venue_choice'       => $data['venue_choice'],
+					'venue_custom_name'  => $data['venue_custom_name'],
+					'container_event_id' => $data['container_event_id'],
 				]
 			);
 
@@ -797,6 +798,17 @@ final class TMV_EM_Submission_Form {
 			if (!self::strings_are_relevantly_similar($old_venue_custom_name, $new_venue_custom_name)) {
 				return true;
 			}
+		}
+
+		/* Container: joining one, or moving to another, changes what that container's page shows.
+		   Leaving it does not: it is the owner's own choice, and adds nothing to anyone else's page */
+		$new_container_event_id = absint($new_values['container_event_id'] ?? 0);
+
+		if ($new_container_event_id > 0
+			&& TMV_EM_Event_Relationships::is_single_event_type(TMV_EM_Event_Relationships::get_event_type_slug($event_id))
+			&& TMV_EM_Event_Relationships::get_container_event_id($event_id) !== $new_container_event_id
+		) {
+			return true;
 		}
 
 		return false; /* Minor modification: the event stays published */
