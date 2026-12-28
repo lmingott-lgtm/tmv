@@ -101,12 +101,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		insertPosition: 'beforeend'
 	});
 
-	/* Coherence between the presence dates of each speaker */
-	TMVEventUI.initSpeakerPresenceDateRules({
-		containerId:   'tmv-admin-speakers-container',
-		blockSelector: '.tmv-admin-input-block'
-	});
-
 	TMVEventUI.initRepeatableGroup({
 		containerId:    'tmv-admin-organizers-container',
 		addButtonId:    'tmv-admin-add-organizer',
