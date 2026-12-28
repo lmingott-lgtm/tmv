@@ -86,7 +86,7 @@ templates/ (PHP/HTML)      assets/js, assets/css (front end)
 - **JS:**
   - `TMVEventUI` (shared utilities) and `TMVEventModal` are IIFE modules that expose a single global each.
   - Page scripts only wire these modules to their page.
-- `fullcalendar.min.js` is FullCalendar 6.1.20 (MIT), unmodified: see `THIRD-PARTY.md` for its source and checksum.
+- `fullcalendar.min.js` is FullCalendar 6.1.22 (MIT), unmodified: see `THIRD-PARTY.md` for its source and checksum.
 
 ## Further documentation
 
