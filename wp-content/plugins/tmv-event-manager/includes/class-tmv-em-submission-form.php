@@ -40,7 +40,6 @@ final class TMV_EM_Submission_Form {
 
 		'tmv_institutions'        => 'list',
 		'tmv_research_areas'      => 'list',
-		'tmv_contained_event_ids' => 'list',
 	];
 
 
@@ -673,7 +672,6 @@ final class TMV_EM_Submission_Form {
 
 			'tmv_event_type'          => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_EVENT_TYPE),
 			'tmv_container_event_id'  => (string) TMV_EM_Event_Relationships::get_container_event_id($event_id),
-			'tmv_contained_event_ids' => array_map('strval', TMV_EM_Event_Relationships::get_contained_event_ids($event_id)),
 
 			'tmv_institutions'        => self::get_post_term_ids($event_id, TMV_EM_Event_Types::TAX_INSTITUTION),
 			'tmv_format'              => self::get_single_post_term_id($event_id, TMV_EM_Event_Types::TAX_FORMAT),
