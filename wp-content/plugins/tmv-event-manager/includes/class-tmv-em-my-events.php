@@ -37,7 +37,7 @@ final class TMV_EM_My_Events {
 	/* NOTE: Access is enforced by TMV_EM_Plugin::enforce_protected_page_access() on template_redirect,
 	   before any output: redirects and wp_die() must never be issued from inside a shortcode */
 	public static function render_shortcode(): string {
-		if (!current_user_can('edit_posts')) {
+		if (!current_user_can('edit_tmv_events')) {
 			return '<div class="tmv-notice tmv-notice--error">'
 				. esc_html__('You are not allowed to access this page.', 'tmv-event-manager')
 				. '</div>';
