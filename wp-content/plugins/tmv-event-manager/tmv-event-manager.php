@@ -5,7 +5,7 @@
  * Version:				1.1.0
  * Author:				Luca Mingotti Landriani
  * Requires PHP: 		8.0
- * Requires at least: 	7.2
+ * Requires at least: 	6.4
  * Text Domain:			tmv-event-manager
  * Update URI:        	https://github.com/lmingott-lgtm/tmv
  */
