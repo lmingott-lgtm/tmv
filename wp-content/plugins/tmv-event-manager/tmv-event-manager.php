@@ -1,12 +1,13 @@
 <?php
 /*
- * Plugin Name: TMV Event Manager
- * Description: Plugin for the creation and management of events within the Trieste Math Village.
- * Version: 1.0.0
- * Author: Luca Mingotti Landriani
- * Requires PHP: 8.0
- * Requires at least: 6.4
- * Text Domain: tmv-event-manager
+ * Plugin Name:			TMV Event Manager
+ * Description:			Plugin for the creation and management of events within the Trieste Math Village.
+ * Version:				1.1.0
+ * Author:				Luca Mingotti Landriani
+ * Requires PHP: 		8.0
+ * Requires at least: 	7.2
+ * Text Domain:			tmv-event-manager
+ * Update URI:        	https://github.com/lmingott-lgtm/tmv
  */
 
 if (!defined('ABSPATH')) {
