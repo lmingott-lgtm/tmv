@@ -66,7 +66,7 @@ final class TMV_EM_Public_Templates {
 		/* The owner may always preview their own event */
 		if ($post instanceof WP_Post
 			&& (int) $post->post_author === get_current_user_id()
-			&& current_user_can('edit_posts')
+			&& current_user_can('edit_tmv_events')
 		) {
 			return true;
 		}
