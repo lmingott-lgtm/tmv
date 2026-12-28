@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+### Maintenance
+- Removed the unused `rememberSelection()` function from the shared JavaScript.
+
 ### Security
 - Relationships between events are created only from the contained event: the public form no longer lets a container pick events, and contained events sent with the form are ignored.
 - A relationship is written only on an event the current user may edit (checked in `set_container_event()`).
