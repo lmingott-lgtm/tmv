@@ -787,7 +787,7 @@ if (!is_array($old_research_area_values)) {
 
 							<!-- Notes -->
 							<div class="tmv-notes">
-								<?php esc_html_e('These notes will not appear on the public view of the TMV, but only in e-mail reminders for the corresponding event.', 'tmv-event-manager');?>
+								<?php esc_html_e('These notes will not appear on the public view of the TMV: only you and the editorial team can see them.', 'tmv-event-manager');?>
 							</div>
 
 							<!-- Character counter -->
